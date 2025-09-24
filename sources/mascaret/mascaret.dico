@@ -3063,7 +3063,8 @@ CHOIX =
 '4 = "COURBE DE TARAGE Z=f(Q)"';
 '5 = "COURBE DE TARAGE Q=f(Z)"';
 '6 = "SEUIL Zam=f(Zav,Q)"';
-'7 = "OUVERTURE VANNE Zinf,Zsup=f(T)"'
+'7 = "OUVERTURE VANNE Zinf,Zsup=f(T)"';
+'8 = "FICHIER UTILISATEUR"'
 CHOIX1 =
 '1 = "HYDROGRAMME Q(T)"';
 '2 = "LIMNIGRAMME Z(T)"';
@@ -3071,7 +3072,8 @@ CHOIX1 =
 '4 = "COURBE DE TARAGE Z=f(Q)"';
 '5 = "COURBE DE TARAGE Q=f(Z)"';
 '6 = "SEUIL Zam=f(Zav,Q)"';
-'7 = "OUVERTURE VANNE Zinf,Zsup=f(T)"'
+'7 = "OUVERTURE VANNE Zinf,Zsup=f(T)"';
+'8 = "USER FILE"'
 RUBRIQUE = 'LOIS HYDRAULIQUES';'LOIS ';''
 RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOIS';''
 NIVEAU = 0
@@ -3326,7 +3328,8 @@ CHOIX =
 '5 = "Zam=f(t)"';
 '6 = "Q=f(Zam)"';
 '7 = "Q=f(Zav)"';
-'8 = "Vanne"'
+'8 = "Vanne"';
+'9 = "Loi d utilisateur"'
 CHOIX1 =
 '1 = "Zam=f(Zav,Q)"';
 '2 = "Zam=f(Q)"';
@@ -3335,7 +3338,8 @@ CHOIX1 =
 '5 = "Zam=f(t)"';
 '6 = "Q=f(Zam)"';
 '7 = "Q=f(Zav)"';
-'8 = "Vanne"'
+'8 = "Vanne"';
+'9 = "User Law"'
 RUBRIQUE = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0

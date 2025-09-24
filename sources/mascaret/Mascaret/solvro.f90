@@ -593,49 +593,82 @@ subroutine SOLVRO(                   &
       do IB = 1 , NBBAR
          IPOS = SINGULARITE(IB)%Section
          ITYP = SINGULARITE(IB)%Type
-         if( ( IPOS >= NSECG ) .and. ( IPOS <= NSECD ) .and. ( ITYP >= 4 ) .and. ( ITYP /= 8 ) ) then
+         IF( ( IPOS >= NSECG ) .and. ( IPOS <= NSECD ) ) THEN
             PRG = PRESD( IPOS , SNODE(IPOS  ) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
             PRD = PRESD( IPOS , SNODE(IPOS+1) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
-            if( ITYP == 6 ) then
-               Nb_Point = Size( SINGULARITE(IB)%PtQ )
-            else
-               Nb_point = 1
-               if(.not.associated(Singularite(IB)%PtQ)) allocate( Singularite(IB)%PtQ(Nb_point) , STAT = retour )
-               if(.not.associated(Singularite(IB)%PtZ)) allocate( Singularite(IB)%PtZ(Nb_point) , STAT = retour )
-            endif
-            call FLUDEV (            &
-                      FLULOC       , &
-                      FLULOD       , &
-                      FLULOG       , &
-                      NSECD0       , &
-                      ITYP         , &
-                      IPOS         , &
-         SINGULARITE(IB)%CoteCrete , &
-             SINGULARITE(IB)%Debit , &
-  SINGULARITE(IB)%Epaisseur_Seuil  , &
-                      Nb_point     , &
-               SINGULARITE(IB)%PtQ , &
-               SINGULARITE(IB)%PtZ , &
-                     SNODE(IPOS+1) , &
-                     ZNODE(IPOS+1) , &
-                     PRD           , &
-                     SNODE(IPOS  ) , &
-                     ZNODE(IPOS  ) , &
-                     YNODE(IPOS  ) , &
-                     PRG           , &
+
+            ! DAM and WEIR
+            IF( ( ITYP >= 4 ) .and. ( ITYP <= 7 )) THEN
+
+               IF( ITYP == 6 ) THEN
+                  Nb_Point = Size( SINGULARITE(IB)%PtQ )
+               ELSE
+                  Nb_point = 1
+                  IF(.not.associated(Singularite(IB)%PtQ)) allocate( Singularite(IB)%PtQ(Nb_point) , STAT = retour )
+                  IF(.not.associated(Singularite(IB)%PtZ)) allocate( Singularite(IB)%PtZ(Nb_point) , STAT = retour )
+               ENDIF
+               CALL FLUDEV   (                         &
+                     FLULOC                           , &
+                     FLULOD                          , &
+                     FLULOG                          , &
+                     NSECD0                          , &
+                     ITYP                            , &
+                     IPOS                            , &
+                     SINGULARITE(IB)%CoteCrete       , &
+                     SINGULARITE(IB)%Debit           , &
+                     SINGULARITE(IB)%Epaisseur_Seuil , &
+                     Nb_point                        , &
+                     SINGULARITE(IB)%PtQ             , &
+                     SINGULARITE(IB)%PtZ             , &
+                     SNODE(IPOS+1)                   , &
+                     ZNODE(IPOS+1)                   , &
+                     PRD                             , &
+                     SNODE(IPOS  )                   , &
+                     ZNODE(IPOS  )                   , &
+                     YNODE(IPOS  )                   , &
+                     PRG                             , &
+                     QNODE(IPOS)                     , &
+                     QNODE(IPOS+1)                   , &
+                     DZ                              , &
+                     ALGEO                           , &
+                     COTR                            , &
+                     DT                              , &
+                     SINGULARITE(IB)%CoeffDebit      , &
+                     NMLARG                          , &
+                     ERREUR                            &
+                  )
+
+            ! USER SINGULARITY
+            ELSEIF ( ITYP == 9 ) THEN
+               CALL USER_FLU (         &
+                     FLULOC          , &
+                     FLULOD          , &
+                     FLULOG          , &
+                     NSECD0          , &
+                     IPOS            , &
+                     SINGULARITE(IB) , &
+                     SNODE(IPOS)   , &
+                     ZNODE(IPOS)   , &
+                     YNODE(IPOS)   , &
                      QNODE(IPOS)   , &
-                     QNODE(IPOS+1) , &
-                     DZ            , &
-                     ALGEO         , &
-                     COTR          , &
-                     DT            , &
-        SINGULARITE(IB)%CoeffDebit , &
-                      NMLARG       , &
-                      ERREUR         &
-                                   )
-            if( Erreur%Numero /= 0 ) then
+                     PRD             , &
+                     SNODE(IPOS -1 )   , &
+                     ZNODE(IPOS -1 )   , &
+                     YNODE(IPOS -1 )   , &
+                     QNODE(IPOS -1 )     , &
+                     PRG             , &
+                     DZ              , &
+                     ALGEO           , &
+                     NMLARG          , &
+                     DT              , &
+                     NBSECT          , &
+                     ERREUR            &!
+               )
+            ENDIF ! Singularity type
+
+            IF( Erreur%Numero /= 0 ) THEN
                return
-            endif
+            ENDIF
 
             !  MISE A ZERO DES FLUX SOURCES
             FLUSOD(IPOS,1)   = 0._DOUBLE
@@ -646,9 +679,9 @@ subroutine SOLVRO(                   &
             FLUFRG(IPOS+1,2) = 0._DOUBLE
             FLUFRD(IPOS,1)   = 0._DOUBLE
             FLUFRD(IPOS,2)   = 0._DOUBLE
-         endif
-      end do
-   endif
+         ENDIF ! Singularity Position
+      END DO ! Loop on all singularities
+   ENDIF ! There is a Singularity
 
    ! CALCUL DES BORNES DE CALCUL (pour l'option Onde de submersion)
    if( NSECD0 > 0 ) then

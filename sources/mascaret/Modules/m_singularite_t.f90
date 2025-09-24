@@ -25,6 +25,7 @@ module M_SINGULARITE_T
 
    !=========================== Declarations ==============================
 use M_PRECISION
+use M_USER_T    ! user object
 
 ! Constantes reperant le type de singularite
 
@@ -36,8 +37,9 @@ integer, parameter :: SINGULARITE_TYPE_Z_T            = 5
 integer, parameter :: SINGULARITE_TYPE_Q_ZAMONT       = 6
 integer, parameter :: SINGULARITE_TYPE_Q_ZAVAL        = 7
 integer, parameter :: SINGULARITE_TYPE_VANNE          = 8
+integer, parameter :: SINGULARITE_TYPE_USERLAW        = 9
 
-integer, parameter :: SINGULARITE_TYPE_NB_MAX         = 8
+integer, parameter :: SINGULARITE_TYPE_NB_MAX         = 9
 
 
 TYPE SINGULARITE_T
@@ -67,6 +69,8 @@ TYPE SINGULARITE_T
   real(DOUBLE), dimension(:)  , pointer :: PtX      => null() ! Abscisses de la crete
   real(DOUBLE), dimension(:)  , pointer :: PtY      => null() ! Cotes     de la crete
 
+  type(USER_T)                , pointer :: User_parameters    ! Object to user-singularity parameters
+  
 end type SINGULARITE_T
 
 contains
@@ -144,6 +148,9 @@ contains
         i=i+1
         tabNomVar(i)         ="Model.Weir.PtY"
         tabDescriptionVar(i) ="Crest ordinate"
+        i=i+1
+        tabNomVar(i)         ="Model.Weir.UserParameters"
+        tabDescriptionVar(i) ="User Parameters"
         i=i+1
 
       return
@@ -237,6 +244,9 @@ contains
           dimVar                = 1
        else if ( index(NomVar, 'Model.Weir.PtY') > 0) then
           TypeVar = 'TABDOUBLE'
+          dimVar                = 1
+       else if ( index(NomVar, 'Model.Weir.UserParameters') > 0) then
+          TypeVar = 'USER_T'
           dimVar                = 1
       else
         GET_TYPE_VAR_SINGULARITE = 1
@@ -386,6 +396,10 @@ contains
          else
             taille1 = 0
          endif
+         taille2 = 0
+         taille3 = 0
+      elseif ( index(NomVar, 'Model.Weir.UserParameters') > 0) then
+         taille1 = 0
          taille2 = 0
          taille3 = 0
       else
@@ -925,6 +939,15 @@ contains
                   return
               endif
           endif
+      endif
+      NULLIFY(Instance%PtY)
+      if (ASSOCIATED(Instance%User_parameters)) then
+         DEALLOCATE(Instance%User_parameters, STAT=err)   
+         if (err /= 0) then
+            DESALLOUE_SINGULARITE = err
+            MessageErreur = 'Unable to deallocate SINGULARITE_T.User_parameters'
+            return
+         endif
       endif
       NULLIFY(Instance%PtY)
       !--------------------------------------------------------

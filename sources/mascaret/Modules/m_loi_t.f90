@@ -26,6 +26,7 @@ module M_LOI_T
    !=========================== Declarations ==============================
 
   use M_PRECISION
+  use M_USER_T
 
   ! Constantes reperant le  type de "loi"
   !--------------------------------------
@@ -38,8 +39,9 @@ module M_LOI_T
   integer     , parameter :: LOI_TYPE_TARAGE_Q_Z       = 5 !  Q = f(Z)
   integer     , parameter :: LOI_TYPE_ZAMONT_ZAVAL_Q   = 6 !  ZAM = f(ZAV,Q)
   integer     , parameter :: LOI_TYPE_ZINF_ZSUP_T      = 7 !  ZINF et ZSUP = f(T)
+  integer     , parameter :: LOI_TYPE_USER             = 8 !  USER LAW
 
-  integer     , parameter :: LOI_TYPE_NB_MAX = 7
+  integer     , parameter :: LOI_TYPE_NB_MAX = 8
 
   integer     , parameter :: LOI_UNITE_SECONDE = 1 !  Seconde "S"
   integer     , parameter :: LOI_UNITE_MINUTE  = 2 !  Minute  "M"
@@ -61,6 +63,7 @@ module M_LOI_T
      real(DOUBLE), dimension(:)  , pointer :: CoteAval  => null()
      real(DOUBLE), dimension(:,:), pointer :: CoteAmont => null()
 
+     type(USER_T)               , pointer :: User_parameters => null() ! User parameters
   end type LOI_T
 
 contains
@@ -96,6 +99,9 @@ contains
         i=i+1
         tabNomVar(i)         ="Model.Graph.UpLevel"
         tabDescriptionVar(i) ="Upstream level"
+        i=i+1
+        tabNomVar(i)         ="Model.Graph.UserParameters"
+        tabDescriptionVar(i) ="User Parameters"
         i=i+1
 
       return
@@ -148,6 +154,9 @@ contains
        else if ( index(NomVar, 'Model.Graph.UpLevel') > 0) then
           TypeVar = 'TABDOUBLE'
           dimVar                = 2
+        else if ( index(NomVar, 'Model.Graph.UserParameters') > 0) then
+          TypeVar = 'USER_T'
+          dimVar                = 0
       else
         GET_TYPE_VAR_LOI = 1
         TypeVar = "?"
@@ -245,6 +254,10 @@ contains
             taille1 = 0
             taille2 = 0
          endif
+         taille3 = 0
+      else if ( index(NomVar, 'Model.Graph.UserParameters') > 0) then
+         taille1 = 0
+         taille2 = 0
          taille3 = 0
       else
          GET_TAILLE_VAR_LOI = 1
@@ -423,6 +436,7 @@ contains
               return
            endif
         endif
+        
       !--------------------------------------------------------------------
       ! Fin de la modification de la taille des pointers de types primitifs
       !--------------------------------------------------------------------
@@ -523,7 +537,6 @@ contains
          MessageErreur         = "GET_STRING_LOI - Unknown variable name"
       end if
    end function GET_STRING_LOI
-
 
 
 ! .................................................................................................................................
@@ -717,6 +730,15 @@ contains
           endif
       endif
       NULLIFY(Instance%CoteAmont)
+      if (ASSOCIATED(Instance%User_parameters)) then
+            DEALLOCATE(Instance%User_parameters, STAT=err)
+            if (err /= 0) then
+               DESALLOUE_LOI = err
+               MessageErreur = 'Unable to deallocate LOI_T.User_parameters'
+               return
+            endif
+      endif
+      NULLIFY(Instance%User_parameters)
       !--------------------------------------------------------
       ! Fin de la desallocation des pointers de types primitifs
       !--------------------------------------------------------

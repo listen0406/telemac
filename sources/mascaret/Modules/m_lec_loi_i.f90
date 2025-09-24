@@ -40,10 +40,12 @@ module M_LEC_LOI_I
    use M_ERREUR_T            ! Type ERREUR_T
    use M_FICHIER_T           ! Type FICHIER_T
    use M_LOI_T               ! Types LOI_T
+   use M_USER_T              ! Type User Parameter
    use M_MESSAGE_C           ! Messages d'erreur
    use M_CONSTANTES_CALCUL_C ! Constantes num, phys et info
    use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
    use M_LEC_HYDRAU_I        ! Interface de sous-programme
+
    use M_XCAS_S
 
    implicit none

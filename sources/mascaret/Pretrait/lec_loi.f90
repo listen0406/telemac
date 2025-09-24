@@ -39,10 +39,12 @@ subroutine LEC_LOI    ( &
    use M_ERREUR_T            ! Type ERREUR_T
    use M_FICHIER_T           ! UniteListing
    use M_LOI_T               ! Types LOI_T
+   use M_USER_T              ! Types USER
    use M_MESSAGE_C           ! Messages d'erreur
    use M_CONSTANTES_CALCUL_C ! Constantes num, phys et info
    use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
    use M_LEC_HYDRAU_I        ! Interface de sous-programme
+   use M_LEC_USER_I          ! Interface de sous programme
    use M_XCAS_S
 
    implicit none
@@ -76,7 +78,6 @@ subroutine LEC_LOI    ( &
    retour        = 0
    !arbredappel_old = trim(!Erreur%arbredappel)
    !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>LEC_LOI'
-
    write(UniteListing,10000)
 
    ! Nombre de lois
@@ -179,14 +180,26 @@ subroutine LEC_LOI    ( &
             write(UniteListing,10030) 'PAR FICHIER' , FichierLoiHydrau%Nom
          endif
 
-         call LEC_HYDRAU          ( &
-              LoiHydrau(iloi)     , &
-              unite_temps         , &
-              FichierLoiHydrau    , &
-              impression_hydrau   , &
-              UniteListing        , &
-              Erreur                &
-                                  )
+         if (LoiHydrau(iloi)%Type /= LOI_TYPE_USER) then
+            call LEC_HYDRAU        ( &
+               LoiHydrau(iloi)     , &
+               unite_temps         , &
+               FichierLoiHydrau    , &
+               impression_hydrau   , &
+               UniteListing        , &
+               Erreur                &
+                                    )
+         elseif (LoiHydrau(iloi)%Type == LOI_TYPE_USER) then
+            if(.not.associated(LoiHydrau(iloi)%User_parameters)) allocate( LoiHydrau(iloi)%User_parameters , STAT = retour )
+            CALL LEC_USER (                   &
+            LoiHydrau(iloi)%User_parameters , & 
+            FichierLoiHydrau                , & 
+            impression_hydrau               , & 
+            UniteListing                    , & 
+            Erreur                            & 
+               )
+            print*, "User parameters loaded"
+         endif
          if( Erreur%Numero /= 0 ) then
             return
          endif
@@ -267,6 +280,18 @@ subroutine LEC_LOI    ( &
          end if
 
       endif    ! de lois temporelles
+
+      ! Controles sur les Lois User
+      !-----------------------------------
+      if( LoiHydrau(iloi)%Type == LOI_TYPE_USER ) then
+
+         ! Erreur%Numero = 303
+         ! Erreur%ft     = err_303
+         ! Erreur%ft_c   = err_303c
+         ! call TRAITER_ERREUR( Erreur , iloi , trim(LoiHydrau(iloi)%Nom) )
+         ! return
+
+      endif
 
    end do
 
