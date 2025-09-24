@@ -2651,11 +2651,13 @@ MNEMO = 'OPT\_SOFT'
 CHOIX =
 '0="Pas une frontiere douce"';
 '1="Methode 1. Proportionnel a la vitesse"';
-'2="Methode 2. Proportionnel au carre de la vitesse"'
+'2="Methode 2. Proportionnel au carre de la vitesse"';
+'3="Methode 3. Proportionnel a la vitesse, avec vitesse specifiee."'
 CHOIX1 =
 '0="Not a soft boundary"';
 '1="Method 1. Proportional to the speed"';
-'2="Method 2. Proportional to the square of speed"'
+'2="Method 2. Proportional to the square of speed"';
+'3="Method 3. Proportional to the speed, using specified velocity."'
 APPARENCE =
 'LIST'
 RUBRIQUE =
@@ -2667,17 +2669,21 @@ AIDE =
 'On donne un entier par frontiere liquide.
 Les choix possibles sont :
 \begin{itemize}
-\item 0 : Pas une frontiere douce ;
+\item 0 : Pas une frontiere douce (defaut) ;
 \item 1 : Methode 1. Proportionnel a la vitesse ;
-\item 2 : Methode 2. Proportionnel au carre de la vitesse.
+\item 2 : Methode 2. Proportionnel au carre de la vitesse ;
+\item 3 : Methode 3. Proportionnel a la vitesse, utilise la vitesse
+specifiee dans le \telkey{FICHIER DES FRONTIERES LIQUIDES}.
 \end{itemize}'
 AIDE1 =
 'One integer per liquid boundary is given.
 Possible choices are:
 \begin{itemize}
-\item 0: Not a soft boundary,
+\item 0: Not a soft boundary (default),
 \item 1: Method 1. Proportional to the speed,
-\item 2: Method 2. Proportional to the square of speed.
+\item 2: Method 2. Proportional to the square of speed,
+\item 3: Method 3. Proportional to the speed, using the velocity
+specified in the \telkey{LIQUID BOUNDARIES FILE}.
 \end{itemize}'
 /
 NOM = 'COEFFICIENT POUR LES FRONTIERES DOUCES'

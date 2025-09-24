@@ -1,7 +1,11 @@
 Latest changes
 ==============
 
-TELEMAC-3D: accelerate the Jacobi solver by considering the local 
+TELEMAC-2D/TELEMAC-3D: option 3 for OPTION FOR SOFT BOUNDARIES
+Option 3 is used with the node by node boundary option and incorporates
+the velocity specified in the LIQUID BOUNDARIES FILE into the soft boundary
+
+TELEMAC-3D: accelerate the Jacobi solver by considering the local
 implictness in the LIPS advection scheme.
 
 MASCARET/COURLIS: remove spurious warnings that appear when running MASCARET
