@@ -1489,7 +1489,7 @@ if (probes.gt.0) then
         found_value = .True.
         alpha = (x(i+1)-probes_x(k))/(x(i+1)-x(i))
         do j=1,nvars_probes
-          fp_interp(j) = alpha*fp(i,j) + (1.d0-alpha)*fp(i+1,j)
+          fp_interp(j) = alpha*fp(i,j) + (1.d0-alpha)*fp(min(i+1,nx),j)
         enddo
       endif
     enddo
@@ -1547,8 +1547,9 @@ subroutine prepare_output_var(var_in, f)
 ! -> load var in temporary array f for printout
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !  ZB : bottom elevation
-!  H  : water depth 
-!  U  : water depth-averaged velocity 
+!  ZS : water surface elevation
+!  H  : water depth
+!  U  : water depth-averaged velocity
 !  Q  : water depth-averaged discharge
 !  QL : water volumic discharge, QL = Q*L
 !  FC : friction coefficient
@@ -1593,6 +1594,12 @@ if (var.ne.'') then
   if (trim(var).eq.' ZB') then
   ! ~~~~~~~~~~~~~~~~~~~~~~~~~~
     f = zb(1:nx)
+  ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  elseif (trim(var).eq.' ZS') then
+  ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    do i=1,nx
+      f(i) = zb(i) + h(i)
+    enddo
   ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   elseif (trim(var).eq.'  H') then
   ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -442,6 +442,12 @@ if(use_ini_file.eqv..True.) then
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       zb(0:nx+1) = f_int(0:nx+1,l)
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    elseif (trim(vars(l)).eq.'ZS') then
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      do j=0,nx+1
+        h(j) = max(0.d0, f_int(j,l) - zb(j))
+      enddo
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     elseif (trim(vars(l)).eq.'H') then
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       h(0:nx+1) = f_int(0:nx+1,l)
@@ -567,9 +573,10 @@ use module_data, only: use_mesh_file, exner
 implicit none
 character(len=3), dimension(:), intent(in) :: vars
 logical    :: miss_h, miss_u, miss_q
-logical    :: miss_zb, miss_zf
+logical    :: miss_zb, miss_zf, miss_zs
 integer    :: k
 ! -----------------------------------------------------------------------------
+miss_zs = .True.
 miss_h = .True.
 miss_u = .True.
 miss_q = .True.
@@ -579,6 +586,8 @@ miss_zf = .True.
 do k=1,size(vars)
   if (trim(vars(k)).eq.'ZB') then
     miss_zb = .False.
+  else if (trim(vars(k)).eq.'ZS') then
+    miss_zs = .False.
   else if (trim(vars(k)).eq.'H') then
     miss_h = .False.
   else if (trim(vars(k)).eq.'U') then
@@ -589,9 +598,10 @@ do k=1,size(vars)
     miss_zf = .False.
   endif
 enddo
-if (miss_h.eqv..True.) then
+if ((miss_zs.eqv..True.).and.(miss_h.eqv..True.)) then
   write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
-  write(*,*) ' Error reading hydro ini file, must contain H'
+  write(*,*) ' Error reading hydro ini file, must contain '
+  write(*,*) ' either water depth H or free surface elevation ZS '
   write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
   stop
 endif

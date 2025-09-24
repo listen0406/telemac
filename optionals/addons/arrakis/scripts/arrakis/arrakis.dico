@@ -33,6 +33,7 @@ OUTPUT PARAMETERS:
   OUTPUT FREQUENCY [int]                             : 1
   VARIABLES [str] (maximum 8 variables)              : ZB,H,U,,,,,,
   ZB : bottom elevation [m]
+  ZS : water surface elevation [m]
   H  : water depth [m]
   U  : water velocity [m/s]
   Q  : water discharge [m^2/s]
@@ -70,8 +71,14 @@ MESH PARAMETERS:
   NUMBER OF NODES [int]                              : 100
   CHANNEL XA [float]                                 : 0.
   CHANNEL XB [float]                                 : 10.
+
   CHANNEL WIDTH [float]                              : 1.
   constant width of the channel
+  ignored if VARIABLE CHANNEL WIDTH = True
+
+  HYDRAULIC RADIUS APPROXIMATION [int]               : 1
+  0: Rh = h*B/(B + 2*h)
+  1: Rh = h
   ignored if VARIABLE CHANNEL WIDTH = True
 
   MESH FILE [bool]                                   : no
@@ -92,10 +99,16 @@ MESH PARAMETERS:
 PHYSICAL PARAMETERS:
 #====================================================#
   BOTTOM FRICTION LAW [int]                          : 0
-  0: None 
-  1: Fanning 
-  2: Chezy 
-  3: Strickler
+  0: None
+  1: Fanning
+  2: Chezy
+  3: Strickler (1981): ks/h in [0.007;0.1]
+  4: Nikuradse (1950): ks/h in [0;0.1]
+  5: Colebrook-White (1939): ks/h in [0;0.1]
+  6: Haaland (1983) : explicit version of CW (C=12)
+  7: Barr (1977)    : explicit version of CW (C=14.8)
+  8: Bathurst (1985): ks/h in [0.1;5.15]
+  9: Machiels (2011): Barr+Bathurst, ks/h in [0,5.15]
 
   BOTTOM FRICTION COEFFICIENT [float]                : 0.
 
