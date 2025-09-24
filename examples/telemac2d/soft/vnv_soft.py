@@ -28,7 +28,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_soft.cas')
 
-
         # run with soft boundary parallel mode
         cas = TelemacCas('t2d_soft.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -39,8 +38,23 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
-        # run without soft boundary (default) scalar mode
+        # run with soft boundary option 3 scalar mode
         self.add_study('vnv_3',
+                       'telemac2d',
+                       't2d_soft_opt3.cas')
+
+        # run with soft boundary option 3 parallel mode
+        cas = TelemacCas('t2d_soft_opt3.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'telemac2d',
+                       't2d_soft_opt3_par.cas',
+                       cas=cas)
+        del cas
+
+        # run without soft boundary (default) scalar mode
+        self.add_study('vnv_5',
                        'telemac2d',
                        't2d_soft_default.cas')
 
@@ -48,12 +62,11 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_soft_default.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
-        self.add_study('vnv_4',
+        self.add_study('vnv_6',
                        'telemac2d',
                        't2d_soft_default_par.cas',
                        cas=cas)
         del cas
-
 
     def _check_results(self):
         """
@@ -77,17 +90,32 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
-                            'f2d_soft_default.slf',
-                            eps=[1e-13])
+                            'f2d_soft_opt3.slf',
+                            eps=[1e-10])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T2DRES',
-                            'f2d_soft_default.slf',
-                            eps=[1e-13])
+                            'f2d_soft_opt3.slf',
+                            eps=[1e-10])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:T2DRES',
                             'vnv_4:T2DRES',
+                            eps=[1e-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'f2d_soft_default.slf',
+                            eps=[1e-13])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:T2DRES',
+                            'f2d_soft_default.slf',
+                            eps=[1e-13])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'vnv_6:T2DRES',
                             eps=[1e-13])
 
     def _post(self):
@@ -99,6 +127,7 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
         res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
         res_vnv_3_t2dres, _ = self.get_study_res('vnv_3:T2DRES')
+        res_vnv_5_t2dres, _ = self.get_study_res('vnv_5:T2DRES')
 
         #Plotting mesh
         vnv_plot2d('',
@@ -125,7 +154,7 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(8, 6),
                    fig_name='img/Inflow-Soft')
 
-        # Plotting VELOCITY at final time step (Default)
+        # Plotting VELOCITY at final time step (Soft option 3)
         vnv_plot2d('VELOCITY',
                    res_vnv_3_t2dres,
                    xlim=[0, 1000],
@@ -140,5 +169,21 @@ class VnvStudy(AbstractVnvStudy):
                    vectors=True,
                    vectors_scale=35,
                    fig_size=(8, 6),
-                   fig_name='img/Inflow-Def')
+                   fig_name='img/Inflow-Soft-Opt3')
 
+        # Plotting VELOCITY at final time step (Default)
+        vnv_plot2d('VELOCITY',
+                   res_vnv_5_t2dres,
+                   xlim=[0, 1000],
+                   ylim=[0, 1000],
+                   record=-1,
+                   cbar_label='Speed (m/s)',
+                   nv = 7,
+                   vmin = 0.0,
+                   vmax = 3.0,
+                   cbar_properties={'ticks':[0.0,0.5,1.0,1.5,2.0,2.5,3.0]},
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=35,
+                   fig_size=(8, 6),
+                   fig_name='img/Inflow-Def')
