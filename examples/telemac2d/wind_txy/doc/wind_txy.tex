@@ -27,10 +27,10 @@ methods).
 
 \subsection{Geometry and mesh}
 
-This test case models the hydrodynamics behaviours due to wind blowing 
-in a closed rectangular basin. The geometry dimensions of basin are 100~m wide 
-and  500~m long. The basin has a flat bottom and the water depth is equal to 2~m depth. 
-The mesh is irregular in the basin. The mesh is shown in Figure \ref{t2d:windtxy:fig:mesh}. 
+This test case models the hydrodynamics behaviours due to wind blowing
+in a closed rectangular basin. The geometry dimensions of basin are 100~m wide
+and  500~m long. The basin has a flat bottom and the water depth is equal to 2~m depth.
+The mesh is irregular in the basin. The mesh is shown in Figure \ref{t2d:windtxy:fig:mesh}.
 It is composed of 551 triangular elements (319 nodes) and the size of triangles
 ranges between 14~m and 24~m.
 
@@ -58,14 +58,14 @@ The wind conditions allowing to compute the wind stress are :
 \begin{itemize}
 \item The wind velocity is interpolated depending on 5 stations at coordinates (0;0), (500;0), (500;100), (0;100), (250;50) and linearly depending on time. The interpolation is implemented in the user Fortran subroutines,
 \item The coefficient of wind influence is
- $a_{wind} \frac{\rho_{air}}{\rho_{water}} = 1.2615 \cdot 10^{-3}$ 
- with $\rho_{air}$, $\rho_{water}$ which are respectively the air density 
+ $a_{wind} \frac{\rho_{air}}{\rho_{water}} = 1.2615 \cdot 10^{-3}$
+ with $\rho_{air}$, $\rho_{water}$ which are respectively the air density
  and the water density and with $a_{wind}$ an adimentional coefficient.
 \end{itemize}
 
 \subsection{Physical parameters}
 
-The turbulent viscosity is constant with velocity 
+The turbulent viscosity is constant with velocity
 diffusivity equal to 0~m$^2$/s.
 \\
 
@@ -94,7 +94,7 @@ filled in.
 \subsection{Numerical parameters}
 
 The time step is 5~s. The simulation duration is then 100~s after the restart.
-For numerical resolution, conjugate gradient on a normal equation 
+For numerical resolution, conjugate gradient on a normal equation
 is used for solving the propagation step (option 3 = default).
 The characteristics scheme (scheme 1) is used to solve the advection of velocities.
 The implicitation coefficients for depth and velocities are equal to 0.5.
@@ -122,6 +122,15 @@ Figures \ref{t2d:windtxy:fig:Velobin0}, \ref{t2d:windtxy:fig:Velobin50s},
 \ref{t2d:windtxy:fig:Velobintf} show the velocity field and streamlines at
 initial time, after 50~s and at final time (= 100~s) for the binary format.
 
+Figures \ref{t2d:windtxy:fig:FreeSurf09bintf} and \ref{t2d:windtxy:fig:Velobin09tf}show
+the free surface and the velocity and streamlines at the final time (= 100~s)
+for the binary format, using spatial interpolation to interpolate the meteorological data,
+ using a new functionality in the subroutine \telfile{find\_variable}. In this case, the
+computational mesh and the mesh of the meteorological data is the same. Here, 
+\telkey{BINARY DATA FILE 2} is used, rather than \telkey{BINARY ATMOSPHERIC DATA FILE}, 
+because the former is not split in parallel, whereas the latter is.
+In order to use spatial interpolation in the subroutine \telfile{find\_variable.f}, 
+it is necessary that such a spatial interpolation is not used.
 
 \begin{figure}[H]
  \centering
@@ -206,6 +215,23 @@ initial time, after 50~s and at final time (= 100~s) for the binary format.
  \caption{Wind velocity and streamlines at final time step (binary format).}
  \label{t2d:windtxy:fig:Velobintf}
 \end{figure}
+
+%extra cases using binary data
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/FreeSurface09bintf.png}
+ \caption{Free surface along basin at final time step (binary format using spatial interpolation on the same mesh).}
+ \label{t2d:windtxy:fig:FreeSurf09bintf}
+\end{figure}
+
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/VelocityStream09bintf.png}
+ \caption{Wind velocity and streamlines at final time step (binary format using spatial interpolation on the same mesh).}
+ \label{t2d:windtxy:fig:Velo09bintf}
+\end{figure}
+
 
 \section{Conclusion}
 \telemac{2D} is able to compute wind generated flows when depending on time and space.
