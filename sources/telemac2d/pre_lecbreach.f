@@ -16,7 +16,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER NBREACH, OPTNBR, OPTERO, IDUM, N, IERR, M
+      INTEGER VALUE, OPTNBR_Geo
       DOUBLE PRECISION DDUM
+      CHARACTER(LEN=5) :: CDUM
       CHARACTER(LEN=3) :: COMMENT = "#"
 !
 !-----------------------------------------------------------------------
@@ -35,7 +37,14 @@
 
         CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
         IF(IERR.NE.0) GOTO 900
-        READ(IFIC,*,ERR=997) OPTNBR
+        READ(IFIC,*,ERR=997) VALUE
+        IF (VALUE .LT. 10) THEN
+            OPTNBR = VALUE
+            OPTNBR_Geo = 0
+        ELSE
+            OPTNBR  = VALUE/10
+            OPTNBR_Geo = MOD(VALUE,10)
+        ENDIF
 
         CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
         IF(IERR.NE.0) GOTO 900
@@ -111,9 +120,25 @@
         DO M = 1, NBLS(N)
           READ(IFIC,*,ERR=990) DDUM, DDUM
         ENDDO
+
+        IF (OPTNBR_Geo .EQ. 1) THEN
+          DO M = 1, 15
+            CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+            IF(IERR.NE.0) GOTO 900
+            READ(IFIC,*,ERR=805) DDUM, DDUM, DDUM, DDUM
+            READ(IFIC,*,ERR=805) CDUM
+          ENDDO
+        ENDIF
       ENDDO ! NBREACH
 
       GOTO 1000
+
+805   CONTINUE
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               IN CASE OF GEOHYDROLOGY,'
+      GOTO 2000
 
 804   CONTINUE
       WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'

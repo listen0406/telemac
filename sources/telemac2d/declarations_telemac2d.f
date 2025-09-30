@@ -536,20 +536,39 @@
 
 !     FOR OTHER BREACHES MANAGEMENT
 !     DIKE PARAMETERS
-      TYPE(BIEF_OBJ),TARGET :: n_a_BR
-      TYPE(BIEF_OBJ),TARGET :: h_0_BR
-      TYPE(BIEF_OBJ),TARGET :: b_c_BR
-      TYPE(BIEF_OBJ),TARGET :: theta_BR
-      TYPE(BIEF_OBJ),TARGET :: k_fm_BR
-      TYPE(BIEF_OBJ),TARGET :: k_ff_BR
-      TYPE(BIEF_OBJ),TARGET :: k_BR
-      TYPE(BIEF_OBJ),TARGET :: n_BR
-      TYPE(BIEF_OBJ),TARGET :: d_70_BR
-      TYPE(BIEF_OBJ),TARGET :: d_BR
-      TYPE(BIEF_OBJ),TARGET :: d_s_BR
-      TYPE(BIEF_OBJ),TARGET :: gamma_p_BR
-      TYPE(BIEF_OBJ),TARGET :: gamma_k_BR
-      TYPE(BIEF_OBJ),TARGET :: eta_BR
+!     BREACH START  
+      TYPE(BIEF_OBJ),TARGET :: DBREACH
+!     OPTNBR_Geo: OPTION FOR BREACHING GEO PROCESS
+      TYPE(BIEF_OBJ),TARGET :: OPTNBR_Geo
+!     Probability seepage
+      TYPE(BIEF_OBJ),TARGET :: PROB_SEEP
+!     Probability CRITICAL piping
+      TYPE(BIEF_OBJ),TARGET :: PROB_CRIT_PIPE
+!     Probability piping
+      TYPE(BIEF_OBJ),TARGET :: PROB_PIPE
+      
+      DOUBLE PRECISION, ALLOCATABLE  :: air_filled_porosity(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: crest_height(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: crest_width(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: friction_angle(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: 
+     & hydraulic_conductivity_dike_material(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: 
+     & hydraulic_conductivity_dike_foundation(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: inner_slope(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: outer_slope(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: particle_diameter(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: thickness_clay_layer(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: thickness_sand_layer(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: weight_per_volume_of_sand(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: weight_per_volume_of_clay(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: white_coefficient(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: 
+     & velocity_of_pipe_development(:,:)
+
+      DOUBLE PRECISION, ALLOCATABLE  :: seepage_front(:,:)
+      DOUBLE PRECISION, ALLOCATABLE  :: dike_foundation_length(:,:)
+
 
 
       

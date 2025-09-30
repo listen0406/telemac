@@ -265,6 +265,22 @@
 !     ENDIF FOR : IF(LT.GE.PTINIG) THEN
       ENDIF
 !
+!=======================================================================
+! COMPUTES BREACH PROBABILITY
+!=======================================================================
+!   
+      IF (LEOCALC) THEN
+        DO I = 1, NBRECH
+          WRITE(LU,78) I, PROB_SEEP%R(I)
+          WRITE(LU,77) I, PROB_CRIT_PIPE%R(I)
+          WRITE(LU,76) I, PROB_PIPE%R(I)
+        END DO
+78      FORMAT(1X,'DIKE : ',I4,' PROB OF SEEPAGE         : ',G16.7)
+77      FORMAT(1X,'DIKE : ',I4,' PROB OF CRITICAL PIPING : ',G16.7)
+76      FORMAT(1X,'DIKE : ',I4,' PROB OF PIPING          : ',G16.7)
+      ENDIF
+
+!
 !-----------------------------------------------------------------------
 !
 ! 2)  PART WHICH MUST BE DONE ONLY IF THERE IS AN OUTPUT FOR THIS TIMESTEP
