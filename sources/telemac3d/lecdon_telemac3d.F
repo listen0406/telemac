@@ -2318,7 +2318,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(OPT_HNEG.EQ.2) THEN
+      IF(OPT_HNEG.EQ.2.AND.ABS(AGGLOH-1.D0).GT.0.01D0) THEN
         WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS = 2'
         AGGLOH = 1.D0
         WRITE(LU,*) 'MASS-LUMPING FOR DEPTH AUTOMATICALLY SET TO 1.D0'
