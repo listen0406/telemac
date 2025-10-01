@@ -1,6 +1,11 @@
 Latest changes
 ==============
 
+MASCARET: Integrated gate flow laws into the transcritical Mascaret kernel
+
+MASCARET: Added option in gate flow law: separate discharge coefficients 
+for submerged and free-flow conditions (New keyword)
+
 TELEMAC-2D/TELEMAC-3D: option 3 for OPTION FOR SOFT BOUNDARIES
 Option 3 is used with the node by node boundary option and incorporates
 the velocity specified in the LIQUID BOUNDARIES FILE into the soft boundary

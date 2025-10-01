@@ -24,16 +24,17 @@ module M_SING10_I
 !***********************************************************************
    interface
 
-   subroutine  SING10      ( &
-               AS,BS,CS    , & ! Coeff de l'equ discretisee de la singularite
-               BAM,VAM     , & ! largeur au miroir et vitesse section precedente
-               ZAM,ZAV     , & ! Cotes precedente et suivante
-               CoeffDebit  , & ! Coefficient de debit de la vanne
-               LargeurVanne, & ! Largeur de la vanne
-               ZINF        , & ! Cote basse du seuil de la vanne
-               ZSUP        , & ! Cote haute du seuil de la vanne
-               Erreur        & ! Erreur
-                            )
+   subroutine  SING10           ( &
+            AS,BS,CS         , & ! Coeff de l'equ discretisee de la singularite
+            BAM,VAM          , & ! largeur au miroir et vitesse section precedente
+            ZAM,ZAV          , & ! Cotes precedente et suivante
+            CoeffDebit       , & ! Coefficient de debit de la vanne
+            LargeurVanne     , & ! Largeur de la vanne
+            Gate_Law         , & !
+            ZINF             , & ! Cote basse du seuil de la vanne
+            ZSUP             , & ! Cote haute du seuil de la vanne
+            Erreur             & ! Erreur
+                             )
 
    !***********************************************************************
    !  FONCTION :
@@ -89,14 +90,15 @@ module M_SING10_I
    use M_TRAITER_ERREUR_I ! Traitement des erreurs
 
    implicit none
-
-   !.. Formal Arguments .. 
-   real(DOUBLE), intent(  out) :: AS, BS, CS
-   real(DOUBLE), intent(in   ) :: BAM, VAM
-   real(DOUBLE), intent(in   ) :: ZAM, ZAV
-   real(DOUBLE), intent(in   ) :: CoeffDebit, LargeurVanne
-   real(DOUBLE), intent(in   ) :: ZINF, ZSUP
-   type(ERREUR_T), intent(inout) :: Erreur
+   !.. Formal Arguments ..
+   real(DOUBLE)              , intent(  out) :: AS, BS, CS
+   real(DOUBLE)              , intent(in   ) :: BAM, VAM
+   real(DOUBLE)              , intent(in   ) :: ZAM, ZAV
+   real(DOUBLE)              , intent(in   ) :: LargeurVanne
+   real(DOUBLE), dimension(:), intent(in   ) :: CoeffDebit
+   integer                   , intent(in   ) :: Gate_Law
+   real(DOUBLE)              , intent(in   ) :: ZINF, ZSUP
+   type(ERREUR_T)            , intent(inout) :: Erreur
 
    end subroutine SING10
 

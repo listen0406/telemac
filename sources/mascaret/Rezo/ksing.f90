@@ -283,7 +283,7 @@ subroutine  KSING                       ( &
 
             nb_point    = size(Singularite(NumSeuil)%PtX)
             cote_crete  = Singularite(NumSeuil)%CoteCrete
-            coeff_debit = Singularite(NumSeuil)%Coeffdebit
+            coeff_debit = Singularite(NumSeuil)%Coeffdebit(1)
             epaisseur_seuil = Singularite(NumSeuil)%Epaisseur_Seuil
             debit_usine = singularite(Numseuil)%Debit
 
@@ -313,7 +313,7 @@ subroutine  KSING                       ( &
 
             sing        = Singularite(NumSeuil)
             cote_crete  = Singularite(NumSeuil)%CoteCrete
-            coeff_debit = Singularite(NumSeuil)%Coeffdebit
+            coeff_debit = Singularite(NumSeuil)%Coeffdebit(1)
             epaisseur_seuil = Singularite(NumSeuil)%Epaisseur_Seuil
             debit_usine = singularite(Numseuil)%Debit
 
@@ -347,7 +347,7 @@ subroutine  KSING                       ( &
                      coeff_debit                  , &
                      epaisseur_seuil              , &
                      Erreur                         &
-                                          )
+                                                  )
 
                if( Erreur%Numero /= 0 ) then
                   return
@@ -372,24 +372,25 @@ subroutine  KSING                       ( &
 
          case( SINGULARITE_TYPE_VANNE )
 
-            ZHAUTE      = Singularite(NumSeuil)%PtZsup
-            ZBASSE      = Singularite(NumSeuil)%PtZinf
-            largeur     = Singularite(NumSeuil)%LargeurVanne
-            coeff_debit = Singularite(NumSeuil)%COEFFDEBIT
+            ZHAUTE           = Singularite(NumSeuil)%PtZsup
+            ZBASSE           = Singularite(NumSeuil)%PtZinf
 
             if( ZAM <= ZBASSE .and. ZAV <= ZBASSE ) then
                ZBASSE = DMIN1(ZAV,ZAM) - 0.01_DOUBLE
                ZHAUTE = ZBASSE + 0.02_DOUBLE
             end if
 
-            call SING10                  ( &
-               DQDZAM,DQDZAV,QSING       , &
-               BAM,VAM,ZAM               , &
-               ZAV                       , &
-               coeff_debit, largeur      , &
-               ZBASSE,ZHAUTE             , &
-               Erreur                    )
-
+            call SING10                           ( &
+               DQDZAM, DQDZAV, QSING              , &
+               BAM, VAM, ZAM                      , &
+               ZAV                                , &
+               Singularite(NumSeuil)%CoeffDebit   , & 
+               Singularite(NumSeuil)%LargeurVanne , &
+               Singularite(NumSeuil)%LawGate      , &
+               ZBASSE, ZHAUTE                     , &
+               Erreur                               &
+                                                  )
+ 
          case default
 
             Erreur%Numero = 602

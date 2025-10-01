@@ -3485,6 +3485,31 @@ PATHNODE =
 'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/largVanne'
 /
+NOM = 'LOI VANNES'
+NOM1 = 'LAW GATE'
+TYPE = INTEGER
+INDEX = 93
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'Singularite(ising)\%LawGate'
+APPARENCE = 'DYNLIST'
+CHOIX =
+'1 = "Coeff Unique"';
+'2 = "Coeffs Multiples"'
+CHOIX1 =
+'1 = "Single Coeff"';
+'2 = "Multiple Coeffs"'
+RUBRIQUE = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
+RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
+NIVEAU = 1
+AIDE = 'Loi pour calculer le debit a travers une vanne'
+AIDE1 = 'Law for calculating flow through a orifice'
+ALLOCATED = 'WEIRS NUMBER'
+PATHNODE =
+'parametresCas/parametres	Singularite/seuils
+/structureParametresSeuil/LoiVanne'
+/
 NOM = 'NUMEROS LOIS SEUILS'
 NOM1 = 'NUMEROS LOIS SEUILS'
 TYPE = INTEGER
