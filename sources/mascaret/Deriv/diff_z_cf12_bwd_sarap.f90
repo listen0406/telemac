@@ -734,7 +734,7 @@ SUBROUTINE PSING_B(zam, zamb, singularite, zref, zav, zavb&
       charge_aval = 0._DOUBLE
     END IF
 ! ESTIMATION INITIALE
-    charge_amont = (qam/(singularite%coeffdebit*largeur_seuil*rdg))**w23
+    charge_amont = (qam/(singularite%coeffdebit(1)*largeur_seuil*rdg))**w23
     zam = singularite%cotecrete + charge_amont
     dch = 0._DOUBLE
 ! RECHERCHE ITERATIVE
@@ -769,7 +769,7 @@ SUBROUTINE PSING_B(zam, zamb, singularite, zref, zav, zavb&
         charge = 0._DOUBLE
       END IF
       IF (charge .GT. 0._DOUBLE) qamont = qamont + singularite%&
-&         coeffdebit*dx*rdg*(charge+dch)**w32
+&         coeffdebit(1)*dx*rdg*(charge+dch)**w32
     END DO
     CALL PUSHINTEGER4(ipoint - 1)
     rh = charge_aval/(zam-singularite%cotecrete)
@@ -870,7 +870,7 @@ SUBROUTINE PSING_B(zam, zamb, singularite, zref, zav, zavb&
       charge_avalb = 0.D0
     END IF
     charge_amontb = charge_amontb + zamb
-    temp = singularite%coeffdebit*largeur_seuil*rdg
+    temp = singularite%coeffdebit(1)*largeur_seuil*rdg
     IF (.NOT.(qam/temp .LE. 0.0 .AND. (w23 .EQ. 0.0 .OR. w23 .NE. INT(&
 &       w23)))) qamb = qamb + w23*(qam/temp)**(w23-1)*charge_amontb/temp
     CALL POPCONTROL1B(branch)
@@ -887,7 +887,7 @@ SUBROUTINE PSING_B(zam, zamb, singularite, zref, zav, zavb&
       charge_aval = 0._DOUBLE
     END IF
 ! ESTIMATION INITIALE
-    charge_amont = (qam/(singularite%coeffdebit*largeur_seuil*rdg))**w23
+    charge_amont = (qam/(singularite%coeffdebit(1)*largeur_seuil*rdg))**w23
     zam = singularite%cotecrete + charge_amont
     dch = 0._DOUBLE
 ! RECHERCHE ITERATIVE
@@ -917,7 +917,7 @@ SUBROUTINE PSING_B(zam, zamb, singularite, zref, zav, zavb&
     ELSE
       charge = 0._DOUBLE
     END IF
-    IF (charge .GT. 0._DOUBLE) qamont = singularite%coeffdebit*&
+    IF (charge .GT. 0._DOUBLE) qamont = singularite%coeffdebit(1)*&
 &       largeur_seuil*rdg*(charge+dch)**w32
     rh = charge_aval/(zam-singularite%cotecrete)
     IF (singularite%epaisseur_seuil .EQ. 1) THEN
@@ -1017,7 +1017,7 @@ SUBROUTINE PSING_B(zam, zamb, singularite, zref, zav, zavb&
       charge_avalb = 0.D0
     END IF
     charge_amontb = charge_amontb + zamb
-    temp0 = singularite%coeffdebit*largeur_seuil*rdg
+    temp0 = singularite%coeffdebit(1)*largeur_seuil*rdg
     IF (.NOT.(qam/temp0 .LE. 0.0 .AND. (w23 .EQ. 0.0 .OR. w23 .NE. INT(&
 &       w23)))) qamb = qamb + w23*(qam/temp0)**(w23-1)*charge_amontb/&
 &       temp0

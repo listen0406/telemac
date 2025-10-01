@@ -242,6 +242,7 @@ files:
   ModulesMascaret|m_fh_i.f90
   ModulesMascaret|m_qsing_i.f90
   ModulesMascaret|m_fludev_i.f90
+  ModulesMascaret|m_flugate_i.f90
   ModulesMascaret|m_fluroe_i.f90
   ModulesMascaret|m_fperd_i.f90
   ModulesMascaret|m_frottd_i.f90
@@ -450,6 +451,7 @@ files:
   Mascaret|fconj.f90
   Mascaret|fh.f90
   Mascaret|fludev.f90
+  Mascaret|flugate.f90
   Mascaret|fluroe.f90
   Mascaret|flusrc.f90
   Mascaret|fperd.f90

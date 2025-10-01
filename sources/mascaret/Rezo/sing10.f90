@@ -16,22 +16,23 @@
 !   along with MASCARET.  If not, see <http://www.gnu.org/licenses/>
 !
 
-subroutine  SING10      ( &
-            AS,BS,CS    , & ! Coeff de l'equ discretisee de la singularite
-            BAM,VAM     , & ! largeur au miroir et vitesse section precedente
-            ZAM,ZAV     , & ! Cotes precedente et suivante
-            CoeffDebit  , & ! Coefficient de debit de la vanne
-            LargeurVanne, & ! Largeur de la vanne
-            ZINF        , & ! Cote basse du seuil de la vanne
-            ZSUP        , & ! Cote haute du seuil de la vanne
-            Erreur        & ! Erreur
-                          )
+subroutine  SING10           ( &
+            AS,BS,CS         , & ! Coeff de l'equ discretisee de la singularite
+            BAM,VAM          , & ! largeur au miroir et vitesse section precedente
+            ZAM,ZAV          , & ! Cotes precedente et suivante
+            CoeffDebit       , & ! Coefficient de debit de la vanne
+            LargeurVanne     , & ! Largeur de la vanne
+            Gate_Law         , & !
+            ZINF             , & ! Cote basse du seuil de la vanne
+            ZSUP             , & ! Cote haute du seuil de la vanne
+            Erreur             & ! Erreur
+                             )
 
 ! *********************************************************************
 ! PROGICIEL : MASCARET        S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : V9P1               EDF-CEREMA
 ! *********************************************************************
 !  FONCTION :
 !  --------
@@ -77,9 +78,29 @@ subroutine  SING10      ( &
 !
 !
 !   LE CAS SEUIL EST TRAITE COMME DANS SING3.f DE LIDO
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________________.____.____._________________________________.
+! !           NOM          !TYPE!MODE!             ROLE                !
+! !________________________!____!____!_________________________________!
+! !  AS, BS, CS            !  R !  R ! Local flux calculated by Roe    !
+! !  BAM                   !  R !  D ! Surface width                   !
+! !  VAM                   !  R !  D ! Upstream velocity               !
+! !  ZAM                   !  R !  D ! Upstream water level            !
+! !  ZAV                   !  R !  D ! Downstream water level          !
+! !  CoeffDebit            !  R !  D ! Discharge Coefficient           !
+! !  LargeurVanne          !  R !  D ! Weir thickness                  !
+!!   Gate_Law              !  I !  D ! Law of discharge orifice        !
+! !  ZINF                  !  R !  D ! Bottom level of orifice         ! 
+! !  ZSUP                  !  R !  D ! Top level of orifice            !
+! !________________________!____!____!_________________________________!
+!
+!     TYPE : I (ENTIER), R (REEL), A (ALPHANUMERIQUE), T (TABLEAU)
+!            L (LOGIQUE)   .. ET TYPES COMPOSES (EX : TR TABLEAU REEL)
+!     MODE : D (DONNEE NON MODIFIEE), R (RESULTAT), M (DONNEE MODIFIEE)
+!            A (AUXILIAIRE MODIFIE)
 !
 !***********************************************************************
-
    !============================ Declarations ==============================
    use M_PRECISION       ! Type DOUBLE
    use M_PARAMETRE_C     ! Parametres de calcul
@@ -90,19 +111,21 @@ subroutine  SING10      ( &
    implicit none
 
    !.. Formal Arguments ..
-   real(DOUBLE), intent(  out) :: AS, BS, CS
-   real(DOUBLE), intent(in   ) :: BAM, VAM
-   real(DOUBLE), intent(in   ) :: ZAM, ZAV
-   real(DOUBLE), intent(in   ) :: CoeffDebit, LargeurVanne
-   real(DOUBLE), intent(in   ) :: ZINF, ZSUP
-   type(ERREUR_T), intent(inout) :: Erreur
+   real(DOUBLE)              , intent(  out) :: AS, BS, CS
+   real(DOUBLE)              , intent(in   ) :: BAM, VAM
+   real(DOUBLE)              , intent(in   ) :: ZAM, ZAV
+   real(DOUBLE)              , intent(in   ) :: LargeurVanne
+   real(DOUBLE), dimension(:), intent(in   ) :: CoeffDebit
+   integer                   , intent(in   ) :: Gate_Law
+   real(DOUBLE)              , intent(in   ) :: ZINF, ZSUP
+   type(ERREUR_T)            , intent(inout) :: Erreur
    !.. Constantes
    real(DOUBLE) :: C1 =   0._DOUBLE ! Coefficients de la fonction
    real(DOUBLE) :: C2 = -25._DOUBLE ! permettant le passage
    real(DOUBLE) :: C3 =  40._DOUBLE ! du regime denoye
    real(DOUBLE) :: C4 = -15._DOUBLE ! au regime noye
    ! Variables locales
-   logical :: orifice ! indique si on est dans le cas d'un orifice
+   logical      :: orifice ! indique si on est dans le cas d'un orifice
                       ! au lieu d'un seuil
    real(DOUBLE) :: C,CH1,CT,DCDRH,DCDZAM,DCDZAV,DQ0DZAM
    real(DOUBLE) :: HAMONT1,Q0,Q1,RH,S,S1,SENS,VAM1
@@ -111,7 +134,8 @@ subroutine  SING10      ( &
    real(DOUBLE) :: H2     ! dans sections precedente et suivante
    real(DOUBLE) :: HAMONT ! Hauteur au dessus du seuil amont
    real(DOUBLE) :: HAVAL  ! Hauteur au dessus du seuil aval
-   real(DOUBLE)   :: ouverture       ! ouverture de l'orifice
+   real(DOUBLE) :: ouverture       ! ouverture de l'orifice
+   integer      :: regime
    !character(132) :: arbredappel_old ! arbre d'appel d'avant l'entree dans procedure
 
    !.. Intrinsic Functions .. 
@@ -124,7 +148,7 @@ subroutine  SING10      ( &
    !arbredappel_old    = trim(Erreur%arbredappel)
    !Erreur%arbredappel = trim(Erreur%arbredappel)//'=>SING10'
 
-   CT = CoeffDebit * DSQRT( 2._DOUBLE * GPES )
+   CT = CoeffDebit(1) * DSQRT( 2._DOUBLE * GPES )
 
    AS = 0._DOUBLE
    BS = 0._DOUBLE
@@ -157,24 +181,54 @@ subroutine  SING10      ( &
    ! CALCUL DU DEBIT
    ! ---------------
    if( HAMONT > 0._DOUBLE ) then
-      if( ( HAVAL < ouverture ) .and. ( HAMONT < 1.5_DOUBLE * ouverture ) ) then
-         !------------------------------------------
-         !        ECOULEMENT AU DESSUS D UN SEUIL
-         !------------------------------------------
-         orifice = .false.
-         CH      = HAMONT + ( VAM**2 ) / ( 2 * GPES )
-         Q0      = CT * LargeurVanne * ( CH**1.5 )
-      else
-         !------------------------------------
-         !        ECOULEMENT PAR UN ORIFICE
-         !------------------------------------
-         orifice = .true.
-         if( HAVAL > ouverture ) then
-            Q0 = CT * LargeurVanne * ouverture * ( HAMONT - HAVAL )**0.5
+      if (Gate_Law == 1) then
+         if( ( HAVAL < ouverture ) .and. &
+             ( HAMONT < 1.5_DOUBLE * ouverture ) ) then
+            !------------------------------------------
+            !        ECOULEMENT AU DESSUS D UN SEUIL
+            !------------------------------------------
+            orifice = .false.
+            CH      = HAMONT + ( VAM**2 ) / ( 2 * GPES )
+            Q0      = CT * LargeurVanne * ( CH**1.5 )
          else
-            Q0 = CT * LargeurVanne * ouverture * (HAMONT)**0.5
+            !------------------------------------
+            !        ECOULEMENT PAR UN ORIFICE
+            !------------------------------------
+            orifice = .true.
+            if( HAVAL > ouverture ) then
+               Q0 = CT * LargeurVanne * ouverture * ( HAMONT - HAVAL )**0.5
+            else
+               Q0 = CT * LargeurVanne * ouverture * (HAMONT)**0.5
+            end if
          end if
-      end if
+      elseif (Gate_Law == 2) then
+         ! weir with free flow  
+         if( (ouverture / HAMONT > 0.65_DOUBLE) .and. &
+             (HAVAL / HAMONT < 0.7_DOUBLE) )then
+            regime = 1
+            Q0 = CoeffDebit(1) * LargeurVanne * &
+                 DSQRT(2._DOUBLE * GPES) * HAMONT**1.5_DOUBLE
+         ! weir drowned 
+         elseif( (ouverture / HAMONT > 0.65_DOUBLE) .and. &
+                 (HAVAL / HAMONT >= 0.7_DOUBLE) )then
+            regime = 2
+            Q0 = CoeffDebit(2) * LargeurVanne * &
+                 HAVAL * DSQRT(2._DOUBLE * GPES * (HAMONT-HAVAL))
+         ! orifice  with free flow 
+         elseif( (ouverture / HAMONT <= 0.65_DOUBLE) .and. &
+                  HAVAL <= ouverture) then
+            regime = 3
+            Q0 = CoeffDebit(3) * LargeurVanne * ouverture * &
+                 DSQRT( 2._DOUBLE * GPES) * &
+                 (HAMONT - 0.05_DOUBLE * ouverture)**(W12)
+         ! orifice  drowned
+         elseif( (ouverture / HAMONT <= 0.65_DOUBLE) .and. &
+                  HAVAL > ouverture) then
+            regime = 4
+            Q0 = CoeffDebit(4) * LargeurVanne * ouverture * &
+                 DSQRT( 2._DOUBLE * GPES) * (HAMONT - HAVAL)**(W12)
+         endif
+      endif
    end if
 
    S       = Q0 / VAM
@@ -183,22 +237,42 @@ subroutine  SING10      ( &
    HAMONT1 = HAMONT + EPS2
 
    if( HAMONT1 > 0._DOUBLE ) then
+      if (Gate_Law == 1) then
+         if( ( orifice.eqv..false. ) ) then
+            !------------------------------------------
+            !        ECOULEMENT AU DESSUS D UN SEUIL
+            !------------------------------------------
+            CH1 = HAMONT1 + (VAM1**2)/(2*GPES)
+            Q1  = CT * LargeurVanne * (CH1**1.5)
 
-      if( ( orifice.eqv..false. ) ) then
-         !------------------------------------------
-         !        ECOULEMENT AU DESSUS D UN SEUIL
-         !------------------------------------------
-         CH1 = HAMONT1 + (VAM1**2)/(2*GPES)
-         Q1  = CT * LargeurVanne * (CH1**1.5)
-
-      elseif( HAVAL > ouverture ) then
-         !------------------------------------
-         !        ECOULEMENT PAR UN ORIFICE
-         !------------------------------------
-         Q1 = CT * LargeurVanne * ouverture * ( HAMONT1 - HAVAL )**0.5
-      else
-         Q1 = CT * LargeurVanne * ouverture * HAMONT1**0.5
-      end if
+         elseif( HAVAL > ouverture ) then
+            !------------------------------------
+            !        ECOULEMENT PAR UN ORIFICE
+            !------------------------------------
+            Q1 = CT * LargeurVanne * ouverture * ( HAMONT1 - HAVAL )**0.5
+         else
+            Q1 = CT * LargeurVanne * ouverture * HAMONT1**0.5
+         end if
+      elseif (Gate_Law == 2) then
+         ! weir with free flow  
+         if( regime==1 ) then
+            Q1 = CoeffDebit(1) * LargeurVanne * &
+                 DSQRT(2._DOUBLE * GPES) * HAMONT1**1.5_DOUBLE
+         ! weir drowned 
+         elseif( regime==2 ) then
+            Q1 = CoeffDebit(2) * LargeurVanne * &
+                 HAVAL * DSQRT(2._DOUBLE * GPES * (HAMONT1-HAVAL))
+         ! orifice  with free flow 
+         elseif( regime == 3 ) then
+            Q1 = CoeffDebit(3) * LargeurVanne * ouverture * &
+                  DSQRT( 2._DOUBLE * GPES) * &
+                  (HAMONT1 - 0.05_DOUBLE * ouverture)**(W12)
+         ! orifice  drowned
+         elseif( regime == 4 ) then
+            Q1 = CoeffDebit(4) * LargeurVanne * ouverture * &
+                  DSQRT( 2._DOUBLE * GPES) * (HAMONT1 - HAVAL)**(W12)
+         endif
+      endif
    end if
 
    DQ0DZAM = ( Q1 - Q0 ) / EPS2
@@ -219,73 +293,84 @@ subroutine  SING10      ( &
 
    ! CALCUL DES COEFFICIENTS
    ! -----------------------
-   if( ( orifice.eqv..false. ) ) then
-      !---------------------------------------
-      !     ECOULEMENT AU DESSUS D UN SEUIL
-      !---------------------------------------
-      if( RH < 0.8_DOUBLE ) then
+   if (Gate_Law == 1) then
+      if( ( orifice.eqv..false. ) ) then
+         
+         !---------------------------------------
+         !     ECOULEMENT AU DESSUS D UN SEUIL
+         !---------------------------------------
+         if( RH < 0.8_DOUBLE ) then
+            !--------------------------------------------
+            !        ECOULEMENT DENOYE 
+            !--------------------------------------------
+            C     = SENS * 1
+            DCDRH = 0._DOUBLE
+         else
+            !------------------------------------------
+            !        ECOULEMENT NOYE
+            !------------------------------------------
+            C     = SENS * ( C1 * ( RH**3 ) + C2 * ( RH**2 ) + C3 * RH + C4 )
+            DCDRH = SENS * ( 3._DOUBLE * C1 * ( RH**2 ) + 2._DOUBLE * C2 * RH + C3 )
+         end if
+
+         AS = C * DQ0DZAM + Q0 * DCDRH * ( -HAVAL / ( HAMONT**2 ) )
+         BS = Q0 * DCDRH * ( 1._DOUBLE / HAMONT )
+         CS = C * Q0
+
+      elseif( HAVAL > ouverture ) then
+         !---------------------------------
+         !     ECOULEMENT PAR UN ORIFICE
+         !---------------------------------
+         if( HAMONT > 2._DOUBLE * ouverture ) then
+            !------------------------------------------
+            !        ECOULEMENT NOYE
+            !------------------------------------------
+            C      = SENS * 0.65_DOUBLE
+            DCDZAM = 0._DOUBLE
+            DCDZAV = 0._DOUBLE
+
+         elseif( 1.5_DOUBLE * ouverture < HAMONT ) then
+            C      = SENS * ( 2.05_DOUBLE - 0.7_DOUBLE * HAMONT / ouverture )
+            DCDZAM = -0.7_DOUBLE / ouverture
+            DCDZAV = 0._DOUBLE
+         else
+            C      = SENS * 1.0_DOUBLE
+            DCDZAM = 0._DOUBLE
+            DCDZAV = 0._DOUBLE
+         end if !
+
+         AS = C * DQ0DZAM + Q0 * DCDZAM
+         BS = C * (-DQ0DZAM) + Q0 * DCDZAV
+         CS = C * Q0
+
+      else
          !--------------------------------------------
          !        ECOULEMENT DENOYE 
          !--------------------------------------------
-         C     = SENS * 1
-         DCDRH = 0._DOUBLE
-      else
-         !------------------------------------------
-         !        ECOULEMENT NOYE
-         !------------------------------------------
-         C     = SENS * ( C1 * ( RH**3 ) + C2 * ( RH**2 ) + C3 * RH + C4 )
-         DCDRH = SENS * ( 3._DOUBLE * C1 * ( RH**2 ) + 2._DOUBLE * C2 * RH + C3 )
+         if( HAMONT > 2._DOUBLE * ouverture ) then
+            C      = SENS * 0.65_DOUBLE
+            DCDZAM = 0._DOUBLE
+            DCDZAV = 0._DOUBLE
+         else
+            C      = SENS * (2.05_DOUBLE - 0.7_DOUBLE * HAMONT / ouverture )
+            DCDZAM = -0.7_DOUBLE / ouverture
+            DCDZAV = 0._DOUBLE
+         end if
+
+         AS = C * DQ0DZAM + Q0 * DCDZAM
+         BS = Q0 * DCDZAV
+         CS = C * Q0
+
       end if
-
-      AS = C * DQ0DZAM + Q0 * DCDRH * ( -HAVAL / ( HAMONT**2 ) )
-      BS = Q0 * DCDRH * ( 1._DOUBLE / HAMONT )
-      CS = C * Q0
-
-   elseif( HAVAL > ouverture ) then
-      !---------------------------------
-      !     ECOULEMENT PAR UN ORIFICE
-      !---------------------------------
-      if( HAMONT > 2._DOUBLE * ouverture ) then
-         !------------------------------------------
-         !        ECOULEMENT NOYE
-         !------------------------------------------
-         C      = SENS * 0.65_DOUBLE
-         DCDZAM = 0._DOUBLE
-         DCDZAV = 0._DOUBLE
-
-      elseif( 1.5_DOUBLE * ouverture < HAMONT ) then
-         C      = SENS * ( 2.05_DOUBLE - 0.7_DOUBLE * HAMONT / ouverture )
-         DCDZAM = -0.7_DOUBLE / ouverture
-         DCDZAV = 0._DOUBLE
-      else
-         C      = SENS * 1.0_DOUBLE
-         DCDZAM = 0._DOUBLE
-         DCDZAV = 0._DOUBLE
-      end if !
+   elseif(Gate_Law == 2) then
+      C  = SENS
+      DCDZAM = 0._DOUBLE
+      DCDZAV = 0._DOUBLE
 
       AS = C * DQ0DZAM + Q0 * DCDZAM
       BS = C * (-DQ0DZAM) + Q0 * DCDZAV
       CS = C * Q0
-
-   else
-      !--------------------------------------------
-      !        ECOULEMENT DENOYE 
-      !--------------------------------------------
-      if( HAMONT > 2._DOUBLE * ouverture ) then
-         C      = SENS * 0.65_DOUBLE
-         DCDZAM = 0._DOUBLE
-         DCDZAV = 0._DOUBLE
-      else
-         C      = SENS * (2.05_DOUBLE - 0.7_DOUBLE * HAMONT / ouverture )
-         DCDZAM = -0.7_DOUBLE / ouverture
-         DCDZAV = 0._DOUBLE
-      end if
-
-      AS = C * DQ0DZAM + Q0 * DCDZAM
-      BS = Q0 * DCDZAV
-      CS = C * Q0
-
-   end if
+   endif
 
    !Erreur%arbredappel = arbredappel_old
 

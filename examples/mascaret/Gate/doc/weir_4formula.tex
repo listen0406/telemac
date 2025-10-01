@@ -1,0 +1,124 @@
+
+\chapter{Gate in transcritical kernel}
+
+%--------------------------------------------------------------------------------------------------
+\section{Purpose}
+This test case aims to validate the transcritical kernel for a trapezoidal channel incorporating a gate defined by discharge coefficients in four flow regimes (listed in Table \ref{four gate flow formulas}). The goal is to confirm the convergent results with empirical formulas. 
+
+%--------------------------------------------------------------------------------------------------
+\section{Description}
+
+Four calculation tasks are performed here with an id noted from 1 to 4 (see Table \ref{task settings}).
+
+\subsection*{Geometry}
+The simulation is carried out in two trapezoidal channels with zero slope, a height of $5~\mathrm{m}$, a length of $1000~\mathrm{m}$ and a constant top width of $25~\mathrm{m}$. The bottom widths are $10~\mathrm{m}$ and $24~\mathrm{m}$ respectively for Channel 1 and 2.
+The geometry is defined by two cross sections located in $X = 0~\mathrm{m}$ and $X = 1000~\mathrm{m}$. 
+ The gate is located in the middle of the channel with an abscissa of $X = 500~\mathrm{m}$.
+
+\subsection*{Initial conditions}
+The initial water surface is constant along the channel, which is $1.0~\mathrm{m}$.
+
+\subsection*{Boundary conditions}
+Upstream: Constant discharge of $20~\mathrm{m^3/s}$ for Task 1 and $10~\mathrm{m^3/s}$ for the other 3 Tasks.\\
+Downstream: Constant water level of $1.0~\mathrm{m}$.
+
+\subsection*{Physical parameters}
+Strickler coefficient: $K_m = 44.44~\mathrm{m^{1/3}.s^{-1}}$.\\
+There is no friction on the vertical walls.
+
+\subsection*{Gate}
+The bottom elevation of the gate is $0.3~\mathrm{m}$.\\
+The discharge coefficients are set to 0.325 for free weir flow, 0.85 for drowned weir flow, 0.60 for free orifice flow and 0.62 for drowned orifice flow.\\
+The gate opening is $4.7~\mathrm{m}$ for Task 1 and 2, $0.8~\mathrm{m}$ for Task 3 and $0.5~\mathrm{m}$ for Task 4.
+
+
+
+\subsection*{Numerical parameters}
+The mesh is defined with a uniform spatial step of $20~\mathrm{m}$.\\
+The vertical discretization of the cross section is uniform across the domain and is set to $0.05~\mathrm{m}$.
+
+The transcritical kernel uses a simulation duration of $3~\mathrm{h}$ for Task 1 and 2, $24~\mathrm{h}$ for Task 3 and $12~\mathrm{h}$ for Task 4. The time step is $1~\mathrm{s}$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{illustration_gate.jpg}
+    \caption{Illustration of the channel and gate}
+    \label{fig:enter-label}
+\end{figure}
+
+\begin{table}[H]
+	\begin{center}
+		\caption{Settings of the four calculation tasks}
+		\label{task settings}
+		\begin{tabular}{c|c|c|c|c|c|c}
+			\toprule
+                Task & Channel & $Q_{in}$~($\mathrm{m^3/s}$) & $Z_{out}$~($\mathrm{m}$) & $b$ ($\mathrm{m}$) & $e$ ($\mathrm{m}$) & Duration ($\mathrm{h}$) \\
+                \hline
+                1 & Channel 1 & 20 & 1 & 5 & 4.7 & 3\\
+                2 & Channel 1 & 10 & 1 & 5 & 4.7 & 3\\
+                3 & Channel 2 & 10 & 1 & 2 & 0.8 & 24\\
+                4 & Channel 1 & 10 & 1 & 5 & 0.5 & 12\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+        
+        \footnotesize
+        $Q_{in}$ is the given discharge at the inlet boundary, $Z_{out}$ is the given water level at the outlet boundary, $b$ is the gate length, $e$ is the gate opening.
+        
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\section{Results}
+
+\subsection*{Analytic Solution}
+Since the boundary conditions and gate opening are uniform, the flow should asymptotically approach uniform flow conditions and the flow state near the gate should match the corresponding formula (see Table \ref{four gate flow formulas}).
+
+\begin{table}[H]
+	\begin{center}
+		\caption{Gate flow formulas of four flow regimes}
+		\label{four gate flow formulas}
+		\begin{tabular}{c|c|c}
+			\toprule
+                Flow regime & Conditions & Formula \\
+                \hline
+                Free weir flow       & $e/H>0.65,~h_H/H<0.70$    & $Q=mbH\sqrt{2gH}$ \\
+                Drowned weir flow    & $e/H>0.65,~h_H/H\geq0.70$ & $Q=m bh_H\sqrt{2g(H-h_H)}$ \\
+                Free orifice flow    & $e/H\leq0.65,~h_H\leq e$  & $Q=m be\sqrt{2g(H-0.05e)}$ \\
+                Drowned orifice flow & $e/H\leq0.65,~h_H>e$      & $Q=m be\sqrt{2g(H-h_H)}$ \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+        
+        \footnotesize
+        $e$ is the gate opening, $H$ is the upstream water depth, $h_H$ is the downstream water depth, $m$ is the discharge coefficient, $b$ is the gate length.
+        
+\end{table}
+
+
+\subsection*{Validation}
+The gate discharge computed by MASCARET $Q_{gate}$ is almost equal to the discharge at the inlet boundary $Q_{in}$ (see Table~\ref{mascaret:test7:comparaison}). It can be concluded that the uniform flow conditions are reached. \\
+The gate discharge also matches the manually calculated results with corresponding formulas.
+
+\begin{table}[H]
+	\begin{center}
+		\caption{Results of four flow regimes}
+		\label{mascaret:test7:comparaison}
+		\begin{tabular}{c|c|c|c|c|c|c|c}
+			\toprule
+                Task & $Q_{in}$~($\mathrm{m^3/s}$) & $e/H$ & $h_H/H$ & $h_H$~($\mathrm{m}$) & $e$~($\mathrm{m}$) & Flow regime & $Q_{gate}$~($\mathrm{m^3/s}$) \\
+                \hline
+			1 & 20 & 2.38 & 0.60 & 1.191 & 4.7 & Free weir flow       & 20.000 \\
+                2 & 10 & 3.78 & 0.71 & 0.881 & 4.7 & Drowned weir flow    & 10.000 \\
+                3 & 10 & 0.14 & 0.13 & 0.744 & 0.8 & Free orifice flow    & 9.993 \\
+                4 & 10 & 0.17 & 0.29 & 0.881 & 0.5 & Drowned orifice flow & 10.000 \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+        \footnotesize
+        $Q_{in}$ is the given discharge at the inlet boundary, $Q_{gate}$ is the discharge at the position of gate.
+\end{table}
+
+
+%--------------------------------------------------------------------------------------------------
+\section*{Conclusion}
+The application in transcritical kernel of a gate defined by four discharge coefficients proves to be effective in four flow regimes. Furthermore, the computed results are validated under uniform flow conditions.
