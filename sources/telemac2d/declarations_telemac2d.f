@@ -571,6 +571,10 @@
 !
       TYPE(BIEF_OBJ),TARGET :: ALRTPF
 !
+!     WORK ARRAYS FOR LIPS ADVECTION SCHEME
+!
+      TYPE(BIEF_OBJ), TARGET :: II01,II02,XTMP01
+!
 !-----------------------------------------------------------------------
 !
 !       2) MATRICES

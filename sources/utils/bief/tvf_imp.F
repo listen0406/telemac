@@ -45,13 +45,16 @@
 !! @param[in]     ICOR      CURRENT CORRECTION NUMBER
 !! @param[in]     NCOR      TOTAL NUMBER OF CORRECTIONS ASKED
 !! @param[in,out] MASSOU    MASS ADDED BY SOURCE TERM
+!! @param[in,out] II01      INTEGER WORK ARRAY
+!! @param[in,out] II02      INTEGER WORK ARRAY
+!! @param[in,out] XTMP01    REAL WORK ARRAY
       SUBROUTINE TVF_IMP
      &(F,FC,FXMAT,FXMATPAR,
      & DT,FXBOR,HNP1MT,FBOR,SMH,YASMH,FSCEXP,
      & NSEG,NPOIN,NPTFR,GLOSEG,SIZGLO,NBOR,LIMTRA,KDIR,KDDL,OPTSOU,
      & IOPT2,FLBORTRA,SURNIT,MESH,SF,RAIN,PLUIE,TRAIN,TETAF,INFOGT,
      & VOLU2D,SM,PSIEXP,AM2,BB,SLVPSI,
-     & PREDICTOR,CORRECTOR,ICOR,NCOR,MASSOU)
+     & PREDICTOR,CORRECTOR,ICOR,NCOR,MASSOU,II01,II02,XTMP01)
 !
       USE BIEF, EX_TVF_IMP => TVF_IMP
       USE DECLARATIONS_SPECIAL
@@ -80,13 +83,13 @@
       DOUBLE PRECISION, INTENT(IN)    :: FXMAT(NSEG),FXMATPAR(NSEG)
       LOGICAL, INTENT(IN)             :: YASMH,RAIN,INFOGT
       LOGICAL, INTENT(IN)             :: PREDICTOR,CORRECTOR
-      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: SF,SM,AM2,BB
+      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: SF,SM,AM2,BB,II01,II02,XTMP01
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(SLVCFG),    INTENT(INOUT)  :: SLVPSI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,N,I1,I2
+      INTEGER I,N,I1,I2,NTMP
       DOUBLE PRECISION NORMR,NORMB,FMIN,FMAX
       TYPE(BIEF_OBJ), POINTER :: BB1,SURDIAG,R
 !
@@ -211,19 +214,43 @@
         ENDDO
       ELSE
 !       NO SIMPLIFICATION, REAL MATRIX
-        DO I=1,NSEG
-          I1=GLOSEG(I,1)
-          I2=GLOSEG(I,2)
-          IF(FXMATPAR(I).LT.0.D0) THEN
-            AM2%D%R(I1) = AM2%D%R(I1) - DT*TETAF(I1)*FXMAT(I)
-            AM2%X%R(I)=DT*TETAF(I2)*FXMAT(I)
-            AM2%X%R(I+NSEG)=0.D0
-          ELSE
-            AM2%D%R(I2) = AM2%D%R(I2) + DT*TETAF(I2)*FXMAT(I)
-            AM2%X%R(I)=0.D0
-            AM2%X%R(I+NSEG)=-DT*TETAF(I1)*FXMAT(I)
-          ENDIF
-        ENDDO
+        IF(SLVPSI%SLV.EQ.7.OR.SLVPSI%SLV.EQ.8) THEN
+          DO I=1,NSEG
+            I1=GLOSEG(I,1)
+            I2=GLOSEG(I,2)
+            IF(FXMATPAR(I).LT.0.D0) THEN
+              AM2%D%R(I1) = AM2%D%R(I1) - DT*TETAF(I1)*FXMAT(I)
+              AM2%X%R(I)=DT*TETAF(I2)*FXMAT(I)
+              AM2%X%R(I+NSEG)=0.D0
+            ELSE
+              AM2%D%R(I2) = AM2%D%R(I2) + DT*TETAF(I2)*FXMAT(I)
+              AM2%X%R(I)=0.D0
+              AM2%X%R(I+NSEG)=-DT*TETAF(I1)*FXMAT(I)
+            ENDIF
+          ENDDO
+!       REDUCED STORAGE FOR JACOBI SOLVER
+!       ONLY NON ZERO TERMS IN CASE TETAF>0
+        ELSE
+          NTMP=0
+          DO I=1,NSEG
+            I1=GLOSEG(I,1)
+            I2=GLOSEG(I,2)
+            IF(TETAF(I1).GT.0.D0.OR.TETAF(I2).GT.0.D0) THEN
+              NTMP=NTMP+1
+              IF(FXMATPAR(I).LT.0.D0) THEN
+                AM2%D%R(I1) = AM2%D%R(I1) - DT*TETAF(I1)*FXMAT(I)
+                II01%I(NTMP)=I1
+                II02%I(NTMP)=I2
+                XTMP01%R(NTMP)=DT*TETAF(I2)*FXMAT(I)
+              ELSE
+                AM2%D%R(I2) = AM2%D%R(I2) + DT*TETAF(I2)*FXMAT(I)
+                II01%I(NTMP)=I2
+                II02%I(NTMP)=I1
+                XTMP01%R(NTMP)=-DT*TETAF(I1)*FXMAT(I)
+              ENDIF
+            ENDIF
+          ENDDO
+        ENDIF
 !
       ENDIF
 !
@@ -335,54 +362,51 @@
           ENDIF
           CALL OS('X=1/Y   ',X=SURDIAG,Y=SURDIAG)
           NORMB=SQRT(P_DOTS(BB1,BB1,MESH))
-100       CONTINUE
-          N=N+1
-!         ONE ITERATION OF JACOBI
-          CALL OS('X=Y     ',X=BB1,Y=SM)
-          DO I=1,NSEG
-            I1=GLOSEG(I,1)
-            I2=GLOSEG(I,2)
-            IF(FXMATPAR(I).LT.0.D0) THEN
-              BB1%R(I1)=BB1%R(I1)-AM2%X%R(I     )*F(I2)
-            ELSE
-              BB1%R(I2)=BB1%R(I2)-AM2%X%R(I+NSEG)*F(I1)
-            ENDIF
-          ENDDO
-          IF(NCSIZE.GT.1) CALL PARCOM(BB1,2,MESH)
-!         NEW SOLUTION IN BB1
+          !CALCULATE FIRST RESIDUAL
           DO I=1,NPOIN
-            BB1%R(I)=BB1%R(I)*SURDIAG%R(I)
+            R%R(I) = SM%R(I)-AM2%D%R(I)*F(I)
           ENDDO
-!         END OF ONE ITERATION, COMPUTING THE RESIDUAL
-!         AX-B = (A%D+A%X)X-B = A%X*(NEW F - OLD F)
-          CALL OS('X=0     ',X=R)
-          DO I=1,NSEG
-            I1=GLOSEG(I,1)
-            I2=GLOSEG(I,2)
-            IF(FXMATPAR(I).LT.0.D0) THEN
-              R%R(I1)=R%R(I1)-AM2%X%R(I     )*(F(I2)-BB1%R(I2))
-            ELSE
-              R%R(I2)=R%R(I2)-AM2%X%R(I+NSEG)*(F(I1)-BB1%R(I1))
-            ENDIF
+          DO I=1,NTMP
+            I1=II01%I(I)
+            I2=II02%I(I)
+            R%R(I1)=R%R(I1)-XTMP01%R(I)*F(I2)
           ENDDO
           IF(NCSIZE.GT.1) CALL PARCOM(R,2,MESH)
-          NORMR=SQRT(P_DOTS(R,R,MESH))
-!         COPY OF NEW SOLUTION ON F, WITH CLIPPING WITH GLOBAL EXTREMA
-!         TO COPE WITH TRUNCATION ERRORS. IF CLIPPING TRUE ERRORS IT
-!         WILL DO MASS ERRORS
-          IF(RAIN) THEN
-!           NO CLIPPING HERE SINCE EVAPORATION MAY BREAK MONOTONY
+          DO
+            N=N+1
+!           ONE ITERATION OF JACOBI
+!           NEW SOLUTION IN BB1
             DO I=1,NPOIN
-              F(I)=BB1%R(I)
+              BB1%R(I) = F(I)+SURDIAG%R(I)*R%R(I)
             ENDDO
-          ELSE
+!           END OF ONE ITERATION, UPDATE THE RESIDUAL
             DO I=1,NPOIN
-              F(I)=MAX(MIN(BB1%R(I),FMAX),FMIN)
+              R%R(I) = SM%R(I)-AM2%D%R(I)*BB1%R(I)
             ENDDO
-          ENDIF
-          IF(N.LT.SLVPSI%NITMAX.AND.NORMR.GT.SLVPSI%EPS*NORMB) THEN
-            GO TO 100
-          ENDIF
+            DO I=1,NTMP
+              I1=II01%I(I)
+              I2=II02%I(I)
+              R%R(I1)=R%R(I1)-XTMP01%R(I)*BB1%R(I2)
+            ENDDO
+            IF(NCSIZE.GT.1) CALL PARCOM(R,2,MESH)
+            NORMR=SQRT(P_DOTS(R,R,MESH))
+!           COPY OF NEW SOLUTION ON F, WITH CLIPPING WITH GLOBAL EXTREMA
+!           TO COPE WITH TRUNCATION ERRORS. IF CLIPPING TRUE ERRORS IT
+!           WILL DO MASS ERRORS
+            IF(RAIN) THEN
+!             NO CLIPPING HERE SINCE EVAPORATION MAY BREAK MONOTONY
+              DO I=1,NPOIN
+                F(I)=BB1%R(I)
+              ENDDO
+            ELSE
+              DO I=1,NPOIN
+                F(I)=MAX(MIN(BB1%R(I),FMAX),FMIN)
+              ENDDO
+            ENDIF
+            IF(N.GE.SLVPSI%NITMAX.OR.NORMR.LE.SLVPSI%EPS*NORMB) THEN
+              EXIT
+            ENDIF
+          ENDDO
 !         DONE !
           IF(INFOGT) THEN
             IF(NORMR.GT.SLVPSI%EPS*NORMB) THEN
@@ -456,4 +480,3 @@
 !
       RETURN
       END
-

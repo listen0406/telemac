@@ -217,7 +217,7 @@
      &                                 ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,
      &                                 KDDL
       USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
-     &                                   NSP_DIST,DEBU,TROUVE
+     & NSP_DIST,DEBU,TROUVE,II01,II02,XTMP01
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
@@ -752,7 +752,7 @@
      &              RAIN,PLUIE,0.D0,OPTADV_VI,TB,13,BM1S,TB2,NCO_DIST,
      &              NSP_DIST,
      &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
-     &              FLULIMEBE%R,SLVPRO)
+     &              FLULIMEBE%R,SLVPRO,II01,II02,XTMP01)
         CALL CVTRVF(T2,VN,S,H,HN,
      &              HPROP,UCONV,VCONV,S,S,
      &              1,FV,S,.FALSE.,S,.FALSE.,VBOR,MASK,MESH,
@@ -763,7 +763,7 @@
      &              RAIN,PLUIE,0.D0,OPTADV_VI,TB,13,BM1S,TB2,NCO_DIST,
      &              NSP_DIST,
      &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
-     &              FLULIMEBE%R,SLVPRO)
+     &              FLULIMEBE%R,SLVPRO,II01,II02,XTMP01)
         IF(IELMU.NE.11) THEN
           CALL CHGDIS(T1,DISCLIN,IELMU,MESH)
           CALL CHGDIS(T2,DISCLIN,IELMU,MESH)
@@ -1655,4 +1655,3 @@
 !
       RETURN
       END
-
