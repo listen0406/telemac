@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D: fix imposed flowrate in FV when boundary is split in parallel
+
 MASCARET: Integrated gate flow laws into the transcritical Mascaret kernel
 
 MASCARET: Added option in gate flow law: separate discharge coefficients 

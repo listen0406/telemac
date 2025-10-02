@@ -66,8 +66,13 @@
         IF(IFRLIQ.GT.0) THEN
           VNX=MESH%XNEBOR%R(K+NPTFR)
           VNY=MESH%YNEBOR%R(K+NPTFR)
-          Q2(IFRLIQ) = Q2(IFRLIQ)
-     &                 -UA(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)
+          IF(NCSIZE.GT.1) THEN
+            Q2(IFRLIQ) = Q2(IFRLIQ)
+     &        -UA(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)*MESH%IFAC%I(IS)
+          ELSE 
+            Q2(IFRLIQ) = Q2(IFRLIQ)
+     &        -UA(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)
+          ENDIF
         ENDIF
       ENDDO
       DO IFRLIQ = 1,NFRLIQ
