@@ -12,7 +12,7 @@ import time
 from shutil import copy2, move, rmtree
 from sys import platform
 
-from config import CFGS
+from config import CFGS, update_config
 from data_manip.extraction.telemac_file import TelemacFile
 from execution.study import Study
 from execution.telemac_cas import TelemacCas
@@ -112,8 +112,6 @@ class LongCplDriver:
 
         self.cas_file = None
         self.cas_file_tmp = None
-        self.systelcfg = None
-        self.usetelcfg = None
         self.dico_file = None
         self.configrun = None
         self.dico_file_model1d = {}
@@ -131,44 +129,6 @@ class LongCplDriver:
         self.param['freq_res'] = \
             self.couplingdef["2D"][self.param['nom_mod_2d'][0]]["OutputFreq"] \
             / self.param['dt_couplage']
-
-    def lec_telfile(self, dico):
-        """
-        Import data from the 2D model description dict
-
-        @param dico (dict) Contains model information
-        @return  (dict) , (dict):
-            parameters dictionary of "cas" file  and "config" file
-        """
-
-        # DBG print("Read in the T2D cas file {}".format(dico['cas']))
-        checkfile(dico['cas'])
-        self.cas_file = dico['cas']
-
-        if 'config_file' in dico:
-            if dico['config_file'].lower().find('${systelcfg}') > -1:
-                dico_repl = {'${systelcfg}': str(os.environ['SYSTELCFG']),
-                             '${SYSTELCFG}': str(os.environ['SYSTELCFG'])}
-                self.systelcfg = replace_all(dico['config_file'], dico_repl)
-            else:
-                self.systelcfg = dico['config_file']
-        else:
-            self.systelcfg = str(os.environ['SYSTELCFG'])
-
-        # DBG print("Using the {} config file".format(self.systelcfg))
-        checkfile(self.systelcfg)
-
-        if 'config_option' in dico:
-            if dico['config_option'].lower().find('${usetelcfg}') > -1:
-                dico_repl = {'${usetelcfg}': str(os.environ['USETELCFG']),
-                             '${USETELCFG}': str(os.environ['USETELCFG'])}
-                self.usetelcfg = replace_all(dico['config_option'], dico_repl)
-            else:
-                self.usetelcfg = dico['config_option']
-        else:
-            self.usetelcfg = str(os.environ['USETELCFG'])
-
-        # DBG print("Using the {} config option".format(self.usetelcfg))
 
     def suffixe_fichier(self, liste):
         """
@@ -209,7 +169,7 @@ class LongCplDriver:
         1. copy file for coupling
         2. Modification parameters file
         """
-        # # ~~~ Identification of TELAMAC files ~~~~~
+        # # ~~~ Identification of TELEMAC files ~~~~~
         # # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         tel_file = "config_{}".format(self.param['nom_mod_2d'][0])
 
@@ -218,18 +178,17 @@ class LongCplDriver:
         else:
             raise NameError('\nDICO NOT FOUND {}. '
                             'PROGRAM STOP. \n\n'.format(tel_file))
-        self.lec_telfile(dico['files'])
+
+        files = dico['files']
+        checkfile(files['cas'])
+        self.cas_file = files['cas']
 
         tstart = self.param['startTime']
 
         # configuration define
         # # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        root_dir = os.path.expandvars('$HOMETEL')
-        python_dir = os.path.join(root_dir, 'scripts', 'python3')
-        CFGS.parse_cfg_file(self.systelcfg, self.usetelcfg, root_dir,
-                            python_dir)
+        update_config()
         CFGS.compute_modules_info()
-        CFGS.compute_system_info()
         CFGS.compute_partel_info()
         CFGS.compute_mpi_info()
 

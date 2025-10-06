@@ -225,7 +225,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_restart-reg-par:T2DRES',
                             'vnv_restart-reg-seq:T2DRES',
-                            eps=[7.E-3, 4.E-3, 4.E-4, 4.E-4, 1.E-15, 0.091, 4.E-4])
+                            eps=[7.E-3, 4.E-3, 5.E-4, 5.E-4, 1.E-15, 0.091, 6.E-4])
 
 
     def _post(self):

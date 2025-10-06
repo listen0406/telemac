@@ -18,17 +18,13 @@ r"""
     @brief
         Catching and reporting on sys.exit / os.system errors
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-import sys
-import traceback
-import threading
-import subprocess as sp
 import re
-from multiprocessing import Process, cpu_count, active_children
-from multiprocessing.sharedctypes import Value, Array
+import subprocess as sp
+import sys
+import threading
+import traceback
+from multiprocessing import Process, active_children, cpu_count
+from multiprocessing.sharedctypes import Array, Value
 
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
@@ -323,30 +319,43 @@ def banner(text, size=1):
     return litterature.render(text)
 
 
-def git_banner(root_dir, version='main'):
+def git_branch(root_dir):
+    """Return the current Git branch if any.
+
+    @param root_dir (str) Path to TELEMAC root directory
+    @return (str)         The Git branch if found, otherwise an empty string.
+    """
+    mes = Messages()
+    branch = ""
+    try:
+        tail, status = mes.run_cmd(
+            str.format("cd {} && git rev-parse --abbrev-ref HEAD", root_dir),
+            True,
+        )
+        if status == 0:
+            branch = tail.split("\n")[1][2:-1]
+    except Exception:
+        pass
+    return branch if branch != "HEAD" else ""
+
+
+def git_banner(root_dir, version="main"):
     """
     Print a banner with the Git branch.
 
-    @param root_dir (str) Path to the root of Telemac-Mascaret
-    @param version (str) Fallback version, when using the released sources
-                         or when the repository is in a detached HEAD state
+    @param root_dir (str) Path to TELEMAC root directory
+    @param version (str)  Fallback version, when using the released sources
+                          or when the repository is in a detached HEAD state
     """
     mes = Messages()  # runcode takes its version number from the CAS file
-    branch = ''
-    try:
-        tail, status = mes.run_cmd(str.format(
-            'cd {} && git rev-parse --abbrev-ref HEAD', root_dir), True)
-        if status == 0:
-            branch = tail.split('\n')[1][2:-1]
-    except Exception:
-        pass
-    if branch != '' and branch != 'HEAD':
-        print('\n'.join(banner(branch)))
+    branch = git_branch(root_dir)
+    if branch != "":
+        print("\n".join(banner(branch)))
     else:
-        print('\n'.join(banner(version)))
+        print("\n".join(banner(version)))
 
 
-class Letters():
+class Letters:
     """
        Translate text to characters set inspired from Glenn Chappell
     """

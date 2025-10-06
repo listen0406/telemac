@@ -17,7 +17,7 @@ def main():
     """ Main function of compact_telemac.py """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
+    print('\n\nLoading configuration\n'+72*'~'+'\n')
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
         description=('''\n\
@@ -63,7 +63,7 @@ Compact the TELEMAC system files, into various archived:\n
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one common root and zipper ~~~~~~~~~~~~~~~~~~~
     CFGS.compute_zip_info()
-    cfg = CFGS.configs[CFGS.cfgname]
+    cfg = CFGS.config
     zip_ext = cfg['ZIPPER']
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -133,49 +133,46 @@ Compact the TELEMAC system files, into various archived:\n
         print('\n... now cleaning ')
         shutil.rmtree(tmp_dir)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     else:
-        for cfgname in CFGS.configs:
-            if options.modules != '':
-                cfg['modules'] = \
-                    options.modules.replace(',', ' ')\
-                                   .replace(';', ' ').replace('.', ' ')
-            # parsing for proper naming
-            CFGS.compute_compact_info()
-            CFGS.light_dump()
+        if options.modules != '':
+            cfg['modules'] = \
+                options.modules.replace(',', ' ')\
+                                .replace(';', ' ').replace('.', ' ')
+        # parsing for proper naming
+        CFGS.compute_compact_info()
+        CFGS.light_dump()
 
     # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
-            if cfg['MODULES'] == {}:
-                print('\nNot able to find any modules within your root '
-                      f'directory {cfg["root"]}\n')
-                return 1
+        if cfg['MODULES'] == {}:
+            print('\nNot able to find any modules within your root '
+                    f'directory {cfg["root"]}\n')
+            return 1
 
-            # ~~> create the archive directory
-            if options.archive_name != '':
-                archive_name = options.archive_name
-            else:
-                archive_name = 'otm_'+version+'-builds-'+cfgname
-            print('\n\nArchive ' + archive_name + '\n'+'~'*72+'\n')
-            tmp_dir = path.join(root_dir, archive_name)
-            if path.exists(tmp_dir):
-                shutil.rmtree(tmp_dir)
-            create_directories(tmp_dir)
-            # ~~> copy the content of the following dir
-            # into the archive directory
-            dirs = ['builds'+sep+cfgname, 'scripts', 'sources', 'configs']
-            for pid in dirs:
-                input_path = path.join(root_dir, pid)
-                output_path = input_path.replace(root_dir, tmp_dir)
-                shutil.copytree(input_path, output_path,
-                         ignore=shutil.ignore_patterns('.git', '*.pyc'))
-                print('    +> '+input_path)
-            # ~~> zipping the archive directory
-            print('\n... now packaging ' + cfgname)
-            tel_zip(cfgname, tmp_dir, cfg['ZIPPER'])
-            # ~~> cleaning the archive directory
-            print('\n... now cleaning ')
+        # ~~> create the archive directory
+        if options.archive_name != '':
+            archive_name = options.archive_name
+        else:
+            archive_name = 'otm_'+version+'-build'
+        print('\n\nArchive ' + archive_name + '\n'+'~'*72+'\n')
+        tmp_dir = path.join(root_dir, archive_name)
+        if path.exists(tmp_dir):
             shutil.rmtree(tmp_dir)
+        create_directories(tmp_dir)
+        # ~~> copy the content of the following dir
+        # into the archive directory
+        dirs = [CFGS.get_build(), 'scripts', 'sources', 'configs']
+        for pid in dirs:
+            input_path = path.join(root_dir, pid)
+            output_path = input_path.replace(root_dir, tmp_dir)
+            shutil.copytree(input_path, output_path,
+                        ignore=shutil.ignore_patterns('.git', '*.pyc'))
+            print('    +> '+input_path)
+        # ~~> zipping the archive directory
+        print('\n... now packaging ')
+        tel_zip(archive_name, tmp_dir, cfg['ZIPPER'])
+        # ~~> cleaning the archive directory
+        print('\n... now cleaning ')
+        shutil.rmtree(tmp_dir)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

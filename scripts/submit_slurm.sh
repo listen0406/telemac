@@ -2,11 +2,6 @@
 
 id_log=$1
 
-if [[ $# -eq 2 ]]; then
-  cp HPC_STDIN ../
-  cd ../
-fi
-
 # Set the WCKey if provided
 if [[ ! -z $2 ]]; then
   export SBATCH_WCKEY=$2

@@ -16,13 +16,9 @@ builds/
 *~
 *.bak
 
-# Makefiles
-configs/makefile*
-!configs/makefile.template
-
-# pysource files
-configs/pysource*
-!configs/pysource.template.*
+# Environment scripts
+/*env*.sh
+/*env*.bat
 
 # Validation directories and generated images
 examples/*/*/vnv_*/

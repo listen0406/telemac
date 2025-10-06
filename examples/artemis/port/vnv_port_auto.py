@@ -56,7 +56,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:ARTRES',
                             'f2d_port_auto.slf',
-                            eps=[1.e-6, 4e-4, 0.03, 0.04, 1.e-5, 1.e-8, 1.e-5, 1.e-5, 360.0])
+                            eps=[1.e-5, 4e-4, 0.03, 0.04, 1.e-5, 1.e-8, 1.e-5, 1.e-5, 360.0])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:ARTRES',

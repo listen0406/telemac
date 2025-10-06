@@ -30,12 +30,12 @@ Then run the following script:
 \begin{lstlisting}[language=bash]
 #!/bin/bash
 # First run to set counter to zero
-lcov --directory $HOMETEL/builds/$USETELCFG/lib --capture \
+lcov --directory $BUILD_DIR/lib --capture \
 --initial --output-file $HOMETEL/app.info
 # Running test cases
 validate_telemac.py -k2 --clean --bypass
 # Gathering data
-lcov --directory $HOMETEL/builds/$USETELCFG/lib --capture \
+lcov --directory $BUILD_DIR/lib --capture \
 --output-file $HOMETEL/app.info
 # Generating html output
 genhtml --legend --highlight \

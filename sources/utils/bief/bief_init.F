@@ -31,11 +31,6 @@
 !     LANGUAGE AND LOGICAL UNIT FOR OUTPUTS
 !
       CALL READ_CONFIG(CHAINE,NCAR)
-
-#if defined BOGUS
-      ! Bogus call so that they are added when running rescan
-      CALL INPOLY
-#endif
 !
 !-----------------------------------------------------------------------
 !

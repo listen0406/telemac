@@ -1,0 +1,210 @@
+set(telemac3d_sources
+  airwik2.f
+  airwik3.f
+  amr_plan.f
+  bed_fluxes.f
+  bil3d.f
+  bord3d.f
+  bypass_crushed_points_ebe.f
+  bypass_crushed_points_seg.f
+  calcg.f
+  calcot.f
+  check.f
+  clsedi.f
+  complete_ebe_fluint.f
+  compute_bc_sedi.f
+  compute_settling_vel.f
+  condim.f
+  condis.f
+  correction_depth_3d.f
+  cstkep.f
+  cstsa.f
+  cvdf3d.f
+  deall_telemac3d.F
+  debimp_3d.f
+  declarations_telemac3d.f
+  dessed.f
+  diag_murd.f
+  diff3d.F
+  drialg.f
+  dricv.f
+  driuti.f
+  drsurr.f
+  erodc.f
+  erodnc.f
+  extmsk.f
+  findksce.f
+  flot3d.f
+  flupri.f
+  flusec_telemac3d.f
+  flused.f
+  fluver_2.f
+  flux3d.f
+  flux_cor.f
+  flux_imp3d.f
+  fluxpr_telemac3d.f
+  fonvas.f
+  fsgrad.f
+  gotm_coupling.F
+  grad2d.f
+  ice_buo.f
+  ifab3d.f
+  ifab3dt.f
+  impsed.f
+  interface_telemac3d.f
+  kepcl3.f
+  kepicl.f
+  kepini.f
+  komcl3.f
+  lecdon_telemac3d.F
+  lecdon_telemac3d_gaia.F
+  lecdon_telemac3d_khione.f
+  lecdon_telemac3d_waqtel.f
+  lichek.f
+  limi3d.f
+  longml.f
+  make_zconv.f
+  mask3d.f
+  mass3d.f
+  massed.f
+  mesh_prop.f
+  mittit.f
+  mudstress3d.f
+  murd3d.f
+  murd3d_lips.f
+  murd3d_pos.f
+  noerod.f
+  nomvar_2d_in_3d.f
+  nomvar_telemac3d.f
+  numliq_3d.f
+  nuwave_p0.f
+  phstat.f
+  plane_bottom.f
+  point_telemac3d.f
+  preadv.f
+  prediv.F
+  preres_telemac3d.f
+  preres_telemac3d_khione.f
+  q3.f
+  read_bin_frliq.f
+  read_recirc_file.f
+  read_sections_telemac3d.f
+  recirc_calc.f
+  recirculation_module.f
+  rhs_pressure.f
+  sacl3.f
+  saini.f
+  sapicl.f
+  sed3d.f
+  sed_fall.f
+  set_dif.f
+  sl3.f
+  sl3_node.f
+  smago.f
+  smago3d.f
+  soukep.f
+  soukom.f
+  soulsbyfloc3d.f
+  source.f
+  source_trac.f
+  sources_sinks.f
+  sousa.f
+  suised.f
+  sumver.f
+  t3d_corfon.f
+  t3d_debsce.f
+  t3d_read_fic_curves.f
+  t3d_stress.f
+  t3d_trsce.f
+  t3d_wac_cpl_update.f
+  tbord.f
+  telemac3d.F
+  telemac3d_init.F
+  tfond.f
+  thomps_2dto3d.f
+  thomps_bc.f
+  tidal_model_t3d.f
+  tr3.f
+  tr3_node.f
+  tra_prof_z.f
+  transf_zchar.f
+  trid1d.f
+  tridw2.f
+  tridw3.f
+  trisou.f
+  tvf_imp_3d.F
+  u3_node.f
+  upwind.f
+  upwindebe.f
+  upwindseg.f
+  user_bord3d.f
+  user_compute_settling_vel.f
+  user_condi3d_h.f
+  user_condi3d_kep.f
+  user_condi3d_p.f
+  user_condi3d_trac.f
+  user_condi3d_uvw.f
+  user_driuti.f
+  user_flot3d.f
+  user_hindering_formula.f
+  user_impsed.f
+  user_kepini.f
+  user_limi3d.f
+  user_mesh_transf.f
+  user_noerod.f
+  user_preres_telemac3d.f
+  user_q3.f
+  user_sl3.f
+  user_source.f
+  user_t3d_corfon.f
+  user_t3d_debsce.f
+  user_t3d_trsce.f
+  user_tr3.f
+  user_tra_prof_z.f
+  user_utimp.f
+  user_vel_prof_z.f
+  user_vit3.f
+  utimp.f
+  v3_node.f
+  vel_prof_z.f
+  velres.f
+  vermoy.f
+  viscke.f
+  viscko.f
+  visclip.f
+  visclm.f
+  viscos.f
+  viscsa.f
+  vissma.f
+  vit3.f
+  vitchu.f
+  wave_equation.F
+  wchind.f
+  wcturb.f
+  wstar.f
+  wstarw.f
+)
+
+add_library(telemac3d SHARED ${telemac3d_sources})
+
+target_link_libraries(telemac3d PUBLIC bief damocles ad_telemac3d gaia khione nestor stbtel telemac2d tomawac waqtel)
+
+add_dico_file(telemac3d)
+
+if(USE_GOTM)
+  target_link_libraries(telemac3d PUBLIC GOTM::turbulence GOTM::util)
+  target_compile_definitions(telemac3d PUBLIC HAVE_GOTM)
+endif()
+
+add_executable(homere_telemac3d homere_telemac3d.f)
+set_property(TARGET homere_telemac3d PROPERTY OUTPUT_NAME telemac3d)
+target_link_libraries(homere_telemac3d PRIVATE telemac3d)
+
+add_custom_command(TARGET homere_telemac3d
+  POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+  $<TARGET_OBJECTS:homere_telemac3d> ${OBJECT_DIRECTORY}
+)
+
+install(TARGETS telemac3d DESTINATION lib)
+install(TARGETS homere_telemac3d DESTINATION bin)

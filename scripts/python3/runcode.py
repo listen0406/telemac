@@ -140,8 +140,8 @@ def add_runcode_argument(parser, module=None):
     group.add_argument(
         "-x", "--compileonly", action="store_true",
         dest="compileonly", default=False,
-        help="specify whether to only create an executable but not run, "
-             "default is no")
+        help="specify whether to only create a User Fortran library but not "
+             "run, default is no")
     group.add_argument(
         "--merge", action="store_true",
         dest="merge", default=False,
@@ -183,7 +183,7 @@ def main(module=None):
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
+    print('\n\nLoading configuration\n'+72*'~'+'\n')
     if module is None:
         parser = ArgumentParser(
             formatter_class=RawDescriptionHelpFormatter,
@@ -261,7 +261,7 @@ where module can be:\n
 
     # parsing for proper naming
     CFGS.compute_execution_info()
-    cfg = CFGS.configs[CFGS.cfgname]
+    cfg = CFGS.config
 
     print('\n\nRunning your CAS file(s) for:\n'+'~'*72+'\n')
     CFGS.light_dump()
@@ -269,9 +269,7 @@ where module can be:\n
         print('     +> directory        ' + options.w_dir)
     print('\n\n'+'~'*72+'\n')
 
-# >>> Check whether the config has been compiled for the runcode
-    if options.compileonly:
-        cfg['REBUILD'] = 1
+# >>> Check whether the config has been built for the runcode
     if code_name not in cfg['MODULES']:
         print('\nThe code requested is not installed on this system: '
               f'{code_name}\n')

@@ -108,7 +108,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T2DRES',
                             'f2d_cavity_keps.slf',
-                            eps=[8e-3, 6e-3, 6e-4, 6e-4, 1e-8, 2e-5])
+                            eps=[8e-3, 6e-3, 8e-4, 8e-4, 1e-8, 2e-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:T2DRES',

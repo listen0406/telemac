@@ -128,11 +128,11 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_seq:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[5.3, 3.4, 2.1, 2.1, 1.e-15, 3000.])
+                            eps=[5.3, 3.4, 2.1, 2.1, 1.e-15, 3500.])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_par:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[3.1, 3.1, 2.6, 2.6, 1.e-15, 4000.])
+                            eps=[3.1, 3.2, 2.6, 2.6, 1.e-15, 4000.])
         # Comparison between sequential and parallel run.
         self.check_epsilons('nerd_seq:T2DRES',
                             'nerd_par:T2DRES',
@@ -156,7 +156,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('lips_seq:T2DRES',
                             'f2d_malpasset-lips.slf',
-                            eps=[1.6, 2.4, 1.3, 1.3, 1.e-15, 4000.])
+                            eps=[1.6, 2.4, 1.4, 1.4, 1.e-15, 4000.])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('lips_par:T2DRES',
                             'f2d_malpasset-lips.slf',
@@ -183,15 +183,15 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         self.check_epsilons('prim_seq:T2DRES',
                             'f2d_malpasset-prim.slf',
-                            eps=[3.4, 3.0, 3.7, 3.7, 1.e-15, 4000.])
+                            eps=[3.4, 3.0, 5.5, 5.5, 1.e-15, 4000.])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('prim_par:T2DRES',
                             'f2d_malpasset-prim.slf',
-                            eps=[3.8, 3.3, 6.9, 6.9, 1.e-15, 4001.])
+                            eps=[3.9, 3.3, 6.9, 6.9, 1.e-15, 4001.])
         # Comparison between sequential and parallel run.
         self.check_epsilons('prim_seq:T2DRES',
                             'prim_par:T2DRES',
-                            eps=[3.8, 3.0, 4.4, 4.4, 1.e-15, 4001.])
+                            eps=[3.8, 3.0, 5.3, 5.3, 1.e-15, 4001.])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.

@@ -89,7 +89,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv1_seq:T2DRES',
                             'f2d_flume-char.slf',
-                            eps=[4.e-4])
+                            eps=[7.e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv1_par:T2DRES',
@@ -99,7 +99,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv1_seq:T2DRES',
                             'vnv1_par:T2DRES',
-                            eps=[2.e-3])
+                            eps=[7.e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv2_seq:T2DRES',

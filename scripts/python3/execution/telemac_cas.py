@@ -31,15 +31,16 @@ def get_dico(module):
 
     @return str The dictionary path.
     """
-    from config import CFGS
-    if CFGS is not None and CFGS.cfgname != "":
-        root = CFGS.get_root()
-    else:
-        root = getenv("HOMETEL")
-        if root is None:
-            raise TelemacException("Unable to find TELEMAC root directory")
+    from config import CFGS, update_config
+    if CFGS is not None:
+        update_config()
+        build = CFGS.get_build()
 
-    return path.join(root, "sources", module, f"{module}.dico")
+    dico_path = path.join(build, "dictionaries", f"{module}.dico")
+    if not path.exists(dico_path):
+        raise TelemacException(f"Unable to find {module}.dico")
+
+    return dico_path
 
 
 class TelemacCas():

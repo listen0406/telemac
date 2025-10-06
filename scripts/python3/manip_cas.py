@@ -197,7 +197,7 @@ def main():
     """ Main function of manip_cas.py """
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
+    print('\n\nLoading configuration\n'+72*'~'+'\n')
     parser = argparse.ArgumentParser(
         description='Manipulation on steering files')
     subparser = parser.add_subparsers(\
@@ -214,7 +214,7 @@ def main():
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     update_config(args)
-    cfg = CFGS.configs[CFGS.cfgname]
+    cfg = CFGS.config
     CFGS.compute_execution_info()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
