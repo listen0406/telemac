@@ -50,41 +50,18 @@ resource.
 Building
 ========
 
-The TELEMAC system is written in Fortran 90 and uses a subset of the features
-provided by the Fortran 2003 standard. As a result, any recent Fortran compiler
-should be able to compile the different modules of the system.
-
-Additionnaly, TELEMAC building, execution and validation depend on a set of
-Python scripts. All versions of Python that have not reached end-of-life are
-supported by the system. This means that the minimum version of Python that is
-currently supported is 3.8.
+Detailed instructions on how to build TELEMAC are available [here](BUILDING.md).
 
 TELEMAC is built and tested at EDF on a nightly basis, using the following
 compilers and versions of Python:
 
-* Debian 10: GFortran 8.3.0, Python 3.8.18
 * Debian 11: GFortran 10.2.1, Python 3.9.17
 * RHEL 8.3: GFortran 8.4.1, Python 3.8.18
-
-A thorough list of TELEMAC prerequisites and dependencies can be found
-[here](REQUIREMENTS.md), including both mandatory and optional ones.
-
-In addition, instructions for compiling the TELEMAC system are available for
-both Windows and Linux:
-
-* **Windows** users can look at the
-[wintel](https://gitlab.pam-retd.fr/otm/wintel) Git Repository, which provides
-all the necessary information to build TELEMAC on Windows using MinGW-w64.
-
-* **Linux** users can find information on how to build TELEMAC on their
-distribution on the
-[TELEMAC Wiki](http://wiki.opentelemac.org/doku.php?id=installation_notes_2_beta)
-
-[telemac-banner]: telemac-banner.png
-
 
 License
 =======
 
 The TELEMAC system is distributed under the GNU General Public License v3.0
 (GPLv3). See [LICENSE.txt](./LICENSE.txt) for details.
+
+[telemac-banner]: telemac-banner.png

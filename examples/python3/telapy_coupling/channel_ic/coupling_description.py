@@ -15,8 +15,6 @@ config_ch1d = {
 
 config_ch2d = {
  "files": {
-   "config_file" : "${SYSTELCFG}",
-   "config_option" : "${USETELCFG}",
    "cas" : "../Input_Data/2d_rect/t2d_channel.cas"
    }
 }

@@ -4,48 +4,45 @@ r""" @brief collection of get methods for runcode.py
 from os import path
 
 
-def get_gretel_cmd(pbin, cfg):
+def get_gretel_cmd(cfg):
     """
     @brief Returns the command to execute GRETEL and its arguments
 
-    @param pbin (string): path to partel executable from root
     @param cfg (string):  configuration file information
 
     @return execmd (string): the text string that will be executed
      on the system
     """
-    # ~~> Temporary variable to keep pbin unchanged
+    pbin = path.join(cfg['build'], 'bin')
     par_dir = pbin
     if cfg['PARTEL'] != {}:
         if 'PATH' in cfg['PARTEL']:
             par_dir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
-                                                    .replace('<config>', pbin)
+                                                    .replace('<build>', pbin)
     # ~~> GRETEL Executable
-    execmd = path.join(par_dir, 'gretel'+cfg['SYSTEM']['sfx_exe'])
+    execmd = path.join(par_dir, 'gretel')
 
     return execmd
 
 
-def get_partel_cmd(pbin, cfg, mpi_cmd):
+def get_partel_cmd(cfg, mpi_cmd):
     """
     @brief Returns the command to execute PARTEL and its arguments
 
-    @param pbin (string): path to to partel executable from root
     @param cfg (string): configuration file information
     @param mpi_cmd (string): Command to execute in parallel
 
     @return execmd (string): the text string that will be executed
         on the system
     """
-    # ~~> Temporary variable to keep pbin unchanged
+    pbin = path.join(cfg['build'], 'bin')
     par_dir = pbin
     if cfg['PARTEL'] != {}:
         if 'PATH' in cfg['PARTEL']:
             par_dir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
-                                                    .replace('<config>', pbin)
+                                                    .replace('<build>', pbin)
     # ~~> Default call to PARTEL
-    execmd = path.join(pbin, 'partel'+cfg['SYSTEM']['sfx_exe'] +
-                             ' < <partel.par> >> <partel.log>')
+    execmd = path.join(par_dir, 'partel < <partel.par> >> <partel.log>')
     # ~~> User defined call to PARTEL
     if cfg['PARTEL'] != {}:
         if 'EXEC' in cfg['PARTEL']:
@@ -55,8 +52,8 @@ def get_partel_cmd(pbin, cfg, mpi_cmd):
     if cfg['MPI'] != {}:
         execmd = execmd.replace('<mpi_cmdexec>', mpi_cmd)\
                             .replace('<exename>', '')
-    # <root> and <config> are part of the arguments
-    execmd = execmd.replace('<root>', cfg['root']).replace('<config>', par_dir)
+    # <root> and <build> are part of the arguments
+    execmd = execmd.replace('<root>', cfg['root']).replace('<build>', par_dir)
 
     return execmd
 

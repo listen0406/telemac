@@ -460,7 +460,7 @@ def main():
     """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+'~'*72+'\n')
+    print('\n\nLoading configuration\n'+'~'*72+'\n')
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
         description=('''\n
@@ -522,13 +522,10 @@ use the options --validation/reference/user/release/theory to compile only one
     options = parser.parse_args()
     update_config(options)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Compile the validation documentation
     doall = not (options.validation or options.user or options.reference
                  or options.release_note or options.theory_guide)
-    cfg = CFGS.configs[CFGS.cfgname]
+    cfg = CFGS.config
     # still in lower case
     root = CFGS.get_root()
     # Get what i to be compiled
@@ -606,10 +603,15 @@ use the options --validation/reference/user/release/theory to compile only one
                                        'latex', 'Corpus.tex')
                 # English only for now
                 lng = '2'
-                # Path to bin directory
-                exe_path = path.join(
-                    root, 'builds', CFGS.cfgname,
-                    'bin', 'damocles'+cfg['SYSTEM']['sfx_exe'])
+                # Path to DAMOCLES executable
+                exe_path = path.join(CFGS.get_build(), 'bin', 'damocles')
+                if sys.platform =='win32':
+                    exe.path += '.exe'
+                if not path.exists(exe_path):
+                    raise TelemacException(
+                        f'Cannot find {exe_path}: no such file or directory'
+                    )
+
                 if code_name == 'courlis':
                     dictionary = path.join(root,
                                            'sources',

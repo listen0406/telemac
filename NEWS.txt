@@ -1,6 +1,14 @@
 Latest changes
 ==============
 
+Build: replace the legacy in-house build system with a modern CMake-based
+workflow. In particular:
+- Remove all cmdf files, replaced with CMakeLists.txt files for each TELEMAC
+  module and submodule.
+- Remove compile_telemac.py and most scripts under scripts/python3/compilation.
+- Introduce build_telemac.py as the new wrapper for configuring and building
+  TELEMAC.
+
 TELEMAC-2D: accelerate the Jacobi solver used in the LIPS advection scheme
 
 TELEMAC-2D: fix imposed flowrate in FV when boundary is split in parallel

@@ -16,6 +16,9 @@ from collections import OrderedDict
 from importlib import reload
 
 import numpy as np
+
+from compilation.user_fortran_manager import UserFortranManager
+from config import CFGS, update_config
 from execution.get import get_file_format
 from execution.telemac_cas import TelemacCas, get_dico
 from telapy.tools.decode_range import decode_range
@@ -75,7 +78,6 @@ class ApiModule():
         self.parallel_run = False
         self._variables = None
         self.gretel_method = 1
-        self.user_fortran_lib = None
 
         if log_lvl == 'INFO':
             i_log = logging.INFO
@@ -84,43 +86,38 @@ class ApiModule():
         else:
             i_log = logging.CRITICAL
         logging.basicConfig(level=i_log)
-        # User Fortran MUST be loaded before apit2d importation
+
+        update_config()
+
+        # User Fortran MUST be loaded before API library import
         if comm is not None:
             self.rank = comm.Get_rank()
             self.parallel_run = comm.Get_size() > 1
-        # Compiling API with user_fortran
+        # Compiling API with User Fortran if needed
         if user_fortran is not None:
-            from config import CFGS, update_config
-            options = Namespace()
-            options.root_dir = ''
-            options.config_name = ''
-            options.config_file = ''
-            update_config(options)
-            cfg = CFGS.configs[CFGS.cfgname]
             if recompile:
-                from compilation.compil_tools import (compile_princi_lib,
-                                                      get_api_incs_flags,
-                                                      get_api_ld_flags)
-
-                # Get configuration information
-                # compile user fortran
+                # Compile user fortran
                 if self.rank == 0:
-                    self.logger.debug('%d: starting compilation: %s',
-                                      self.rank, user_fortran)
-                    incs_flags = get_api_incs_flags()
-                    ld_flags = get_api_ld_flags('api')
-                    compile_princi_lib(user_fortran,
-                                       incs_flags, ld_flags)
+                    user_fortran_manager = UserFortranManager(
+                        module_short_names[name], CFGS.config['build']
+                    )
+                    self.logger.debug(
+                        '%d: starting compilation: %s', self.rank, user_fortran
+                    )
+                    fortran_dir = os.path.join(os.getcwd(), user_fortran)
+                    user_fortran_manager.build_library(
+                        fortran_dir, os.getcwd()
+                    )
 
             # Waiting for proc 0 to finish recompiling API
             if comm is not None:
                 comm.barrier()
-                # Load user fortran
-            user_fortran_lib_path = os.path.join(
-                os.getcwd(), 'libuser_fortran'+cfg['sfx_lib'])
-            if sys.platform.startswith('win'):
-                self.user_fortran_lib = ctypes.WinDLL(user_fortran_lib_path)
-            else:
+
+            # Load the library (Linux and macOS only)
+            if sys.platform != 'win32':
+                user_fortran_lib_path = os.path.join(
+                    os.getcwd(), 'libuser_fortran.so'
+                )
                 ctypes.cdll.LoadLibrary(user_fortran_lib_path)
 
         # Load api
@@ -1220,12 +1217,6 @@ class ApiModule():
                 # This will remove all partitioned files
                 self.cleanup()
             self.comm.Barrier()
-
-        # On Windows, we need to free the user Fortran library if any
-        if self.user_fortran_lib is not None and sys.platform.startswith('win'):
-            kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
-            kernel32.FreeLibrary.argtypes = [ctypes.wintypes.HMODULE]
-            kernel32.FreeLibrary(self.user_fortran_lib._handle)
 
     def cleanup(self):
         """

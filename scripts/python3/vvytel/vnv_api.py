@@ -7,6 +7,7 @@ import shutil
 import time
 from filecmp import cmp
 
+from config import CFGS, update_config
 from execution.telemac_cas import TelemacCas, get_dico
 from utils.exceptions import TelemacException
 
@@ -169,25 +170,22 @@ def check_api(my_vnv_study):
 
 def copy_files(module, cas_file, dest, cpl_mod=None, cpl_cas=None):
     """
-    Copy input files into validation folder if HOMETEL and USETEL other wise
-    running in cas folder
+    Copy input files into validation folder if build directory found,
+    otherwise running in cas folder
 
     @param module (str) Name of the TELEMAC module
     @param cas_file (str) Steering file
-    @param dest (str) Destiniation folder (created if it does not exist)
+    @param dest (str) Destination folder (created if it does not exist)
     @param cpl_mod (str) Name of the coupled module
     @param cpl_cas (str) Steering file of the coupled module
     @return The working directory in which the files have been copied
     """
     from mpi4py import MPI
 
-    if "USETELCFG" in os.environ and "HOMETEL" in os.environ:
-        vnv_working_dir = os.path.join(
-            os.getcwd(),
-            "vnv_api",
-            dest,
-            os.environ["USETELCFG"],
-        )
+    update_config()
+
+    if "build" in CFGS.config:
+        vnv_working_dir = os.path.join(CFGS.config["build"], "vnv", "api", dest)
 
         # Create folders if they do not exist
         if MPI.COMM_WORLD.Get_rank() == 0:

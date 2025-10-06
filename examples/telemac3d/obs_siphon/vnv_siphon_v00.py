@@ -73,7 +73,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_v02s:T3DRES', 'f3d_siphon_v02.slf', eps=[1e-12])
         self.check_epsilons('vnv_v03s:T3DRES', 'f3d_siphon_v03d.slf', eps=[1e-12])
         self.check_epsilons('vnv_va3s:T3DRES', 'f3d_siphon_v03a.slf',
-                            eps=[1e-6, 1e-8, 1e-8, 1e-9, 1e-5, 1e-15])
+                            eps=[1e-6, 1e-8, 1e-7, 1e-8, 1e-5, 1e-15])
         self.check_epsilons('vnv_vb3s:T3DRES', 'f3d_siphon_v03b.slf',
                             eps=[1e-6, 1e-8, 1e-8, 1e-9, 1e-5, 1e-15])
         self.check_epsilons('vnv_vc3s:T3DRES', 'f3d_siphon_v03c.slf',

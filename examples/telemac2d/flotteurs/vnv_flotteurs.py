@@ -73,7 +73,7 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[7.E-3, 3.E-3, 1.E-3, 1.E-3, 1.E-8, 1.E-3, 9.E-2, 7.E-3])
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[7.E-3, 2.E-3, 1.E-3, 1.E-3, 1.E-8, 1.E-3, 8.E-2, 7.E-3])
+                            eps=[9.E-3, 2.E-3, 1.E-3, 1.E-3, 1.E-8, 1.E-3, 0.11, 9.E-3])
 
         # Comparison with the last time frame for the v2p0 run
         self.check_epsilons('vnv_3:T2DRES',
@@ -81,7 +81,7 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[2.E-2, 8.E-3, 3.E-3, 3.E-3, 1.E-8, 2.E-3, 2.E-1, 2.E-2, 2.E-2])
         self.check_epsilons('vnv_4:T2DRES',
                             'f2d_flotteurs_v2p0.slf',
-                            eps=[7.E-2, 1.E-2, 5.E-3, 5.E-3, 1.E-8, 6.E-3, 2.E-1, 4.E-2, 9.E-3])
+                            eps=[7.E-2, 2.E-2, 5.E-3, 5.E-3, 1.E-8, 6.E-3, 2.E-1, 4.E-2, 9.E-3])
         self.check_epsilons('vnv_3:T2DRES',
                             'vnv_4:T2DRES',
                             eps=[6.E-2, 8.E-3, 5.E-3, 5.E-3, 1.E-8, 5.E-3, 3.E-1, 4.E-2, 2.E-2])

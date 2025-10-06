@@ -1,37 +1,6 @@
 !> @brief INTERFACES OF PARALLEL LIBRARY PUBLIC SUBROUTINES
       MODULE INTERFACE_PARALLEL
 !
-#if defined BOGUS
-      ! So scan detect overloaded funtion
-      CALL P_IMAX
-      CALL P_DMAX
-      CALL P_IMIN
-      CALL P_DMIN
-      CALL P_ISUM
-      CALL P_DSUM
-      CALL MPI_ADDRESS1
-      CALL MPI_ADDRESS2
-      CALL MPI_ADDRESS3
-      CALL P_IMAX_ARRAY
-      CALL P_DMAX_ARRAY
-      CALL P_IMIN_ARRAY
-      CALL P_DMIN_ARRAY
-      CALL P_ISUM_ARRAY
-      CALL P_DSUM_ARRAY
-      CALL P_MPI_ALLTOALLV_I
-      CALL P_MPI_ALLTOALLV_OIL
-      CALL P_MPI_ALLTOALLV_ALG
-      CALL P_MPI_ALLTOALLV_CHARAC
-      CALL P_DREAD
-      CALL P_IREAD
-      CALL P_IREADI8
-      CALL P_IREADI
-      CALL P_DWRIT
-      CALL P_IWRIT
-      CALL P_IWRITI8
-      CALL P_IWRITI
-#endif
-!
       INTERFACE
 !
 !-----------------------------------------------------------------------
