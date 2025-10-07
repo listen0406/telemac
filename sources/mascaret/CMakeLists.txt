@@ -652,6 +652,11 @@ set(mascaret_sources
 
 add_library(mascaret SHARED ${mascaret_sources})
 
+# Avoid MASCARET crashes when built with NAG Fortran with -O3 or -O4
+target_compile_options(mascaret PRIVATE
+  $<$<CONFIG:Release>:$<$<COMPILE_LANG_AND_ID:Fortran,NAG>:-O2>>
+)
+
 add_dico_file(mascaret)
 
 add_executable(homere_mascaret homere_mascaret.f90)
