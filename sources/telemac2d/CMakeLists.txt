@@ -12,6 +12,8 @@ set(telemac2d_sources
   bord_tide.f
   bord_tide_misc.f
   breach.f
+  breach_geohydraulic.f90
+  breach_geohydraulic_mod.f90
   buse.f
   calc_compleo.f
   calcul_q_weir.f
@@ -78,6 +80,7 @@ set(telemac2d_sources
   flux_waf.f
   flux_zokagoa.f
   fluxpr_telemac2d.f
+  fragility_curves_parameters.f90
   fricti.f
   friction_baptist.f
   friction_bubble.f
@@ -123,7 +126,7 @@ set(telemac2d_sources
   kepsin.f
   lagran.f
   lambert93.f
-  lecbreach.f
+  lecbreach.f90
   lecbus.f
   lecdon_telemac2d.f
   lecdon_telemac2d_gaia.f

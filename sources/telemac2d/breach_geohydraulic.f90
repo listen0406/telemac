@@ -26,18 +26,18 @@ SUBROUTINE BREACH_GEOHYDRAULIC
     DEJALU_BREACH = .TRUE.
     WRITE(LU,*) 'BREACH DATA LOADED'
 
-  DO I = 1, NBRECH
-    ZCRBR%R(I) = -HUGE(100.D0)
-    DO J = 1, NBNDBR%I(I)
-      K = INDBR%ADR(I)%P%I(J)
-      IF(ZF%R(K).GT.ZCRBR%R(I)) THEN
-        ZCRBR%R(I) = ZF%R(K)
+    DO N = 1, NBRECH
+      ZCRBR%R(N) = -HUGE(100.D0)
+      DO J = 1, NBNDBR%I(N)
+        K = INDBR%ADR(N)%P%I(J)
+        IF(ZF%R(K).GT.ZCRBR%R(N)) THEN
+          ZCRBR%R(N) = ZF%R(K)
+        ENDIF
+      ENDDO
+      IF(NCSIZE.GT.1) THEN
+        ZCRBR%R(N) = P_MAX(ZCRBR%R(N))
       ENDIF
     ENDDO
-    IF(NCSIZE.GT.1) THEN
-      ZCRBR%R(I) = P_MAX(ZCRBR%R(I))
-    ENDIF
-  ENDDO
   ENDIF
   !--------------------------------------------------------------------
   ! Quick exit if no breaches configured
