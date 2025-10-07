@@ -119,10 +119,15 @@ def choose_generator(fc: Optional[str]) -> str:
     return "Unix Makefiles"
 
 
-# ANSI colours
-GREEN = "\u001b[92m"
-RED = "\u001b[91m"
-RESET = "\u001b[0m"
+# ANSI colours for interactive terminals
+if sys.stdout.isatty():
+    GREEN = "\u001b[92m"
+    RED = "\u001b[91m"
+    RESET = "\u001b[0m"
+else:
+    GREEN = ""
+    RED = ""
+    RESET = ""
 
 
 def run(cmd: List[str], cwd: Path = None) -> int:
