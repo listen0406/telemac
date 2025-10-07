@@ -25,8 +25,20 @@ SUBROUTINE BREACH_GEOHYDRAULIC
     CALL LECBREACH(T2D_FILES(T2DBRC)%LU)
     DEJALU_BREACH = .TRUE.
     WRITE(LU,*) 'BREACH DATA LOADED'
-  END IF
 
+  DO I = 1, NBRECH
+    ZCRBR%R(I) = -HUGE(100.D0)
+    DO J = 1, NBNDBR%I(I)
+      K = INDBR%ADR(I)%P%I(J)
+      IF(ZF%R(K).GT.ZCRBR%R(I)) THEN
+        ZCRBR%R(I) = ZF%R(K)
+      ENDIF
+    ENDDO
+    IF(NCSIZE.GT.1) THEN
+      ZCRBR%R(I) = P_MAX(ZCRBR%R(I))
+    ENDIF
+  ENDDO
+  ENDIF
   !--------------------------------------------------------------------
   ! Quick exit if no breaches configured
   !--------------------------------------------------------------------
