@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+Python: the MASCARET API library now loads correctly on Windows
+
 Build: replace the legacy in-house build system with a modern CMake-based
 workflow. In particular:
 - Remove all cmdf files, replaced with CMakeLists.txt files for each TELEMAC
