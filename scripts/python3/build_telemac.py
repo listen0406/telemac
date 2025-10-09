@@ -305,23 +305,21 @@ def main(argv: List[str]) -> int:
     # Resolve build_dir
     if not build_dir:
         compiler = fc_name if fc_name != "" else "gfortran"
-        result = subprocess.run(
-                        ['git', '-C', root_dir, 'rev-parse', '--abbrev-ref', 'HEAD'],
-                        stdout=subprocess.PIPE,
-                        stderr=subprocess.PIPE,
-                        text=True,
-                        check=True
-                    )
-        branch = result.stdout.strip()
         config = build_type.lower()
+        result = subprocess.run(
+            ["git", "-C", root_dir, "rev-parse", "--abbrev-ref", "HEAD"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=True,
+        )
+        branch = result.stdout.strip()
         if branch:
             build_dir = os.path.join(
-                root_dir, "builds", f"{compiler}_{branch}_{config}"
+                root_dir, "builds", f"{branch}_{compiler}_{config}"
             )
         else:
-            build_dir = os.path.join(
-                root_dir, "builds", f"{compiler}_{config}"
-            )
+            build_dir = os.path.join(root_dir, "builds", f"{compiler}_{config}")
 
     build_dir = Path(build_dir).resolve()
 

@@ -94,10 +94,10 @@ def update_config(
                 # and build configuration
                 compiler = os.environ.get("FC", "gfortran")
                 branch = git_branch(root_dir)
-                config = os.environ.get("BUILD_RYPE".lower(), "release")
+                config = os.environ.get("BUILD_TYPE", "release").lower()
                 if branch:
                     build_dir = os.path.join(
-                        root_dir, "builds", f"{compiler}_{branch}_{config}"
+                        root_dir, "builds", f"{branch}_{compiler}_{config}"
                     )
                 else:
                     build_dir = os.path.join(
