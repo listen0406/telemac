@@ -82,15 +82,17 @@ DEP_TO_CMAKE_OPTION: Dict[str, str] = {
 
 
 def gather_roots_from_env() -> Dict[str, str]:
-    """Collect all *_ROOT variables from the environment.
+    """Collect allowed *_ROOT variables from the environment.
 
     We pick up (if present): MED_ROOT, MPI_ROOT, METIS_ROOT, MUMPS_ROOT,
-    AED2_ROOT, GOTM_ROOT. Any other *_ROOT will also be forwarded to CMake.
+    AED2_ROOT, GOTM_ROOT. Other *_ROOT variables are ignored.
     """
     roots = {}
     for k, v in os.environ.items():
         if k.endswith("_ROOT") and v:
-            roots[k] = v
+            prefix = k[:-5].lower()
+            if prefix in ALLOWED_DEPS[:-1]:
+                roots[k] = v
     return roots
 
 
