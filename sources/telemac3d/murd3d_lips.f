@@ -695,12 +695,12 @@
      &                                     *SOURCES%ADR(IIS)%P%R(IP)
                     ELSE
                       FLUX=FLUX-DDT*SOURCES%ADR(IIS)%P%R(IP)*
-     &               ((1.D0-TETAF_VAR(IP)*FNSUB(IP)
-     &                     +TETAF_VAR(IP)*FC(IP)))
+     &               ((1.D0-TETAF_VAR(IP))*FNSUB(IP)
+     &                     +TETAF_VAR(IP)*FC(IP))
                       FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &                                -DDT*SOURCES%ADR(IIS)%P%R(IP)
-     &                                   *((1.D0-TETAF_VAR(IP)*FNSUB(IP)
-     &                                          +TETAF_VAR(IP)*FC(IP)))
+     &                                  *((1.D0-TETAF_VAR(IP))*FNSUB(IP)
+     &                                         +TETAF_VAR(IP)*FC(IP))
                     ENDIF
                   ENDDO
                 ENDDO
@@ -719,12 +719,12 @@
      &                                     *SOURCES%ADR(IIS)%P%R(IP)
                     ELSE
                       FLUX=FLUX-DDT*SOURCES%ADR(IIS)%P%R(IP)*
-     &               ((1.D0-TETAF_VAR(IP)*FNSUB(IP)
-     &                     +TETAF_VAR(IP)*FC(IP)))
+     &               ((1.D0-TETAF_VAR(IP))*FNSUB(IP)
+     &                     +TETAF_VAR(IP)*FC(IP))
                       FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &                                -DDT*SOURCES%ADR(IIS)%P%R(IP)
-     &                                   *((1.D0-TETAF_VAR(IP)*FNSUB(IP)
-     &                                          +TETAF_VAR(IP)*FC(IP)))
+     &                                  *((1.D0-TETAF_VAR(IP))*FNSUB(IP)
+     &                                         +TETAF_VAR(IP)*FC(IP))
                     ENDIF
                   ENDIF
                 ENDDO
@@ -748,10 +748,10 @@
                 IF(BEDFLU%R(IP).LE.0.D0) THEN
 !                 FLUX EXITING THE DOMAIN
                   FLUX=FLUX-DDT*BEDFLU%R(IP)*
-     &            ((1.D0-TETAF_VAR(IP)*FNSUB(IP)+TETAF_VAR(IP)*FC(IP)))
+     &            ((1.D0-TETAF_VAR(IP))*FNSUB(IP)+TETAF_VAR(IP)*FC(IP))
                   FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)
      &                                -DDT*BEDFLU%R(IP)
-     &           *((1.D0-TETAF_VAR(IP)*FNSUB(IP)+TETAF_VAR(IP)*FC(IP)))
+     &           *((1.D0-TETAF_VAR(IP))*FNSUB(IP)+TETAF_VAR(IP)*FC(IP))
                 ENDIF
               ENDDO
             ENDIF
