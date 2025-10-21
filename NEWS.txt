@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-3D: fix mass balance diagnostics for sink terms when using 
+the LIPS scheme.
+
 Python: the MASCARET API library now loads correctly on Windows
 
 Build: replace the legacy in-house build system with a modern CMake-based
