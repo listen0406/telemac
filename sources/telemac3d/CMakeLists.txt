@@ -192,8 +192,8 @@ target_link_libraries(telemac3d PUBLIC bief damocles ad_telemac3d gaia khione ne
 add_dico_file(telemac3d)
 
 if(USE_GOTM)
-  target_link_libraries(telemac3d PUBLIC GOTM::turbulence GOTM::util)
-  target_compile_definitions(telemac3d PUBLIC HAVE_GOTM)
+  target_link_libraries(telemac3d PRIVATE GOTM::turbulence GOTM::util)
+  target_compile_definitions(telemac3d PRIVATE HAVE_GOTM)
 endif()
 
 add_executable(homere_telemac3d homere_telemac3d.f)

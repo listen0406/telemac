@@ -517,8 +517,8 @@ add_library(bief SHARED ${bief_sources})
 
 target_link_libraries(bief PUBLIC special parallel hermes damocles)
 if(USE_MUMPS)
-  target_link_libraries(bief PUBLIC MUMPS::MUMPS)
-  target_compile_definitions(bief PUBLIC HAVE_MUMPS)
+  target_link_libraries(bief PRIVATE MUMPS::MUMPS)
+  target_compile_definitions(bief PRIVATE HAVE_MUMPS)
 endif()
 
 install(TARGETS bief DESTINATION lib)
