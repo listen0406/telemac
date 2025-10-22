@@ -45,8 +45,8 @@ add_library(waqtel SHARED ${waqtel_sources})
 
 target_link_libraries(waqtel PUBLIC bief)
 if(USE_AED2)
-  target_link_libraries(waqtel PRIVATE AED2::AED2)
-  target_compile_definitions(waqtel PRIVATE HAVE_AED2)
+  target_link_libraries(waqtel PUBLIC AED2::AED2)
+  target_compile_definitions(waqtel PUBLIC HAVE_AED2)
 endif()
 
 add_dico_file(waqtel)
