@@ -74,6 +74,7 @@ set(mascaret_sources
   Courlis/courlis.f90
   Courlis/upwind.f90
   Courlis/dispersion_coefficient.f90
+  Courlis/suspension_coupled.f90
   Courlis/diffu.f90
   Courlis/limitedepot.f90
   Courlis/qcl_courlis.f90

@@ -580,8 +580,8 @@ subroutine SOLVRO(                   &
          IPOS = SINGULARITE(IB)%Section
          ITYP = SINGULARITE(IB)%Type
          IF( ( IPOS >= NSECG ) .and. ( IPOS <= NSECD )) THEN
-            PRG = PRESD( IPOS , SNODE(IPOS  ) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
-            PRD = PRESD( IPOS , SNODE(IPOS+1) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
+            PRG = PRESD( IPOS , SNODE(IPOS  ) , DZ , PRGEOD , SGEO , NMLARG , ERREUR )
+            PRD = PRESD( IPOS , SNODE(IPOS+1) , DZ , PRGEOD , SGEO , NMLARG , ERREUR )
 
             IF ( ( ITYP <= 7 ) .and. ( ITYP >= 4 ) ) THEN ! DAM and WEIR
                IF( ITYP == 6 ) THEN ! with crest profil
