@@ -126,12 +126,17 @@ def check_compatibility(res1, res2, record, check_name=True,
     if masc:
         time1 = res1.times[record]
         time2 = res2.times[record]
+        if abs(time1-time2) > 1e-6:
+            raise TelemacException(\
+                "Not the same time in each file\n"
+                "In {}: {}\nIn {}: {}".format(res1.filename, time1,
+                                              res2.filename, time2))
+
     else:
         time1 = res1.get_data_time(record)
         time2 = res2.get_data_time(record)
-
-    if abs(time1-time2) > 1e-6:
-        raise TelemacException(\
+        if abs(time1-time2) > 1e-6:
+            raise TelemacException(\
                 "Not the same time in each file\n"
                 "In {}: {}\nIn {}: {}".format(res1.file_name, time1,
                                               res2.file_name, time2))
