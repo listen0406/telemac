@@ -63,8 +63,10 @@ is made of 4,304 triangular elements (2,280 nodes).
 The time step is 0.1~s for a simulated period of 5~s.
 
 The non-hydrostatic version is used.
-To solve the advection, the LIPS scheme (default value)
-is used for the velocities and tracers (scheme 5 + scheme option 4).
+The LIPS scheme (default value) is used to solve the advection of tracers
+(scheme 5 + scheme option 4) whereas the PSI scheme (scheme option 1) is used to
+solve the advection of velocities (differences between sequential and parallel
+runs are smaller than with LIPS for velocities).
 GMRES is used for solving the propagation step (option 7) whereas the conjugate
 gradient (option 1) is used for solving the Poisson Pressure Equation as a
 little bit more efficient for this example and

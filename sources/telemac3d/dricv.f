@@ -1,44 +1,17 @@
-!                   ****************
-                    SUBROUTINE DRICV
-!                   ****************
-!
+!> @brief COMPUTES THE DAMPING FUNCTION ACCORDING TO THE
+!!        RICHARDSON NUMBER FOR VISCOSITIES OBTAINED USING
+!!        A MIXING LENGTH MODEL.
+!!        HERE MUNK AND ANDERSON MODEL.
+!!
+!! @par Reference
+!! JOURNAL OF MARINE RESEARCH VOLUME 1  1948.
+!!
+!! @param[in,out] FRI    DAMPING FUNCTION FOR VELOCITIES
+!! @param[in,out] FRT    DAMPING FUNCTION FOR TRACERS
+!! @param[in]     RI     RICHARDSON NUMBER
+!! @param[in]     NPOIN3 NUMBER OF 3D POINTS
+      SUBROUTINE DRICV
      & (FRI,FRT,RI,NPOIN3)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE DAMPING FUNCTION ACCORDING TO THE
-!+                RICHARDSON NUMBER FOR VISCOSITIES OBTAINED USING
-!+                A MIXING LENGTH MODEL.
-!+
-!+            HERE MUNK AND ANDERSON MODEL.
-!
-!reference  JOURNAL OF MARINE RESEARCH VOLUME 1  1948.
-!
-!history  C. VILLARET (LNHE)
-!+        25/02/03
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FRI            |<->| DAMPING FUNCTION FOR VELOCITIES
-!| FRT            |<->| DAMPING FUNCTION FOR TRACERS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| RI             |-->| RICHARDSON NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

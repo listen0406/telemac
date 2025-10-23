@@ -1,27 +1,11 @@
-!                   ********************
-                    SUBROUTINE THOMPS_BC
-!                   ********************
-!
+!> @brief SAVING, CHANGING, AND RESTORING
+!!        BOUNDARY CONDITIONS FOR THOMPSON
+!!
+!! @param[in]     OPTION 1: SAVING CONDITIONS
+!!                       2: CHANGING CONDITIONS
+!!                       3: RESTORING CONDITIONS
+      SUBROUTINE THOMPS_BC
      &(OPTION)
-!
-!***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    SAVING, CHANGING, AND RESTORING
-!+        BOUNDARY CONDITIONS FOR THOMPSON
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/09/2011
-!+        V6P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OPTION         |-->| 1: SAVING CONDITIONS
-!|                |   | 2: CHANGING CONDITIONS
-!|                |   | 3: RESTORING CONDITIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

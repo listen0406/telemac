@@ -1,16 +1,7 @@
-!                     *********************
-                      MODULE THERMAL_KHIONE
-!                     *********************
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with the physics
-!+        of thermal exchanges, at a node level.
-!+        To be joined up with THERMAL_WAQTEL.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with the physics
+!!        of thermal exchanges, at a node level.
+!!        To be joined up with THERMAL_WAQTEL.
+      MODULE THERMAL_KHIONE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -27,48 +18,36 @@
 !
 !=======================================================================
 !
-!                   *************************
-                    SUBROUTINE THERMAL_FLUXES
-!                   *************************
-!
+!> @brief
+!!
+!! @param[in]     TAIR     AIR TEMPERATURE
+!! @param[in]     TWAT     WATER TEMPERATURE
+!! @param[in]     TFRZ     FREEZING TEMPERATURE
+!! @param[in]     TDEW     DEWPOINT TEMPERATURE
+!! @param[in]     CC       CLOUD COVER
+!! @param[in]     VISB     VISIBILITY
+!! @param[in]     WIND     WIND SPEED EFFECT ON ICE
+!! @param[in]     PLUIE    RAIN
+!! @param[in]     SNOW
+!! @param[in]     INC_SNOW
+!! @param[in,out] SUMPH    NET SUM OF ALL THERMAL FLUXES
+!! @param[in,out] PHCL     SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLEAR SKY
+!! @param[in,out] PHRI     SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLOUDY SKY
+!! @param[in,out] PHPS     NET SOLAR RADIATION (FLUX) AFTER REFLEXION
+!! @param[in,out] PHIB     EFFECTIVE BACK RADIATION (OPEN WATER OR ICE)
+!! @param[in,out] PHIE     EVAPORATIVE HEAT TRANSFER
+!! @param[in,out] PHIH     CONVECTIVE HEAT TRANSFER
+!! @param[in,out] PHIP     HEAT TRANSFER DUE TO PRECIPITATION
+!! @param[in]     DT       TIME STEP
+!! @param[in]     AT       CURRENT TIME
+!! @param[in]     MARDAT   DATE (YEAR, MONTH,DAY)
+!! @param[in]     MARTIM   TIME (HOUR, MINUTE,SECOND)
+!! @param[in]     LAMBD0   LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     CICE     EXCHANGES WITH OPEN WATER (0) OR ICE COVER (1)
+      SUBROUTINE THERMAL_FLUXES
      &(TAIR,TWAT,TFRZ,TDEW,CC,VISB,WIND,PLUIE,SNOW,INC_SNOW,SUMPH,PHCL,
      & PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,DT,AT,MARDAT,MARTIM,LAMBD0,
      & CICE)
-!
-!***********************************************************************
-! RICE-2D    V7P2                                          11/11/2016
-!***********************************************************************
-!
-!brief
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
-!| AT      |-->| CURRENT TIME
-!| CC      |-->| CLOUD COVER
-!| DN      |-->| CURRENT TIME
-!| DT      |-->| TIME STEP
-!| LAMBD0  |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!| MARDAT  |-->| DATE (YEAR, MONTH,DAY)
-!| MARTIM  |-->| TIME (HOUR, MINUTE,SECOND)
-!| PHCL    |<->| SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLEAR SKY
-!| PHIB    |<->| EFFECTIVE BACK RADIATION (OPEN WATER OR ICE)
-!| PHIE    |<->| EVAPORATIVE HEAT TRANSFER
-!| PHIH    |<->| CONVECTIVE HEAT TRANSFER
-!| PHIP    |<->| HEAT TRANSFER DUE TO PRECIPITATION
-!| PHPS    |<->| NET SOLAR RADIATION (FLUX) AFTER REFLEXION
-!| PHRI    |<->| SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLOUDY SKY
-!| PLUIE   |-->| RAIN
-!| SUMPH   |<->| NET SUM OF ALL THERMAL FLUXES
-!| T1      |-->| STARTING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
-!| T2      |-->| ENDING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
-!| TAIR    |-->| AIR TEMPERATURE
-!| TDEW    |-->| DEWPOINT TEMPERATURE
-!| TFRZ    |-->| FREEZING TEMPERATURE
-!| TWAT    |-->| WATER TEMPERATURE
-!| VISB    |-->| VISIBILITY
-!| WIND    |-->| WIND SPEED EFFECT ON ICE
-!| CICE    |-->| EXCHANGES WITH OPEN WATER (0) OR ICE COVER (1)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE,      ONLY: LH_ICE,CP_ICE,
      &  LIN_WATAIR,CST_WATAIR,LIN_ICEAIR,CST_ICEAIR,
@@ -365,27 +344,16 @@
 !
 !=======================================================================
 !
-!                   ************************
-                    SUBROUTINE ICOVER_GROWTH
-!                   ************************
-!
+!> @brief
+!!
+!! @param[in,out] SRCTI  ICE COVER THICKNESS SOURCE TERM
+!! @param[in]     TWAT   WATER TEMPERATURE
+!! @param[in]     TMELT  FREEZING POINT OF WATER
+!! @param[in]     SUMPH  NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
+!! @param[in]     THIFEM TOTAL ICE COVER THICKNESS
+!! @param[in]     HWI    WATERICE HEAT COEFFICIENT
+      SUBROUTINE ICOVER_GROWTH
      &(SRCTI,TWAT,TMELT,SUMPH,THIFEM,HWI)
-!
-!***********************************************************************
-! RICE-2D    V7P3                                          11/11/2016
-!***********************************************************************
-!
-!brief
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SRCTI   |<->| ICE COVER THICKNESS SOURCE TERM
-!| HWI     |-->| WATERICE HEAT COEFFICIENT
-!| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
-!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
-!| THIFEM  |-->| TOTAL ICE COVER THICKNESS
-!| TMELT   |-->| FREEZING POINT OF WATER
-!| TWAT    |-->| WATER TEMPERATURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY: RHO_ICE,LH_ICE,TC_BI,LIN_ICEAIR
 !
@@ -416,29 +384,20 @@
 !
 !=======================================================================
 !
-!                     ****************
-                      SUBROUTINE SOLAR
-!                     ****************
+!> @brief Same as SOLRAD within EXCHANGE_WITH_ATMOSPHERE (WAQTEL)
+!!        TODO: Combined with SOLAR
+!!
+!! @param[in]     DN     CURRENT TIME (THE NUMBER OF DAYS FROM JAN. 1)
+!! @param[in]     T1     STARTING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
+!! @param[in]     T2     ENDING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
+!! @param[in]     CC     CLOUD COVER, IN THENTHS, 0-10 (/!\ NOT IN OCTAS)
+!! @param[in,out] PHCL   SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLEAR SKY
+!! @param[in,out] PHRI   SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLOUDY SKY
+!! @param[in,out] PHPS   NET SOLAR RADIATION (FLUX) AFTER REFLEXION
+!! @param[in]     CICE   ICE CONDITION, OPEN WATER : 0 ; ICE : 1
+!! @param[in]     LAMBD0 LATITUDE OF ORIGIN POINT (NORTH +, SOUTH -, DEGREES)
+      SUBROUTINE SOLAR
      &(DN,T1,T2,CC,PHCL,PHRI,PHPS,CICE,LAMBD0)
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    Same as SOLRAD within EXCHANGE_WITH_ATMOSPHERE (WAQTEL)
-!+        TODO: Combined with SOLAR
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CC      |-->| CLOUD COVER, IN THENTHS, 0-10 (/!\ NOT IN OCTAS)
-!| CICE    |-->| ICE CONDITION, OPEN WATER : 0 ; ICE : 1
-!| DN      |-->| CURRENT TIME (THE NUMBER OF DAYS FROM JAN. 1)
-!| T1      |-->| STARTING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
-!| T2      |-->| ENDING HOUR FOR SOLAR RADIATION CALCULATION (HRS)
-!| PHCL    |<->| SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLEAR SKY
-!| PHPS    |<->| NET SOLAR RADIATION (FLUX) AFTER REFLEXION
-!| PHRI    |<->| SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLOUDY SKY
-!| LAMBD0  |-->| LATITUDE OF ORIGIN POINT (NORTH +, SOUTH -, DEGREES)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY: ALSM,ALLM,ETADIR,SIO,ALBE
       USE METEO_TELEMAC,       ONLY: MODELZ,ALPHSD,ALPHRD
@@ -593,23 +552,18 @@
 !
 !=======================================================================
 !
-!             ********************************************
-              DOUBLE PRECISION FUNCTION WATERICE_HEAT_COEF
-!             ********************************************
+!> @brief Computes the heat exchange coefficient with the ice cover
+!!
+!! @param[in]     H       PROPAGATION DEPTH
+!! @param[in]     U       VELOCITY MAGNITUDE
+!! @param[in]     TWAT    WATER TEMPERATURE
+!! @param[in]     TFRZ    FREEZING POINT FOR WATER
+!! @param[in]     ICETYPE ICE TYPE:
+!!                        1 - OPEN WATER
+!!                        2 - STATIC BORDER ICE, FULLY WITHIN THE BORDER ICE COVER
+!!                        3 - STATIC BORDER ICE THAT HAS GROWN A SUFFICIENTLY THICK COVER
+      DOUBLE PRECISION FUNCTION WATERICE_HEAT_COEF
      &(H,U,TWAT,TFRZ,ICETYPE)
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    Computes the heat exchange coefficient with the ice cover
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H       |-->| PROPAGATION DEPTH
-!| U       |-->| VELOCITY MAGNITUDE
-!| TWAT    |-->| WATER TEMPERATURE
-!| TFRZ    |-->| FREEZING POINT FOR WATER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY: TC_WT,XNU,CWI1,CIW1,ATA
 !
@@ -659,34 +613,12 @@
 !
       END FUNCTION WATERICE_HEAT_COEF
 !
-!                       *********************
-                        INTEGER FUNCTION LEAP
-!                       *********************
-!
+!> @brief DETERMINES WHETHER IYEAR IS A LEAP YEAR
+!!        DESCRIPTION - RETURNS 1 IF IYEAR IS A LEAP YEAR, 0 OTHERWISE
+!!
+!! @param[in]     IYEAR INDEX OF YEAR
+      INTEGER FUNCTION LEAP
      &(IYEAR)
-!
-!***********************************************************************
-! TELEMAC-3D V6P2                             27/06/2012
-!***********************************************************************
-!
-!brief    DETERMINES WHETHER IYEAR IS A LEAP YEAR
-!+        DESCRIPTION - RETURNS 1 IF IYEAR IS A LEAP YEAR, 0 OTHERWISE
-!+
-!
-!history  C. GUILBAUD (SOGREAH)
-!+        JUNE 2001
-!+        V6P0?
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        27/06/2012
-!+        V6P2
-!+   Introduction into EXCHANGE_WITH_ATMOSPHERE module + INTENT
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IYEAR          |-->| INDEX OF YEAR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -708,40 +640,16 @@
       RETURN
       END FUNCTION LEAP
 
-!                   ********************************
-                    DOUBLE PRECISION FUNCTION DAYNUM
-!                   ********************************
-!
+!> @brief RETURNS DAY NUMBER OF THE YEAR (FRACTIONAL)
+!!
+!! @param[in]     IDAY   INDEX OF DAY
+!! @param[in]     IHOUR  INDEX OF HOUR
+!! @param[in]     IMIN   INDEX OF MINUTE
+!! @param[in]     IMONTH INDEX OF MONTH
+!! @param[in]     ISEC   INDEX OF SECOND
+!! @param[in]     IYEAR  INDEX OF YEAR
+      DOUBLE PRECISION FUNCTION DAYNUM
      &(IYEAR,IMONTH,IDAY,IHOUR,IMIN,ISEC)
-!
-!***********************************************************************
-! TELEMAC-3D V6P2                             27/06/2012
-!***********************************************************************
-!
-!brief    RETURNS DAY NUMBER OF THE YEAR (FRACTIONAL)
-!+
-!
-!history  C. GUILBAUD (SOGREAH)
-!+        JUNE 2001
-!+        V6P0?
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        27/06/2012
-!+        V6P2
-!+   Introduction into EXCHANGE_WITH_ATMOSPHERE module
-!+   Change for type of result (double precision, not integer)
-!+   + REAL conversion + addition of seconds ISEC
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IDAY           |-->| INDEX OF DAY
-!| IHOUR          |-->| INDEX OF HOUR
-!| IMIN           |-->| INDEX OF MINUTE
-!| IMONTH         |-->| INDEX OF MONTH
-!| ISEC           |-->| INDEX OF SECOND
-!| IYEAR          |-->| INDEX OF YEAR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

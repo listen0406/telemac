@@ -1,10 +1,9 @@
-      ! brief Sorting function
-      !
-      ! param N Size of the array
-      ! param A Array to sort
-      ! param B Reordering array
+!> @brief Sorting function
+!!
+!! @param[in]     N Size of the array
+!! @param[in,out] A Array to sort
+!! @param[out]    B Reordering array
       SUBROUTINE SHELL_STRING
-!
      &                          (N, A, B)
 !
       USE DECLARATIONS_SPECIAL

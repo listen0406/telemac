@@ -1,53 +1,38 @@
-!                   *****************
-                    SUBROUTINE VC22AA
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!                  /      DPSI     DPSI         DF      DF
+!!      V  = XMUL  /   ( U ---- + V ---- ) * ( U --  + V -- ) D(OMEGA)
+!!       I        /OMEGA    DX       DY          DX      DY
+!!    PSI(I) IS A BASE OF TYPE P1 TRIANGLE
+!!    F, U AND V ARE VECTORS
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     U      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     V      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     IKLE1  FIRST POINT OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINT OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINT OF TRIANGLES
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE VC22AA
      &(XMUL,SF,SU,SV,F,U,V,XEL,YEL,SURFAC,
      & IKLE1,IKLE2,IKLE3,NELEM,NELMAX,W1,W2,W3)
-!
-!***********************************************************************
-! BIEF   V8P5
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+
-!+                  /      DPSI     DPSI         DF      DF
-!+      V  = XMUL  /   ( U ---- + V ---- ) * ( U --  + V -- ) D(OMEGA)
-!+       I        /OMEGA    DX       DY          DX      DY
-!+
-!+    PSI(I) IS A BASE OF TYPE P1 TRIANGLE
-!+
-!+    F, U AND V ARE VECTORS
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!
-!history  C.-T. PHAM , A. MANSAR (LNHE)
-!+        19/04/21
-!+        V8P3
-!+        Creation from VC03AA
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| IKLE1          |-->| FIRST POINT OF TRIANGLES
-!| IKLE2          |-->| SECOND POINT OF TRIANGLES
-!| IKLE3          |-->| THIRD POINT OF TRIANGLES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| U              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| V              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC22AA => VC22AA
 !

@@ -1,10 +1,5 @@
-!                   ******************
-                    MODULE OUT_HISTORY
-!                   ******************
+      MODULE OUT_HISTORY
 !
-!***********************************************************************
-! BIEF
-!***********************************************************************
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -76,33 +71,13 @@
 
       CONTAINS
 
-!                   *********************
-                    SUBROUTINE HISTPERIOD &
-!                   *********************
-!
+!> @brief Checks whether output needs to be generated
+!!
+!! @param[in]     MODNAME Name of the calling module
+!! @param[in]     TIME    Time of current time step
+!! @param[in,out] LEO     Write history file at this time step
+      SUBROUTINE HISTPERIOD &
       (MODNAME,TIME,LEO)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Checks whether output needs to be generated
-!+
-!+
-!
-!history WA BREUGEM (IMDC)
-!+        1-9-2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param [in]     MODNAME Name of the calling module
-!>@param [in]     TIME    Time of current time step
-!>@param [in,out] LEO     Write history file at this time step
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN) :: TIME
       CHARACTER(LEN=6), INTENT(IN) :: MODNAME
@@ -150,33 +125,9 @@
 !
       RETURN
       END SUBROUTINE HISTPERIOD
-
-!                   ***********************
-                    SUBROUTINE OUTHIST_INIT
-!                   ***********************
 !
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief  Initializes the module for history files
-!+
-!+
-!
-!history WA BREUGEM (IMDC)
-!+      1-9-2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!> @brief Initializes the module for history files
+      SUBROUTINE OUTHIST_INIT
 !
       INTEGER IERR
 !
@@ -208,46 +159,31 @@
 !
       RETURN
       END SUBROUTINE OUTHIST_INIT
-
-!                   ****************************
-                    SUBROUTINE OUTHIST_MAKE_FILE &
-!                   ****************************
 !
+!> @brief
+!!
+!! @param[in]     OUTFILE     File structure of output file
+!! @param[in]     MAXVAR      Maximum number of output variables
+!! @param[in]     IFILE       Number of files to write
+!! @param[in]     SORG        Mask which variables to write to the file
+!! @param[in]     TEXTE       List of variable names and units
+!! @param[in]     NPOIN       Number of points to write to the file
+!! @param[in]     LD          Structure with x and y coordinates of the
+!!                            points to write
+!! @param[in]     NPLAN       Number of vertical planes
+!! @param[in]     DATE        Reference date of the simulation
+!! @param[in]     TIME        Time
+!! @param[in]     X_ORIG      X-coordinate of the origin on the mesh
+!! @param[in]     Y_ORIG      Y-coordinate of the origin on the mesh
+!! @param[in,out] IERR        Error code. Zero means no error
+!! @param[in]     PROTYP      Spatial projection type (3: longitude/latitude)
+!! @param[in]     LATIT       Latitude of origin point (Mercator conversion)
+!! @param[in]     LONGIT      Longitude of origin point (Mercator conversion)
+!! @param[in]     KEEP_LONLAT If YES and PROTYP = 3, results are written
+!!                            in longitude/latitude, not Mercator projection
+      SUBROUTINE OUTHIST_MAKE_FILE &
       (OUTFILE,MAXVAR,IFILE,SORG,TEXTE,NPOIN,LD,NPLAN,DATE,TIME, &
        X_ORIG,Y_ORIG,IERR,PROTYP,LATIT,LONGIT,KEEP_LONLAT)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief
-!
-!history WA BREUGEM (IMDC)
-!+        20/06/2016
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     OUTFILE File structure of output file
-!>@param[in]     MAXVAR  Maximum number of output variables
-!>@param[in]     IFILE   Number of files to write
-!>@param[in]     SORG    Mask which variables to write to the file
-!>@param[in]     TEXTE   List of variable names and units
-!>@param[in]     NPOIN   Number of points to write to the file
-!>@param[in]     LD      Structure with x and y coordinates of the
-!                        points to write
-!>@param[in]     NPLAN   Number of vertical planes
-!>@param[in]     DATE    Reference date of the simulation
-!>@param[in]     TIME    Time
-!>@param[in]     X_ORIG  X-coordinate of the origin on the mesh
-!>@param[in]     Y_ORIG  Y-coordinate of the origin on the mesh
-!>@param[in,out] IERR    Error code. Zero means no error
-!>@param[in]     PROTYP  Spatial projection type (3: longitude/latitude)
-!>@param[in]     LATIT   Latitude of origin point (Mercator conversion)
-!>@param[in]     LONGIT  Longitude of origin point (Mercator conversion)
-!>@param[in] KEEP_LONLAT If YES and PROTYP = 3, results are written
-!                        in longitude/latitude, not Mercator projection
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_PARALLEL
@@ -360,53 +296,38 @@
       RETURN
       END SUBROUTINE OUTHIST_MAKE_FILE
 
-!                   **************************
-                    SUBROUTINE OUTHIST_PREPARE &
-!                   **************************
-!
+!> @brief Prepares the generation of history files
+!!
+!! @note Steps:
+!!       - Read coordinate files
+!!       - Allocate memory
+!!       - Determine weights for linear interpolation
+!!       - Make output file
+!!
+!! @param[in]     MODNAME     Name of the calling module
+!! @param[in]     COORFILE    File structure for the coordinate files
+!! @param[in]     OUTFILE     File structure for the output file
+!! @param[in]     MESH2D      The mesh
+!! @param[in]     NELEM2      Number of 2D elements
+!! @param[in]     NPOIN2      Number of 2D nodes
+!! @param[in]     DATE        Reference date of the simulation
+!! @param[in]     TIME        Reference time of the simulation
+!! @param[in]     MAXVAR      Maximum number of variables
+!! @param[in]     SORG2D      Mask which variables are written to the file
+!! @param[in]     TEXTE       Variable names and units
+!! @param[in]     VARSOR      Output data
+!! @param[in]     NPLAN       Number of vertical planes
+!! @param[in]     INTERPM     Interpolation method
+!! @param[in]     PROTYP      Spatial projection type (3: longitude/latitude)
+!! @param[in]     LATIT       Latitude of origin point (Mercator conversion)
+!! @param[in]     LONGIT      Longitude of origin point (Mercator conversion)
+!! @param[in]     KEEP_LONLAT If YES and PROTYP = 3, results are written in
+!!                            longitude/latitude, not Mercator projection
+!! @param[in]     SPHE        If YES, TOMAWAC results are computed
+!!                            in longitude/latitude (SPHERICAL COORDINATES)
+      SUBROUTINE OUTHIST_PREPARE &
       (MODNAME,COORFILE,OUTFILE,MESH2D,NELEM2,NPOIN2,DATE,TIME,MAXVAR, &
        SORG2D,TEXTE,VARSOR,NPLAN,INTERPM,PROTYP,LATIT,LONGIT,KEEP_LONLAT,SPHE)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief  Prepares the generation of history files
-!
-! Steps: Read coordinate files
-!        Allocate memory
-!        Determine weights for linear interpolation
-!        Make output file
-!+
-!
-!history WA BREUGEM (IMDC)
-!+        1/9/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]  MODNAME  Name of the calling module
-!>@param[in]  COORFILE File structure for the coordinate files
-!>@param[in]  OUTFILE  File structure for the output file
-!>@param[in]  MESH2D   The mesh
-!>@param[in]  NELEM2   Number of 2D elements
-!>@param[in]  NPOIN2   Number of 2D nodes
-!>@param[in]  DATE     Reference date of the simulation
-!>@param[in]  TIME     Reference time of the simulation
-!>@param[in]  MAXVAR   Maximum number of variables
-!>@param[in]  SORG2D   Mask which variables are written to the file
-!>@param[in]  TEXTE    Variable names and units
-!>@param[in]  VARSOR   Output data
-!>@param[in]  NPLAN    Number of vertical planes
-!>@param[in]  INTERPM  Interpolation method
-!>@param[in]  PROTYP   Spatial projection type (3: longitude/latitude)
-!>@param[in]  LATIT    Latitude of origin point (Mercator conversion)
-!>@param[in]  LONGIT   Longitude of origin point (Mercator conversion)
-!>@param[in]  KEEP_LONLAT If YES and PROTYP = 3, results are written in
-!                         longitude/latitude, not Mercator projection
-!>@param[in]  SPHE     If YES, TOMAWAC results are computed
-!                      in longitude/latitude (SPHERICAL COORDINATES)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE INTERFACE_PARALLEL, ONLY : P_SUM
@@ -738,43 +659,25 @@
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE OUTHIST_PREPARE
-
-!                   ******************
-                    SUBROUTINE OUTHIST &
-!                   ******************
 !
+!> @brief Writes history data to a file
+!!
+!! @note Steps:
+!!       - Interpolate data
+!!       - Write data
+!!
+!! @param[in]     MODNAME Name of the calling module
+!! @param[in]     OUTFILE Structure with data of the output file
+!! @param[in]     TIME    Time (in seconds since the reference time) of
+!!                        the current time step
+!! @param[in]     NPOIN2  Number of 2D points
+!! @param[in]     NPLAN   Number of vertical planes
+!! @param[in]     MAXVAR  Maximum number of variables
+!! @param[in]     SORGND  Mask specifying which variable to write
+!! @param[in]     VARSOR  Data of the variables for output
+!! @param[in]     ISDIR   Mask specifying which variable is a direction
+      SUBROUTINE OUTHIST &
       (MODNAME,OUTFILE,TIME,NPOIN2,NPLAN,MAXVAR,SORGND,VARSOR,ISDIR)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Writes history data to a file
-!+
-!+   Steps: Interpolate data
-!+          Write data
-!+
-!
-!history WA BREUGEM (IMDC)
-!+        1-9-2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@ param[in]   MODNAME   Name of the calling module
-!>@ param[in]   OUTFILE   Structure with data of the output file
-!>@ param[in]   TIME      Time (in seconds since the reference time) of
-!                         the current time step
-!>@ param[in]   NPOIN2    Number of 2D points
-!>@ param[in]   NPLAN     Number of vertical planes
-!>@ param[in]   MAXVAR    Maximum number of variables
-!>@ param[in]   SORGND    Mask specifying which variable to write
-!>@ param[in]   ISDIR     Mask specifying which variable is a direction
-!>@ param[in]   VARSOR    Data of the variables for output
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=6), INTENT(IN) :: MODNAME
       TYPE(BIEF_FILE), INTENT(IN)  :: OUTFILE
@@ -853,32 +756,10 @@
 !
       RETURN
       END SUBROUTINE OUTHIST
-
-!                   **********************
-                    SUBROUTINE OUTHIST_END
-!                   **********************
 !
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Resets the module for writing history files and cleans all
-!           memory
-!
-!history WA BREUGEM (IMDC)
-!+        1/09/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!> @brief Resets the module for writing history files and cleans all
+!!        memory
+      SUBROUTINE OUTHIST_END
 !
       INTEGER I,IERR
 !
@@ -933,34 +814,16 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !                         COPY ROUTINES
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-!                   *******************
-                    SUBROUTINE COPY_ARR &
-!                   *******************
 !
+!> @brief Copies data to an array, eliminating masks
+!!
+!! @param[in]     DATAIN  Input data
+!! @param[in,out] DATAOUT Output data
+!! @param[in]     MASKARR Mask to apply to the data
+!! @param[in]     NRCOPY  Number of copies that need to be made of the
+!!                        data
+      SUBROUTINE COPY_ARR &
       (DATAIN,DATAOUT,MASKARR,NRCOPY)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Copies data to an array, eliminating masks
-!
-!history WA BREUGEM (IMDC)
-!+        1/09/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DATAIN  Input data
-!>@param[in,out] DATAOUT Output data
-!>@param[in]     MAKSARR Mask to apply to the data
-!>@param[in]     NRCOPY  Number of copies that need to be made of the
-!                        data
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: DATAIN
       DOUBLE PRECISION, DIMENSION(:), INTENT(INOUT) :: DATAOUT
@@ -987,35 +850,17 @@
 !
       RETURN
       END SUBROUTINE COPY_ARR
-
-!                   ***********************
-                    SUBROUTINE COPY_ARR_INT &
-!                   ***********************
 !
+!> @brief Copies data to an array, eliminating masks
+!!
+!! @param[in]     DATAIN  Input data
+!! @param[in,out] DATAOUT Output data
+!! @param[in]     MASKARR
+!! @param[in]     NRCOPY  Number fo copies that need to be made of the
+!!                        data
+!! @param[in]     IS3D    (optional) If true, each layer gets a new number
+      SUBROUTINE COPY_ARR_INT &
       (DATAIN,DATAOUT,MASKARR,NRCOPY,IS3D)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Copies data to an array, eliminating masks
-!
-!history WA BREUGEM (IMDC)
-!+        1/09/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DATAIN  Input data
-!>@param[in,out] DATAOUT Output data
-!>@param[in]     MAKSARR Mask to apply to the data
-!>@param[in]     NRCOPY  Number fo copies that need to be made of the
-!                        data
-!>@param[in]     IS3D (optional) If true, each layer gets a new number
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, DIMENSION(:), INTENT(IN) :: DATAIN
       INTEGER, DIMENSION(:), INTENT(INOUT) :: DATAOUT
@@ -1050,47 +895,28 @@
 !
       RETURN
       END SUBROUTINE COPY_ARR_INT
-
+!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !                         INTERPOLATION ROUTINES
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-!                   *******************************
-                    SUBROUTINE INTERP_POINT_PREPARE &
-!                   *******************************
 !
-     (XINT,YINT,NPINT,INTVAR,INTERP_METHOD,MESH2D,MODNAME,PROTYP,SPHERI)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Determines weight factors for interpolation
-!
-!           Note: May be slow for large number of output points
-!
-!history WA BREUGEM (IMDC)
-!+        1/09/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]      XINT   X coordinates to interpolate
-!>@param[in]      YINT   Y coordinates to interpolate
-!>@param[in]      NPINT  Number of points to interpolate
-!>@param[in]      XINT   Structure with coordinates to use
-!>@param[in,out]  INTVAR Structure with data for interpolation
-!>@param[in]      INTERPM 1 if linear interpolation, 0 if nearest
-!                               neighbour interpolation 
-!>@param[in]      MESH2D Structure with the 2d mesh
-!>@param [in]     MODNAME Name of the calling module
-!>@param[in]      PROTYP Spatial projection type (3: longitude/latitude)
-!>@param[in]      SPHERI If YES, TOMAWAC results are computed
-!                        in longitude/latitude (SPHERICAL COORDINATES)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!> @brief Determines weight factors for interpolation
+!!
+!! @warning May be slow for large number of output points
+!!
+!! @param[in]     XINT          X coordinates to interpolate
+!! @param[in]     YINT          Y coordinates to interpolate
+!! @param[in]     NPINT         Number of points to interpolate
+!! @param[in,out] INTVAR        Structure with data for interpolation
+!! @param[in]     INTERP_METHOD 1 if linear interpolation, 0 if nearest
+!!                              neighbour interpolation
+!! @param[in]     MESH2D        Structure with the 2d mesh
+!! @param[in]     MODNAME       Name of the calling module
+!! @param[in]     PROTYP        Spatial projection type (3: longitude/latitude)
+!! @param[in]     SPHERI        If YES, TOMAWAC results are computed
+!!                              in longitude/latitude (SPHERICAL COORDINATES)
+      SUBROUTINE INTERP_POINT_PREPARE &
+      (XINT,YINT,NPINT,INTVAR,INTERP_METHOD,MESH2D,MODNAME,PROTYP,SPHERI)
 !
       INTEGER, INTENT(IN) :: NPINT
       DOUBLE PRECISION, INTENT(IN) :: XINT(NPINT),YINT(NPINT)
@@ -1192,39 +1018,20 @@
 !
       RETURN
       END SUBROUTINE INTERP_POINT_PREPARE
-
-!                   ***********************
-                    SUBROUTINE INTERP_POINT &
-!                   ***********************
 !
+!> @brief Interpolates data by applying the weight factors determined
+!!        earlier
+!!
+!! @param[in]     INTVAR   Structure with data for interpolation
+!! @param[in]     NRPOINTS Size of the input data
+!! @param[in]     DATA_IN  Data to interpolate
+!! @param[in,out] DATA_OUT Interpolated data
+!! @param[in]     OUT_SIZE Size of the output data
+!! @param[in]     ISDIR    Indicates whether data contains directions
+!!                         Directions are assumed to be in degrees
+!!                         The method works for nautical and cartesian convention
+      SUBROUTINE INTERP_POINT &
       (INTVAR,NRPOINTS,DATA_IN,DATA_OUT,OUT_SIZE,ISDIR)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Interpolates data by applying the weight factors determined
-!           earlier
-!
-!history WA BREUGEM (IMDC)
-!+        1/09/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]      INTVAR   Structure with data for interpolation
-!>@param[in]      NRPOINTS Size of the input data
-!>@param[in]      DATA_IN  Data to interpolate
-!>@param[in,out]  DATA_OUT Interpolated data
-!>@param[in]      OUT_SIZE Size of the output data
-!>@param[in]      NRPOINTS Size of the input data
-!>@param[in]      ISDIR    Indicates whether data contains directions
-!                          Directions are assumed to be in degrees
-!                          The method works for nautical and cartesian convention
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(INTERPDATA), INTENT(IN) :: INTVAR
       INTEGER, INTENT(IN) :: NRPOINTS,OUT_SIZE
@@ -1280,40 +1087,23 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !                        TRIANGLE ROUTINES
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-!                   **********************
-                    SUBROUTINE IN_TRIANGLE &
-!                   **********************
 !
+!> @brief Checks if a point is inside a triangle
+!!
+!! @par Reference
+!! http://www.blackpawn.com/texts/pointinpoly/
+!!
+!! @param[in]     XP      x-coordinates of the point
+!! @param[in]     YP      y-coordinates of the point
+!! @param[in]     XTRI    x-coordinates of the triangle
+!! @param[in]     YTRI    y-coordinates of the triangle
+!! @param[in,out] INTRI   true if the point is in a triangle
+!! @param[in]     MODNAME Name of the calling module
+!! @param[in]     PROTYP  Spatial projection type (3: longitude/latitude)
+!! @param[in]     SPHERI  If YES, TOMAWAC results are computed
+!!                        in longitude/latitude (SPHERICAL COORDINATES)
+      SUBROUTINE IN_TRIANGLE &
       (XP,YP,XTRI,YTRI,INTRI,MODNAME,PROTYP,SPHERI)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Checks if a point is inside a triangle
-!
-!          Reference: http://www.blackpawn.com/texts/pointinpoly/
-!
-!history WA BREUGEM (IMDC)
-!+        1/09/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     XP    x-coordinates of the point
-!>@param[in]     YP    y-coordinates of the point
-!>@param[in]     XTRI  x-coordinates of the triangle
-!>@param[in]     YTRI  y-coordinates of the triangle
-!>@param[in,out] INTRI true if the point is in a triangle
-!>@param [in]    MODNAME Name of the calling module
-!>@param[in]     PROTYP Spatial projection type (3: longitude/latitude)
-!>@param[in]     SPHERI If YES, TOMAWAC results are computed
-!                       in longitude/latitude (SPHERICAL COORDINATES)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN) :: XP,YP
       DOUBLE PRECISION, INTENT(IN), DIMENSION(3) :: XTRI,YTRI
@@ -1390,32 +1180,14 @@
 !
       RETURN
       END SUBROUTINE IN_TRIANGLE
-
-!                   *******************
-                    SUBROUTINE TRI_AREA &
-!                   *******************
 !
+!> @brief Computes the area of a triangle
+!!
+!! @param[in]     XTRI x-coordinates of the triangle
+!! @param[in]     YTRI y-coordinates of the triangle
+!! @param[in,out] AREA area of the triangle
+      SUBROUTINE TRI_AREA &
       (XTRI,YTRI,AREA)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Computes the area of a triangle
-!
-!history WA BREUGEM (IMDC)
-!+        1/09/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] XTRI x-coordinates of the triangle
-!>@param[in]     YTRI y-coordinates of the triangle
-!>@param[in]     AREA area of the triangle
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN), DIMENSION(3) :: XTRI,YTRI
       DOUBLE PRECISION, INTENT(INOUT) :: AREA

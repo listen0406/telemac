@@ -1,93 +1,40 @@
-!                   ****************
-                    SUBROUTINE ELEBD
-!                   ****************
-!
+!> @brief BUILDING DATA STRUCTURES TO NAVIGATE IN A 2D MESH.
+!!
+!! @details
+!! 1. ARRAYS NELBOR AND NULONE,
+!! 2. ARRAY KP1BOR,
+!! 3. DISTINGUISHES IN THE ARRAY IFABOR FOR
+!!    SOLID BOUNDARY FACES OR LIQUID FACES,
+!! 4. IKLBOR, CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
+!!
+!! @param[in,out] NELBOR NUMERO DE L'ELEMENT ADJACENT AU KIEME SEGMENT
+!! @param[in,out] NULONE NUMERO LOCAL D'UN POINT DE BORD DANS
+!!                       L'ELEMENT ADJACENT DONNE PAR NELBOR
+!! @param[in,out] KP1BOR NUMERO DU POINT SUIVANT LE POINT DE BORD K
+!! @param[in,out] IFABOR TABLEAU DES VOISINS DES FACES
+!! @param[in,out] NBOR   NUMERO GLOBAL DU POINT DE BORD K
+!! @param[in]     IKLE   NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT
+!! @param[in]     SIZIKL FIRST DIMENSION OF IKLE
+!! @param[in,out] IKLBOR CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
+!! @param[in]     NELEM  NOMBRE TOTAL D'ELEMENTS DANS LE MAILLAGE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NOMBRE TOTAL DE POINTS DU DOMAINE
+!! @param[in]     NPTFR  NOMBRE DE POINTS FRONTIERES
+!! @param[in]     IELM   TYPE D'ELEMENT
+!!                       11 : TRIANGLES.
+!!                       21 : QUADRILATERES.
+!! @param[in]     LIHBOR TYPES DE CONDITIONS AUX LIMITES SUR H
+!! @param[in]     KLOG   CONVENTION POUR LA CONDITION LIMITE DE PAROI
+!! @param[in]     ISEG
+!! @param[in,out] T1
+!! @param[in,out] T2
+!! @param[in,out] T3
+!! @param[in]     NELEBX
+!! @param[in,out] NELEB
+      SUBROUTINE ELEBD
      &(NELBOR,NULONE,KP1BOR,IFABOR,NBOR,IKLE,SIZIKL,IKLBOR,NELEM,NELMAX,
      & NPOIN,NPTFR,IELM,LIHBOR,KLOG,ISEG,T1,T2,T3,NELEBX,
      & NELEB)
-!
-!***********************************************************************
-! BIEF   V7P2
-!***********************************************************************
-!
-!brief    BUILDING DATA STRUCTURES TO NAVIGATE IN A 2D MESH.
-!+
-!+            1) ARRAYS NELBOR AND NULONE,
-!+
-!+            2) ARRAY KP1BOR,
-!+
-!+            3) DISTINGUISHES IN THE ARRAY IFABOR FOR
-!+                   SOLID BOUNDARY FACES OR LIQUID FACES,
-!+
-!+            4) IKLBOR, CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/06/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/03/2013
-!+        V6P3
-!+   Error messages more accurate.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/03/2014
-!+        V7P0
-!+   Now written to enable different numbering of boundary points and
-!+   boundary segments.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        16/06/2014
-!+        V7P0
-!+   New possible errors in the mesh now stopped.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/04/2016
-!+        V7P2
-!+   Checking wrong meshes where a point appears on several different
-!+   boundaries.
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| TYPE D'ELEMENT.
-!|                |   | 11 : TRIANGLES.
-!|                |   | 21 : QUADRILATERES.
-!| IFABOR         |-->| TABLEAU DES VOISINS DES FACES.
-!| IKLBOR         |<--| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
-!| IKLE           |-->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT.
-!| ISEG           |---|
-!| KLOG           |-->| CONVENTION POUR LA CONDITION LIMITE DE PAROI
-!| KP1BOR         |<--| NUMERO DU POINT SUIVANT LE POINT DE BORD K.
-!| LIHBOR         |-->| TYPES DE CONDITIONS AUX LIMITES SUR H
-!| NBOR           |-->| NUMERO GLOBAL DU POINT DE BORD K.
-!| NELBOR         |<--| NUMERO DE L'ELEMENT ADJACENT AU KIEME SEGMENT
-!| NELEM          |-->| NOMBRE TOTAL D'ELEMENTS DANS LE MAILLAGE.
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NOMBRE TOTAL DE POINTS DU DOMAINE.
-!| NPTFR          |-->| NOMBRE DE POINTS FRONTIERES.
-!| NULONE         |<--| NUMERO LOCAL D'UN POINT DE BORD DANS
-!|                |   | L'ELEMENT ADJACENT DONNE PAR NELBOR
-!| SIZIKL         |-->| FIRST DIMENSION OF IKLE
-!| T2             |---|
-!| T3             |---|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_ELEBD => ELEBD
 !

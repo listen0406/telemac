@@ -1,55 +1,18 @@
-!                   *****************
-                    SUBROUTINE MARAST
-!                   *****************
-!
+!> @brief COMPUTES THE TIDAL FORCE.
+!!
+!! @param[in]     MARDAT DATE (YEAR, MONTH,DAY)
+!! @param[in]     MARTIM TIME (HOUR, MINUTE,SECOND)
+!! @param[in]     PHI0   LONGITUDE OF ORIGIN POINT
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     AT     TIME IN SECONDS
+!! @param[in,out] FU1    X-COMPONENT OF TIDE GENERATING FORCE
+!! @param[in,out] FV1    Y-COMPONENT OF TIDE GENERATING FORCE
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     SINLAT SINUS OF DE LATITUDE (IN SPHERICAL COORDINATES)
+!! @param[in]     COSLAT COSINUS OF LATITUDE (IN SPHERICAL COORDINATES)
+!! @param[in]     GRAV   GRAVITY
+      SUBROUTINE MARAST
      &(MARDAT,MARTIM,PHI0,NPOIN,AT,FU1,FV1,X,SINLAT,COSLAT,GRAV)
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    COMPUTES THE TIDAL FORCE.
-!
-!history  E. DAVID (LHF)    ; F LEPEINTRE (LNH)    ; J-M JANIN (LNH)
-!+        01/03/1994
-!+        V5P2
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  U.H.Merkel (BAW Karlsruhe)
-!+        17/07/2012
-!+        V6P2
-!+    Adaption to NAG
-!
-!history  T.LACKRIET (IMDC)
-!+        20/01/2015
-!+        V7P0
-!+   Correction of a bug for the signs of FXL AND FXS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| COSLAT         |-->| COSINUS OF LATITUDE (IN SPHERICAL COORDINATES)
-!| FU1            |<--| X-COMPONENT OF TIDE GENERATING FORCE
-!| FV1            |<--| Y-COMPONENT OF TIDE GENERATING FORCE
-!| GRAV           |-->| GRAVITY
-!| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR, MINUTE,SECOND)
-!| NPOIN          |-->| NUMBER OF POINTS
-!| PHI0           |-->| LONGITUDE OF ORIGIN POINT
-!| SINLAT         |-->| SINUS OF DE LATITUDE (IN SPHERICAL COORDINATES)
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_MARAST => MARAST
 !

@@ -1,25 +1,9 @@
-!                   ********************************
-                    SUBROUTINE GET_NODES_PER_ELEMENT
-!                   ********************************
-!
+!> @brief GIVES THE EXTENSION FOR NAMING FILES IN PARALLEL
+!!
+!! @param[in]     TYP_ELT TYPE OF THE ELEMENT
+!! @param[in,out] NDP     NUMBER OF NODES COMPOSING THE ELEMENT
+      SUBROUTINE GET_NODES_PER_ELEMENT
      &(TYP_ELT, NDP)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    GIVES THE EXTENSION FOR NAMING FILES IN PARALLEL
-!+
-!
-!history  Y AUDOUIN (LNHE)
-!+        25/05/2015
-!+        V7P0
-!+        Creation of the file
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TYP_ELT        |-->| TYPE OF THE ELEMENT
-!| NDP            |-->| NUMBER OF NODES COMPOSING THE ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,63 +1,36 @@
-!                   *****************
-                    SUBROUTINE FLUPRI
-!                   *****************
-!
+!> @brief FLUX THROUGH THE BOTTOM AND THE FREE SURFACE IN 3D:
+!!
+!! @verbatim
+!!                          /  ->  ->
+!!      VEC = VEC  +  XMUL /   U . N  D(GAMMA)
+!!                        /
+!!                       /GAMMA
+!!      HERE GAMMA IS THE BOTTOM AND THE SURFACE
+!!      THE RESULT IS ADDED TO VECTOR VEC !!!!!!
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] VEC     RESULT VECTOR
+!! @param[in]     XMUL    MULTIPLYING COEFFICIENT
+!! @param[in]     U       VECTOR COMPONENT PRESENT IN THE FORMULA
+!! @param[in]     V       VECTOR COMPONENT PRESENT IN THE FORMULA
+!! @param[in]     W       VECTOR COMPONENT PRESENT IN THE FORMULA
+!! @param[in]     X       COORDINATE
+!! @param[in]     Y       COORDINATE
+!! @param[in]     Z       COORDINATE
+!! @param[in]     IKLE    CONNECTIVITY TABLE (LOCAL TO GLOBAL)
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS
+!!                        (ADAPTATIVE MESH CASE)
+!! @param[in]     NELEM2D NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in]     NPOIN3  NUMBER OF 3D POINTS
+!! @param[in,out] T1      WORKING ARRAY (METRIC)
+!! @param[in,out] T2      WORKING ARRAY (METRIC)
+!! @param[in,out] T3      WORKING ARRAY (METRIC)
+      SUBROUTINE FLUPRI
      &( VEC,XMUL,U,V,W,X,Y,Z,IKLE,
      &  NELMAX,NELEM2D,NPOIN2,NPOIN3,T1,T2,T3)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FLUX THROUGH THE BOTTOM AND THE FREE SURFACE IN 3D:
-!code
-!+                          /  ->  ->
-!+      VEC = VEC  +  XMUL /   U . N  D(GAMMA)
-!+                        /
-!+                       /GAMMA
-!+
-!+      HERE GAMMA IS THE BOTTOM AND THE SURFACE
-!+
-!+      THE RESULT IS ADDED TO VECTOR VEC !!!!!!
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        14/03/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE (LOCAL TO GLOBAL)
-!| NELEM2D        |-->| NUMBER OF ELEMENTS IN 2D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!|                |   | (ADAPTATIVE MESH CASE)
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| T1             |<->| WORKING ARRAY (METRIC)
-!| T2             |<->| WORKING ARRAY (METRIC)
-!| T3             |<->| WORKING ARRAY (METRIC)
-!| U              |-->| VECTOR COMPONENT PRESENT IN THE FORMULA
-!| V              |-->| VECTOR COMPONENT PRESENT IN THE FORMULA
-!| VEC            |<->| RESULT VECTOR
-!| W              |-->| VECTOR COMPONENT PRESENT IN THE FORMULA
-!| X              |-->| COORDINATE
-!| XMUL           |-->| MULTIPLYING COEFFICIENT
-!| Y              |-->| COORDINATE
-!| Z              |-->| COORDINATE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

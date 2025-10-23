@@ -1,30 +1,14 @@
-!                   *****************************
-                    SUBROUTINE FRICTION_VANVELZEN
-!                   *****************************
-!
+!> @brief COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
+!!        VEGETATION FROM PARAMETERS WITH VAN VELZEN (2003) APPROACH
+!!
+!! @param[in]     HA     WATER DEPTH
+!! @param[in]     CD     BULK DRAG COEFFICIENT FOR VEGETATION
+!! @param[in]     MD     VEGETATION DENSITY* VEGETATION DIAMETER
+!! @param[in]     HVEG   HEIGHT OF VEGETATION
+!! @param[in]     KARMAN VON KARMAN CONSTANT
+!! @param[out]    CP     VEGETATION FRICTION COEFFICIENT
+      SUBROUTINE FRICTION_VANVELZEN
      &(HA,CD,MD,HVEG,KARMAN,CP)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
-!+        VEGETATION FROM PARAMETERS WITH VAN VELZEN (2003) APPROACH
-!
-!history  FREDERIK FOLKE (BAW)
-!+        07/11/2019
-!+        V8P2
-!+
-!+   The algorithm was developed by Van Velzen
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CD             |-->| BULK DRAG COEFFICIENT FOR VEGETATION
-!| CP             |<--| VEGETATION FRICTION COEFFICIENT
-!| HA             |-->| WATER DEPTH
-!| HVEG           |-->| HEIGHT OF VEGETATION
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| MD             |-->| VEGETATION DENSITY* VEGETATION DIAMETER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FRICTION_VANVELZEN =>
      &    FRICTION_VANVELZEN

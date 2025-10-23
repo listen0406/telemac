@@ -1,57 +1,30 @@
-!                   ********************
-                    SUBROUTINE GETTRISEG
-!                   ********************
-!
+!> @brief GETS THE TRIDIAGONAL PART OF A DIFFUSION MATRIX ON
+!!        PRISMS AND REMOVES IT FROM THE INITIAL MATRIX.
+!!
+!! @verbatim
+!!           IF MTRI IS THIS TRIDIAGONAL PART, MAUX THE RESULT AND MDIF
+!!           THE DIFFUSION MATRIX, THIS SUBROUTINE DOES:
+!!           MAUX = TETA * MTRI
+!!           MDIF CHANGED INTO (1-TETA) * MDIF
+!!           SEGMENT STORAGE FOR MDIFF HERE !!!!!!!!!!!!!!!!!!!!!!!!
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] XAUX   THE RESULTING MATRIX
+!! @param[in,out] AD     DIAGONAL TERMS OF MATRIX
+!! @param[in,out] AX     OFF-DIAGONAL TERMS OF MATRIX
+!!                       HERE DIMENSION 1 BECAUSE SYMMETRY
+!! @param[in]     TETA   COEFFICIENT USED IN THE RESULT
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     NSEG3D NUMBER OF SEGMENTS IN 3D
+!! @param[in]     NSEG2D NUMBER OF SEGMENTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES
+!! @param[in]     NPOIN2 NUMBER OF POINTS OF 2D MESH
+!! @param[in]     IELM3  TYPE OF ELEMENT
+      SUBROUTINE GETTRISEG
      &(XAUX,AD,AX,TETA,NPOIN,MESH,NSEG3D,NSEG2D,NPLAN,NPOIN2,IELM3)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    GETS THE TRIDIAGONAL PART OF A DIFFUSION MATRIX ON
-!+                PRISMS AND REMOVES IT FROM THE INITIAL MATRIX.
-!code
-!+           IF MTRI IS THIS TRIDIAGONAL PART, MAUX THE RESULT AND MDIF
-!+           THE DIFFUSION MATRIX, THIS SUBROUTINE DOES:
-!+
-!+           MAUX = TETA * MTRI
-!+           MDIF CHANGED INTO (1-TETA) * MDIF
-!+
-!+           SEGMENT STORAGE FOR MDIFF HERE !!!!!!!!!!!!!!!!!!!!!!!!
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/08/09
-!+        V6P0
-!+   CROSSED AND VERTICAL SEGMENTS SWAPPED (SEE STOSEG41)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AD             |-->| DIAGONAL TERMS OF MATRIX
-!| AX             |-->| OFF-DIAGONAL TERMS OF MATRIX
-!|                |   | HERE DIMENSION 1 BECAUSE SYMMETRY
-!| IELM3          |-->| TYPE OF ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPOIN2         |-->| NUMBER OF POINTS OF 2D MESH
-!| NSEG2D         |-->| NUMBER OF SEGMENTS IN 2D
-!| NSEG3D         |-->| NUMBER OF SEGMENTS IN 3D
-!| TETA           |-->| COEFFICIENT USED IN THE RESULT
-!| XAUX           |<--| THE RESULTING MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_GETTRISEG => GETTRISEG
 !

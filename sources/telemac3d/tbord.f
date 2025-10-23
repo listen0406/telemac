@@ -1,77 +1,35 @@
-!                   ****************
-                    SUBROUTINE TBORD
-!                   ****************
-!
+!> @brief COMPUTES U STAR AND AUBOR.
+!!
+!! @param[in,out] AUBORL
+!! @param[in]     RUGOL   RUGOSITY ON LATERAL BOUNDARIES
+!! @param[in]     DISBOR  DISTANCE AU BORD DES POINTS VOISINS DU BORD
+!! @param[in]     NELBOR
+!! @param[in]     NULONE
+!! @param[in]     IKLE
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH
+!! @param[in]     U       COMPOSANTES X DE LA VITESSE AU TEMPS N
+!! @param[in]     V       COMPOSANTES Y DE LA VITESSE AU TEMPS N
+!! @param[in]     W
+!! @param[in]     NBOR    ADRESSES DES POINTS DE BORD
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in]     NPLAN   NOMBRE DE PLANS  DU MAILLAGE 3D
+!! @param[in]     NPTFR   NOMBRE DE POINTS FRONTIERES DU MAILLAGE 2D
+!! @param[in]     DNUVIH  COEFFICIENT DE DIFFUSION HORIZONTALE
+!! @param[in]     DNUVIV  COEFFICIENT DE DIFFUSION VERTICALE
+!! @param[in]     KARMAN  CONSTANTE DE KARMAN
+!! @param[in]     LISRUL  REGIME DE TURBULENCE 1: LISSE
+!!                        DES BORDS            2: RUGUEUX
+!! @param[in]     KFROTL  LOI DE FROTTEMENT
+!! @param[in,out] UETCAL
+!! @param[in]     NONHYD
+!! @param[in,out] UTANG
+!! @param[in,out] MESH2D
+      SUBROUTINE TBORD
      & (AUBORL,
      &  RUGOL,DISBOR,NELBOR,NULONE,IKLE,NELMAX2,
      &  U,V,W,NBOR,NPOIN2,NPLAN,NPTFR,
      &  DNUVIH,DNUVIV,KARMAN,LISRUL,KFROTL,
      &  UETCAL,NONHYD,UTANG,MESH2D)
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief    COMPUTES U STAR AND AUBOR.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  V. BOYER UMIST
-!+        26/06/2008
-!+        V5P9
-!+   PARALLELISM
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        02/04/2015
-!+        V7P1
-!+   Avoiding divisions by 0 in the smooth regime section.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/09/2017
-!+        V7P3
-!+   Adding the argument NELMAX2 for dimensioning IKLE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AUBORL         |---|
-!| DISBOR         |-->| DISTANCE AU BORD DES POINTS VOISINS DU BORD
-!| DNUVIH         |-->| COEFFICIENT DE DIFFUSION HORIZONTALE
-!| DNUVIV         |-->| COEFFICIENT DE DIFFUSION VERTICALE
-!| IKLE           |---|
-!| KARMAN         |-->| CONSTANTE DE KARMAN
-!| KFROTL         |-->| LOI DE FROTTEMENT
-!| LISRUL         |-->| REGIME DE TURBULENCE 1: LISSE
-!|                |   | DES BORDS            2: RUGUEUX
-!| MESH2D         |---|
-!| NBOR           |-->| ADRESSES DES POINTS DE BORD
-!| NELBOR         |---|
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH.
-!| NONHYD         |---|
-!| NPLAN          |-->| NOMBRE DE PLANS  DU MAILLAGE 3D
-!| NPOIN2         |-->| NOMBRE DE POINTS DU MAILLAGE 2D
-!| NPTFR          |-->| NOMBRE DE POINTS FRONTIERES DU MAILLAGE 2D
-!| NULONE         |---|
-!| RUGOL          |-->| RUGOSITY ON LATERAL BOUNDARIES
-!| U              |-->| COMPOSANTES X DE LA VITESSE AU TEMPS N
-!| UETCAL         |---|
-!| UTANG          |---|
-!| V              |-->| COMPOSANTES Y DE LA VITESSE AU TEMPS N
-!| W              |---|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

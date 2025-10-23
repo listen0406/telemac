@@ -1,110 +1,55 @@
-!                   *****************
-                    SUBROUTINE SOUKEP
-!                   *****************
-!
+!> @brief PREPARES THE SOURCE TERMS IN THE DIFFUSION EQUATION OF
+!!        K AND EPSILON.
+!!
+!! @param[in,out] CV1     SOURCE TERM FOR K AND EPSILON
+!! @param[in,out] CV2     SOURCE TERM FOR K AND EPSILON
+!! @param[in,out] S1K     EPSILON/K
+!! @param[in,out] S1E     C2*EPSILON/K
+!! @param[in]     U       VELOCITY COMPONENT
+!! @param[in]     V       VELOCITY COMPONENT
+!! @param[in]     W       VELOCITY COMPONENT
+!! @param[in]     DELTAR  DELTA(RHO)/RHO
+!! @param[in,out] RI      RICHARDSON NUMBER
+!! @param[in,out] DUDX    DU/DX
+!! @param[in,out] DUDY    DU/DY
+!! @param[in,out] DUDZ    DU/DZ
+!! @param[in,out] DVDX    DV/DX
+!! @param[in,out] DVDY    DV/DY
+!! @param[in,out] DVDZ    DV/DZ
+!! @param[in,out] DWDX    DW/DX
+!! @param[in,out] DWDY    DW/DY
+!! @param[in,out] DWDZ    DW/DZ
+!! @param[in,out] DTADZ   DERIVATIVE OF TRACEUR N0 1 WITH RESPECT TO Z
+!! @param[in,out] AK      TURBULENT ENERGY K
+!! @param[in,out] EP      TURBULENT DISSIPATION EPSILON
+!! @param[in]     C1      CONSTANT FOR K-EPSILON MODEL
+!! @param[in]     C2      CONSTANT FOR K-EPSILON MODEL
+!! @param[in]     CMU     CONSTANT FOR K-EPSILON MODEL
+!! @param[in]     GRAV    GRAVITY ACCELERATION
+!! @param[in]     NPOIN3  NUMBER OF 3D POINTS
+!! @param[in]     MSK     IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL  MASKING OF ELEMENTS
+!!                        =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in,out] MESH3D  3D MESH
+!! @param[in]     IELM3   TYPE OF ELEMENT
+!! @param[in]     S       BIEF_OBJ
+!! @param[in]     VENT    LOGICAL FOR WIND
+!! @param[in]     WINDX   STRUCTURE FOR WIND, X COMPONENT
+!! @param[in]     WINDY   STRUCTURE FOR WIND, Y COMPONENT
+!! @param[in]     NPOIN2  NUMBER OF 2D POINTS
+!! @param[in]     KMIN    MINIMUM VALUE FOR K WHEN CLIPPING
+!! @param[in]     PRANDTL PRANDTL NUMBER
+      SUBROUTINE SOUKEP
      &(CV1,CV2,S1K,S1E,U,V,W,DELTAR,RI,
      & DUDX,DUDY,DUDZ,DVDX,DVDY,DVDZ,DWDX,DWDY,DWDZ,DTADZ,
      & AK,EP,C1,C2,CMU,GRAV,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,
      & VENT,WINDX,WINDY,NPOIN2,KMIN,PRANDTL)
 !
-!***********************************************************************
-! TELEMAC3D   V8P2
-!***********************************************************************
-!
-!brief    PREPARES THE SOURCE TERMS IN THE DIFFUSION EQUATION OF
-!+                K AND EPSILON.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  A. GARAPON  & V. BOYER LNHE
-!+        **/02/2001
-!+
-!+   REVISITED
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/12/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        12/04/2013
-!+        V6P3
-!+   Richardson's number formula changed. It is built only if asked for
-!+   post-processing.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        30/09/2013
-!+        V6P3
-!+   Gradients done with ZPROP, which enables the use of UNSV3D: cheaper
-!+   and avoids a hidden parameter, see MINIMUM_VOLUME in MESH_PROP.
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        24/07/2017
-!+        V7P3
-!+   The relative velocity is used (not the absolute one) for the wind
-!+   treatment (coefficient of wind drag FAIR)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |<->| TURBULENT ENERGY K
-!| C1             |-->| CONSTANT FOR K-EPSILON MODEL
-!| C2             |-->| CONSTANT FOR K-EPSILON MODEL
-!| CMU            |-->| CONSTANT FOR K-EPSILON MODEL
-!| CV1            |<->| SOURCE TERM FOR K AND EPSILON
-!| CV2            |<->| SOURCE TERM FOR K AND EPSILON
-!| DELTAR         |-->| DELTA(RHO)/RHO
-!| DTADZ          |<->| DERIVATIVE OF TRACEUR N0 1 WITH RESPECT TO Z
-!| DUDX           |<->| DU/DX
-!| DUDY           |<->| DU/DY
-!| DUDZ           |<->| DU/DZ
-!| DVDX           |<->| DV/DX
-!| DVDY           |<->| DV/DY
-!| DVDZ           |<->| DV/DZ
-!| DWDX           |<->| DW/DX
-!| DWDY           |<->| DW/DY
-!| DWDZ           |<->| DW/DZ
-!| EP             |<->| TURBULENT DISSIPATION EPSILON
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| IELM3          |---| TYPE OF ELEMENT
-!| KMIN           |-->| MINIMUM VALUE FOR K WHEN CLIPPING
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| PRANDTL        |-->| PRANDTL NUMBER
-!| RI             |<->| RICHARDSON NUMBER
-!| S              |-->| BIEF_OBJ
-!| S1E            |<->| C2*EPSILON/K
-!| S1K            |<->| EPSILON/K
-!| U              |-->| VELOCITY COMPONENT
-!| V              |-->| VELOCITY COMPONENT
-!| VENT           |-->| LOGICAL FOR WIND
-!| W              |-->| VELOCITY COMPONENT
-!| WINDX          |-->| STRUCTURE FOR WIND, X COMPONENT
-!| WINDY          |-->| STRUCTURE FOR WIND, Y COMPONENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY : CLIPK,CLIPE,WSIK,
      &                                   YAP,RHO0,PERNORM2,PERPROD,
      &                                   RIMIN,RIMAX,OPTPROD,SORG3D,
-     &                                   ZPROP,UNSV3D
+     &                                   ZPROP,UNSV3D,FAIROPT
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -133,7 +78,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION VISC,G,S1,VITV,FAIR,WINDRELX,WINDRELY
+      DOUBLE PRECISION VISC,G,S1,VITV,FAIR,WINDRELX,WINDRELY,FAIR_MAX
       DOUBLE PRECISION TAU,A12LOG,LL,YY,YP,ROAIR
       DOUBLE PRECISION SURPRAN,UNSURTAU,SQRCMU
       INTEGER N,N2D
@@ -157,6 +102,7 @@
 !-----------------------------------------------------------------------
 !
       ROAIR = 1.3D0
+      FAIR_MAX = ROAIR/RHO0*0.0025D0
       SURPRAN=1.D0/PRANDTL
       SQRCMU=SQRT(CMU)
 !
@@ -324,12 +270,19 @@
           VITV=SQRT(WINDRELX**2+WINDRELY**2)
 !         SEE BORD3D, USER MAY HAVE CHANGED THE FORMULATION...
 !         A SOLUTION WOULD BE TO STORE FAIR IN AN ARRAY
-          IF(VITV.LE.5.D0) THEN
-            FAIR = ROAIR/RHO0*0.565D-3
-          ELSEIF(VITV.LE.19.22D0) THEN
-            FAIR = ROAIR/RHO0*(-0.12D0+0.137D0*VITV)*1.D-3
-          ELSE
-            FAIR = ROAIR/RHO0*2.513D-3
+          IF(FAIROPT.LE.1) THEN
+!           FLATHER FORMULA
+            IF(VITV.LE.5.D0) THEN
+              FAIR = ROAIR/RHO0*0.565D-3
+            ELSEIF(VITV.LE.19.22D0) THEN
+              FAIR = ROAIR/RHO0*(-0.12D0+0.137D0*VITV)*1.D-3
+            ELSE
+              FAIR = ROAIR/RHO0*2.513D-3
+            ENDIF
+          ELSEIF(FAIROPT.EQ.2) THEN
+!           WU FORMULA
+            FAIR = ROAIR/RHO0*(0.8D0+0.065D0*VITV)*1.D-3
+            IF(FAIR.GT.FAIR_MAX) FAIR = FAIR_MAX
           ENDIF
 !         USTAR**2 DUE TO WIND STRESS (=FAIR*VITV**2) PUT IN FORMULA
 !         AND FORMULA K=USTAR**2/SQRT(CMU) USED (EQUILIBRIUM NEAR A WALL)

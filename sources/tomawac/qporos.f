@@ -1,35 +1,21 @@
-!                   *****************
-                    SUBROUTINE QPOROS
-!                   *****************
-
+!! @brief Takes into account the friction due to porous media
+!!
+!! @param[in,out] AMORP  DUMPING DUE TO POROUS MEDIA
+!! @param[in,out] CG     DISCRETIZED GROUP VELOCITY
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     LT     TIME STEP
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[out]    XK     WAVE NUMBER
+      SUBROUTINE QPOROS
      &( TSTOT , F , CG,  LT,XK,
      &  NF    , NDIRE  , NPOIN2   , AMORP )
-
-!***********************************************************************
-! TOMAWAC   V7P3
-!***********************************************************************
-!
-!brief    Takes into account the friction due to porous media
-!
-!history  THIERRY FOUQUET (EDF - LNHE)
-!+        27/03/2018
-!+        V7P3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AMORP          |<->| DUMPING DUE TO POROUS MEDIA
-!| CG             |<--| DISCRETIZED GROUP VELOCITY
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| LT             |-->| TIME STEP
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| XK             |<--| WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY: DEUPI, GRAVIT, FREQ, DEPTH, X, Y,
-     &                                WAC_FILES, WACZON
+     &                                WAC_FILES, WACZON, LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_POROS => QPOROS
       USE DECLARATIONS_SPECIAL
@@ -48,7 +34,7 @@
       COMPLEX(KIND=R8) FONC, DERFONC, SECONDFONC, DERTROIS
       EXTERNAL FONC, DERFONC, SECONDFONC, DERTROIS
 ! ALPHA MIGHT BE READ IN A FILE OR SET BY POLYNOME
-      DOUBLE PRECISION GAMMA, ALPHA, INIT
+      DOUBLE PRECISION GAMMA, ALPHA, INIT, XLIMIT
       COMPLEX(KIND=R8) X0, X1, X2, X3, PHI, PHI1
       COMPLEX(KIND=R8) LPRIM, INVLPRIM, LSECOND, LTIERCE
       COMPLEX(KIND=R8) TEMP
@@ -106,8 +92,13 @@
                 DO N=1,50
                   INIT=GAMMA/TANH(INIT)
                 ENDDO
-                CG(IP,JF)=0.5*(1+2*INIT/SINH(2*INIT))
-     &               *DEUPI*FREQ(JF)*HW/INIT
+                XLIMIT=2.D0*INIT
+                IF(XLIMIT.GT.LIMSINH) THEN
+                  CG(IP,JF)=0.5D0*DEUPI*FREQ(JF)*HW/INIT
+                ELSE
+                  CG(IP,JF)=0.5D0*(1.D0+2.D0*INIT/SINH(XLIMIT))
+     &                 *DEUPI*FREQ(JF)*HW/INIT
+                ENDIF
                 XK(IP,JF)=INIT/DEPTH(IP)
 
                 AMORP(IP,JF)=2.D0*CG(IP,JF)*AIMAG(X0+X1+X2+X3)

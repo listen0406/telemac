@@ -1,34 +1,12 @@
-!                       *****************************
-                        SUBROUTINE GRETEL_SKIP_HEADER
-!                       *****************************
-!
+!> @brief
+!!
+!! @param[in]     FU
+!! @param[out]    NPOIN
+!! @param[in]     NVALUE
+!! @param[in]     ERR
+!! @param[in]     LU
+      SUBROUTINE GRETEL_SKIP_HEADER
      &(FU,NPOIN,NVALUE,ERR,LU)
-!
-!***********************************************************************
-! PARALLEL   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ERR            |---|
-!| FU             |---|
-!| LU             |---|
-!| NPOIN          |---|
-!| NVALUE         |---|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

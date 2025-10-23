@@ -1,29 +1,14 @@
-!                   *******************
-                    SUBROUTINE USER_SL3
-!                   *******************
-!
+!> @brief USER PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL
+!!        IMPOSED LIQUID BOUNDARIES.
+!!
+!! @param[in]     I     NUMBER OF LIQUID BOUNDARY
+!! @param[in]     TIME  TIME OF TIME STEP
+!! @param[in]     N     GLOBAL NUMBER OF POINT
+!!                      IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
+!! @param[in]     ENTET IF YES, LISTING PRINTOUTS ALLOWED
+!! @param[in,out] SL3   THE FREE SURFACE ELEVATION
+      SUBROUTINE USER_SL3
      &(I, TIME, N, ENTET, SL3)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    USER PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL
-!+                IMPOSED LIQUID BOUNDARIES.
-!
-!history  Y. AUDOUIN (LNHE)
-!+        22/10/18
-!+        V8P1
-!+   Creation from SL3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
-!| I              |-->| NUMBER OF LIQUID BOUNDARY
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
-!| SL3            |<->| THE FREE SURFACE ELEVATION
-!| TIME           |-->| TIME OF TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

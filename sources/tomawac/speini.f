@@ -1,69 +1,46 @@
-!                   *****************
-                    SUBROUTINE SPEINI
-!                   *****************
-!
+!> @brief INITIALISES THE VARIANCE SPECTRUM.
+!!
+!! @details
+!! SEVERAL OPTIONS ARE POSSIBLE DEPENDING ON THE VALUE
+!! TAKEN BY INISPE:
+!! 0. ZERO EVERYWHERE
+!! 1. JONSWAP-TYPE SPECTRUM AS A FUNCTION OF THE WIND
+!!    (ZERO IF WIND SPEED IS ZERO)
+!! 2. JONSWAP-TYPE SPECTRUM AS A FUNCTION OF THE WIND
+!!    (PARAMETRIC IF WIND SPEED IS ZERO)
+!! 3. PARAMETRIC JONSWAP-TYPE SPECTRUM
+!!
+!! @param[in,out] F      VARIANCE DENSITY DIRECTIONAL SPETCRUM
+!! @param[in,out] SPEC   VARIANCE DENSITY FREQUENCY SPECTRUM
+!! @param[in,out] FRA    DIRECTIONAL SPREADING FUNCTION VALUES
+!! @param[in]     UV     WIND VELOCITY ALONG X AT THE MESH POINTS
+!! @param[in]     VV     WIND VELOCITY ALONG Y AT THE MESH POINTS
+!! @param[in]     FREMAX INITIAL MAXIMUM PEAK FREQUENCY
+!! @param[in]     FETCH  INITIAL MEAN FETCH VALUE
+!! @param[in]     SIGMAA INITIAL VALUE OF SIGMA FOR JONSWAP SPECTRUM
+!!                       (F<FP)
+!! @param[in]     SIGMAB INITIAL VALUE OF SIGMA FOR JONSWAP SPECTRUM
+!!                       (F>FP)
+!! @param[in]     GAMMA  INITIAL JONSWAP SPECTRUM PEAK FACTOR
+!! @param[in]     FPIC   INITIAL PEAK FREQUENCY
+!! @param[in]     HM0    INITIAL SIGNIFICANT WAVE HEIGHT
+!! @param[in]     ALPHIL INITIAL PHILLIPS CONSTANT (ALPHA)
+!! @param[in]     TETA1  MAIN DIRECTION 1
+!! @param[in]     SPRED1 INITIAL DIRECTIONAL SPREAD 1
+!! @param[in]     TETA2  MAIN DIRECTION 2
+!! @param[in]     SPRED2 INITIAL DIRECTIONAL SPREAD 2
+!! @param[in]     XLAMDA WEIGHTING FACTOR FOR FRA
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in]     INISPE TYPE OF INITIAL DIRECTIONAL SPECTRUM
+!! @param[in]     DEPTH  WATER DEPTH
+!! @param[in]     FRABI  INITIAL ANGULAR DISTRIBUTION FUNCTION
+      SUBROUTINE SPEINI
      &( F     , SPEC  , FRA   , UV    , VV    , FREMAX, FETCH , SIGMAA,
      &  SIGMAB, GAMMA , FPIC  , HM0   , ALPHIL, TETA1 , SPRED1, TETA2 ,
      &  SPRED2, XLAMDA, NPOIN2, NDIRE , NF    , INISPE, DEPTH ,
      &  FRABI )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   28/06/2011
-!***********************************************************************
-!
-!brief    INITIALISES THE VARIANCE SPECTRUM.
-!+
-!+            SEVERAL OPTIONS ARE POSSIBLE DEPENDING ON THE VALUE
-!+                TAKEN BY INISPE :
-!+
-!+            0. ZERO EVERYWHERE
-!+
-!+            1. JONSWAP-TYPE SPECTRUM AS A FUNCTION OF THE WIND
-!+                  (ZERO IF WIND SPEED IS ZERO)
-!+
-!+            2. JONSWAP-TYPE SPECTRUM AS A FUNCTION OF THE WIND
-!+                  (PARAMETRIC IF WIND SPEED IS ZERO)
-!+
-!+            3. PARAMETRIC JONSWAP-TYPE SPECTRUM
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        13/07/95
-!+        V1P0
-!+
-!history T FOUQUET (LNHE)
-!+       28/10/2015
-!+       V7P0
-!+       Modification to initialise spectrum wind is small or null
-!+       and speini =1,3,5
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALPHIL         |-->| INITIAL PHILLIPS CONSTANT (ALPHA)
-!| DEPTH          |-->| WATER DEPTH
-!| F              |<--| VARIANCE DENSITY DIRECTIONAL SPETCRUM
-!| FETCH          |-->| INITIAL MEAN FETCH VALUE
-!| FPIC           |-->| INITIAL PEAK FREQUENCY
-!| FRA            |<--| DIRECTIONAL SPREADING FUNCTION VALUES
-!| FRABI          |-->| INITIAL ANGULAR DISTRIBUTION FUNCTION
-!| FREMAX         |-->| INITIAL MAXIMUM PEAK FREQUENCY
-!| GAMMA          |-->| INITIAL JONSWAP SPECTRUM PEAK FACTOR
-!| HM0            |-->| INITIAL SIGNIFICANT WAVE HEIGHT
-!| INISPE         |-->| TYPE OF INITIAL DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| SIGMAA         |-->| INITIAL VALUE OF SIGMA FOR JONSWAP SPECTRUM
-!|                |   | (F<FP)
-!| SIGMAB         |-->| INITIAL VALUE OF SIGMA FOR JONSWAP SPECTRUM
-!|                |   | (F>FP)
-!| SPEC           |<--| VARIANCE DENSITY FREQUENCY SPECTRUM
-!| SPRED1         |-->| INITIAL DIRECTIONAL SPREAD 1
-!| SPRED2         |-->| INITIAL DIRECTIONAL SPREAD 2
-!| TETA1          |-->| MAIN DIRECTION 1
-!| TETA2          |-->| MAIN DIRECTION 2
-!| UV             |-->| WIND VELOCITY ALONG X AT THE MESH POINTS
-!| VV             |-->| WIND VELOCITY ALONG Y AT THE MESH POINTS
-!| XLAMDA         |-->| WEIGHTING FACTOR FOR FRA
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, VENT, GRAVIT, FREQ, TETA,
      & SMAX

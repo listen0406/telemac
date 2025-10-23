@@ -1,79 +1,13 @@
-!                   **************
-                    SUBROUTINE WAC
-!                   **************
-!
+!> @brief MAIN SUBROUTINE OF TOMAWAC
+!!        SOLVES THE EQUATION FOR THE
+!!        DIRECTIONAL WAVE SPECTRUM
+!!
+!! @param[in]     PART    -1: NO COUPLING
+!!                         0: COUPLING WITH TELEMAC (INITIALISATION)
+!!                         1: COUPLING WITH TELEMAC (LOOP OVER TIME STEPS)
+!! @param[in]     NIT_ORI
+      SUBROUTINE WAC
      &     (PART, NIT_ORI)
-!
-!**********************************************************************
-!     TOMAWAC   V7P3
-!**********************************************************************
-!
-!     brief    MAIN SUBROUTINE OF TOMAWAC
-!     +               SOLVES THE EQUATION FOR THE
-!     +               DIRECTIONAL WAVE SPECTRUM
-!
-!     history  J-M HERVOUET (EDF - LNHE)
-!     +        29/01/2013
-!     +        V6P3
-!     +Radiation stresses for Telemac now computed independently of the
-!     +   printouts on results file.
-!     +   Call to tomawac_constants moved to lecdon_tomawac.
-!
-!     history  J-M HERVOUET (EDF - LNHE)
-!     +        22/03/2013
-!     +        V6P3
-!     +   New arguments DIRMOY_TEL,HM0_TEL, TPR5_TEL for transmission to
-!     +   Sisyphe through Telemac-2D or 3D. Values computed in case of triple
-!     +   coupling.
-!
-!     history  E. GAGNAIRE-RENOU (EDF - LNHE)
-!     +        12/09/2014
-!     +        V7P0
-!     +   New arguments for SEMIMP for wave-blocking effects
-!     +   Call the new routine LIMITE
-!
-!     history  J-M HERVOUET (EDF - LNHE)
-!     +        15/09/2014
-!     +        V7P0
-!     +   Initialisation of SUSOLD and STRA34 if .NOT.VENT
-!     +   (a former overlooked bug)
-!     +   PERCOU_WAC now used (correction by C. Villaret (HR+EDF)
-!     +   and Pablo*(Tassi+Santoro)).
-!
-!     history  C VILLARET (HRW+EDF) & J-M HERVOUET (EDF - LNHE)
-!     +        18/09/2014
-!     +        V7P0
-!     +   Adding the variable ORBVEL_TEL in argument (orbital velocity)
-!     +   for sending it back to the calling program.
-!
-!     history Y AUDOUIN (LNHE)
-!     +       25/05/2015
-!     +       V7P0
-!     +       Modification to comply with the hermes module
-!
-!     history A JOLY (LNHE)
-!     +       18/05/2017
-!     +       V7P3
-!     + Possibility to read a text file with coordinates of the nodes
-!     +       for which a spectra will be written.
-!
-!     history A JOLY (LNHE)
-!     +       18/05/2017
-!     +       V7P3
-!     +    Moved LIMWAC to the end of the time stepping operations to
-!     +       better impose dirac boundary conditions.
-!
-!     history A JOLY (EDF-LNHE)
-!     +       18/05/2017
-!     +       V7P3
-!     +  In semimp, new condition to stop source terms being added to
-!     +       open boundaries.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     | PART     |-->| -1: NO COUPLING
-!     |          |   |  0: COUPLING WITH TELEMAC (INITIALISATION)
-!     |          |   |  1: COUPLING WITH TELEMAC (LOOP OVER TIME STEPS)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE COUPLE_MOD

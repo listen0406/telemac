@@ -35,7 +35,7 @@
       IF(NTRAC.GT.0) THEN
         CALL OS( 'X=0     ' , X=T%ADR(1)%P )
         DO I=1,NPOIN
-     	  IF(H%R(I).GT.1.D-15) THEN
+          IF(H%R(I).GT.1.D-15) THEN
             T%ADR(1)%P%R(I) = 1.D3
           ENDIF
         ENDDO

@@ -1,58 +1,21 @@
-!                   ********************
-                    SUBROUTINE COMP_IKLE
-!                   ********************
-!
+!> @brief EXTENDS THE CONNECTIVITY TABLES AND ARRAY NBOR.
+!!
+!! @param[in,out] IKLE   CONNECTIVITY TABLE FOR ALL POINTS
+!! @param[in,out] IKLBOR CONNECTIVITY TABLE FOR BOUNDARY POINTS
+!! @param[in]     ELTSEG SEGMENT NUMBERS OF AN ELEMENT
+!! @param[in,out] NBOR   GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in]     NELBOR BOUNDARY ELEMENT THAT CONTAINS SEGMENT K
+!! @param[in]     NULONE LOCAL NUMBER OF K IN ELEMENT NELBOR
+!! @param[in]     IELM   TYPE OF ELEMENT
+!! @param[in]     NELEM  NOMBRE D'ELEMENTS
+!! @param[in]     NELMAX NOMBRE MAXIMUM D'ELEMENTS
+!! @param[in]     NPOIN  NOMBRE DE SOMMETS DU MAILLAGE
+!! @param[in]     NPTFR  NUMBER OF (LINEAR) BOUNDARY POINTS
+!! @param[in]     NELEB  NUMBER OF BOUNDARY SEGMENTS
+!! @param[in]     NELEBX MAXIMUM NUMBER OF BOUNDARY SEGMENTS
+      SUBROUTINE COMP_IKLE
      &(IKLE,IKLBOR,ELTSEG,NBOR,NELBOR,NULONE,
      & IELM,NELEM,NELMAX,NPOIN,NPTFR,NELEB,NELEBX)
-!
-!***********************************************************************
-! BIEF   V7P0                                    28/03/2014
-!***********************************************************************
-!
-!brief    EXTENDS THE CONNECTIVITY TABLES AND ARRAY NBOR.
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/03/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/05/2012
-!+        V6P2
-!+   New arguments passed to CPIK13.
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/03/2014
-!+        V7P0
-!+   Adaoted to new numbering of boundary segments.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |-->| SEGMENT NUMBERS OF AN ELEMENT
-!| IELM           |-->| TYPE OF ELEMENT
-!| IKLBOR         |<->| CONNECTIVITY TABLE FOR BOUNDARY POINTS
-!| IKLE           |<->| CONNECTIVITY TABLE FOR ALL POINTS
-!| NBOR           |<->| GLOBAL NUMBERS OF BOUNDARY POINTS
-!| NELBOR         |-->| BOUNDARY ELEMENT THAT CONTAINS SEGMENT K
-!| NELEB          |-->| NUMBER OF BOUNDARY SEGMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY SEGMENTS
-!| NELEM          |-->| NOMBRE D'ELEMENTS
-!| NELMAX         |-->| NOMBRE MAXIMUM D'ELEMENTS
-!| NPOIN          |-->| NOMBRE DE SOMMETS DU MAILLAGE
-!| NPTFR          |-->| NUMBER OF (LINEAR) BOUNDARY POINTS
-!| NULONE         |-->| LOCAL NUMBER OF K IN ELEMENT NELBOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_COMP_IKLE => COMP_IKLE
 !

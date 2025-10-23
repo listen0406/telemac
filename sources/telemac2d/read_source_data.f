@@ -1,24 +1,11 @@
-!                   ***************************
-                    SUBROUTINE READ_SOURCE_DATA
-!                   ***************************
-!
+!> @brief READS COORINATES OF POLYGONES FOR CASES WHERE SOURCES AREC
+!!        DEFINED WITH REGIONS (NOT WITH NODES)
+!!
+!! @param[in]     NFIC LOGICAL UNIT OF FILE
+!! @param[in]     NREG NUMBER OF SOURCE REGIONS
+      SUBROUTINE READ_SOURCE_DATA
      &(NFIC,NREG)
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
 !
-!brief   READS COORINATES OF POLYGONES FOR CASES WHERE SOURCES AREC
-!        DEFINED WITH REGIONS (NOT WITH NODES)
-!
-!history  SARA PAVAN (LNHE)
-!+        05/03/2018
-!+
-!+   FIRST VERSION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NFIC           |-->| LOGICAL UNIT OF FILE
-!| NREG           |-->| NUMBER OF SOURCE REGIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE DECLARATIONS_TELEMAC2D, ONLY : PTS_REG,XCOO,YCOO
       USE INTERFACE_TELEMAC2D, EX_READ_SOURCE_DATA =>READ_SOURCE_DATA
 !

@@ -1,32 +1,16 @@
-!                   ************************
-                    SUBROUTINE SOULSBYFLOC3D
-!                   ************************
-!
+!> @brief COMPUTES THE FALL VELOCITY OF MUD FLOCS BASED ON SOULSBY ET AL
+!!        (2013) FORMULATION DERIVED FROM MANNING'S FLOC DATABASE.
+!!
+!! @param[in,out] WCHU   SPATIALLY VARYING FALL VELOCITY
+!! @param[in]     FC     SUSPENDED SEDIMENT CONCENTRATION
+!! @param[in,out] MESH3  3D MESH BIEF OBJECT
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NPOIN3 NUMBER OF POINTS IN 3D MESH (=NPOIN2*NPLAN)
+!! @param[in]     NPLAN  NUMBER OF 3D HORIZONTAL PLANES
+!! @param[in]     HN     WATER DEPTH
+!! @param[in]     UETCAR SHEAR VELOCITY (USTAR) SQUARED AT THE BED
+      SUBROUTINE SOULSBYFLOC3D
      &(WCHU, FC, MESH3, NPOIN2, NPOIN3, NPLAN, HN, UETCAR)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   29/11/2011
-!***********************************************************************
-!
-!brief  COMPUTES THE FALL VELOCITY OF MUD FLOCS BASED ON SOULSBY ET AL
-!       (2013) FORMULATION DERIVED FROM MANNING'S FLOC DATABASE.
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FC             |-->| SUSPENDED SEDIMENT CONCENTRATION
-!| HN             |-->| WATER DEPTH
-!| MESH3          |-->| 3D MESH BIEF OBJECT
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPOIN3         |-->| NUMBER OF POINTS IN 3D MESH (=NPOIN2*NPLAN)
-!| NPLAN          |-->| NUMBER OF 3D HORIZONTAL PLANES
-!| WCHU           |<--| SPATIALLY VARYING FALL VELOCITY
-!| UETCAR         |-->| SHEAR VELOCITY (USTAR) SQUARED AT THE BED
-!| WCHU           |<--| SPATIALLY VARYING FALL VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

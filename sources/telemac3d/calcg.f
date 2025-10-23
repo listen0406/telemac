@@ -1,51 +1,13 @@
-!                   ****************
-                    SUBROUTINE CALCG
-!                   ****************
-!
+!> @brief CALLED WHEN MODELLING THE INFLUENCE OF
+!!        TURBULENCE ON THE SETTLING VELOCITY.
+!!
+!! @param[in]     TRAV2  WORK ARRAYS
+!! @param[in,out] TRAV3  WORK ARRAYS
+!! @param[in]     UETCAR USTAR**2
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN THE 2D MESH
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+      SUBROUTINE CALCG
      & (TRAV2,TRAV3,UETCAR,NPOIN2,NPLAN)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CALLED WHEN MODELLING THE INFLUENCE OF
-!+                TURBULENCE ON THE SETTLING VELOCITY.
-!
-!history  C LE NORMANT
-!+        01/08/97
-!+        V5P4
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/05/2011
-!+        V6P1
-!+   Coefficient UQUA removed in formula (after discussion with Thomas
-!+   Benson (HRW) who pointed out a problem).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NOMBER OF POINTS IN THE 2D MESH
-!| TRAV2          |-->| WORK ARRAYS
-!| TRAV3          |<->| WORK ARRAYS
-!| UETCAR         |-->| USTAR**2
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

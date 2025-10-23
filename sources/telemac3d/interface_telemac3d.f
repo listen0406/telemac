@@ -1,14 +1,12 @@
 !
       MODULE INTERFACE_TELEMAC3D
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
 !
 !-----------------------------------------------------------------------
 !
-!     DEFINITION OF INTERFACES
+!> @brief DEFINITION OF TELEMAC-3D INTERFACES
 !
 !-----------------------------------------------------------------------
 !
@@ -491,8 +489,8 @@
       TYPE(BIEF_OBJ), TARGET, INTENT(INOUT)   :: S0F
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: LIFBOL, LIFBOF, LIFBOS
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FBORL, FBORF, FBORS
-      TYPE(BIEF_OBJ), INTENT(IN)      :: AFBORL, AFBORF, AFBORS
-      TYPE(BIEF_OBJ), INTENT(IN)      :: BFBORL, BFBORF, BFBORS
+      TYPE(BIEF_OBJ), INTENT(IN)      :: AFBORL,BFBORL,AFBORF,BFBORF
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: AFBORS,BFBORS
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLUEXT,PLUIE,PARAPLUIE
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLUEXTPAR
       DOUBLE PRECISION, INTENT(IN)    :: SIGMAF,FMIN,FMAX,DT,TRAIN
@@ -1467,9 +1465,9 @@
 !
       INTERFACE
         SUBROUTINE MASK3D
-     &(IFABOR3D,MASKEL,MASKPT,MASKBR,
-     & X,Y,ZF,ZFE,H,HMIN,AT,LT,ITRA01,NELBO3,
-     & NELMA2,NELEM2,NPOIN2,NPTFR,NPLAN,NETAGE,IELM3,MESH2D)
+     &(IFABOR3D,MASKEL,MASKPT,MASKBR,X,Y,ZF,ZFE,H,
+     & HMIN,AT,LT,ITRA01,NELBO3,NELMA2,NELEM2,NPOIN2,NPTFR,
+     & NPLAN,NETAGE,IELM3,MESH2D,MSKUSE,MSKOBS)
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1487,6 +1485,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: HMIN, AT
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: MASKPT
+      LOGICAL, INTENT(IN)             :: MSKUSE,MSKOBS
         END SUBROUTINE
       END INTERFACE
 !
@@ -2031,7 +2030,8 @@
       INTERFACE
         SUBROUTINE SET_DIF
      &(FC,VOLU2D,Z,NPOIN2,NPOIN3,DT,FLUX,
-     & NPLAN,WCHU,FLUDPT,FLUDP,FLUER,IPBOT,VISCTA)
+     & NPLAN,WCHU,IPBOT,VISCTA,FLUDPT,FLUDP,FLUER,
+     & ATABOS,BTABOS,S0F,S1F)
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
@@ -2042,13 +2042,16 @@
       DOUBLE PRECISION, INTENT(INOUT) :: FC(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX
       DOUBLE PRECISION, INTENT(IN)    :: DT,Z(NPOIN3)
-      TYPE(BIEF_OBJ), INTENT(IN)      :: WCHU,FLUDPT,VOLU2D
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUDP,FLUER
+      TYPE(BIEF_OBJ), INTENT(IN)      :: WCHU,VOLU2D
       TYPE(BIEF_OBJ), INTENT(IN)      :: VISCTA
+      TYPE(BIEF_OBJ), INTENT(IN)   ,OPTIONAL :: FLUDPT
+      TYPE(BIEF_OBJ), INTENT(INOUT),OPTIONAL :: FLUDP,FLUER
+      TYPE(BIEF_OBJ), INTENT(IN),OPTIONAL    :: ATABOS,BTABOS
+      TYPE(BIEF_OBJ), INTENT(IN),OPTIONAL    :: S0F,S1F
 !
         END SUBROUTINE
       END INTERFACE
-!-----------------------------------------------------------------------
+!
 !-----------------------------------------------------------------------
 !
       INTERFACE
@@ -2072,6 +2075,18 @@
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
           INTEGER          , INTENT(IN) :: I,N
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION SL3_NODE( AT , K , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: K
           DOUBLE PRECISION , INTENT(IN) :: AT
           LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
@@ -2374,12 +2389,24 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        DOUBLE PRECISION FUNCTION TR3( I , ITRAC , N , AT , INFOGR )
+        DOUBLE PRECISION FUNCTION TR3( I , ITRAC , N , TIME , ENTET )
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
           INTEGER, INTENT(IN)          :: I,ITRAC,N
-          DOUBLE PRECISION, INTENT(IN) :: AT
-          LOGICAL, INTENT(IN)          :: INFOGR
+          DOUBLE PRECISION, INTENT(IN) :: TIME
+          LOGICAL, INTENT(IN)          :: ENTET
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION TR3_NODE( TIME , K, ITRAC, ENTET )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER, INTENT(IN)          :: K,ITRAC
+          DOUBLE PRECISION, INTENT(IN) :: TIME
+          LOGICAL, INTENT(IN)          :: ENTET
         END FUNCTION
       END INTERFACE
 !
@@ -2895,9 +2922,33 @@
           LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
-      !
-      !-----------------------------------------------------------------------
-      !
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION U3_NODE( AT , K , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: K
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION V3_NODE( AT , K , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: K
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE USER_VIT3( VIT3, I , AT , N , INFOGR )
           USE DECLARATIONS_SPECIAL
@@ -2946,7 +2997,6 @@
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN,IELM3
         END SUBROUTINE
       END INTERFACE
-      
 !
 !-----------------------------------------------------------------------
 !
@@ -3012,7 +3062,6 @@
       DOUBLE PRECISION, INTENT(IN)  :: CINI, CGEL
         END SUBROUTINE
       END INTERFACE
-      
 !
 !-----------------------------------------------------------------------
 !

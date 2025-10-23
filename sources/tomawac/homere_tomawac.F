@@ -1,33 +1,12 @@
-!                   **********************
-                    PROGRAM HOMERE_TOMAWAC
-!                   **********************
-!
-!
-!***********************************************************************
-! TOMAWAC   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    MAIN PROGRAM FOR TOMAWAC.
-!+                SOLVES THE EQUATION FOR THE
-!+                MULTIDIRECTIONAL WAVE SPECTRUM.
-!+
-!+     1) READS IN THE NECESSARY INFORMATION FOR MEMORY ALLOCATION,
-!+
-!+     2) ALLOCATES THE MEMORY,
-!+
-!+     3) CALLS THE REAL MAIN PROGRAM WAC.
-!
-!history  OPTIMER
-!+        12/01/01
-!+        V6P0
-!+
-!history  C VILLARET (HRW+EDF) & J-M HERVOUET (EDF - LNHE)
-!+        18/09/2014
-!+        V7P0
-!+   Adding STRA01 for the variable ORBVEL_TEL in wac arguments
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief MAIN PROGRAM FOR TOMAWAC.
+!!        SOLVES THE EQUATION FOR THE
+!!        MULTIDIRECTIONAL WAVE SPECTRUM.
+!!
+!! @details
+!! 1. READS IN THE NECESSARY INFORMATION FOR MEMORY ALLOCATION,
+!! 2. ALLOCATES THE MEMORY,
+!! 3. CALLS THE REAL MAIN PROGRAM WAC.
+      PROGRAM HOMERE_TOMAWAC
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -13,7 +13,7 @@ add_executable(ARRAKIS
 	module_fluxes_sve.f90
 	module_bc.f90
 	module_init.f90
-	module_sources.f90
+	module_friction.f90
 	module_forward.f90
 	main.f90
 	)

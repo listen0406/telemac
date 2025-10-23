@@ -1,27 +1,17 @@
-!                   *************************
-                    SUBROUTINE BEDLOAD_CALCDW
-!                   *************************
-!
+!> @brief Computes quadratic velocities and periods
+!!        (case with waves).
+!!
+!! @param[in]     UCW   Current projected in the wave direction
+!! @param[in]     UW    Orbital wave velocity
+!! @param[in]     TW    Wave period
+!! @param[in]     NPOIN Number of points
+!! @param[in]     PI    Pi
+!! @param[in,out] UW1   Work array
+!! @param[in,out] UW2   Work array
+!! @param[in,out] TW1   Mid wave period, current in the wave direction
+!! @param[in,out] TW2   Mid wave period, current in the opposite direction
+      SUBROUTINE BEDLOAD_CALCDW
      &  (UCW, UW, TW, NPOIN, PI, UW1, UW2, TW1, TW2)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes quadratic velocities and periods
-!!       (case with waves).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     NPOIN Number of points
-!>@param[in]     PI    Pi
-!>@param[in]     TW    Wave period
-!>@param[in,out] TW1   Mid wave period, current in the wave direction
-!>@param[in,out] TW2   Mid wave period, current in the opposite direction
-!>@param[in]     UCW   Current projected in the wave direction
-!>@param[in]     UW    Orbital wave velocity
-!>@param[in,out] UW1   Work array
-!>@param[in,out] UW2   Work array
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_CALCDW => BEDLOAD_CALCDW
       USE BIEF

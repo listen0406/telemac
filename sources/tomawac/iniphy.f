@@ -1,37 +1,18 @@
-!                   *****************
-                    SUBROUTINE INIPHY
-!                   *****************
-!
+!> @brief COMPUTES THE WAVE PARAMETERS THAT ARE TIME-INDEPENDENT
+!!        (WAVE NUMBER, GROUP VELOCITY,...).
+!!
+!! @note ALL THE DIRECTIONS ARE IN RADIAN AND IN THE RANGE [0 ; 2PI].
+!!
+!! @param[in,out] XK     DISCRETIZED WAVE NUMBER
+!! @param[in,out] CG     DISCRETIZED GROUP VELOCITY
+!! @param[in,out] B      JACOBIAN TO TRANSFORM N(KX,KY) INTO F(FR,TETA)
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+      SUBROUTINE INIPHY
      &( XK    , CG    , B     , NPOIN2, NF   )
 !
-!***********************************************************************
-! TOMAWAC   V6P1                                   20/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE WAVE PARAMETERS THAT ARE TIME-INDEPENDENT
-!+               (WAVE NUMBER, GROUP VELOCITY,...).
-!
-!note     ALL THE DIRECTIONS ARE IN RADIAN AND IN THE RANGE [0 ; 2PI].
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        07/02/95
-!+        V1P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| B              |<--| JACOBIAN TO TRANSFORM N(KX,KY) INTO F(FR,TETA)
-!| CG             |<--| DISCRETIZED GROUP VELOCITY
-!| COSPHI         |-->| COSINE OF THE LATITUDES OF THE POINTS 2D
-!| DEPTH          |-->| WATER DEPTH
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
-!| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
-!| XK             |<--| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,R2, DEPTH, FREQ,
-     &                                 COSF, PROINF, SPHE
+     &                                 COSF, PROINF, SPHE, LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_INIPHY => INIPHY
       IMPLICIT NONE
@@ -71,7 +52,7 @@
           DO IP=1,NPOIN2
             CALL WNSCOU(AUX1,FREQ(JF),DEPTH(IP))
             DEUKD=2.D0*AUX1*DEPTH(IP)
-            IF (DEUKD.GT.7.D2) THEN
+            IF(DEUKD.GT.LIMSINH) THEN
               AUX3=0.5D0*AUX2/AUX1
             ELSE
               AUX3=0.5D0*(1.D0+DEUKD/SINH(DEUKD))*AUX2/AUX1

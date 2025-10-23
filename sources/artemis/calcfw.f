@@ -1,66 +1,33 @@
-!                   *****************
-                    SUBROUTINE CALCFW
-!                   *****************
-!
+!> @brief COMPUTES THE BOTTOM FRICTION COEFFICIENT FW
+!!        FOR SANDY BOTTOMS.
+!!
+!! @param[in]     I      CURRENT POINT NUMBER
+!! @param[in]     H      WATER HEIGHT
+!! @param[in]     K      WAVE NUMBER
+!! @param[in]     HMU    WAVE HEIGHT
+!! @param[in]     NPOIN  NUMBER OF POINT
+!! @param[in]     OMEGA  WAVE  PULSATION
+!! @param[in]     GRAV   GRAVITY
+!! @param[in]     VISCO  KINEMATIC VISCOSITY OF THE FLUID
+!! @param[in]     DIAM90 MAXIMUM GRAIN DIAMETER WHICH DEFINES 90% OF THE
+!!                       TOTAL WEIGTH OF SEDIMENT
+!! @param[in]     DIAM50 MAXIMUM GRAIN DIAMETER WHICH DEFINES 50% OF THE
+!!                       TOTAL WEIGTH OF SEDIMENT
+!! @param[in]     MVSED  SEDIMENT SPECIFIC WEIGTH
+!! @param[in]     MVEAU  FLUID SPECIFIC WEIGTH
+!! @param[in]     REGIDO TYPE OF HYDRAULIC REGIME
+!! @param[in]     RICOEF RIPPLES COEFFICIENT
+!! @param[in]     ENTREG LOGICAL USED TO IMPOSE THE HYDRAULIC REGIME
+!!                       (FOR FRICTION CALCULATION)
+!! @param[in]     ENTRUG LOGICAL USED TO RESTRICT THE TOTAL ROUGHNESS TO
+!!                       THE SKIN ROUGHNESS (FOR FRICTION CALCULATION)
+!! @param[in,out] FFW    FRICTION FACTOR
+      SUBROUTINE CALCFW
      &(I,H,K,HMU,
      & NPOIN,OMEGA,GRAV,
      & VISCO,DIAM90,DIAM50,MVSED,MVEAU,
      & REGIDO,RICOEF,
      & ENTREG,ENTRUG,FFW)
-!
-!***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE BOTTOM FRICTION COEFFICIENT FW
-!+                FOR SANDY BOTTOMS.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH) ; D. PAUGAM ( PLACEMENT)
-!+        02/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIAM50         |-->| MAXIMUM GRAIN DIAMETER WHICH DEFINES 50% OF THE
-!|                |   | TOTAL WEIGTH OF SEDIMENT
-!| DIAM90         |-->| MAXIMUM GRAIN DIAMETER WHICH DEFINES 90% OF THE
-!|                |   | TOTAL WEIGTH OF SEDIMENT
-!| ENTREG         |-->| LOGICAL USED TO IMPOSE THE HYDRAULIC REGIME
-!|                |   | (FOR FRICTION CALCULATION)
-!| ENTRUG         |-->| LOGICAL USED TO RESTRICT THE TOTAL ROUGHNESS TO
-!|                |   | THE SKIN ROUGHNESS (FOR FRICTION CALCULATION)
-!| FFW            |<--| FRICTION FACTOR
-!| GRAV           |-->| GRAVITY
-!| H              |-->| WATER HEIGHT
-!| HMU            |-->| WAVE HEIGHT
-!| I              |-->| CURRENT POINT NUMBER
-!| K              |-->| WAVE NUMBER
-!| MVEAU          |-->| FLUID SPECIFIC WEIGTH
-!| MVSED          |-->| SEDIMENT SPECIFIC WEIGTH
-!| NPOIN          |-->| NUMBER OF POINT
-!| OMEGA          |-->| WAVE  PULSATION
-!| REGIDO         |-->| TYPE OF HYDRAULIC REGIME
-!| RICOEF         |-->| RIPPLES COEFFICIENT
-!| VISCO          |-->| KINEMATIC VISCOSITY OF THE FLUID
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_ARTEMIS, EX_CALCFW => CALCFW

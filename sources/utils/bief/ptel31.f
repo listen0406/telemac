@@ -1,28 +1,13 @@
-!                   *****************
-                    SUBROUTINE PTEL31
-!                   *****************
-!
+!> @brief GOES FROM A VECTOR BY POINTS TO A VECTOR BY ELEMENTS.
+!!        CASE OF A LINEAR TETRAHEDRON.
+!!
+!! @param[in,out] XEL    SAME VECTOR DEFINED PER ELEMENT
+!! @param[in]     X      VECTOR DEFINED PER POINT
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+      SUBROUTINE PTEL31
      &(XEL,X,IKLE,NELMAX,NELEM)
-!
-!***********************************************************************
-! BIEF   V6P3                                          03/01/2013
-!***********************************************************************
-!
-!brief    GOES FROM A VECTOR BY POINTS TO A VECTOR BY ELEMENTS.
-!+                CASE OF A LINEAR TETRAHEDRON.
-!
-!history  J-M HERVOUET (LNH)
-!+        03/01/2013
-!+        V6P3
-!+    First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| X              |-->| VECTOR DEFINED PER POINT
-!| XEL            |<--| SAME VECTOR DEFINED PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

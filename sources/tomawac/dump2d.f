@@ -1,39 +1,13 @@
-!                   *****************
-                    SUBROUTINE DUMP2D
-!                   *****************
-!
+!> @brief WRITES OUT WAVE, WIND, CURRENT, BATHYMETRY, ...
+!!        VARIABLES AT EACH NODE OF THE MESH.
+!!        VARIES SPATIALLY IN 2D (BINARY SELAFIN FORMAT).
+!!
+!! @warning STSDER used as work array here.
+!!
+!! @param[in]     XF1 VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NP1 NPOIN2.NDIRE.NF
+      SUBROUTINE DUMP2D
      &(  XF1 , NP1 )
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   15/06/2011
-!***********************************************************************
-!
-!brief    WRITES OUT WAVE, WIND, CURRENT, BATHYMETRY, ...
-!+                VARIABLES AT EACH NODE OF THE MESH.
-!+                VARIES SPATIALLY IN 2D (BINARY SELAFIN FORMAT).
-!
-!warning  STSDER used as work array here.
-!
-!
-!history  F. MARCOS
-!+        01/02/95
-!+        V1P0
-!+   CREATED
-!
-!history  M. BENOIT
-!+        04/07/96
-!+        V1P2
-!+   MODIFIED
-!
-!history  J-M HERVOUETO (EDF R&D, LNHE)
-!+        26/02/2013
-!+        V6P3
-!+   Use of work arrays optimised.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP1            |-->| NPOIN2.NDIRE.NF
-!| XF1            |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_DUMP2D => DUMP2D

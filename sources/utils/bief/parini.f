@@ -1,72 +1,32 @@
-!                   *****************
-                    SUBROUTINE PARINI
-!                   *****************
-!
+!> @brief INITIALISES THE ARRAYS USED IN PARALLEL MODE.
+!!
+!! @param[in,out] NHP           NODE NUMBERS OF PROCESSORS WITH LARGER RANK
+!! @param[in,out] NHM           NODE NUMBERS OF PROCESSORS WITH SMALLER RANK
+!! @param[in,out] INDPU         INDEX TABLE : IF 0: NOT AN INTERFACE POINT
+!!                              IF NOT 0: ADDRESS IN THE LIST
+!!                              OF BOUNDARY POINTS.
+!! @param[in]     NPOIN2        NUMBER OF POINTS IN 2D
+!! @param[in]     NACHB         IF 'IL' IS THE LOCAL RANK OF A NEIGHBOURING
+!!                              SUB-DOMAIN AND 'IP' ONE INTERFACE POINT
+!!                              NACHB(IL,IP) WILL BE THE REAL NUMBER OF THIS
+!!                              NEIGHBOURING SUB-DOMAIN
+!!                              THE LIST IN NACHB IS ORDERED WITH THE
+!!                              GLOBAL NUMBERS OF POINTS (HENCE THE POINTS
+!!                              WILL BE FOUND IN THE SAME ORDER BY ALL
+!!                              PROCESSORS)
+!! @param[in]     NPLAN         NUMBER OF PLANES IN 3D
+!! @param[in,out] MESH          MESH STRUCTURE
+!! @param[in,out] NB_NEIGHB     NUMBER OF NEIGHBOURING SUB-DOMAINS (FOR POINTS)
+!! @param[in,out] NB_NEIGHB_SEG NUMBER OF NEIGHBOURING SUB-DOMAINS (FOR EDGES)
+!! @param[in]     NELEM2        NUMBER OF ELEMENTS IN 2D
+!! @param[in]     IFAPAR        IFAPAR(1:3,IELEM)=PROCESSOR NUMBERS BEHIND THE
+!!                              3 ELEMENT EDGES  (NUMBERS FROM 0 TO NCSIZE-1)
+!!                              IFAPAR(4:6,IELEM): -LOCAL- ELEMENT NUMBERS
+!!                              BEHIND THE 3 EDGES
+!! @param[in]     MODASS        ASSEMBLY MODE 1: NORMAL 2: WITH INTEGERS 3: COMPENSATION
+      SUBROUTINE PARINI
      &(NHP,NHM,INDPU,NPOIN2,NACHB,NPLAN,MESH,NB_NEIGHB,
      & NB_NEIGHB_SEG,NELEM2,IFAPAR,MODASS)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    INITIALISES THE ARRAYS USED IN PARALLEL MODE.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   Adding an allocation of BUF_SEND%I and BUF_RECV%I
-!+   Adding an allocation of BUF_SENDI8 and BUF_RECVI8
-!+   for I4 and I8 integer communications.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        30/07/2015
-!+        V7P1
-!+   FAC suppressed.
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+      ADD ALLOCATION BUF_SEND_ERR AND BUF_RECV_ERR
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFAPAR           |-->| IFAPAR(1:3,IELEM)=PROCESSOR NUMBERS BEHIND THE
-!|                  |   | 3 ELEMENT EDGES  (NUMBERS FROM 0 TO NCSIZE-1)
-!|                  |   | IFAPAR(4:6,IELEM): -LOCAL- ELEMENT NUMBERS
-!|                  |   | BEHIND THE 3 EDGES
-!| INDPU            |<--| INDEX TABLE : IF 0: NOT AN INTERFACE POINT
-!|                  |   |               IF NOT 0: ADDRESS IN THE LIST
-!|                  |   |               OF BOUNDARY POINTS.
-!| MESH             |-->| MESH STRUCTURE
-!| MODASS           |-->| ASSEMBLY MODE 1: NORMAL 2: WITH INTEGERS 3: COMPENSATION
-!| NACHB            |-->| IF 'IL' IS THE LOCAL RANK OF A NEIGHBOURING
-!|                  |   | SUB-DOMAIN AND 'IP' ONE INTERFACE POINT
-!|                  |   | NACHB(IL,IP) WILL BE THE REAL NUMBER OF THIS
-!|                  |   | NEIGHBOURING SUB-DOMAIN
-!|                  |   | THE LIST IN NACHB IS ORDERED WITH THE
-!|                  |   | GLOBAL NUMBERS OF POINTS (HENCE THE POINTS
-!|                  |   | WILL BE FOUND IN THE SAME ORDER BY ALL
-!|                  |   | PROCESSORS)
-!| NB_NEIGHB        |<--| NUMBER OF NEIGHBOURING SUB-DOMAINS (FOR POINTS)
-!| NB_NEIGHB_SEG    |<--| NUMBER OF NEIGHBOURING SUB-DOMAINS (FOR EDGES)
-!| NB_NEIGHB_PT_SEG |<--| NUMBER OF SEGMENTS SHARED WITH A NEIGHBOUR
-!| NELEM2           |-->| NUMBER OF ELEMENTS IN 2D
-!| NHM              |<--| NODE NUMBERS OF PROCESSORS WITH SMALLER RANK
-!| NHP              |<--| NODE NUMBERS OF PROCESSORS WITH LARGER RANK
-!| NPLAN            |-->| NUMBER OF PLANES IN 3D
-!| NPOIN2           |-->| NUMBER OF POINTS IN 2D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PARINI => PARINI
 !

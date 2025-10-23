@@ -1,54 +1,23 @@
-!                   *****************
-                    SUBROUTINE PORO11
-!                   *****************
-!
+!> @brief IDENTIFIES TIDAL FLATS.
+!!
+!! @details
+!! IMPLEMENTS DELFINA ET AL WETTING/DRYING ALGORITHM.
+!! - PARTIALLY WET ELEMENT: TETA = 0
+!! - WET ELEMENT          : TETA = NU = 1.0
+!! - DRY ELEMENT          : TETA = NU = 0.0
+!!
+!! THE DRYING CRITERION IS THAT OF J.-M. JANIN:
+!! BOTTOM ELEVATION AT ONE NODE OF THE ELEMENT IS
+!! HIGHER THAN FREE SURFACE ELEVATION AT ANOTHER.
+!!
+!! @param[in,out] TETA   POROSITY PER ELEMENT
+!! @param[in]     ZF     BOTTOM TOPOGRAPHY
+!! @param[in]     HN     WATER DEPTH AT TIME T(N)
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE PORO11
      &(TETA,ZF,HN,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    IDENTIFIES TIDAL FLATS.
-!+
-!+
-!+            IMPLEMENTS DELFINA ET AL WETTING/DRYING ALGORITHM.
-!+
-!+            PARTIALLY WET ELEMENT : TETA = 0
-!+
-!+            WET ELEMENT           : TETA = NU = 1.0
-!+
-!+            DRY ELEMENT           : TETA = NU = 0.0
-!+
-!+
-!+            THE DRYING CRITERION IS THAT OF J.-M. JANIN :
-!+                BOTTOM ELEVATION AT ONE NODE OF THE ELEMENT IS
-!+                HIGHER THAN FREE SURFACE ELEVATION AT ANOTHER.
-!
-!history  J-M HERVOUET (LNHE)     ; PAUL BATES (BRISTOL)
-!+        01/08/1997
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HN             |-->| WATER DEPTH AT TIME T(N)
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| TETA           |<--| POROSITY PER ELEMENT
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

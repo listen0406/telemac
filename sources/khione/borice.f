@@ -1,34 +1,24 @@
-!                     *****************
-                      SUBROUTINE BORICE
-!                     *****************
-!
+!> @brief INCLUDE ICE PROCESSES TO THE BOUNDARIES SETTINGS.
+!!
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     U      X-COMPONENT OF THE VELOCITY
+!! @param[in]     V      Y-COMPONENT OF THE VELOCITY
+!! @param[in]     F      TRACER VALUES
+!! @param[in]     AT     TIME OF THE DATASET
+!! @param[in]     LT     NUMBER OF TIME STEPS
+!! @param[in]     DT     TIME STEP
+!! @param[in,out] TRA05  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] TRA06  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in]     LIUBOR TYPE OF BOUNDARY CONDITION FOR THE VELOCITY
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINT
+!! @param[in]     NUMLIQ LIQUID BOUNDARY NUMBER
+!! @param[in]     KLOG   CONVENTION FOR SOLID BOUNDARY
+!! @param[in,out] MASK   BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     S      VOID STRUCTURE
+      SUBROUTINE BORICE
      &(H,U,V,F,AT,LT,DT,TRA05,TRA06,LIUBOR,NPTFR,NUMLIQ,KLOG,MASK,MESH
      & ,S)
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    INCLUDE ICE PROCESSES TO THE BOUNDARIES SETTINGS.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME OF THE DATASET
-!| DT             |-->| TIME STEP
-!| F              |-->| TRACER VALUES
-!| H              |-->| WATER DEPTH
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITION FOR THE VELOCITY
-!| LT             |-->| NUMBER OF TIME STEPS
-!| MASK           |-->| BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
-!| MESH           |-->| MESH STRUCTURE
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINT
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER
-!| S              |-->| VOID STRUCTURE
-!| TRA05          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| TRA06          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| U              |-->| X-COMPONENT OF THE VELOCITY
-!| V              |-->| Y-COMPONENT OF THE VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY:

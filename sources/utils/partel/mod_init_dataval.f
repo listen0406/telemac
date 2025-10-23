@@ -1,30 +1,19 @@
-!                   ***********************
-                    MODULE MOD_INIT_DATAVAL
-!                   ***********************
-!
-!***********************************************************************
-! PARTEL
-!***********************************************************************
-!
-!BRIEF    Initialisation of data values
+      MODULE MOD_INIT_DATAVAL
 !
               IMPLICIT NONE
 !
               CONTAINS
-!***********************************************************************
+!> @brief Initialisation of data values
+!!
+!! @param[out]    DATAVAL   DATA ARRAY
+!! @param[in]     NPOIN     Number of points
+!! @param[in]     NVAR      Number of variables
+!! @param[in]     NTIMESTEP Number of time steps
+!! @param[in]     FFORMAT   File format
+!! @param[in]     NINP      Index of the file
+!! @param[in]     VARIABLE  Name of the variables
       SUBROUTINE INIT_DATAVAL
-!***********************************************************************
      & (DATAVAL, NPOIN, NVAR, NTIMESTEP, FFORMAT, NINP, VARIABLE)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DATAVAL        |-->| DATA ARRAY
-!| NPOIN          |<--| Number of points
-!| NVAR           |<--| Number of variables
-!| NTIMESTEP      |<--| Number of time steps
-!| FFORMAT        |<--| File format
-!| NINP           |<--| Index of the file
-!| VARIABLE       |<--| Name of the variables
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         DOUBLE PRECISION, ALLOCATABLE, INTENT(OUT) :: DATAVAL(:,:,:)
         INTEGER, INTENT(IN) :: NPOIN, NVAR, NTIMESTEP, NINP

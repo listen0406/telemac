@@ -1,38 +1,18 @@
-!                   ***********************
-                    SUBROUTINE GRETEL_AUTOP
-!                   ***********************
+!> @brief MERGES THE RESULTS OF A PARALLEL COMPUTATION
+!!        TO WRITE A SINGLE FILE IN A GIVEN FORMAT.
+!!
+!! @param[in]     GEO       Name of the geometry file
+!! @param[in,out] GEOFORMAT Format of the geometry file
+!! @param[in]     BND       Name of the boudnary file
+!! @param[in]     RES       Name of the result file
+!! @param[in,out] RESFORMAT Format of the result file
+!! @param[in]     NPROC     Number of processors
+!! @param[in,out] NPLAN_RES Number of planes for the result file
+!! @param[in]     METHOD    Method for merging data information:
+!!                          1: No more dans npoin*nvar in memory loop on time
+!!                          2: Max memory npoin*nvar*ntimestep loop on files
+      SUBROUTINE GRETEL_AUTOP
      &(GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,NPLAN_RES,METHOD)
-!
-!
-!***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    MERGES THE RESULTS OF A PARALLEL COMPUTATION
-!+                TO WRITE A SINGLE FILE IN A GIVEN FORMAT.
-!
-!
-!history  Y. Audouin
-!+        02/09/2014
-!+
-!+   Creation of the file
-!+   This version of gretel now handles multiple format and has a better
-!+   memory organisation
-!+   It also uses the hermes module for I/O
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] GEO Name of the geometry file
-!>@param[in,out] GEOFORMAT Format of the geometry file
-!>@param[in] BND Name of the boudnary file
-!>@param[in] RES Name of the result file
-!>@param[in,out] RESFORMAT Format of the result file
-!>@param[in] NPROC Number of processors
-!>@param[in] NPLAN_RES Number of planes for the result file
-!>@param[in] METHOD method for merging data information:
-!!                  1: No more dans npoin*nvar in memory loop on time
-!!                  2: Max memory npoin*nvar*ntimestep loop on files
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
@@ -107,7 +87,7 @@
       CALL OPEN_MESH(RESFORMAT,RES,NRES,'WRITE    ',IERR)
       CALL CHECK_CALL(IERR,"GRETEL:OPEN_MESH:RES")
 !
-      ! GET THE MESH TITLE
+!     GET THE MESH TITLE
       CALL GET_MESH_TITLE(RESFORMAT,NRESPAR,TITSEL,IERR)
       CALL CHECK_CALL(IERR,"GRETEL:GET_MESH_TITLE")
 

@@ -1,39 +1,22 @@
-!                   ***************************
-                    SUBROUTINE FLUXPR_TELEMAC3D
-!                   ***************************
-!
+!> @brief COMPUTES FLUXES THROUGH CONTROL SECTIONS
+!!        AND SUMS THESE UP TO EVALUATE OSCILLATING VOLUMES.
+!!
+!! @note PRINTOUTS OF DISCHARGES THROUGH CONTROL SECTIONS ARE DONE
+!!       IN THIS ROUTINE. YOU CAN REWRITE IT TO DIVERT THESE
+!!       PRINTOUTS TO A FILE OR TO CHANGE THE FORMAT
+!!
+!! @param[in]     NSEC   NUMBER OF CONTROL SECTIONS
+!! @param[in]     CTRLSC NUMBERS OF POINTS IN THE CONTROL SECTIONS
+!! @param[in]     FLX    FLUXES THROUGH CONTROL SECTIONS
+!! @param[in]     VOLNEG CUMULATED NEGATIVE VOLUME THROUGH SECTIONS
+!! @param[in]     VOLPOS CUMULATED POSITIVE VOLUME THROUGH SECTIONS
+!! @param[in]     INFO   IF YES : INFORMATION IS PRINTED
+!! @param[in]     TPS    TIME IN SECONDS
+!! @param[in]     NSEG   NUMBER OF SEGMENTS
+!! @param[in]     NCSIZE NUMBER OF PROCESSORS
+!! @param[in]     CUMFLO KEYWORD: PRINTING CUMULATED FLOWRATES
+      SUBROUTINE FLUXPR_TELEMAC3D
      &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,CUMFLO)
-!
-!***********************************************************************
-! TELEMAC3D   V8P5
-!***********************************************************************
-!
-!brief    COMPUTES FLUXES THROUGH CONTROL SECTIONS
-!+                AND SUMS THESE UP TO EVALUATE OSCILLATING VOLUMES.
-!
-!note     PRINTOUTS OF DISCHARGES THROUGH CONTROL SECTIONS ARE DONE
-!+            IN THIS ROUTINE. YOU CAN REWRITE IT TO DIVERT THESE
-!+            PRINTOUTS TO A FILE OR TO CHANGE THE FORMAT
-!
-!history  C.-T. PHAM (LNHE)
-!+        05/03/2023
-!+        V8P5
-!+   Creation from TELEMAC-2D version fluxpr_telemac2d.f
-!+   The old method from steering file is not kept as not working in
-!+   parallel
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CTRLSC         |-->| NUMBERS OF POINTS IN THE CONTROL SECTIONS
-!| CUMFLO         |-->| KEYWORD: PRINTING CUMULATED FLOWRATES
-!| FLX            |-->| FLUXES THROUGH CONTROL SECTIONS
-!| INFO           |-->| IF YES : INFORMATION IS PRINTED
-!| NCSIZE         |-->| NUMBER OF PROCESSORS
-!| NSEC           |-->| NUMBER OF CONTROL SECTIONS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| TPS            |-->| TIME IN SECONDS
-!| VOLNEG         |-->| CUMULATED NEGATIVE VOLUME THROUGH SECTIONS
-!| VOLPOS         |-->| CUMULATED POSITIVE VOLUME THROUGH SECTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY: IPID
       USE DECLARATIONS_TELEMAC3D, ONLY: T3D_FILES,T3DSEO,CHAIN,TITCAS,

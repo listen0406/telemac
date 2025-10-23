@@ -1,22 +1,15 @@
-!                       ***************************
-                        SUBROUTINE NESTOR_INTERFACE
-!                       ***************************
-!
+!> @brief This is the interface to nestor, containing all
+!!        dependencies to nestor libraries
+!!
+!! @param[in]     OPTION    1: Initialisation (called in gaia)
+!!                          2: called every time step (from
+!!                             bedload_posttreatment)
+!! @param[in]     GRAFCOUNT
+!! @param[in]     XMVS0
+!! @param[in]     XKV01
+!! @param[in]     VOLU2D
+      SUBROUTINE NESTOR_INTERFACE
      &(OPTION,GRAFCOUNT,XMVS0,XKV01,VOLU2D)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief This is the interface to nestor, containing all
-!!           dependencies to nestor libraries
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] OPTION  1 : Initialisation (called in gaia)
-!!                   2 : called every time step (from
-!!                   bedload_posttreatment)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!***********************************************************************
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: NESTOR,NPOIN,IELMH_GAI

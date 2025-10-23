@@ -73,8 +73,8 @@ The time step is 5~s for a simulated period of  2~h (= 7,200~s).
 
 The non-hydrostatic version is used.
 
-To solve the advection of velocities, the default choice (LIPS) is used rather
-than the method of characteristics (scheme 1) so that the differences
+To solve the advection of velocities, the PSI scheme is used rather
+than the method of characteristics (scheme 1) or LIPS so that the differences
 between sequential and parallel runs are decreased.
 NERD scheme (\# 13) can also be used for that purpose.
 The GMRES is used for solving the propagation (option 7 = default choice)

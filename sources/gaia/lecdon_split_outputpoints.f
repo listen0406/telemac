@@ -1,20 +1,10 @@
-!                 ************************************
-                  SUBROUTINE LECDON_SPLIT_OUTPUTPOINTS
-!                 ************************************
-!
+!> @brief Split a string containing a list of integers into an array
+!!
+!! @param[in,out] INT_LIST
+!! @param[in,out] POINT_ARRAY Array with the same integers
+!! @param[in,out] FULLOUTPUT  True if FULLOUTPUT is found
+      SUBROUTINE LECDON_SPLIT_OUTPUTPOINTS
      &(INT_LIST, POINT_ARRAY, FULLOUTPUT)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Split a string containing a list of integers into an array
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     IN_LIST     String of integers
-!>@param[in,out] POINT_ARRAY Array with the same integers
-!>@param[in,out] FULLOUTPUT  True if FULLOUTPUT is found
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

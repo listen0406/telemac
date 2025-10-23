@@ -1,47 +1,13 @@
-!                   *****************
-                    SUBROUTINE INITAB
-!                   *****************
-!
+!> @brief INITIALISES USEFUL ARRAYS.
+!!
+!! @param[in,out] IBOR1      WORK TABLE
+!! @param[in]     IFABOR1    ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                           IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID,
+!!                           SOLID OR PERIODIC BOUNDARY
+!! @param[in]     NELEM2_DIM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     PART       FLAG FOR DIRECT COUPLING WITH TELEMAC
+      SUBROUTINE INITAB
      &(IBOR1,IFABOR1,NELEM2_DIM,PART)
-!
-!***********************************************************************
-! TOMAWAC   V7P0                                   20/06/2011
-!***********************************************************************
-!
-!brief    INITIALISES USEFUL ARRAYS.
-!
-!history  F.MARCOS (LNH)
-!+        23/05/96
-!+        V1P2
-!+
-!history  DC
-!+
-!+   ADDED ARG NPOIN2 TO DIMENSION THE ARRAYS
-!
-!history  G.MATTAROLO (EDF)
-!+        05/2011
-!+        V6P1
-!+   Modification for direct coupling with TELEMAC
-!+   Initialisation of the variabel BETA
-!
-!history  J-M HERVOUET (EDF - LNHE)
-!+        07/12/2012
-!+        V6P3
-!+   Optimisation.
-!
-!history  J-M HERVOUET (EDF - LNHE)
-!+        08/01/2014
-!+        V7P0
-!+   CALL PARCOM suppressed by using new argument ASSPAR in VECTOR
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IBOR1          |<--| WORK TABLE
-!| IFABOR1        |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID,
-!|                |   | SOLID OR PERIODIC BOUNDARY
-!| NELEM2_DIM     |---| NUMBER OF ELEMENTS IN 2D
-!| PART           |-->| FLAG FOR DIRECT COUPLING WITH TELEMAC
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

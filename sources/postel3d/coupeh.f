@@ -1,70 +1,37 @@
-!                       *****************
-                        SUBROUTINE COUPEH
-!                       *****************
-!
+!> @brief ECRIT POUR CHAQUE COUPE HORIZONTALES LES VARIABLES
+!!        D'UN PAS DE TEMPS
+!!
+!! @warning LORSQUE LE PLAN DE COUPE SE SITUE EN DEHORS DU DOMAINE
+!!          (EN DESSOUS DU FOND OU AU DESSUS DE LA SURFACE) :
+!!          ON FIXE LES VITESSES HORIZONTALES A ZERO
+!!          CE QUI EST BIEN ADAPTE POUR TRACER DES VECTEURS
+!!          ON EXTRAPOLE LES AUTRES VARIABLES A PARTIR DE LEURS
+!!          VALEURS AU PREMIER ETAGE SI EN DESSOUS DU FOND
+!!          AU DERNIER ETAGE SI AU DESSUS DE LA SURFACE
+!!          CE QUI EST BIEN ADAPTE POUR TRACER DES ISOCOURBES
+!!
+!! @param[in]     IREC    PAS TRAITE
+!! @param[in,out] AT      TEMPS CORRESPONDANT AU PAS TRAITE
+!! @param[in]     Z       COTES DES NOEUDS
+!! @param[in]     U       COMPOSANTES U DE LA VITESSE
+!! @param[in]     V       COMPOSANTES V DE LA VITESSE
+!! @param[in]     W       COMPOSANTES W DE LA VITESSE
+!! @param[in]     HREF    DECALAGE PAR RAPPORT AU PLAN DE REFERENCE
+!! @param[in]     NPLREF  PLAN DE REFERENCE
+!! @param[in,out] PLINF   PLAN SUITE IMMEDIATEMENT SOUS LA COUPE
+!! @param[in]     NC2DH   NOMBRE DE COUPES HORIZONTALES
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in]     NPLAN   NOMBRE DE PLANS
+!! @param[in]     NCOU    NUMERO DE CANAL - 1 DE LA PREMIERE COUPE
+!! @param[in]     FFORMAT
+!! @param[in,out] VAR     TABLEAU DE TRAVAIL POUR PROJETER LES VARIABLES
+!! @param[in,out] SHZ     COORDONNEE BARYCENTRIQUE SUIVANT Z
+!! @param[in]     NVA3
+!! @param[in,out] TAB
+!! @param[in]     TEXTELU
+      SUBROUTINE COUPEH
      &(IREC,AT,Z,U,V,W,HREF,NPLREF,PLINF,NC2DH,NPOIN2,NPLAN,NCOU,
      & FFORMAT,VAR,SHZ,NVA3,TAB,TEXTELU)
-!
-!***********************************************************************
-! POSTEL3D VERSION 6.0   01/09/99   T. DENOT (LNH) 01 30 87 74 89
-! FORTRAN90
-!***********************************************************************
-!
-!     FONCTION  : ECRIT POUR CHAQUE COUPE HORIZONTALES LES VARIABLES
-!                      D'UN PAS DE TEMPS
-!
-!     ATTENTION : LORSQUE LE PLAN DE COUPE SE SITUE EN DEHORS DU DOMAINE
-!                 (EN DESSOUS DU FOND OU AU DESSUS DE LA SURFACE) :
-!
-!                 ON FIXE LES VITESSES HORIZONTALES A ZERO
-!                 CE QUI EST BIEN ADAPTE POUR TRACER DES VECTEURS
-!
-!                 ON EXTRAPOLE LES AUTRES VARIABLES A PARTIR DE LEURS
-!                 VALEURS AU PREMIER ETAGE SI EN DESSOUS DU FOND
-!                         AU DERNIER ETAGE SI AU DESSUS DE LA SURFACE
-!                 CE QUI EST BIEN ADAPTE POUR TRACER DES ISOCOURBES
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !   IREC         ! -->! PAS TRAITE                                   !
-! !   AT           ! -->! TEMPS CORRESPONDANT AU PAS TRAITE            !
-! !   Z            ! -->! COTES DES NOEUDS                             !
-! !   U,V,W        ! -->! COMPOSANTES 3D DE LA VITESSE                 !
-! !   TA,TP        ! -->! CONCENTRATIONS DES TRACEURS                  !
-! !   NUX,NUY,NUZ  ! -->! COEFFICIENTS DE VISCOSITE POUR LES VITESSES  !
-! !   NAX,NAY,NAZ  ! -->! COEFFICIENTS DE VISCOSITE POUR LES TR.ACTIFS !
-! !   NPX,NPY,NPZ  ! -->! COEFFICIENTS DE VISCOSITE POUR LES TR.PASSIFS!
-! !   RI           ! -->! NOMBRE DE RICHARDSON                         !
-! !   AK,EP        ! -->! VARIABLES DU MODELE K-EPSILON                !
-! !   RHO          ! -->! ECARTS RELATIFS DE DENSITE                   !
-! !   VAR          ! -->! TABLEAU DE TRAVAIL POUR PROJETER LES VARIABLES
-! !   SHZ          ! -->! COORDONNEE BARYCENTRIQUE SUIVANT Z           !
-! !   HREF         ! -->! DECALAGE PAR RAPPORT AU PLAN DE REFERENCE    !
-! !   NPLREF       ! -->! PLAN DE REFERENCE                            !
-! !   PLINF        ! -->! PLAN SUITE IMMEDIATEMENT SOUS LA COUPE       !
-! !   NC2DH        ! -->! NOMBRE DE COUPES HORIZONTALES                !
-! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
-! !   NCOU         ! -->! NUMERO DE CANAL - 1 DE LA PREMIERE COUPE     !
-! !   NPLAN        ! -->! NOMBRE DE PLANS                              !
-! !   NTRAC        ! -->! NOMBRE DE TRACEURS ACTIFS                    !
-! !   NTRPA        ! -->! NOMBRE DE TRACEURS PASSIFS                   !
-! !   SORG3D       ! -->! INDICATEUR DES VARIABLES ENREGISTREES        !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! SOUS-PROGRAMME APPELE PAR : POSTEL3D
-! SOUS-PROGRAMME APPELES : ECRI2
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!**********************************************************************
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -87,7 +54,7 @@
       INTEGER , INTENT(INOUT) :: PLINF(NPOIN2)
       TYPE (BIEF_OBJ), INTENT(INOUT) :: TAB
       INTEGER, INTENT(IN) :: NVA3
-      CHARACTER(LEN=8) :: FFORMAT
+      CHARACTER(LEN=8), INTENT(IN) :: FFORMAT
       DOUBLE PRECISION,INTENT(INOUT) :: VAR(NPOIN2),SHZ(NPOIN2)
       CHARACTER(LEN=32), INTENT(IN) :: TEXTELU(100)
 !

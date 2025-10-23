@@ -1,58 +1,19 @@
-!                   ***************
-                    SUBROUTINE HLOC
-!                   ***************
-!
+!> @brief COMPUTES THE LOCAL SPACE STEP [ |CI|/SUM(LIJ) ].
+!!
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NSEG   NUMBER OF SEGMENTS
+!! @param[in]     NELEM
+!! @param[in]     NUBO   FIRST AND SECOND POINT OF SEGMENTS
+!! @param[in]     VNOCL  NORMAL VECTOR TO INTERFACE
+!!                       (2 FIRST COMPONENTS) AND
+!!                       SEGMENT LENGTH (3RD COMPONENT)
+!! @param[in]     AIRS   AREAS OF CELLS IN THE MESH
+!! @param[out]    DTHAUT SPACE STEP
+!! @param[in,out] MESH
+!! @param[in]     ELTSEG
+!! @param[in]     IFABOR
+      SUBROUTINE HLOC
      &(NPOIN,NSEG,NELEM,NUBO,VNOCL,AIRS,DTHAUT,MESH,ELTSEG,IFABOR)
-!
-!***********************************************************************
-! BIEF   V6P3                                   25/05/2013
-!***********************************************************************
-!
-!brief    COMPUTES THE LOCAL SPACE STEP [ |CI|/SUM(LIJ) ].
-!
-!
-!history  INRIA
-!+
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!+
-! history R. ATA
-!+         25/02/2012
-!+         V6P3
-!+   remove nubo and change by gloseg
-!+   parallelization
-!+
-!history R. ATA
-!+         25/05/2013
-!+         V6P3
-!+   clean unused variables and loop changed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AIRS           |-->| AREAS OF CELLS IN THE MESH.
-!| DTHAUT         |<--| SPACE STEP
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| NUBO           |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| VNOCL          |-->| NORMAL VECTOR TO INTERFACE
-!|                |   | (2 FIRST COMPONENTS) AND
-!|                |   | SEGMENT LENGTH (3RD COMPONENT)
-!| XNEBOR         |-->| X-COMPONENT OF NORMAL VECTOR AT BOUNDARY POINT
-!| YNEBOR         |-->| Y-COMPONENT OF NORMAL VECTOR AT BOUNDARY POINT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE BIEF, EX_HLOC => HLOC

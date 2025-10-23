@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac2d, gaia']
+        self.tags = ['telemac2d', 'gaia']
 
     def _pre(self):
         """
@@ -61,17 +61,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_sediment_canal.slf',
-                            eps=[1.e-15])
+                            eps=[1.e-14])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:GAIRES',
                             'gai_ref_sediment_canal.slf',
-                            eps=[1.e-6])
+                            eps=[1.e-14])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:GAIRES',
                             'vnv_2:GAIRES',
-                            eps=[1.e-6])
+                            eps=[1.e-14])
 
 
     def _post(self):

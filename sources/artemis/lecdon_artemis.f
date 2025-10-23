@@ -1,70 +1,13 @@
-!                   *************************
-                    SUBROUTINE LECDON_ARTEMIS
-!                   *************************
-!
+!> @brief READS THE STEERING FILE THROUGH A DAMOCLES CALL.
+!!
+!! @param[in,out] FILE_DESC STORES STRINGS 'SUBMIT' OF DICTIONARY
+!! @param[in]     PATH      FULL PATH TO CODE DICTIONARY
+!! @param[in]     NCAR      NUMBER OF LETTERS IN STRING PATH
+!! @param[in]     CAS_FILE
+!! @param[in]     DICO_FILE
+      SUBROUTINE LECDON_ARTEMIS
      &(FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE)
-!
-!***********************************************************************
-! ARTEMIS   V8P2
-!***********************************************************************
-!
-!brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
-!
-!history  J-M HERVOUET (LNH)
-!+        17/08/1994
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        20/04/1999
-!+        V6P0
-!+
-!
-!history  C/PEYRARD (EDF)
-!+        18/03/2014
-!+        V6P1 - V7P0
-!+   NEW KEY WORDS
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        18/05/2015
-!+        V7P1
-!+  Adding CHECK_MESH for the keyword 'CHECKING THE MESH'
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history  N.DURAND (HRW)
-!+        November 2016
-!+        V7P2
-!+   Addition of new keywords in the steering file re: animation of the
-!+   free surface. ANIMFS and ART_FILES(ARTAMP)%NAME read from file
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   1. Consolidation of nesting methods, meaning that CHAINTWC is now a
-!+   choice of integers, and no longer a logical
-!+   2. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the
-!+   steering file but directly extracted from the spectrum file
-!+   3. Addition of various checks before simulation can start
-!+   4. Call to ARTEMIS_CONSTANTS added.
-!+   5. Addition of new keywords in the steering file for nesting option 2:
-!+   X_SFREF, Y_SFREF, ART_FILES(WACRES)%NAME
-!
-!history  N.DURAND (HRW)
-!+        December 2018
-!+        V8P0
-!+   Addition of new keywords in the steering file for nesting option 2:
-!+   ART_FILES(WACLQD)%NAME
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
-!| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
-!| PATH           |-->| FULL PATH TO CODE DICTIONARY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC

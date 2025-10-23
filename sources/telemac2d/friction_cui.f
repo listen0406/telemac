@@ -1,35 +1,19 @@
-!                   ***********************
-                    SUBROUTINE FRICTION_CUI
-!                   ***********************
-!
+!> @brief COMPUTES FRICTION COEFFICIENT FOR SUBMERGED VEGETATION
+!!        FROM PARAMETERS WITH CUI ET AL.(2023) APPROACH
+!!
+!! @param[in]     HA     WATER DEPTH
+!! @param[in]     CD     BULK DRAG COEFFICIENT FOR VEGETATION
+!! @param[in]     A      FRONTAL AREA PER UNIT VOLUME
+!! @param[in]     HDVEG  HEIGHT OF DEFLECTED VEGETATION
+!! @param[in]     ZETA   ADIMENSIONAL PARAMETER ui/uUD
+!! @param[in]     Y      ADIMENSIONAL PARAMETER y0/HDVEG
+!! @param[in]     ALFA   ADIMENSIONAL PARAMETER Le/HDVEG
+!! @param[in]     BETA   ADIMENSIONAL PARAMETER yi/HDVEG
+!! @param[in]     CPI    WAKE FUNCTION COEFFICIENT
+!! @param[in]     KARMAN VON KARMAN CONSTANT
+!! @param[out]    CP     VEGETATION FRICTION COEFFICIENT
+      SUBROUTINE FRICTION_CUI
      &(HA,CD,A,HDVEG,ZETA,Y,ALFA,BETA,CPI,KARMAN,CP)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION COEFFICIENT FOR SUBMERGED VEGETATION
-!+        FROM PARAMETERS WITH CUI ET AL.(2023) APPROACH
-!
-!history  GABRIELE FARINA (UNIBS) and VITO BACCHI (LNHE)
-!+        04/03/2024
-!+        V9.1
-!+
-!+   The algorithm was developed by
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CD             |-->| BULK DRAG COEFFICIENT FOR VEGETATION
-!| CP             |<--| VEGETATION FRICTION COEFFICIENT
-!| HA             |-->| WATER DEPTH
-!| HDVEG          |-->| HEIGHT OF DEFLECTED VEGETATION
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| A              |-->| FRONTAL AREA PER UNIT VOLUME
-!| ZETA           |-->| ADIMENSIONAL PARAMETER ui/uUD
-!| Y              |-->| ADIMENSIONAL PARAMETER y0/HDVEG
-!| ALFA           |-->| ADIMENSIONAL PARAMETER Le/HDVEG
-!| BETA           |-->| ADIMENSIONAL PARAMETER yi/HDVEG
-!| CPI            |-->| WAKE FUNCTION COEFFICIENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FRICTION_CUI => FRICTION_CUI
       IMPLICIT NONE

@@ -1,48 +1,10 @@
-!                   ******************
-                    SUBROUTINE SPECTRE
-!                   ******************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    HARMONIC ANALYSIS OF TIDE WAVES USING LEAST-SQUARE
-!+                FITTING METHOD.
-!
-!reference  "SIMULATION DES COURANTS DE MAREE EN MANCHE ET PROCHE ATLANTIQUE",
-!+                       EDF REPORT, J. M. JANIN ET. AL., PP 40-41.
-!
-!history  J-M HERVOUET LNH
-!+        26/10/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        02/01/2014
-!+        V7P0
-!+   Securing bound checking in parallelism.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief HARMONIC ANALYSIS OF TIDE WAVES USING LEAST-SQUARE
+!!        FITTING METHOD.
+!!
+!! @par Reference
+!! "SIMULATION DES COURANTS DE MAREE EN MANCHE ET PROCHE ATLANTIQUE",
+!! EDF REPORT, J. M. JANIN ET. AL., PP 40-41.
+      SUBROUTINE SPECTRE
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

@@ -1,24 +1,22 @@
-!#######################################################################
-                        SUBROUTINE UVSTOKES
+!> @brief Calculation of the three components of the stokes drift
+!!
+!! @param[in,out] UST    STOKES COMPONENT ALONG X
+!! @param[in,out] VST    STOKES COMPONENT ALONG Y
+!! @param[in,out] WST    STOKES COMPONENT ALONG Z
+!! @param[in]     FS     VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     ZFJ    BOTTOM ELEVATION
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     ZTEL   ELEVATION IN TELEMAC3D
+!! @param[in]     NZ     NUMBER OF PLAN IN TELEMAC3D
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE UVSTOKES
      &  (UST, VST, WST, FS, NPOIN2, XK, ZFJ, NDIRE, ZTEL, NZ, NF)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!  calculation of the three components of the stokes drift
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NZ             |-->| NUMBER OF PLAN IN TELEMAC3D
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| UST            |<--| STOKES COMPONENT ALONG X
-!| VST            |<--| STOKES COMPONENT ALONG Y
-!| WST            |<--| STOKES COMPONENT ALONG Z
-!| ZFJ            |-->| BOTTOM ELEVATION
-!| ZTEL           |-->| ELEVATION IN TELEMAC3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ,COSTET,DFREQ,DZX,DZY,SINTET,
-     &                                 DEPTH, DEUPI,STRA42
+     &                                 DEPTH, DEUPI,STRA42, LIMSINH
       USE INTERFACE_TOMAWAC, EX_UVSTOKES => UVSTOKES
       
 !NDIRE - number of direction discretization      
@@ -38,7 +36,7 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , JF    , IP, INZ
-      DOUBLE PRECISION SIGMA, DTETAR, AUX1, TMP
+      DOUBLE PRECISION SIGMA, DTETAR, AUX1, TMP, XKD, XCOSH
 
       DOUBLE PRECISION, POINTER :: TMP_ARR1(:,:),
      &   TMP_ARR2(:,:,:)
@@ -63,8 +61,13 @@
         SIGMA=DEUPI*FREQ(JF)
         AUX1=DFREQ(JF)*DTETAR
         DO IP=1,NPOIN2
-          TMP_ARR1(IP,JF) = AUX1*SIGMA*XK(IP,JF)
-     &       /SINH(XK(IP,JF)*DEPTH(IP))**2
+          XKD=XK(IP,JF)*DEPTH(IP)
+          IF (XKD.GT.LIMSINH) THEN
+            TMP_ARR1(IP,JF) =0.D0
+          ELSE
+            TMP_ARR1(IP,JF) = AUX1*SIGMA*XK(IP,JF)
+     &           /SINH(XKD)**2
+          ENDIF
         ENDDO
       ENDDO
 
@@ -72,8 +75,12 @@
       DO JF=1,NF
         DO INZ=1,NZ
           DO IP=1,NPOIN2
-            TMP_ARR2(IP,INZ,JF) =
-     &         COSH(2.D0*XK(IP,JF)*(ZTEL(IP,INZ)-ZFJ(IP)))
+            XCOSH = 2.D0*XK(IP,JF)*(ZTEL(IP,INZ)-ZFJ(IP))
+            IF (XCOSH.GT.LIMSINH) THEN
+              TMP_ARR2(IP,INZ,JF) = 0.D0
+            ELSE
+              TMP_ARR2(IP,INZ,JF) = COSH(XCOSH)
+            ENDIF
           ENDDO
         ENDDO
       ENDDO

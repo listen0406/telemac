@@ -1,31 +1,21 @@
-!                   *****************
-                    SUBROUTINE DISIMP
-!                   *****************
-!
-     &(Q,Q2BOR,NUMLIQ,IFRLIQ,NSOLDIS,WORK1,QBOR,NPTFR,MASK,MESH)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief  Imposes solid discharge boundary conditions. Q2BOR is the
+!> @brief Imposes solid discharge boundary conditions. Q2BOR is the
 !!        discharge in kg/m/s, the integral of Q2BOR on the boundary
 !!        QBOR is multiplied by a constant to get the correct discharge
 !!        Q
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     IFRLIQ  Rank of liquid boundary
-!>@param[in]     MASK    Block of masks for boundary conditions
-!>@param[in]     MESH    Mesh structure
-!>@param[in]     NPTFR   Number of boundary points
-!>@param[in]     NSOLDIS Number of solid discharges given in parameter
-!!                       file
-!>@param[in]     NUMLIQ  Liquid boundary number of boundary points
-!>@param[in]     Q       Prescribed value of discharge
-!>@param[in,out] Q2BOR   Prescribed solid discharge
-!>@param[in,out] WORK1   Work bief_obj structure
-!>@param[in,out] QBOR    The resulting discharge in kg/s
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     Q       Prescribed value of discharge
+!! @param[in]     Q2BOR   Prescribed solid discharge
+!! @param[in]     NUMLIQ  Liquid boundary number of boundary points
+!! @param[in]     IFRLIQ  Rank of liquid boundary
+!! @param[in]     NSOLDIS Number of solid discharges given in parameter
+!!                        file
+!! @param[in,out] WORK1   Work bief_obj structure
+!! @param[in,out] QBOR    The resulting discharge in kg/s
+!! @param[in]     NPTFR   Number of boundary points
+!! @param[in]     MASK    Block of masks for boundary conditions
+!! @param[in,out] MESH    Mesh structure
+      SUBROUTINE DISIMP
+     &(Q,Q2BOR,NUMLIQ,IFRLIQ,NSOLDIS,WORK1,QBOR,NPTFR,MASK,MESH)
 !
       USE BIEF
 !

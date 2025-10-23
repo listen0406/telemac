@@ -1,31 +1,8 @@
-!                   *****************
-                    SUBROUTINE TWCAL2
-!                   *****************
-!
-!***********************************************************************
-! ARTEMIS   V7P4                                     Nov 2017
-!***********************************************************************
-!
-!brief    DISCRETISES AN ENERGY SPECTRUM IN NDALE x NPALE CELLS
-!+                OF EQUAL ENERGY. THE RESULT IS A LIST OF
-!+                DIRECTIONS CORRESPONDING TO EACH BAND AND
-!+                FOR EACH LIQUID BOUNDARY NODE.
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   New. Computes BDALEs: spatially varying directional components
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BDALE          |<--| ISO ENERGY DIRECTIONS
-!|                |   |     FOR EACH LIQUID BOUNDARY NODE
-!| PMIN           |-->| MINIMUM FREQUENCY FOR SPECTRUM
-!| PMAX           |-->| MAXIMUM FREQUENCY FOR SPECTRUM
-!| TETMIN         |-->| MAXIMUM VALUE FOR THE PROPAGATION ANGLE
-!| TETMAX         |-->| MAXIMUM VALUE FOR THE PROPAGATION ANGLE
-!| NPALE          |-->| NUMBER OF DISCRETISATION BAND FOR PERIODS
-!| NDALE          |-->| NUMBER OF DISCRETISATION BAND FOR DIRECTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DISCRETISES AN ENERGY SPECTRUM IN NDALE x NPALE CELLS
+!!        OF EQUAL ENERGY. THE RESULT IS A LIST OF
+!!        DIRECTIONS CORRESPONDING TO EACH BAND AND
+!!        FOR EACH LIQUID BOUNDARY NODE.
+      SUBROUTINE TWCAL2
 !
       USE BIEF
       USE DECLARATIONS_ARTEMIS

@@ -1,18 +1,8 @@
-!                       ***********************
-                        SUBROUTINE YASMI_KHIONE
-!                       ***********************
+!> @brief Tells which tracers will have implicit source terms
+!!
+!! @param[in,out] YASMI LOGICS FOR IMPLICIT SOURCE TERMS
+      SUBROUTINE YASMI_KHIONE
      &  (YASMI)
-!
-!
-!***********************************************************************
-! TELEMAC2D   V8P1
-!***********************************************************************
-!
-!brieF tells which tracers will have implicit source terms
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| YASMI          |<--| LOGICS FOR IMPLICIT SOURCE TERMS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

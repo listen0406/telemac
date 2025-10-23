@@ -1,71 +1,34 @@
-!                   *****************
-                    SUBROUTINE VISSMA
-!                   *****************
-!
+!> @brief INITIALISES VISCOSITIES
+!!        FOR THE SMAGORINSKY MODEL.
+!!
+!! @param[in,out] VISCVI  TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
+!! @param[in,out] VISCTA  TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
+!! @param[in]     DNUTAH  COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
+!! @param[in]     DNUVIH  COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUVIV  COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUTAV  COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
+!! @param[in]     U       COMPONENT OF VELOCITY
+!! @param[in]     V       COMPONENT OF VELOCITY
+!! @param[in]     W       COMPONENT OF VELOCITY
+!! @param[in,out] TRAV1   WORK ARRAY
+!! @param[in,out] TRAV2   WORK ARRAY
+!! @param[in,out] TRAV3   WORK ARRAY
+!! @param[in,out] TRAV4   WORK ARRAY
+!! @param[in,out] TRAV5   WORK ARRAY
+!! @param[in,out] TRAV6   WORK ARRAY
+!! @param[in,out] SVIDE   VOID STRUCTURE
+!! @param[in,out] MESH3   3D MESH
+!! @param[in]     IELM3   TYPE OF ELEMENT
+!! @param[in]     NTRAC   NUMBER OF ACTIVE TRACERS
+!! @param[in]     MSK     IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL  MASKING OF ELEMENTS
+!!                        =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     ITURBV  VERTICAL TURBULENCE MODEL
+!! @param[in]     PRANDTL PRANDTL NUMBER
+      SUBROUTINE VISSMA
      &(VISCVI,VISCTA,DNUTAH,DNUVIH,DNUVIV,DNUTAV,
      & U,V,W,TRAV1,TRAV2,TRAV3,TRAV4,TRAV5,TRAV6,
      & SVIDE,MESH3,IELM3,NTRAC,MSK,MASKEL,ITURBV,PRANDTL)
-!
-!***********************************************************************
-! TELEMAC3D   V8P4
-!***********************************************************************
-!
-!brief    INITIALISES VISCOSITIES
-!+                FOR THE SMAGORINSKI MODEL.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  OLIVER GOETHEL    UNI-HAN
-!+        **/02/04
-!+        V5P7
-!+   SMAGORINSKY 3D
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/06/2015
-!+        V7P1
-!+   DNUTAH and DNUTAV are now arrays.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DNUTAH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
-!| DNUTAV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
-!| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
-!| IELM3          |-->| TYPE OF ELEMENT
-!| ITURBV         |-->| VERTICAL TURBULENCE MODEL
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3          |---| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
-!| PRANDTL        |-->| PRANDTL NUMBER
-!| SVIDE          |<->| VOID STRUCTURE
-!| TRAV1          |<->| WORK ARRAY
-!| TRAV2          |<->| WORK ARRAY
-!| TRAV3          |<->| WORK ARRAY
-!| TRAV4          |<->| WORK ARRAY
-!| TRAV5          |<->| WORK ARRAY
-!| TRAV6          |<->| WORK ARRAY
-!| U              |-->| COMPONENT OF VELOCITY
-!| V              |-->| COMPONENT OF VELOCITY
-!| VISCTA         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
-!| VISCVI         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
-!| W              |-->| COMPONENT OF VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_VISSMA => VISSMA
@@ -117,7 +80,7 @@
         CALL SMAGO(U,V,TRAV1,TRAV2,TRAV3,TRAV4,TRAV5,MESH3,IELM3,
      &             MSK,MASKEL)
 !
-!       VISCOSITY COMPUTED BY SMAGORINSKI : IN TRAV5
+!       VISCOSITY COMPUTED BY SMAGORINSKY : IN TRAV5
 !
         CALL OS('X=Y+C   ',X=VISCVI%ADR(1)%P,Y=TRAV5,C=DNUVIH)
         CALL OS('X=Y+C   ',X=VISCVI%ADR(2)%P,Y=TRAV5,C=DNUVIH)
@@ -143,7 +106,7 @@
           ENDIF
         ENDIF
 !
-      ELSE !ITURBV=4 -> 3D SMAGORINSKI
+      ELSE !ITURBV=4 -> 3D SMAGORINSKY
 !
         CALL SMAGO3D(U,V,W,TRAV1,TRAV2,TRAV3,TRAV4,TRAV5,TRAV6,
      &               SVIDE,MESH3,IELM3,MSK,MASKEL)

@@ -9,10 +9,11 @@ r"""@author TELEMAC-MASCARET Consortium
 #
 # ~~> dependencies towards standard python
 import time as ttime
-from os import path, sep
 from collections import OrderedDict
-from utils.exceptions import TelemacException
+from os import path, sep
+
 from config import CFGS
+from utils.exceptions import TelemacException
 
 
 def insert_key(odict, key, after=None):
@@ -121,10 +122,9 @@ def get_report_path(report_name, type_valid):
     @returns (str) The path
     """
 
-    full_report_name = "{}_{}_{}_{}_{}.csv".format(\
+    full_report_name = "{}_{}_{}_{}.csv".format(\
                             report_name,
-                            CFGS.cfgname,
-                            CFGS.configs[CFGS.cfgname].get('version', 'main'),
+                            CFGS.config.get('version', 'main'),
                             type_valid,
                             ttime.strftime("%Y-%m-%d-%Hh%Mmin%Ss",
                                            ttime.localtime(ttime.time())))
@@ -267,8 +267,8 @@ class Report():
         @param max_report (str) Max of report within the file (delete older report)
         """
         from openpyxl import Workbook, load_workbook
+        from openpyxl.styles import Alignment, Font, PatternFill
         from openpyxl.utils.cell import get_column_letter
-        from openpyxl.styles import PatternFill, Alignment, Font
 
         if self.type_valid != "examples":
             raise TelemacException("write2xls only avaialable for examples type")

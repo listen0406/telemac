@@ -1,41 +1,22 @@
-!                       ***********************
-                        MODULE CVSP_OUTPUTFILES
-!                       ***********************
-!
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief
-!
-!>@history UWE MERKEL, P.A.TASSI (EDF R&D, LNHE)
-!!        31/08/2013
-!!        V6P3
-!
-!>@history UWE MERKEL, R. KOPMANN (BAW)
-!!        V6P3 / V7P2
-!!        12/03/2016 / 2017
-!
-!       NOTE: THIS MODULE IS ORGANISED IN 10 PARTS
-!
-!      01) VECTORS (WILL BE DECLARED AS BIEF_OBJ STRUCTURES)
-!      02) MATRICES (WILL BE DECLARED AS BIEF_OBJ STRUCTURES)
-!      03) BLOCKS (WILL BE DECLARED AS BIEF_OBJ STRUCTURES)
-!      04) INTEGERS
-!      05) LOGICAL VALUES
-!      06) REALS
-!      07) STRINGS
-!      08) SLVCFG STRUCTURES
-!      09) MESH STRUCTURE
-!      10) ALIASES
-!
+!> @brief
+!!
+!! @details
+!! THIS MODULE IS ORGANISED IN 10 PARTS
+!! 01) VECTORS (WILL BE DECLARED AS BIEF_OBJ STRUCTURES)
+!! 02) MATRICES (WILL BE DECLARED AS BIEF_OBJ STRUCTURES)
+!! 03) BLOCKS (WILL BE DECLARED AS BIEF_OBJ STRUCTURES)
+!! 04) INTEGERS
+!! 05) LOGICAL VALUES
+!! 06) REALS
+!! 07) STRINGS
+!! 08) SLVCFG STRUCTURES
+!! 09) MESH STRUCTURE
+!! 10) ALIASES
+      MODULE CVSP_OUTPUTFILES
 !
 !       ALL BIEF_OBJ AND BIEF_MESH STRUCTURES ARE ALLOCATED
 !       IN SUBROUTINE POINT_TELEMAC2D
 
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
         USE BIEF_DEF
         USE DECLARATIONS_GAIA, ONLY: NSICLM
 

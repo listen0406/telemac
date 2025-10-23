@@ -1,45 +1,12 @@
-!                   *****************
-                    SUBROUTINE EXTMSK
-!                   *****************
-!
+!> @brief EXTRUDES THE 2D MASK ON THE VERTICAL FOR LATERAL
+!!        BOUNDARIES.
+!!
+!! @param[in,out] MASKBR 3D MASK ON LATERAL BOUNDARIES
+!! @param[in]     MASK   2D MASK
+!! @param[in]     NETAGE NUMBER OF PLANES - 1
+!! @param[in]     NELEB  NUMBER OF BOUNDARY ELEMENTS
+      SUBROUTINE EXTMSK
      &(MASKBR,MASK,NETAGE,NELEB)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    EXTRUDES THE 2D MASK ON THE VERTICAL FOR LATERAL
-!+                BOUNDARIES.
-!
-!history  J.M. HERVOUET  (LNH)
-!+        23/12/2003
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Boundary segments have now their own numbering, independent of
-!+   boundary points numbering.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MASK           |-->| 2D MASK
-!| MASKBR         |<->| 3D MASK ON LATERAL BOUNDARIES
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

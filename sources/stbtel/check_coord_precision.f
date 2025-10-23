@@ -1,27 +1,15 @@
-!                       ********************************
-                        SUBROUTINE CHECK_COORD_PRECISION
-!                       ********************************
+!> @brief CHECK IF THE FILE SHOULD BE WRITTEN IS A DOUBLE PRECISION
+!!        FORMAT ACCORDING TO ITS COORDINATES VALUES
+!!
+!! @param[in]     X         X Coordinates
+!! @param[in]     Y         Y coordinates
+!! @param[in]     IKLE      Connectivity table (ndp, nelem)
+!! @param[in]     NELEM     Number of elements
+!! @param[in]     NDP       Number of points per elements
+!! @param[in]     NPOIN     Number of points
+!! @param[out]    IS_DOUBLE
+      SUBROUTINE CHECK_COORD_PRECISION
      &(X,Y,IKLE,NELEM,NDP,NPOIN,IS_DOUBLE)
-!
-!***********************************************************************
-! STBTEL
-!***********************************************************************
-!
-!brief    CHECK IF THE FILE SHOULD BE WRITTEN IS A DOUBLE PRECISION
-!+        FORMAT ACCORDING TO ITS COORDINATES VALUES
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X        |-->| X Coordinates
-!| Y        |-->| Y coordinates
-!| IKLE     |-->| Connectivity table (ndp, nelem)
-!| NELEM    |-->| Number of elements
-!| NDP      |-->| Number of points per elements
-!| NPOIN    |-->| Number of points
-!| ISDOUBLE |<--| True if the coordinates require a double
-!|          |   | precision
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

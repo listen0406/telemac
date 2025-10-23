@@ -1,6 +1,130 @@
 Latest changes
 ==============
 
+TELEMAC-3D: fix mass balance diagnostics for sink terms when using 
+the LIPS scheme.
+
+Python: the MASCARET API library now loads correctly on Windows
+
+Build: replace the legacy in-house build system with a modern CMake-based
+workflow. In particular:
+- Remove all cmdf files, replaced with CMakeLists.txt files for each TELEMAC
+  module and submodule.
+- Remove compile_telemac.py and most scripts under scripts/python3/compilation.
+- Introduce build_telemac.py as the new wrapper for configuring and building
+  TELEMAC.
+
+TELEMAC-2D: accelerate the Jacobi solver used in the LIPS advection scheme
+
+TELEMAC-2D: fix imposed flowrate in FV when boundary is split in parallel
+
+MASCARET: Integrated gate flow laws into the transcritical Mascaret kernel
+
+MASCARET: Added option in gate flow law: separate discharge coefficients
+for submerged and free-flow conditions (New keyword)
+
+TELEMAC-2D/TELEMAC-3D: option 3 for OPTION FOR SOFT BOUNDARIES
+Option 3 is used with the node by node boundary option and incorporates
+the velocity specified in the LIQUID BOUNDARIES FILE into the soft boundary
+
+TELEMAC-3D: accelerate the Jacobi solver by considering the local
+implictness in the LIPS advection scheme.
+
+MASCARET/COURLIS: remove spurious warnings that appear when running MASCARET
+and COURLIS cases in debug mode when TELEMAC is compiled with GFortran.
+
+TELEMAC-3D: accelerate the Jacobi solver used in the LIPS advection scheme
+
+GAIA: default values = 0 for LAYERS MASS TRANSFER and layer number > 10
+
+TELEMAC-3D/TOMAWAC: fix surface BC for TOMAWACT3D coupling with WIND = YES
+
+TELEMAC-2D/TELEMAC-3D: COEFFICIENT OF WIND INFLUENCE FORMULA keyword added.
+0: Constant. 1: Flather formula (default). 2: Wu formula
+Removal of COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED
+(NO <=> formula 0, YES <=> formula 1)
+
+GAIA: new variables mass transfer, critical erosion shear stress, Partheniades
+constant for GAIA results file
+
+TELEMAC-2D: new variable for graphic printouts Time of surge arrival (TSAR)
+Associated keyword THRESHOLD TO DETECT SURGE ARRIVAL
+
+API/HERMES: convert Fortran files to simplify the use of F2PY
+
+TELEMAC-3D/TOMAWAC: fix non initialised variable AT with T3D/TOM coupling
+in homere_telemac3d
+
+TELEMAC-3D/TOMAWAC: new keyword to determine from which water depth Stokes
+velocities are taken into account in the TELEMAC-3D/TOMAWAC coupling (vortex
+formalism)
+
+TELEMAC-3D/GAIA: option 2 for SCHEME FOR DIFFUSION OF TRACERS (T3D)
+and SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D (GAIA). With this option,
+only vertical diffusion is calculated using a tridiagonal solver, thus leading
+to a substantial speedup. These 2 keywords can now be specified for each
+tracer/sediment fraction separately.
+
+BIEF: Optimisation of IO in FIND_VARIABLE. Much less IO is needed when reading
+time varying data. Must add USE MOD_FIND_VARIABLE to use FIND_VARIABLE
+
+TELEMAC-2D/TELEMAC-3D/GAIA/TOMAWAC: fix CHECKING THE MESH when coupling several
+modules
+
+GAIA: new variables Rouse number and Shields number for GAIA results file
+
+BIEF: rename SPLIT subroutine to be compliant with latest Fortran standard
+(new name SPLIT_VELTKAMP now defined out of twoprod.f)
+
+All modules: enable simulations before November 17th 1858
+
+Documentation: convert all Fortran comments for subroutines, functions,
+modules and programs to genuine Doxygen comments.
+
+TELEMAC-3D/GAIA: fix segmentation fault when setting 
+VERTICAL PROFILES OF SUSPENDED SEDIMENTS to 2 or 4
+
+TELEMAC-3D: New feature added to allow recirculation between intakes and
+outfalls when modelling power or desalination plants etc. Requires a data file
+to connectivity information, specified by the keyword RECIRCULATION DATA FILE.
+This keyword also enables the feature.
+
+NESTOR: fix no dumping in case of digging by criteria
+
+TELEMAC-2D: first version of theory guide
+
+TELEMAC-2D/3D: Simplified methodology of setting up civil works (also called
+obstacles) added to both TELEMAC-2D and TELEMAC-3D.
+
+TELEMAC-2D: fix AGGLOT = AGGLOC if TREATMENT OF NEGATIVE DEPTHS = 2 or 3 and
+MASS-LUMPING ON H not set to 1
+
+GAIA: Add the description of every variable for graphic printouts in the help of
+GAIA dictionary (and reference manual)
+
+TELEMAC-2D/TELEMAC-3D: new constituent MSf taken into account for TPXO10v2
+tidal solution
+
+WAQTEL: solar radiation possibly variable in space using latitude/longitude
+coordinates of the mesh, rather than uniform over the domain with reference
+coordinates. New keywords to set reference coordinates moved in WAQTEL
+(rather than in TELEMAC-3D): LATITUDE TO COMPUTE SOLAR RADIATION and
+LONGITUDE TO COMPUTE SOLAR RADIATION
+
+TELEMAC-2D/TELEMAC-3D: Fix values of keywords dealing with tracers taken into
+if the number of values is greater than the number of tracers for a few keywords
+
+TELEMAC-2D/TELEMAC-3D: Manual creation of contiguous temporary arrays
+in tpxo.f to prevent from verbose warnings (debug configuration)
+
+TELEMAC-3D: Default value for keywords SCHEME OPTION FOR ADVECTION OF...
+(VELOCITIES/K-EPSILON/TRACERS) is now 4 if SCHEME FOR ADVECTION OF... = 5 or 4
+(leading to LIPS), = 1 otherwise
+
+TELEMAC-3D: Node by node boundary option added for liquid boundary file
+
+TELEMAC-2D: Node by node boundary option added for liquid boundary file
+
 TELEMAC-2D/TELEMAC-3D: variable not well initialised if 1 constituent is not
 allowed in TPXO module
 

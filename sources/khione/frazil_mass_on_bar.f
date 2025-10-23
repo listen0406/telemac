@@ -1,25 +1,15 @@
-!                   ******************************
-                    SUBROUTINE FRAZIL_MASS_ON_BAR
-!                   ******************************
-!
+!> @brief
+!!
+!! @param[in]     RFR0
+!! @param[in]     RFR1
+!! @param[in]     DB
+!! @param[in]     BAR
+!! @param[in]     NBAR
+!! @param[in]     ANG1
+!! @param[in,out] FM1
+!! @param[in,out] FMT
+      SUBROUTINE FRAZIL_MASS_ON_BAR
      &    (RFR0,RFR1,DB,BAR,NBAR,ANG1,FM1,FMT)
-!
-!***********************************************************************
-! KHIONE                                                          V8P0
-!***********************************************************************
-!
-!brief
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ANG1           |<--|
-!| BAR            |<--|
-!| DB             |<--|
-!| FM1            |-->|
-!| FMT            |-->|
-!| NBAR           |<--|
-!| RFR0,RFR1      |<--|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : RHO_ICE,EF0
       USE INTERFACE_KHIONE, EX_FMOB => FRAZIL_MASS_ON_BAR

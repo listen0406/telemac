@@ -1,51 +1,13 @@
-!                   *****************
-                    SUBROUTINE CORMAR
-!                   *****************
-!
+!> @brief INITIALISES ARRAYS OF PHYSICAL PARAMETERS.
+!!
+!! @param[in]     PART     FLAG FOR DIRECT COUPLING WITH TELEMAC
+!! @param[in]     UTEL     X-AXIS TELEMAC CURRENT SPEED
+!! @param[in]     VTEL     Y-AXIS TELEMAC CURRENT SPEED
+!! @param[in]     HTEL     TELEMAC WATER DEPTH
+!! @param[in]     WINDXTEL TELEMAC WIND ALONG X-AXIS
+!! @param[in]     WINDYTEL TELEMAC WIND ALONG Y-AXIS
+      SUBROUTINE CORMAR
      &( PART, UTEL, VTEL, HTEL, WINDXTEL, WINDYTEL)
-!
-!***********************************************************************
-! TOMAWAC   V8P4
-!***********************************************************************
-!
-!brief    INITIALISES ARRAYS OF PHYSICAL PARAMETERS.
-!
-!history  G.MATTAROLO (EDF)
-!+        05/2011
-!+        V6P1
-!+   Modification for direct coupling with TELEMAC
-!
-!history  J-M HERVOUET (EDF - LNHE)
-!+        07/12/2012
-!+        V6P3
-!+   Taking into account tidal flats + various optimisations.
-!
-!history  J-M HERVOUET (EDF - LNHE)
-!+        08/01/2014
-!+        V7P0
-!+   CALL PARCOM suppressed by using new argument ASSPAR in VECTOR
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
-!| HTEL           |-->| TELEMAC WATER DEPTH
-!| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
-!| NVCOU          |<--| NUMBER OF VARIABLES OF THE FORMATTED CURRENT FILE
-!| NVHMA          |<--| N.OF VARIABLES OF THE FORMATTED WATER LEVEL FILE
-!| PART           |-->| FLAG FOR DIRECT COUPLING WITH TELEMAC
-!| TC1            |<--| TIME T1 IN THE CURRENT FILE
-!| TC2            |<--| TIME T2 IN THE CURRENT FILE
-!| TM1            |<--| TIME T1 IN THE WATER LEVEL FILE
-!| TM2            |<--| TIME T2 IN THE WATER LEVEL FILE
-!| UTEL           |-->| X-AXIS TELEMAC CURRENT SPEED
-!| VTEL           |-->| Y-AXIS TELEMAC CURRENT SPEED
-!| WINDXTEL       |-->| TELEMAC WIND ALONG X-AXIS
-!| WINDYTEL       |-->| TELEMAC WIND ALONG Y-AXIS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

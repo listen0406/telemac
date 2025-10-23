@@ -55,7 +55,7 @@ def main():
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
+    print('\n\nLoading configuration \n'+72*'~'+'\n')
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
         description=('''\n\
@@ -101,12 +101,11 @@ Run the mascaret executable in the current folder, given a CAS file.
     # still in lower case
     # parsing for proper naming
     CFGS.compute_execution_info()
-    cfg = CFGS.configs[CFGS.cfgname]
+    cfg = CFGS.config
 
     create_mascaret_files(cfg, cas)
 
-    mascaret_exe = path.join(cfg['root'], 'builds', CFGS.cfgname, 'bin',
-                             'mascaret' + cfg['sfx_exe'])
+    mascaret_exe = path.join(cfg['build'], 'bin', 'mascaret')
     _, code = xcpts.run_cmd(mascaret_exe, options.bypass)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

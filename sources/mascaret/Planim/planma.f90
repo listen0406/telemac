@@ -116,6 +116,7 @@ subroutine PLANMA         ( &
    integer :: isec  ! Compteur sur les sections
    integer :: ipas  ! compteur sur les pas de planimetrage
    integer :: ibief ! Compteur sur les biefs
+   integer :: iprof ! Compteur sur les profils
    integer :: profil_gauche
    integer :: profil_droit
    integer :: nb_pas
@@ -127,6 +128,7 @@ subroutine PLANMA         ( &
    real(DOUBLE) :: larg_miroir_gauche ! Largeur au miroir profil gauche
    real(DOUBLE) :: larg_miroir_droite ! Largeur au miroir profil droit
    real(DOUBLE) :: Trav1(Nbpas)      ! tableau de travail pour CALAIG
+   real(DOUBLE) :: PasProfil(size(Profil)) ! tableau de travail pour les pas
 
 
    real(DOUBLE)                  , intent(in   ):: TempsInitial
@@ -502,13 +504,16 @@ subroutine PLANMA         ( &
               endif
               ! 7 ) CALCUL DE ...     ( = DY/DX A S CONSTANT)
               ! -----------------
+              do iprof=1,size(Profil)
+                PasProfil(iprof) = Profil(iprof)%Pas
+              enddo
               call CALDYG (                    &
                    SectionPlan%DYDX          , &
                    isec                      , &
                    ipas                      , &
                    SectionPlan%S             , &
                    X                         , &
-                   Profil%Pas                , &
+                   PasProfil                 , &
                    IDT                       , &
                    XDT                       , &
                    Connect%OrigineBief(ibief), &

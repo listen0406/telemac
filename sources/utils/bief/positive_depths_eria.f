@@ -1,70 +1,47 @@
-!                   *******************************
-                    SUBROUTINE POSITIVE_DEPTHS_ERIA
-!                   *******************************
-!
+!> @brief Suppresses negative depths by a limitation of fluxes, with the
+!!        ERIA technique.
+!!
+!! @param[in,out] T1             WORK ARRAY
+!! @param[in,out] T2             WORK ARRAY
+!! @param[in,out] T3             WORK ARRAY
+!! @param[in,out] T4             WORK ARRAY
+!! @param[in,out] H              NEW DEPTH
+!! @param[in]     HN             OLD DEPTH
+!! @param[in,out] MESH           MESH STRUCTURE
+!! @param[in,out] FLODEL         FLUXES GIVEN BY SEGMENT
+!!                               MAY BE COMPUTED HERE (SEE COMPUTE-FLODEL)
+!!                               OR SIMPLY GIVEN. AT THE EXIT, THE REAL FLUX
+!!                               TRANSMITTED IS GIVEN BACK.
+!! @param[in]     COMPUTE_FLODEL IF YES, COMPUTE FLODEL HERE
+!! @param[in,out] FLBOR          BOUNDARY FLUXES
+!! @param[in]     DT             TIME STEP
+!! @param[in]     UNSV2D         INVERSE OF INTEGRAL OF BASIS FUNCTIONS
+!! @param[in]     NPOIN          NUMBER OF POINTS IN THE MESH
+!! @param[in]     GLOSEG1        FIRST POINT OF SEGMENTS
+!! @param[in]     GLOSEG2        SECOND POINT OF SEGMENTS
+!! @param[in]     NBOR           GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in]     NPTFR          NUMBER OF BOUNDARY POINTS
+!! @param[in]     SMH            SOURCE TERMS
+!! @param[in]     YASMH          IF(YES) SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in,out] PLUIE          RAIN IN A BIEF_OBJ, IN M/S
+!! @param[in]     RAIN           IF YES, THERE IS RAIN OR EVAPORATION
+!! @param[in]     OPTSOU         OPTION FOR SOURCES 1: NORMAL 2: DIRAC
+!! @param[in]     LIMPRO         TYPE OF BOUNDARY CONDITIONS
+!!                               IF EQUAL TO KDIR: PRESCRIBED DEPTH.
+!! @param[in]     HBOR           PRESCRIBED DEPTHS AT BOUNDARIES
+!! @param[in]     KDIR           CONVENTION FOR DIRICHLET BOUNDARY CONDITION
+!! @param[in]     INFO           IF YES, PRINTING INFORMATION ON LISTING
+!! @param[in,out] FLOPOINT       FLUXES GIVEN BY POINTS (ELEMENT BY ELEMENT)
+!! @param[in]     NAMECODE       NAME OF CALLING CODE (GAIA, TELEMAC2D, ETC.)
+!! @param[in]     NITMAX         MAXIMUM NUMBER OF ITERATIONS
+!! @param[in]     MAKEFLULIMEBE  OPTIONAL, IF YES DOES ARRAY FLULIMEBE
+!! @param[in,out] FLULIMEBE      AS FLULIM BUT GIVEN PER ELEMENT
+!!                               HENCE FLULIMEBE(NELMAX,3)
+      SUBROUTINE POSITIVE_DEPTHS_ERIA
      &(T1,T2,T3,T4,H,HN,MESH,FLODEL,COMPUTE_FLODEL,FLBOR,DT,
      & UNSV2D,NPOIN,GLOSEG1,GLOSEG2,NBOR,NPTFR,
      & SMH,YASMH,PLUIE,RAIN,OPTSOU,LIMPRO,HBOR,KDIR,INFO,
      & FLOPOINT,NAMECODE,NITMAX,MAKEFLULIMEBE,FLULIMEBE)
-!
-!***********************************************************************
-! BIEF   V8P3
-!***********************************************************************
-!
-!brief    Suppresses negative depths by a limitation of fluxes, with the
-!+        ERIA technique.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/11/2016
-!+        V7P3
-!+   First version, taken out of previous positive_depths
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        23/11/2016
-!+        V7P3
-!+   Adding an option (hardcoded so far) for sharing volumes of points
-!+   between elements (see variable OPTPRE, OPTPRE=1 old strategy,
-!+   OPTPRE=2, new and simpler strategy). Tests do not show much
-!+   difference, kept here to be tested in other cases.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COMPUTE_FLODEL |-->| IF YES, COMPUTE FLODEL HERE
-!| MAKEFLULIMEBE  |-->| OPTIONAL, IF YES DOES ARRAY FLULIMEBE
-!| DT             |-->| TIME STEP
-!| FLBOR          |<->| BOUNDARY FLUXES
-!| FLODEL         |<->| FLUXES GIVEN BY SEGMENT
-!|                |   | MAY BE COMPUTED HERE (SEE COMPUTE-FLODEL)
-!|                |   | OR SIMPLY GIVEN. AT THE EXIT, THE REAL FLUX
-!|                |   | TRANSMITTED IS GIVEN BACK.
-!| FLOPOINT       |-->| FLUXES GIVEN BY POINTS (ELEMENT BY ELEMENT)
-!| FLULIMEBE      |<--| AS FLULIM BUT GIVEN PER ELEMENT
-!|                |   | HENCE FLULIMEBE(NELMAX,3)
-!| GLOSEG1        |-->| FIRST POINT OF SEGMENTS
-!| GLOSEG2        |-->| SECOND POINT OF SEGMENTS
-!| H              |<->| NEW DEPTH
-!| HBOR           |-->| PRESCRIBED DEPTHS AT BOUNDARIES
-!| HN             |-->| OLD DEPTH
-!| INFO           |-->| IF YES, PRINTING INFORMATION ON LISTING
-!| KDIR           |-->| CONVENTION FOR DIRICHLET BOUNDARY CONDITION
-!| LIMPRO         |-->| TYPE OF BOUNDARY CONDITIONS
-!|                |   | IF EQUAL TO KDIR: PRESCRIBED DEPTH.
-!| MESH           |<->| MESH STRUCTURE
-!| NAMECODE       |-->| NAME OF CALLING CODE (GAIA, TELEMAC2D, ETC.)
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
-!| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPTSOU         |-->| OPTION FOR SOURCES 1: NORMAL 2: DIRAC
-!| PLUIE          |-->| RAIN IN A BIEF_OBJ, IN M/S.
-!| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
-!| SMH            |-->| SOURCE TERMS
-!| T1             |-->| WORK ARRAY
-!| T2             |-->| WORK ARRAY
-!| T3             |-->| WORK ARRAY
-!| T4             |-->| WORK ARRAY
-!| UNSV2D         |-->| INVERSE OF INTEGRAL OF BASIS FUNCTIONS
-!| YASMH          |-->| IF(YES) SMH MUST BE TAKEN INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_POSITIVE_DEPTHS_ERIA => POSITIVE_DEPTHS_ERIA
       USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT_ERIA,INDIC_PDEPT_ERIA

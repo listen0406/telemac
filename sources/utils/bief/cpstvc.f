@@ -1,46 +1,9 @@
-!                   *****************
-                    SUBROUTINE CPSTVC
-!                   *****************
-!
+!> @brief COPIES A VECTOR STRUCTURE ONTO ANOTHER.
+!!
+!! @param[in]     X STRUCTURE TO BE COPIED
+!! @param[in,out] Y STRUCTURE THAT RECEIVES X ATTRIBUTES
+      SUBROUTINE CPSTVC
      &( X , Y )
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    COPIES A VECTOR STRUCTURE ONTO ANOTHER.
-!
-!history  J-M HERVOUET (LNH)
-!+        01/03/1995
-!+        V5P1
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        22/05/2013
-!+        V6P3
-!+   STATUS now also considered.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        26/06/2015
-!+        V7P1
-!+   More accurate messages.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X              |-->| STRUCTURE TO BE COPIED
-!| Y              |<--| STRUCTURE THAT RECEIVES X ATTRIBUTES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CPSTVC => CPSTVC
 !

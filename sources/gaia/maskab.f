@@ -1,24 +1,14 @@
-!                   *****************
-                    SUBROUTINE MASKAB
-!                   *****************
-!
+!> @brief Eliminates negative water depths.
+!!
+!! @warning USER SUBROUTINE
+!!
+!! @param[in]     HN    Water depth
+!! @param[in,out] Q     Liquid discharge
+!! @param[in,out] QU    TODO
+!! @param[in,out] QV    TODO
+!! @param[in]     NPOIN Number of points
+      SUBROUTINE MASKAB
      &(HN , Q , QU , QV , NPOIN)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Eliminates negative water depths.
-!
-!>@warning  USER SUBROUTINE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] HN     Water depth
-!>@param[in,out]     Q      Liquid discharge
-!>@param[in,out]     QU     TODO
-!>@param[in,out]     QV     TODO
-!>@param[in]     NPOIN  Number of points
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

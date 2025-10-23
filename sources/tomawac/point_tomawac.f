@@ -1,44 +1,5 @@
-!                   ************************
-                    SUBROUTINE POINT_TOMAWAC
-!                   ************************
-!
-!
-!***********************************************************************
-! TOMAWAC   V7P0
-!***********************************************************************
-!
-!brief    ALLOCATES MEMORY.
-!
-!history  MICHEL BENOIT (EDF R&D LNHE)
-!+        06/12/2004
-!+        V6P0
-!+
-!history  G.MATTAROLO (EDF)
-!+        16/05/2011
-!+        V6P1
-!+   Memory allocation for new variables defined by
-!+       E. GAGNAIRE-RENOU for solving non linear source terms models
-!+       (MDIA and GQM methods)
-!
-!history  G.MATTAROLO (EDF)
-!+        25/06/2012
-!+        V6P2
-!+   Memory allocation for variables used for diffraction
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        06/11/2014
-!+        V7P0
-!+   Conditional allocation of SUC1, SVC1, SUC2, SVC2 changed because
-!+   they are used by lecsui.f in case of restart.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief ALLOCATES MEMORY.
+      SUBROUTINE POINT_TOMAWAC
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -978,7 +939,7 @@
 !
           !ADD EACH HORIZONTAL LAYER AS A SEPARATE VARIABLE
           !(ACTUALLY A BLOCK IN A BIEF OBJECT).
-          !note maxblo = 256
+!> @note maxblo = 256
           ! this means that nplan max = 81
           CALL ALLBLO(ZPERPLAN, 'ZPERPL')
           CALL ALLBLO_IN_BLOCK(ZPERPLAN,NPLAN_T3D,'ZPERPL')

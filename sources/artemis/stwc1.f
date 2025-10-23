@@ -1,42 +1,11 @@
-!                   ********************************
-                    DOUBLE PRECISION FUNCTION STWC1
-!                   ********************************
-!
+!> @brief COMPUTES THE ENERGY DENSITY BASED ON A TOMAWAC SPECTRUM.
+!!
+!! @param[in]     F    FREQUENCY FOR WHICH ENERGY DENSITY IS CALCULATED (Hz)
+!! @param[in]     DIR  DIRECTION FOR WHICH ENERGY DENSITY IS CALCULATED (°)
+!! @param[in]     SPEC SPECTRUM STRUCTURE
+!! @param[in]     I    NUMBER OF THE SPECTRAL POINT
+      DOUBLE PRECISION FUNCTION STWC1
      &(F,DIR,SPEC,I)
-!
-!***********************************************************************
-! ARTEMIS   V8P1
-!***********************************************************************
-!
-!brief    COMPUTES THE ENERGY DENSITY BASED ON A TOMAWAC SPECTRUM.
-!
-!history  C. PEYRARD (LNHE)
-!+        07/2014
-!+        V7P0
-!+   Interpolation of TOMAWAC spectrum for required F and DIR
-!
-!history  N. DURAND (HRW)
-!+        Feb 2017
-!+        V7P2
-!+   bug fix last line (STWC= )
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   STWC updated to reflect use of new spectrum structure and for
-!+   CHAINTWC.EQ.1
-!
-!history  N.DURAND (HRW)
-!+        January 2019
-!+        V8P0
-!+   Added USE BIEF_DEF since TYPE SPECTRUM is now defined in BIEF_DEF
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FREQUENCY FOR WHICH ENERGY DENSITY IS CALCULATED (Hz)
-!| DIR            |-->| DIRECTION FOR WHICH ENERGY DENSITY IS CALCULATED (°)
-!| SPEC           |-->| SPECTRUM STRUCTURE
-!| I              |-->| NUMBER OF THE SPECTRAL POINT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY: SPECTRUM
       USE DECLARATIONS_ARTEMIS

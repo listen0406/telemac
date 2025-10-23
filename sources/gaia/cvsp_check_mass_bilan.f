@@ -1,21 +1,6 @@
-!                   ********************************
-                    SUBROUTINE CVSP_CHECK_MASS_BILAN
-!                   ********************************
+!> @brief CHECKING MASS PER VOLUME AND CORRECTING
+      SUBROUTINE CVSP_CHECK_MASS_BILAN
 !
-!
-!***********************************************************************
-! GAIA   V8P1                                   25/02/2019
-!***********************************************************************
-!
-!>@brief  CHECKING MASS PER VOLUME AND CORRECTING
-!
-!
-!>@history R.KOPMANN (BAW)
-!!        2019
-!!        V7P2
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       USE DECLARATIONS_GAIA
 !
       USE DECLARATIONS_SPECIAL

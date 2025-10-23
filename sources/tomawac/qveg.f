@@ -1,37 +1,21 @@
-!                   ***************
-                    SUBROUTINE QVEG
-!                   ***************
-!
+!> @brief Takes into account the friction due to vegetation
+!!
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     VARIAN ENERGY SPECTRUM VARIANCE
+!! @param[in]     FMOY   MEAN SPECTRAL FRQUENCY FMOY (relative frequency)
+!! @param[in]     XKMOY  AVERAGE WAVE NUMBER
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE QVEG
      &   (TSTOT, F, VARIAN, FMOY, XKMOY, NF, NDIRE, NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V8P4
-!***********************************************************************
-!
-!brief    Takes into account the friction due to vegetation
-!
-!history  VITO BACCHI (EDF - LNHE)
-!+        12/09/2014
-!+        V7P0
-!+   First version, on birthday eve...
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEPTH          |-->| WATER DEPTH
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FMOY           |-->| MEAN SPECTRAL FRQUENCY FMOY (relative frequency)
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| VARIAN         |-->| ENERGY SPECTRUM VARIANCE
-!| XKMOY          |-->| AVERAGE WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, PI, DEPTH, X, Y,
      &                                 WAC_FILES, WACZON, LT, COEVEG,
      &                                 NUMPLAM2, STEMDIAM, BDC, VEGH,
-     &                                 TRA40
+     &                                 TRA40, LIMSINH
 !     COEVEG : VEGETATION DISSIPATION COEFFICIENT
 !     NUMSQM : NUMBER OF PLANTS PER M2
 !     STEMDIAM : STEM DIAMETER
@@ -80,11 +64,15 @@
         ENDDO
         KH = XKMOY(IP)*DEPTH(IP)
         AKH = ALFA*KH
-        SHAKH = SINH(AKH)
-        NUM = SHAKH*(SHAKH**2 + 3.D0)
-        DENUM = 3.D0*XKMOY(IP)*COSH(KH)**3
-        AUX = (XKMOY(IP)/FMOY(IP))**3
-        BETA(IP) = COEVEG*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
+        IF (KH.GT.LIMSINH/3.D0) THEN
+          BETA(IP)=0.D0
+        ELSE
+          SHAKH = SINH(AKH)
+          NUM = SHAKH*(SHAKH**2 + 3.D0)
+          DENUM = 3.D0*XKMOY(IP)*COSH(KH)**3
+          AUX = (XKMOY(IP)/FMOY(IP))**3
+          BETA(IP) = COEVEG*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
+        ENDIF
       ENDDO
 !
 !     LOOP OVER THE DISCRETISED FREQUENCIES

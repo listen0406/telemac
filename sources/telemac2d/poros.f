@@ -1,55 +1,29 @@
-!                   ****************
-                    SUBROUTINE POROS
-!                   ****************
-!
-     &(TETA,ZF,HN,MESH)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    IDENTIFIES TIDAL FLATS.
-!+
-!+
-!+            IMPLEMENTS DELFINA ET AL WETTING/DRYING ALGORITHM.
-!+
-!+            PARTIALLY WET ELEMENT : TETA = 0
-!+
-!+            WET ELEMENT           : TETA = NU = 1.0
-!+
-!+            DRY ELEMENT           : TETA = NU = 0.0
-!+
-!+
-!+            THE DRYING CRITERION IS THAT OF J.-M. JANIN :
-!+                BOTTOM ELEVATION AT ONE NODE OF THE ELEMENT IS
-!+                HIGHER THAN FREE SURFACE ELEVATION AT ANOTHER.
-!
-!history  J-M HERVOUET (LNHE)     ; PAUL BATES (BRISTOL)
-!+        01/08/1997
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HN             |-->| WATER DEPTH AT TIME T(N)
-!| MESH           |-->| MESH STRUCTURE
-!| TETA           |<--| POROSITY PER ELEMENT
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief IDENTIFIES TIDAL FLATS.
+!!
+!! @details
+!! IMPLEMENTS DELFINA ET AL WETTING/DRYING ALGORITHM.
+!! - PARTIALLY WET ELEMENT: TETA = 0
+!! - WET ELEMENT          : TETA = NU = 1.0
+!! - DRY ELEMENT          : TETA = NU = 0.0
+!!
+!! THE DRYING CRITERION IS THAT OF J.-M. JANIN:
+!! BOTTOM ELEVATION AT ONE NODE OF THE ELEMENT IS
+!! HIGHER THAN FREE SURFACE ELEVATION AT ANOTHER.
+!!
+!! @param[in,out] TETA   POROSITY PER ELEMENT
+!! @param[in]     ZF     BOTTOM TOPOGRAPHY
+!! @param[in]     HN     WATER DEPTH AT TIME T(N)
+!! @param[in]     MESH   MESH STRUCTURE
+!! @param[in]     AT     TIME SINCE THE BEGINING IN SECONDS
+!! @param[in]     LT     TIME STEP NUMBER FROM 0
+!! @param[in]     MSKOBS IF YES, OBSTACLES ARE PRESENT AND ELEMENTS ARE
+!!                       TO BE MASKED
+      SUBROUTINE POROS
+     &(TETA,ZF,HN,MESH,AT,LT,MSKOBS)
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_POROS => POROS
+      USE OBSTACLES
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -59,6 +33,9 @@
       TYPE(BIEF_OBJ), INTENT(IN)    :: ZF,HN
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TETA
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
+      INTEGER          , INTENT(IN) :: LT
+      DOUBLE PRECISION , INTENT(IN) :: AT
+      LOGICAL          , INTENT(IN) :: MSKOBS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -85,7 +62,13 @@
 !
       ENDIF
 !
-!     2) CORRECTED BY A USER SUBROUTINE
+!     2) COMPUTES POROSITY THROUGH OBSTACLE
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_BLOCKAGE(TETA%R,MESH%NELEM,AT,LT)
+      ENDIF
+!
+!     3) CORRECTED BY A USER SUBROUTINE
 !
       CALL CORPOR(TETA)
 !

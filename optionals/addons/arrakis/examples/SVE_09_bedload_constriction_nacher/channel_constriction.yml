@@ -19,7 +19,7 @@ TIME PARAMETERS:
 OUTPUT PARAMETERS:
 #====================================================#
   RESULT FILE                                        : RES
-  LISTING FREQUENCY                                  : 100000
+  LISTING FREQUENCY                                  : 100
   OUTPUT FREQUENCY                                   : 100000
   VARIABLES                                          : ZB,H,U,L,ZF,QS,TB,,
   SNAPSHOTS                                          : 4
@@ -65,7 +65,7 @@ BOUNDARY CONDITIONS:
   LEFT BOUNDARY CONDITION                            : 3
   LEFT DEPTH IMPOSED                                 : 0.
   LEFT VELOCITY IMPOSED                              : 0.
-  LEFT FLOWRATE IMPOSED                              : 0.01380203125
+  LEFT FLOWRATE IMPOSED                              : 8.8333e-4
   LEFT BOUNDARY FILE                                 : no 
   LEFT BOUNDARY FILE NAME                            : BCL
   RIGHT BOUNDARY CONDITION                           : 2
@@ -97,8 +97,7 @@ SEDIMENT PARAMETERS:
   BEDLOAD FORMULA                                    : 1
   GRASS AG                                           : 0.0001
   GRASS MG                                           : 3.
-  MPM SKIN STRICKLER                                 : 60.
-  MPM CRITICAL SHIELDS                               : 0.047
+  CRITICAL SHIELDS                                   : 0.047
 
 
 #====================================================#

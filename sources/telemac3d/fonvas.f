@@ -1,7 +1,40 @@
-!                   *****************
-                    SUBROUTINE FONVAS
-!                   *****************
-!
+!> @brief MODELS THE MUD BED EVOLUTION.
+!!
+!! @param[in,out] S3D_EPAI     THICKNESS OF SOLID FRACTION OF THE BED LAYER
+!!                             (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ BED LAYER THICKNESS
+!! @param[in]     S3D_CONC     MUD BED LAYER CONCENTRATION
+!!                             (MULTILAYER MODEL)
+!! @param[in,out] S3D_HDEP     THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
+!! @param[in,out] S3D_FLUDP    DEPOSITION FLUX
+!! @param[in]     S3D_FLUDPT   IMPLICIT DEPOSITION FLUX
+!! @param[in]     S3D_FLUER    EROSION FLUX FOR POINTS IN 2D
+!! @param[in,out] ZF           BOTTOM ELEVATION
+!! @param[in]     TA           ACTIVE TRACOR
+!! @param[in]     NPOIN2       NUMBER OF POINTS  (2D MESH)
+!! @param[in]     NPOIN3       NUMBER OF POINTS  (3D MESH)
+!! @param[in]     S3D_NCOUCH   NUMBER OF LAYERS WITHIN THE BED
+!!                             (S3D_GIBSONMULTILAYER SETTLING MODEL)
+!! @param[in]     DT           HYDRAULIC TIME STEP
+!! @param[in,out] S3D_ZF_S     BED EVOLUTION
+!! @param[in,out] S3D_ESOMT    CUMULATED BED EVOLUTION
+!! @param[in]     VOLU2D       INTEGRAL OF TEST FUNCTIONS IN 2D (SURFACE OF ELEMENTS)
+!! @param[in,out] S3D_MASDEP   DEPOSITED MASS
+!! @param[in]     S3D_SETDEP   CHOICE OF ADVECTION SCHEME FOR VERTICAL SETTLING
+!! @param[in]     ZR           RIGID BED LEVEL
+!! @param[in]     TS           SAND CONCENTRATION
+!! @param[in]     S3D_FLUDPTC  IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
+!! @param[in]     S3D_FLUDPTNC IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
+!! @param[in]     S3D_FLUERC   EROSION FLUX FOR COHESIVE SEDIMENT IN 2D
+!! @param[in]     S3D_FLUERNC  EROSION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
+!! @param[in]     S3D_MIXTE    LOGICAL, MIXED SEDIMENTS OR NOT
+!! @param[in,out] S3D_FLUDPC   DEPOSITION FLUX FOR COHESIVE SEDIMENT IN 2D
+!! @param[in,out] S3D_FLUDPNC  DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
+!! @param[in,out] S3D_PVSCO    PERCENTAGE OF MUD
+!! @param[in,out] S3D_PVSNCO   PERCENTAGE OF SAND
+!! @param[in]     S3D_CFDEP    CONCENTRATION OF MUD DEPOSIT (G/L)
+!! @param[in,out] S3D_EPAICO   THICKNESS OF COHESIVE SUB-LAYER
+!! @param[in,out] S3D_EPAINCO  THICKNESS OF NON-COHESIVE SUB-LAYER
+      SUBROUTINE FONVAS
      &(S3D_EPAI, S3D_CONC, S3D_HDEP,
      & S3D_FLUDP, S3D_FLUDPT, S3D_FLUER, ZF    , TA     ,
      & NPOIN2, NPOIN3 ,
@@ -11,104 +44,6 @@
      & S3D_FLUDPTNC, S3D_FLUERC, S3D_FLUERNC, S3D_MIXTE, S3D_FLUDPC,
      & S3D_FLUDPNC, S3D_PVSCO, S3D_PVSNCO, S3D_CFDEP, S3D_EPAICO,
      & S3D_EPAINCO)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    MODELS THE MUD BED EVOLUTION.
-!
-!history  C LE NORMANT (LNH)
-!+        13/05/92
-!+        V5P1
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!+   ZR not used anymore, S3D_ZF_Sand S3D_ESOMTadded.
-!+   (note JMH: not a good idea, see next but one history)
-!+   S3D_MASDEPcomputed: total deposited mass.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/04/2014
-!+        V7P0
-!+   IF(S3D_SETDEP.EQ.0) changed into IF(S3D_SETDEP.NE.1) to allow options
-!+   other than 0 and 1.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        02/05/2014
-!+        V7P0
-!+   Argument ZR added again. It is important to write:
-!+   ZF=ZR+S3D_HDEP, not ZF=ZF+evolution, otherwise we find cases where
-!+   ZF<ZR, due to truncation errors.
-!
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
-!+        13/10/2014
-!+        V7P0
-!+   New developments in sediment for mixed sediment transport
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/05/2016
-!+        V7P2
-!+   Removing FLUXC and FLUXNC, variables not initialised, computed, and
-!+   not used. DELTAFC and DELTAFNC, TOTMASSC and TOTMASSNC removed.
-!+   Clipping on concentrations removed (they are data and are not 0).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| HYDRAULIC TIME STEP
-!| NPOIN2         |-->| NUMBER OF POINTS  (2D MESH)
-!| NPOIN3         |-->| NUMBER OF POINTS  (3D MESH)
-!| S3D_CFDEP      |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
-!| S3D_CONC       |-->| MUD BED LAYER CONCENTRATION
-!|                |   | (MULTILAYER MODEL)
-!| S3D_EPAI       |<->| THICKNESS OF SOLID FRACTION OF THE BED LAYER
-!|                |   | (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ BED LAYER THICKNESS
-!| S3D_EPAICO     |<->| THICKNESS OF COHESIVE SUB-LAYER
-!| S3D_EPAINCO    |<->| THICKNESS OF NON-COHESIVE SUB-LAYER
-!| S3D_ESOMT      |<->| CUMULATED BED EVOLUTION
-!| S3D_FLUDP      |<->| DEPOSITION FLUX
-!| S3D_FLUDPC     |<->| DEPOSITION FLUX FOR COHESIVE SEDIMENT IN 2D
-!| S3D_FLUDPNC    |<->| DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
-!| S3D_FLUDPT     |<--| IMPLICIT DEPOSITION FLUX
-!| S3D_FLUDPTC    |<--| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
-!| S3D_FLUDPTNC   |<--| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
-!| S3D_FLUER      |<--| EROSION FLUX FOR POINTS IN 2D
-!| S3D_FLUERC     |<--| EROSION FLUX FOR COHESIVE SEDIMENT IN 2D
-!| S3D_FLUERNC    |<--| EROSION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
-!| S3D_HDEP       |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
-!| S3D_MASDEP     |<->| DEPOSITED MASS
-!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
-!|                |   | (S3D_GIBSONMULTILAYER SETTLING MODEL)
-!| S3D_PVSCO      |<->| PERCENTAGE OF MUD
-!| S3D_PVSNCO     |<->| PERCENTAGE OF SAND
-!| S3D_SETDEP     |-->| CHOICE OF ADVECTION SCHEME FOR VERTICAL SETTLING
-!| S3D_ZF_S       |<->| BED EVOLUTION
-!| TA             |-->| ACTIVE TRACOR
-!| TS             |-->| SAND CONCENTRATION
-!| VOLU2D         |-->|  INTEGRAL OF TEST FUNCTIONS IN 2D (SURFACE OF ELEMENTS)
-!| ZF             |<->| BOTTOM ELEVATION
-!| ZR             |-->| RIGID BED LEVEL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_PARALLEL
@@ -280,12 +215,12 @@
 !
         ENDDO
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
 !     UPDATE THE CUMULATED BED EVOLUTION : S3D_ESOMT
 !     BOTTOM ELEVATION : ZF
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
         CALL OV('X=Y+Z   ', X=S3D_ESOMT, Y=S3D_ESOMT, Z=S3D_ZF_S,
      &          DIM1=NPOIN2)
@@ -375,12 +310,12 @@
 !
         ENDDO
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
 !     UPDATE THE CUMULATED BED EVOLUTION : S3D_ESOMT
 !     BOTTOM ELEVATION : ZF
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
         CALL OV('X=Y+Z   ', X=S3D_ESOMT, Y=S3D_ESOMT, Z=S3D_ZF_S,
      &          DIM1=NPOIN2)
@@ -393,11 +328,11 @@
 !
       ENDIF
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! TASSEMENT HERE
 ! ---> add the other models here
 !
-!!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!!++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! COMPUTES HERE DEPOSITED MASS
 !
 !     TOTAL DEPOSITED MASS --> S3D_MASDEP

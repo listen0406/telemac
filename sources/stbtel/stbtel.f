@@ -1,72 +1,66 @@
-!                       *****************
-                        SUBROUTINE STBTEL
-!                       *****************
-!
+!> @brief Main STBTEL subroutine
+!!
+!! @param[in,out] NPOIN1 Actual number of bathymetric nodes
+!!                       (npoin is the max node number because
+!!                       supertab leave holes in the numbering
+!! @param[in,out] TYPELE Element types
+!! @param[in]     NFOND  Logical untis for bathymetric files
+!! @param[in,out] PRECIS Parsing format for the node coordinates
+!! @param[in,out] NSFOND
+!! @param[in,out] TITRE  Title of the study
+      SUBROUTINE STBTEL
      &( NPOIN1 , TYPELE , NFOND , PRECIS , NSFOND , TITRE)
 !
-!***********************************************************************
-! STBTEL
-!***********************************************************************
-!
-!brief    Main STBTEL subroutine
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y       |<--| Node coordinates
-!| ZF        |<--| Node values
-!| XR,YR     |<--| Bathymetric coordinates
-!| ZR        |<--| Bathymetric values
-!| NBAT      |-->| Number of bathymetric values
-!| IKLE      |<--| Connectivity
-!| IFABOR    |<--| Neighbouring numbers for each side
-!| NBOR      |<--| Boundary node number
-!| TRAV1,2   |<->| Working array
-!| NCOLOR    |<--| Array of node colours
-!| NCOLFR    |<--| Array of boundary node colours
-!| NOP5      |-->| Working array for parsing simail geomerty file
-!| NPOIN1    |-->| Actual number of bathymetric nodes
-!|           |   | (npoin is the max node number because
-!|           |   | supertab leave holes in the numbering
-!| TYPELE    |-->| Element types
-!| STD       |-->| Binary standard
-!| DECTRI    |-->| Whether to split over-constrained triangles
-!| FOND      |-->| Bathymetric file names
-!| NFOND     |-->| Logical untis for bathymetric files
-!| EPSI      |-->| Minimum distance between 2 nodes defining
-!|           |   | duplicated nodes
-!| COLOR     |<--| Node colours
-!| ELIDEP    |-->| Whether to remave keywords
-!| NBFOND    |-->| Number of bathymetric files
-!| MAILLE    |-->| Name of the mesh generator
-!| DM        |-->| Minimum distance to the border of the domain
-!|           |   | for the projection of bathymetry
-!| PRECIS    |-->| Parsing format for the node coordinates
-!| FONTRI    |-->| Whether the bathymetry is within ngeo
-!| CORTRI    |-->| Bathymetric correction for trigrid
-!| TFAST1,2  |-->| Working array (fasttabs)
-!| ADDFAS    |-->| Whetehr boundary conditions  are within fasttabs
-!| VAR       |-->| Double prec. array to parse results
-!| ELISEC    |-->| Whether to remove dried elemens
-!| ELPSEC    |-->| Marker elim of partially dried elements
-!| SEUSEC    |-->| Threshol definining wet/dry
-!| ISDRY     |-->| Marker array for zero water depth
-!| IHAUT     |-->| Index of water depth within the list of variables
-!| MESH      |-->| Mesh
-!| NDP       |-->| Number of nodes per element
-!| NPOIN     |-->| Total number of nodes in the mesh
-!| NELEM     |-->| Total number of elements in the mesh
-!| NPMAX     |-->| Actual size of the node-based x and y arrays
-!|           |   | (npmax = npoin + 0.1*nelem)
-!| NELMAX    |-->| Actual size of the element6based arrays
-!|           |   | (nelmax = nelem + 0.2*nelem)
-!| NRES      |-->| Index refering to the serafin file
-!| NGEO      |-->| Index refering to the mesh generator file
-!| NLIM      |-->| Index refering to the dynam file
-!| NFO1      |-->| Index refering to the triangle trigrid file
-!| NSEC11    |-->| File pointer to nodes (single precision)
-!| NSEC12    |-->| File pointer to nodes (double precision)
-!| NSEC2     |-->| File pointer to elements
-!| NSEC3     |-->| File pointers to the title
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! X         Abscissae of the mesh points
+! Y         Ordinates of the mesh points
+! ZF        Node values
+! XR,YR     Bathymetric coordinates
+! ZR        Bathymetric values
+! NBAT      Number of bathymetric values
+! IKLE      Connectivity
+! IFABOR    Neighbouring numbers for each side
+! NBOR      Boundary node number
+! TRAV1,2   Working array
+! NCOLOR    Array of node colours
+! NCOLFR    Array of boundary node colours
+! NOP5      Working array for parsing simail geomerty file
+! STD       Binary standard
+! DECTRI    Whether to split over-constrained triangles
+! FOND      Bathymetric file names
+! EPSI      Minimum distance between 2 nodes defining
+!           duplicated nodes
+! COLOR     Node colours
+! ELIDEP    Whether to remave keywords
+! NBFOND    Number of bathymetric files
+! MAILLE    Name of the mesh generator
+! DM        Minimum distance to the border of the domain
+!           for the projection of bathymetry
+! FONTRI    Whether the bathymetry is within ngeo
+! CORTRI    Bathymetric correction for trigrid
+! TFAST1,2  Working array (fasttabs)
+! ADDFAS    Whetehr boundary conditions  are within fasttabs
+! VAR       Double prec. array to parse results
+! ELISEC    Whether to remove dried elemens
+! ELPSEC    Marker elim of partially dried elements
+! SEUSEC    Threshol definining wet/dry
+! ISDRY     Marker array for zero water depth
+! IHAUT     Index of water depth within the list of variables
+! MESH      Mesh
+! NDP       Number of nodes per element
+! NPOIN     Total number of nodes in the mesh
+! NELEM     Total number of elements in the mesh
+! NPMAX     Actual size of the node-based x and y arrays
+!           (npmax = npoin + 0.1*nelem)
+! NELMAX    Actual size of the element6based arrays
+!           (nelmax = nelem + 0.2*nelem)
+! NRES      Index refering to the serafin file
+! NGEO      Index refering to the mesh generator file
+! NLIM      Index refering to the dynam file
+! NFO1      Index refering to the triangle trigrid file
+! NSEC11    File pointer to nodes (single precision)
+! NSEC12    File pointer to nodes (double precision)
+! NSEC2     File pointer to elements
+! NSEC3     File pointers to the title
 !
       USE BIEF_DEF
       USE BIEF, ONLY : VOISIN

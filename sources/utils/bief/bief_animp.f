@@ -1,43 +1,20 @@
-!                   *********************
-                    SUBROUTINE BIEF_ANIMP
-!                   *********************
+      SUBROUTINE BIEF_ANIMP
 
      &(FORMAT_RES,VARNIM,N,NRES,AT,LT,LDIR,TEXTANIM,NPALE)
 !
-!***********************************************************************
-! BIEF   V7P2                                   December 2016
-!***********************************************************************
+!> @brief WRITES THE WAVE HEIGHT AND WAVE PHASE TO RESULT FILE.
 !
-!brief   WRITES THE WAVE HEIGHT AND WAVE PHASE TO RESULT FILE.
-!       (TO BE USED TO COMPUTE THE FREE SURFACE ELEVATION AT EVERY POINT)
+!> @note TO BE USED TO COMPUTE THE FREE SURFACE ELEVATION AT EVERY POINT
 !
-!history  J.PARISI, N.TOZER
-!+        08/01/2014
-!+        V6P3
-!+
-!
-!history  N.DURAND (HRW)
-!+        19/03/2014
-!+        V7P0
-!+   Simplified. SLF file header with variables and mesh generated outside
-!+   of BIEF_DESNIM in CREATE_DATANIM_SERAFIN and WRITE_MESH_SERAFIN
-!
-!history  N.DURAND (HRW)
-!+        Dec 2016
-!+        V7P2
-!+   Ported to V7P2 with use of Hermes interface to write data
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FORMAT_RES     |-->| FILE FORMAT
-!| VARNIM         |-->| BIEF_OBJ BLOCK WITH DATA VALUES
-!| N              |-->| NUMBER OF POINTS IN THE MESH
-!| NRES           |-->| LOGICAL UNIT OF THE RESULTS FILE
-!| AT             |-->| "TIME STAMP" (PERIOD IN THIS CASE)
-!| LT             |-->| ITERATION NUMBER
-!| LDIR           |-->| DIRECTION NUMBER
-!| TEXTANIM       |-->| NAMES AND UNITS OF VARIABLES
-!| NPALE          |-->| NUMBER OF DISCRETISED PERIODS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @param[in]     FORMAT_RES FILE FORMAT
+!> @param[in]     VARNIM     BIEF_OBJ BLOCK WITH DATA VALUES
+!> @param[in]     N          NUMBER OF POINTS IN THE MESH
+!> @param[in]     NRES       LOGICAL UNIT OF THE RESULTS FILE
+!> @param[in]     AT         "TIME STAMP" (PERIOD IN THIS CASE)
+!> @param[in]     LT         ITERATION NUMBER
+!> @param[in]     LDIR       DIRECTION NUMBER
+!> @param[in]     TEXTANIM   NAMES AND UNITS OF VARIABLES
+!> @param[in]     NPALE      NUMBER OF DISCRETISED PERIODS
 !
       USE BIEF, EX_BIEF_ANIMP => BIEF_ANIMP
       USE INTERFACE_HERMES

@@ -1,5 +1,11 @@
 \section{Cohesive and mixed sediment}
 \label{Chap:Sed:Ex:cohesive}
+The sediment conservation law writes:
+\begin{equation}
+  C_b\frac{\partial z_b}{\partial t} = D-E
+\end{equation}
+where $C_b$ is the mud concentration in the bed (kg/m$^3$) (keyword \telkey{LAYERS MUD CONCENTRATION}), $z_b$ the bottom elevation (m), $E$ and $D$ respectively the erosion and deposition fluxes above described (kg/m$^2$/s).
+
 If different classes of cohesive sediment are present, deposition fluxes are computed for each sediment class according to its settling velocity. Conversely, as cohesive sediments have the same mechanical behaviour when they are in the bed, the same value of critical shear stress is used for all classes. Nevertheless, since the computation of erosion sediment fluxes accounts for the availability of each class, the computed values of erosion fluxes can be different for each sediment class.
 
 In \textsc{Gaia}, the default value of the critical shear stress for deposition is set to 1000 N/m$^2$. It implies that sediment deposition takes place at all times regardless of the value of the bottom shear stress.

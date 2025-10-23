@@ -1,56 +1,46 @@
-!                 *************************
-                  SUBROUTINE BEDLOAD_EFFPNT
-!                 *************************
-!
+!> @brief Computes the parameters of the slope effect.
+!!
+!! @param[in]     MASKEL  Masking of elements
+!! @param[in]     LIQBOR  Type of boundary condition for qs
+!! @param[in]     S       Void structure
+!! @param[in]     ZF      Elevation of bottom
+!! @param[in]     NPOIN   Number of points
+!! @param[in]     NPTFR   Number of boundary points
+!! @param[in]     IELMT   Number of elements
+!! @param[in]     KENT    Convention for liquid input with prescribed value
+!! @param[in]     BETA    Coefficient for sloping bed effect
+!!                        (koch and flokstra)
+!! @param[in]     PI      Pi
+!! @param[in]     MSK     If yes, there is masked elements
+!! @param[in,out] MESH    Mesh structure
+!! @param[in,out] DZFDX   Bottom slope in the x-direction
+!! @param[in,out] DZFDY   Bottom slope in the y-direction
+!! @param[in,out] CTETA   Cosinus of the angle between mean flow and x-axis
+!! @param[in,out] STETA   Cosinus of the angle between mean flow and y-axis
+!! @param[in,out] COEF    Correction coefficient for the intensity of
+!!                        bedload transport
+!! @param[in,out] COEFCR  Correction coefficient due to slope for the critical
+!!                        Shields parameter
+!! @param[in,out] CALFA   Cosinus of the angle between transport rate and
+!!                        x-axis
+!! @param[in,out] SALFA   Sinus of the angle between transport rate and
+!!                        x-axis
+!! @param[in]     SLOPEFF Formula for slope effect
+!! @param[in]     PHISED  Angle of repose of the sediment
+!! @param[in]     DEVIA   Slope effect formula for deviation
+!! @param[in]     BETA2   Coefficient for the deviation  (talmon et al.)
+!! @param[in]     TOB     Bed shear stress (total friction)
+!! @param[in]     XMVS    Water density
+!! @param[in]     XMVE    Fluid density
+!! @param[in]     DCLA    Sediment grain diameter
+!! @param[in]     GRAV    Acceleration of gravity
+!! @param[in]     UNSV2D  Inverse of integrals of test functions
+!! @param[in]     AC      Critical Shields parameter
+      SUBROUTINE BEDLOAD_EFFPNT
      & (MASKEL,LIQBOR,S,ZF,NPOIN,NPTFR,IELMT,KENT,
      &  BETA,PI,MSK,MESH,DZFDX,DZFDY,CTETA,STETA,
      &  COEF,COEFCR, CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
      &  TOB,XMVS,XMVE,DCLA,GRAV,UNSV2D,AC)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the parameters of the slope effect.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     BETA    Coefficient for sloping bed effect
-!!                       (koch and flokstra)
-!>@param[in]     BETA2   Coefficient for the deviation  (talmon et al.)
-!>@param[in,out] CALFA   Cosinus of the angle between transport rate and
-!!                       x-axis
-!>@param[in,out] COEF    Correction coefficient for the intensity of
-!!                       bedload transport
-!>@param[in,out] COEFCR  Correction coefficient due to slope for the critical
-!!                       Shields parameter
-!>@param[in,out] CTETA   Cosinus of the angle between mean flow and x-axis
-!>@param[in]     DEVIA   Slope effect formula for deviation
-!>@param[in]     DCLA    Sediment grain diameter
-!>@param[in,out] DZFDX   Bottom slope in the x-direction
-!>@param[in,out] DZFDY   Bottom slope in the y-direction
-!>@param[in]     GRAV    Acceleration of gravity
-!>@param[in]     IELMT   Number of elements
-!>@param[in]     KENT    Convention for liquid input with prescribed value
-!>@param[in]     LIQBOR  Type of boundary condition for qs
-!>@param[in]     MASKEL  Masking of elements
-!>@param[in,out] MESH    Mesh structure
-!>@param[in]     MSK     If yes, there is masked elements
-!>@param[in]     NPOIN   Number of points
-!>@param[in]     NPTFR   Number of boundary points
-!>@param[in]     PHISED  Angle of repose of the sediment
-!>@param[in]     PI      Pi
-!>@param[in]     S       Void structure
-!>@param[in,out] SALFA   Sinus of the angle between transport rate and
-!!                       x-axis
-!>@param[in]     SLOPEFF Formula for slope effect
-!>@param[in,out] STETA   Cosinus of the angle between mean flow and y-axis
-!>@param[in,out] TOB     Bed shear stress (total friction)
-!>@param[in]     UNSV2D  Inverse of integrals of test functions
-!>@param[in]     XMVE    Fluid density
-!>@param[in]     XMVS    Water density
-!>@param[in]     ZF      Elevation of bottom
-!>@param[in]     AC      Critical Shields parameter
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_EFFPNT => BEDLOAD_EFFPNT
       USE BIEF

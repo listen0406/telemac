@@ -6,7 +6,7 @@ import time
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from copy import deepcopy
-from os import chdir, environ, makedirs, path, remove
+from os import chdir, environ, getcwd, makedirs, path, remove
 
 from config import CFGS
 from data_manip.extraction.telemac_file import TelemacFile
@@ -65,14 +65,13 @@ class AbstractVnvStudy(ABC):
 
         @returns (str) The path to the vnv working directory
         """
-        cfg = CFGS.configs[CFGS.cfgname]
-        # The working dir is in
-        # validation folder/case_dir/val_name/vnv_name/<USETELCFG>
-        vnv_working_dir = path.join(cfg['val_root'],
-                                    self.case_dir,
+        # Get the relative path of case_dir
+        case_dir = path.relpath(self.case_dir, CFGS.config['val_root'])
+        vnv_working_dir = path.join(CFGS.get_build(),
+                                    "vnv",
+                                    case_dir,
                                     self.name,
-                                    name,
-                                    CFGS.cfgname)
+                                    name)
 
         return vnv_working_dir
 
@@ -118,8 +117,8 @@ class AbstractVnvStudy(ABC):
         # steering file
         if cas is not None:
             # Temporary creates a steering file prefixed with configuration for
-            # when multiple configs are run at the same time
-            tmp_steering_file = CFGS.cfgname+'_'+steering_file
+            # when multiple builds are used for validation
+            tmp_steering_file = f'tmp_{steering_file}'
             # Creating temporary steering file (to do the copy of the files)
             cas.write(tmp_steering_file)
             # Writing the one in the vnv working dir
@@ -660,7 +659,7 @@ class AbstractVnvStudy(ABC):
         for name, command in self.commands.items():
             # Running bash command
             self.action_time[name] = [False, 0.0]
-            cfg = CFGS.configs[CFGS.cfgname]
+            cfg = CFGS.config
             # Run the command through SLURM if we are in an HPC configuration
             # and not forced locally
             start_time = time.time()
@@ -681,7 +680,6 @@ class AbstractVnvStudy(ABC):
                 stdin_file = cfg['HPC']['STDIN'][0]    # only one key for now
                 stdin = cfg['HPC']['STDIN'][1]
                 stdin = stdin.replace('<root>', cfg['root'])
-                stdin = stdin.replace('<configName>', CFGS.cfgname)
                 stdin = stdin.replace('<ncsize>', "1")
                 stdin = stdin.replace('<nctile>', str(self.options.nctile))
                 stdin = stdin.replace('<ncnode>', "1")
@@ -735,6 +733,11 @@ class AbstractVnvStudy(ABC):
         """
         Post treatment on the results of the studies
         """
+        # Settting the current dir to the working dir
+        case_dir = path.relpath(self.case_dir, CFGS.config['val_root'])
+        working_dir = path.join(CFGS.get_build(), 'vnv', case_dir)
+        tmp_dir = getcwd()
+        #chdir(working_dir)
         # Setting default values for action
         self.action_time['post'] = [False, 0.0]
         start_time = time.time()
@@ -743,6 +746,8 @@ class AbstractVnvStudy(ABC):
         end_time = time.time()
         # Updating action_time information
         self.action_time['post'] = [True, end_time - start_time]
+        # Restore the previous working dir
+        #chdir(tmp_dir)
 
     @abstractmethod
     def _init(self):

@@ -1,59 +1,22 @@
-!                   ******************
-                    SUBROUTINE ELEBD31
-!                   ******************
-!
+!> @brief BUILDS NELBOR, NULONE, IKLBORD.
+!!
+!! @param[out]    NELBOR NUMERO DE L'ELEMENT ADJACENT AU KIEME SEGMENT
+!! @param[out]    NULONE NUMERO LOCAL D'UN POINT DE BORD DANS
+!!                       L'ELEMENT ADJACENT DONNE PAR NELBOR
+!! @param[out]    IKLBOR NUMERO LOCAL DES NOEUDS A PARTIR D'UN ELEMENT
+!!                       DE BORD
+!! @param[in]     IFABOR TABLEAU DES VOISINS DES FACES
+!! @param[in]     NBOR   NUMERO GLOBAL D'UN NOEUD A PARTIR DU NUMERO LOCAL
+!! @param[in]     IKLE   NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT
+!! @param[in]     NELEM  NOMBRE TOTAL D'ELEMENTS DANS LE MAILLAGE
+!! @param[in]     NELEB  NOMBRE D'ELEMENTS DE BORD
+!! @param[in]     NELMAX
+!! @param[in]     NPOIN  NOMBRE TOTAL DE POINTS DU DOMAINE
+!! @param[in]     NPTFR  NOMBRE DE POINTS FRONTIERES
+!! @param[in]     IELM   TYPE D'ELEMENT
+      SUBROUTINE ELEBD31
      &(NELBOR,NULONE,IKLBOR,IFABOR,NBOR,IKLE,
      & NELEM,NELEB,NELMAX,NPOIN,NPTFR,IELM)
-!
-!***********************************************************************
-! BIEF   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS NELBOR, NULONE, IKLBORD.
-!
-!history  LAM MINH-PHUONG
-!+
-!+
-!+
-!
-!history  J-M HERVOUET (LNH)
-!+        09/04/04
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| TYPE D'ELEMENT.
-!| IFABOR         |-->| TABLEAU DES VOISINS DES FACES.
-!| IKLBOR         |<--| NUMERO LOCAL DES NOEUDS A PARTIR D'UN ELEMENT
-!|                |   | DE BORD
-!| IKLE           |-->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT.
-!| NBOR           |-->| NUMERO GLOBAL D'UN NOEUD A PARTIR DU NUMERO LOCAL
-!| NELBOR         |<--| NUMERO DE L'ELEMENT ADJACENT AU KIEME SEGMENT
-!| NELEB          |-->| NOMBRE D'ELEMENTS DE BORD.
-!| NELEM          |-->| NOMBRE TOTAL D'ELEMENTS DANS LE MAILLAGE.
-!| NELMAX         |---|
-!| NPOIN          |-->| NOMBRE TOTAL DE POINTS DU DOMAINE.
-!| NPTFR          |-->| NOMBRE DE POINTS FRONTIERES.
-!| NULONE         |<--| NUMERO LOCAL D'UN POINT DE BORD DANS
-!|                |   | L'ELEMENT ADJACENT DONNE PAR NELBOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_ELEBD31 => ELEBD31
 !

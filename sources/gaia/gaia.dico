@@ -1653,43 +1653,48 @@ CHOIX =
 'H="hauteur d eau (m)"';
 'S="cote de la surface libre (m)"';
 'B="cote du fond (m)"';
-'Q="debit"';
-'I="composante du debit selon l axe des x"';
-'J="composante du debit selon l axe des y"';
-'R="fonds non erodables"';
-'TOB="Contrainte de frottement(N/m2)"';
-'W="hauteur de houle"';
-'X="periode de houle"';
+'Q="debit (m2/s)"';
+'I="composante du debit selon l axe des x (m2/s)"';
+'J="composante du debit selon l axe des y (m2/s)"';
+'R="fonds non erodables (m)"';
+'TOB="contrainte de frottement (N/m2)"';
+'W="hauteur de houle (m)"';
+'X="periode de houle (s)"';
 'THETAW="angle entre la houle et l axe Oy (deg)"';
-'M="debit solide"';
-'N="composante du debit solide selon l axe des x"';
-'P="composante du debit solide selon l axe des y"';
-'E="evolution du fond"';
+'M="debit solide (kg/(m.s))"';
+'N="composante du debit solide selon l axe des x (kg/(m.s))"';
+'P="composante du debit solide selon l axe des y (kg/(m.s))"';
+'E="evolution du fond (m)"';
 'KS="coefficient de Rugosite totale (m)"';
-'MU="Coefficient de correction pour frottement de peau"';
-'D50="Diametre moyen du sediment"';
-'UWB="wave orbital velocity (m/s)"';
-'kAi="fraction de sediment non cohesif de la classe i, couche k"';
-'QSi="debit solide pour la classe i"';
-'CSi="concentration massique pour la classe i"';
-'C2DSi="concentration massique pour la classe i pour les sortie 2D"';
+'MU="coefficient de correction pour frottement de peau (-)"';
+'D50="diametre moyen du sediment (m)"';
+'UWB="vitesse orbitale de vague (m/s)"';
+'ZRL="niveau de reference pour Nestor (m)"';
+'kAi="fraction de sediment non cohesif de la classe i, couche k (-)"';
+'QSi="debit solide pour la classe i (kg/(m.s))"';
+'CSi="concentration massique pour la classe i (g/l)"';
+'C2DSi="conc. massique pour la classe i pour les sorties 2D (g/l)"';
 'SVXi="viscosites pour le sediment i suivant l axe des x (m2/s) - 3D"';
 'SVYi="viscosites pour le sediment i suivant l axe des y (m2/s) - 3D"';
 'SVZi="viscosites pour le sediment i suivant l axe des z (m2/s) - 3D"';
-'QSBL="taux de transport par charriage"';
-'QSBLX="taux de transport par charriage selon l axe des x"';
-'QSBLY="taux de transport par charriage selon l axe des y"';
-'QSBLi="taux de transport par charriage pour la classe i"';
-'kES="epaisseur de la couche k"';
-'kCONC="concentration of bed layer k"';
+'QSBL="taux de transport par charriage (kg/(m.s))"';
+'QSBLX="taux de transport par charriage selon l axe des x (kg/(m.s))"';
+'QSBLY="taux de transport par charriage selon l axe des y (kg/(m.s))"';
+'QSBLi="taux de transport par charriage pour la classe i (kg/(m.s))"';
+'kES="epaisseur de la couche k (m)"';
+'kCONC="concentration de la couche k (g/l)"';
+'kMT="transfert de masse de la couche k (/s)"';
+'kTOCE="contrainte critique d erosion de la couche k (N/m2)"';
+'kPA="constante de Partheniades de la couche k (kg/m2/s)"';
 'A="variable supplementaire A"';
 'G="variable supplementaire G"';
 'L="variable supplementaire L"';
 'O="variable supplementaire O"';
-'kRi="fraction de sediment cohesif of classe i, couche k"';
-'kSi="masse de sediment non cohesif of classe i, couche k"';
-'kMi="masse de sediment cohesif of classe i, couche k"';
-'ZRL="reference level for Nestor"'
+'ROi="nombre de Rouse de la classe i (-)"';
+'SHi="nombre de Shields de la classe i (-)"';
+'kRi="fraction de sediment cohesif of classe i, couche k (-)"';
+'kSi="masse de sediment non cohesif of classe i, couche k (kg)"';
+'kMi="masse de sediment cohesif of classe i, couche k (kg)"'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
 'V="velocity along y axis (m/s)"';
@@ -1699,41 +1704,45 @@ CHOIX1 =
 'Q="scalar flowrate of fluid (m2/s)"';
 'I="flowrate along x axis (m2/s)"';
 'J="flowrate along y axis (m2/s)"';
-'R="non erodable bottom"';
-'TOB="Bed Shear stress (Totalfriction) (N/m2)"';
-'W="wave height"';
-'X="wave period"';
+'R="non erodable bottom (m)"';
+'TOB="bed Shear stress (Totalfriction) (N/m2)"';
+'W="wave height (m)"';
+'X="wave period (s)"';
 'THETAW="wave angle with axis Oy (deg)"';
-'M="bed-load discharge (kg/(m*s))"';
-'N="bed-load discharge along x axis (kg/(m*s))"';
-'P="bed-load discharge along y axis (kg/(m*s))"';
+'M="bed-load discharge (kg/(m.s))"';
+'N="bed-load discharge along x axis (kg/(m.s))"';
+'P="bed-load discharge along y axis (kg/(m.s))"';
 'E="bottom evolution (m)"';
 'KS="total bed roughness (m)"';
-'MU="Skin friction correction factor"';
-'D50="Mean grain diameter"';
+'MU="skin friction correction factor (-)"';
+'D50="mean grain diameter (m)"';
 'UWB="wave orbital velocity (m/s)"';
-'kAi="fraction of non cohesive sediment of class i, in k layer"';
-'QSi="solid transport load of class i"';
-'CSi="mass concentration of class i"';
-'C2DSi="mass concentration of class i for 2D graphic printouts"';
+'ZRL="reference level for Nestor (m)"';
+'kAi="fraction of non cohesive sediment of class i, in k layer (-)"';
+'QSi="bed load transport rate of sediment of class i (kg/(m.s))"';
+'CSi="mass concentration of class i (g/l)"';
+'C2DSi="mass concentration of class i for 2D graphic printouts (g/l)"';
 'SVXi="sediment i viscosity along x axis (m2/s) - only 3D"';
 'SVYi="sediment i viscosity along y axis (m2/s) - only 3D"';
 'SVZi="sediment i viscosity along z axis (m2/s) - only 3D"';
-'QSBL="bed load transport rate (kg/(m*s))"';
-'QSBLX="bed load transport rate x axis"';
-'QSBLY="bed load transport rate y axis"';
-'QSBLi="bedload transport rate of class i"';
-'kES="thickness of the k layer"';
-'kCONC="concentration of bed layer k"';
-'QSi="bed load transport rate of sediment of class i"';
+'QSBL="bed load transport rate (kg/(m.s))"';
+'QSBLX="bed load transport rate x axis (kg/(m.s))"';
+'QSBLY="bed load transport rate y axis (kg/(m.s))"';
+'QSBLi="bedload transport rate of class i (kg/(m.s))"';
+'kES="thickness of the k layer (m)"';
+'kCONC="concentration of bed layer k (g/l)"';
+'kMT="mass transfer of layer k (/s)"';
+'kTOCE="critical erosion shear stress of layer k (N/m2)"';
+'kPA="Partheniades constant of layer k (kg/m2/s)"';
 'A="supplementary variable A"';
 'G="supplementary variable G"';
 'L="supplementary variable L"';
 'O="supplementary variable O"';
-'kRi="fraction of cohesive sediment of class i, in k layer"';
-'kSi="mass of non cohesive sediment of class i, in k layer"';
-'kMi="mass of cohesive sediment of class i, in k layer"';
-'ZRL="reference level for Nestor"'
+'ROi="Rouse number of class i (-)"';
+'SHi="Shields number of class i (-)"';
+'kRi="fraction of cohesive sediment of class i, in k layer (-)"';
+'kSi="mass of non cohesive sediment of class i, in k layer (kg)"';
+'kMi="mass of cohesive sediment of class i, in k layer (kg)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -1742,16 +1751,120 @@ RUBRIQUE1 =
 'INPUT-OUTPUT, GRAPHICS AND LISTING';'';''
 NIVEAU = 1
 AIDE =
-'Noms des variables que l''utilisateur veut ecrire dans
+'Noms des variables que l utilisateur veut ecrire dans
 le fichier des resultats.
 Chaque variable est representee par une lettre.
-Le choix des separateurs est libre. Voir CHOIX ci-dessus.
- On peut utiliser *, *A* signifie : toutes les fractions'
+Le choix des separateurs est libre.
+On peut utiliser *, *A* signifie : toutes les fractions.
+ Les possibilites sont :
+\begin{itemize}
+\item U : vitesse suivant l axe des $x$ (m/s) ;
+\item V : vitesse suivant l axe des $y$ (m/s) ;
+\item H : hauteur d eau (m) ;
+\item S : cote de surface libre (m) ;
+\item B : cote du fond (m) ;
+\item Q : debit scalaire du fluide (m$^2$/s) ;
+\item I : composante du debit suivant l axe des $x$ (m$^2$/s) ;
+\item J : composante du debit suivant l axe des $y$ (m$^2$/s) ;
+\item R : fonds non erodables (m) ;
+\item TOB : contrainte de frottement (N/m$^2$) ;
+\item W : hauteur de houle (m) ;
+\item X : periode de houle (s) ;
+\item THETAW : angle entre la houle et l axe Oy (deg) ;
+\item M : debit solide (kg/(m.s)) ;
+\item N : composante du debit solide selon l axe des $x$ (kg/(m.s)) ;
+\item P : composante du debit solide selon l axe des $y$ (kg/(m.s)) ;
+\item E : evolution du fond (m) ;
+\item KS : coefficient de rugosite totale (m) ;
+\item MU : coefficient de correction pour frottement de peau (-) ;
+\item D50 : diametre moyen du sediment (m) ;
+\item UWB : vitesse orbitale de vagues (m/s) ;
+\item ZRL : niveau de reference pour Nestor (m) ;
+\item kAi : fraction de sediment non cohesif de la classe $i$, couche
+$k$ (-) ;
+\item QSi : debit solide pour la classe $i$ (kg/(m.s)) ;
+\item CSi : concentration massique pour la classe $i$ (g/l) ;
+\item C2DSi : concentration massique pour la classe $i$ pour les sorties
+2D (g/l) ;
+\item SVXi : viscosites pour le sediment $i$ suivant l axe des $x$
+(m$^2$/s) - 3D ;
+\item SVYi : viscosites pour le sediment $i$ suivant l axe des $y$
+(m$^2$/s) - 3D ;
+\item SVZi : viscosites pour le sediment $i$ suivant l axe des $z$
+(m$^2$/s) - 3D ;
+\item QSBL : taux de transport par charriage (kg/(m.s)) ;
+\item QSBLX : taux de transport par charriage selon l axe des $x$
+(kg/(m.s)) ;
+\item QSBLY : taux de transport par charriage selon l axe des $y$
+(kg/(m.s)) ;
+\item QSBLi : taux de transport par charriage pour la classe $i$
+(kg/(m.s)) ;
+\item kES : epaisseur de la couche $k$ (m) ;
+\item kCONC : concentration de la couche $k$ (g/l) ;
+\item kMT : transfert de masse de la couche $k$ (/s) ;
+\item kTOCE : contrainte critique d erosion de la couche $k$ (N/m$^2$) ;
+\item kPA : constante de Partheniades de la couche $k$ (kg/m$^2$/s) ;
+\item ROi : nombre de Rouse de la classe $i$ (-) ;
+\item SHi : nombre de Shields de la classe $i$ (-) ;
+\item kRi : fraction de sediment cohesif of classe $i$, couche $k$ (-) ;
+\item kSi : masse de sediment non cohesif of classe $i$, couche $k$
+(kg) ;
+\item kMi : masse de sediment cohesif of classe $i$, couche $k$ (kg).
+\end{itemize}'
 AIDE1 =
 'Names of variables the user wants to write
 into the graphic results file.
-Each variable is represented by a letter. See CHOIX1 above.
- One can use *, *A* means all fractions'
+Each variable is represented by a letter.
+One can use *, *A* means all fractions.
+The possible choices are:
+\begin{itemize}
+\item U: velocity along $x$ axis (m/s),
+\item V: velocity along $y$ axis (m/s),
+\item H: water depth (m),
+\item S: free surface elevation (m),
+\item B: bottom elevation (m),
+\item Q: scalar flowrate of fluid (m$^2$/s),
+\item I: flowrate along $x$ axis (m$^2$/s),
+\item J: flowrate along $y$ axis (m$^2$/s),
+\item R: non erodable bottom (m),
+\item TOB: bed Shear stress (Totalfriction) (N/m$^2$),
+\item W: wave height (m),
+\item X: wave period (s),
+\item THETAW: wave angle with axis Oy (deg),
+\item M: bed-load discharge (kg/(m.s)),
+\item N: bed-load discharge along $x$ axis (kg/(m.s)),
+\item P: bed-load discharge along $y$ axis (kg/(m.s)),
+\item E: bottom evolution (m),
+\item KS: total bed roughness (m),
+\item MU: skin friction correction factor (-),
+\item D50: mean grain diameter (m),
+\item UWB: wave orbital velocity (m/s),
+\item ZRL: reference level for Nestor (m),
+\item kAi: fraction of non cohesive sediment of class $i$, in $k$ layer
+(-),
+\item QSi: bed load transport rate of sediment of class $i$ (kg/(m.s)),
+\item CSi: mass concentration of class $i$ (g/l),
+\item C2DSi: mass concentration of class $i$ for 2D graphic printouts
+(g/l),
+\item SVXi: sediment $i$ viscosity along $x$ axis (m$^2$/s) - only 3D,
+\item SVYi: sediment $i$ viscosity along $y$ axis (m$^2$/s) - only 3D,
+\item SVZi: sediment $i$ viscosity along $z$ axis (m$^2$/s) - only 3D,
+\item QSBL: bed load transport rate (kg/(m.s)),
+\item QSBLX: bed load transport rate $x$ axis (kg/(m.s)),
+\item QSBLY: bed load transport rate $y$ axis (kg/(m.s)),
+\item QSBLi: bedload transport rate of class $i$ (kg/(m.s)),
+\item kES: thickness of the $k$ layer (m),
+\item kCONC: concentration of bed layer $k$ (g/l),
+\item kMT: mass transfer of layer $k$ (/s),
+\item kTOCE: critical erosion shear stress of layer $k$ (N/m$^2$),
+\item kPA: Partheniades constant of layer $k$ (kg/m$^2$/s),
+\item ROi: Rouse number of class $i$ (-),
+\item SHi: Shields number of class $i$ (-),
+\item kRi: fraction of cohesive sediment of class $i$, in $k$ layer (-),
+\item kSi: mass of non cohesive sediment of class $i$, in $k$ layer
+(kg),
+\item kMi: mass of cohesive sediment of class $i$, in $k$ layer (kg).
+\end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 11-EQUATIONS, BOUNDARY CONDITIONS
@@ -2002,16 +2115,18 @@ NOM = 'SCHEMA POUR LA DIFFUSION DES SEDIMENTS EN SUSPENSION EN 3D'
 NOM1 = 'SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D'
 TYPE = INTEGER
 INDEX = 25
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+TAILLE = 2
 MNEMO = 'SCHDSED'
 CHOIX =
 '0="PAS DE DIFFUSION"';
-'1="IMPLICITE"'
+'1="IMPLICITE"';
+'2 ="DIFFUSION VERTICALE SEULEMENT"'
 CHOIX1 =
 '0="NO DIFFUSION"';
-'1="IMPLICIT"'
+'1="IMPLICIT"';
+'2 ="VERTICAL DIFFUSION ONLY"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
 RUBRIQUE1 =
@@ -2021,20 +2136,23 @@ COMPORT =
 IS BRUT (blue)'
 NIVEAU = 1
 AIDE =
-'Permet de specifier si l''on utilise ou non la diffusion
-des sediments pour des simulations 3d.
+'Permet de specifier si l on utilise ou non la diffusion
+pour chaque sediment separement pour des simulations 3D.
 Les choix possibles sont :
 \begin{itemize}
-\item 0 : pas de diffusion,
-\item 1 : implicite.
+\item 0 : pas de diffusion ;
+\item 1 : implicite ;
+\item 2 : diffusion verticale seulement (en utilisant
+\telfile{SET\_DIF}).
 \end{itemize}'
 AIDE1 =
 'Monitors the choice of the diffusion scheme
-for sediments in 3D simulations.
+for each sediment separately in 3D simulations.
 Possible choices are:
 \begin{itemize}
 \item 0: no diffusion,
-\item 1: implicit.
+\item 1: implicit,
+\item 2: vertical diffusion only (using \telfile{SET\_DIF}).
 \end{itemize}'
 /
 NOM = 'SOLVEUR POUR LA DIFFUSION DE LA SUSPENSION'

@@ -1,56 +1,31 @@
-!                   ***********************
-                    SUBROUTINE FLUX_EF_VF_3
-!                   ***********************
-!
+!> @brief Equivalent of FLUX_EF_VF, but only for PSI scheme, and the
+!!        result is given in terms of contribution per point, not fluxes
+!!        between points, and takes a derivative in time into account.
+!!
+!! @warning When both YAFLULIM and YAFLULIMEBE are true only the latter is
+!!          taken into account !
+!!
+!! @param[in]     PHIEL       PER ELEMENT, FLUXES LEAVING POINTS
+!! @param[in]     NELEM       MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NELMAX
+!! @param[in]     ELTSEG      GIVES THE SEGMENTS IN A TRIANGLE
+!! @param[in]     ORISEG      GIVES THE ORIENTATION OF SEGMENTS IN A TRIANGLE
+!! @param[in]     FXMATPAR
+!! @param[in]     NSEG        NUMBER OF SEGMENTS
+!! @param[in]     IKLE        CONNECTIVITY TABLE
+!! @param[in]     NPOIN       NUMBER OF POINTS
+!! @param[in]     FN          TRACER AT TIME T(N)
+!! @param[in,out] FI_I        CONTRIBUTIONS TO POINTS
+!! @param[in]     SU          SURFACE OF TRIANGLES
+!! @param[in]     HDFDT       DEPTH*DH/DT
+!! @param[in]     TETA        LOCAL IMPLICITATION
+!! @param[in]     YAFLULIM    IF YES, A LIMITATION OF FLUXES IS GIVEN BY SEGMENT
+!! @param[in]     FLULIM      LIMITATION OF FLUXES BY SEGMENT
+!! @param[in]     YAFLULIMEBE IF YES, AN EBE LIMITATION OF FLUXES IS GIVEN
+!! @param[in]     FLULIMEBE   LIMITATION OF FLUXES BY SEGMENT BUT EBE
+      SUBROUTINE FLUX_EF_VF_3
      &(PHIEL,NELEM,NELMAX,ELTSEG,ORISEG,FXMATPAR,NSEG,IKLE,NPOIN,
      & FN,FI_I,SU,HDFDT,TETA,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    Equivalent of FLUX_EF_VF, but only for PSI scheme, and the
-!+        result is given in terms of contribution per point, not fluxes
-!+        between points, and takes a derivative in time into account.
-!
-!warning  When both YAFLULIM and YAFLULIMEBE are true only the latter is
-!+        taken into account !
-!
-!history  J-M HERVOUET & SARA PAVAN (EDF LAB, LNHE)
-!+        04/08/2015
-!+        V7P1
-!+   First version. The N and PSI versions are not different here.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        05/11/2016
-!+        V7P3
-!+   Now two options of flux limitation offered.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        09/09/2017
-!+        V7P3
-!+   Argument NELMAX added for correctly dimensioning arrays.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |-->| GIVES THE SEGMENTS IN A TRIANGLE
-!| FI_I           |<--| CONTRIBUTIONS TO POINTS
-!| FLULIM         |-->| LIMITATION OF FLUXES BY SEGMENT
-!| FLULIMEBE      |-->| LIMITATION OF FLUXES BY SEGMENT BUT EBE
-!| FN             |-->| TRACER AT TIME T(N)
-!| FXMARPAR       |-->| FLUXES ASSEMBLED IN //
-!| HDFDT          |-->| DEPTH*DH/DT
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELEM          |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| ORISEG         |-->| GIVES THE ORIENTATION OF SEGMENTS IN A TRIANGLE
-!| PHIEL          |-->| PER ELEMENT, FLUXES LEAVING POINTS
-!| SU             |-->| SURFACE OF TRIANGLES
-!| TETA           |-->| LOCAL IMPLICITATION
-!| YAFLULIM       |-->| IF YES, A LIMITATION OF FLUXES IS GIVEN BY SEGMENT
-!| YAFLULIMEBE    |-->| IF YES, AN EBE LIMITATION OF FLUXES IS GIVEN
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF, EX_FLUX_EF_VF_3 => FLUX_EF_VF_3

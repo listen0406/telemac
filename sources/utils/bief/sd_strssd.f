@@ -1,51 +1,19 @@
-!                   ********************
-                    SUBROUTINE SD_STRSSD
-!                   ********************
-!
+!> @brief BUILDS COMPACT STORAGE
+!!        (IN,IP) = (XADJ, ADJNCY)OF EXTRADIAGONAL TERMS
+!!        VIA SEGMENT STORAGE.
+!!
+!! @warning NSEG AND IW ARE THE SAME ARRAY IN THE MEMORY
+!!
+!! @param[in]     NPBLK   NUMBER OF POINTS
+!! @param[in]     NSEGBLK NUMBER OF SEGMENTS
+!! @param[in]     GLOSEG1 FIRST POINT OF SEGMENTS
+!! @param[in]     GLOSEG2 SECOND POINT OF SEGMENTS
+!! @param[in,out] IN      (IN, IP) COMPACT STORAGE OF EXTRADIAGONAL TERMS
+!! @param[in,out] IP      (IN, IP) COMPACT STORAGE OF EXTRADIAGONAL TERMS
+!! @param[in,out] ISEGIP  INVERSE TABLE OF CONNECTIVITY: POINT-->SEGMENT
+!! @param[in,out] IW      NUMBER OF NEIGHBOURS OF POINTS
+      SUBROUTINE SD_STRSSD
      &(NPBLK,NSEGBLK,GLOSEG1,GLOSEG2,IN,IP,ISEGIP,IW)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS COMPACT STORAGE
-!+               (IN,IP) = (XADJ, ADJNCY)OF EXTRADIAGONAL TERMS
-!+                VIA SEGMENT STORAGE.
-!
-!warning  NSEG AND IW ARE THE SAME ARRAY IN THE MEMORY
-!
-!history  E.RAZAFINDRAKOTO (LNH)
-!+        18/02/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/06/2012
-!+        V6P2
-!+   Dimensions changed in declarations and allocation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GLOSEG1        |-->| FIRST POINT OF SEGMENTS
-!| GLOSEG2        |-->| SECOND POINT OF SEGMENTS
-!| IN             |<--| (IN, IP) COMPACT STORAGE OF EXTRADIAGONAL TERMS
-!| IP             |<--| (IN, IP) COMPACT STORAGE OF EXTRADIAGONAL TERMS
-!| ISEGIP         |<--| INVERSE TABLE OF CONNECTIVITY: POINT-->SEGMENT
-!| IW             |<--| NUMBER OF NEIGHBOURS OF POINTS
-!| NPBLK          |-->| NUMBER OF POINTS
-!| NSEGBLK        |-->| NUMBER OF SEGMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF,EX_SD_STRSSD => SD_STRSSD
 !

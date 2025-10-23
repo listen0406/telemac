@@ -1,40 +1,13 @@
-!                   ***********************************
-                    SUBROUTINE P_MPI_TYPE_CREATE_STRUCT
-!                   ***********************************
-!
+!> @brief CALLS FUNCTION MPI_TYPE_STRUCT.
+!!
+!! @param[in]     NBLOCK       NUMBER OF BLOCKS
+!! @param[in]     NELEM        NUMBER OF ELEMENTS IN EACH BLOCK
+!! @param[in,out] DISPL        BYTE DISLACEMENT   IN EACH BLOCK
+!! @param[in]     ELEM_TYPE    TYPE OF ELEMENTS   IN EACH BLOCK
+!! @param[out]    NEW_DATATYPE NEW DATATYPE
+!! @param[out]    IERR         ERROR VALUE
+      SUBROUTINE P_MPI_TYPE_CREATE_STRUCT
      &(NBLOCK,NELEM,DISPL,ELEM_TYPE,NEW_DATATYPE,IERR)
-!
-!***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    CALLS FUNCTION MPI_TYPE_STRUCT.
-!
-!history  C. DENIS (SINETICS)
-!+        27/10/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NBLOCK           |-->| NUMBER OF BLOCKS
-!| NELEM            |-->| NUMBER OF ELEMENTS IN EACH BLOCK
-!| DISPL            |-->| BYTE DISLACEMENT   IN EACH BLOCK
-!| ELEM_TYPE        |-->| TYPE OF ELEMENTS   IN EACH BLOCK
-!| NEW_DATATYPE     |<--| NEW DATATYPE
-!| IERR             |<--| ERROR VALUE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

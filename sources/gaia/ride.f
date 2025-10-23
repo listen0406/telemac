@@ -1,32 +1,23 @@
-!                   ***************
-                    SUBROUTINE RIDE
-!                   ***************
-!
+!> @brief Computes the dimensions of equilibrium ripples.
+!!
+!! @par Reference
+!! "Ripple geometry in wave-dominated environments",
+!! WIBERG, P.L. & C.K. HARRIS. 1994. Journal of
+!! Geophysical Research, 99 (C1): 775-789.
+!!
+!! @param[in,out] KS       Wave induce ripple roughness
+!! @param[in]     TW       Wave period
+!! @param[in]     UW       Orbital wave velocity
+!! @param[in]     UNORM    Norm of the mean flow velocity
+!! @param[in]     GRAV     Acceleration of gravity
+!! @param[in]     XMVE     Fluid density
+!! @param[in]     XMVS     Sediment density
+!! @param[in]     VCE      Water viscosity
+!! @param[in]     NPOIN    Number of points
+!! @param[in]     KSPRATIO Ratio between skin bed roughess and grain size
+!! @param[in]     ACLADM   Mean diameter of active layer
+      SUBROUTINE RIDE
      &(KS,TW,UW,UNORM,GRAV,XMVE,XMVS,VCE,NPOIN,KSPRATIO,ACLADM)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the dimensions of equilibrium ripples.
-!
-!>@reference  "Ripple geometry in wave-dominated environments",
-!!              WIBERG, P.L. & C.K. HARRIS. 1994. Journal of
-!!              geophysical research, 99 (C1): 775-789.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     ACLADM   Mean diameter of active layer
-!>@param[in]     GRAV     Acceleration of gravity
-!>@param[in,out] KS       Wave induce ripple roughness
-!>@param[in]     KSPRATIO Ratio between skin bed roughess and grain size
-!>@param[in]     NPOIN    Number of points
-!>@param[in]     TW       Wave period
-!>@param[in]     UNORM    Norm of the mean flow velocity
-!>@param[in]     UW       Orbital wave velocity
-!>@param[in]     VCE      Water viscosity
-!>@param[in]     XMVE     Fluid density
-!>@param[in]     XMVS     Sediment density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

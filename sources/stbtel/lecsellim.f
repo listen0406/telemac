@@ -1,35 +1,25 @@
-!                   ********************
-                    SUBROUTINE LECSELLIM
-!                   ********************
-!
+!> @brief Read a boundary conditions file and stores its data in the
+!!        given arrays
+!!
+!! @param[in]     NLIM   Logical unit of boundary conditions file
+!! @param[in,out] LIHBOR Type of boundary conditions on depth
+!! @param[in,out] LIUBOR Type of boundary conditions on u
+!! @param[in,out] LIVBOR Type of boundary conditions on v
+!! @param[in,out] HBOR   Prescribed boundary condition on depth
+!! @param[in,out] UBOR   Prescribed boundary condition on velocity u
+!! @param[in,out] VBOR   Prescribed boundary condition on velocity v
+!! @param[in,out] CHBORD Friction coefficient at boundary
+!! @param[in,out] LITBOR Type of boundary conditions on tracer
+!! @param[in,out] TBOR   Prescribed boundary condition on tracer
+!! @param[in,out] ATBOR  Boundary condition coefficient for tracer flux
+!! @param[in,out] BTBOR  Boundary condition coefficient for tracer flux
+!! @param[in,out] NBOR   Boundary numbering
+!! @param[in]     NPMAX  Maximum number of points
+!! @param[out]    NPTFR  Number of boundary points
+!! @param[in,out] NCOLOR Array of node colours
+      SUBROUTINE LECSELLIM
      & (NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,CHBORD,LITBOR,TBOR,
      &  ATBOR,BTBOR,NBOR,NPMAX,NPTFR,NCOLOR)
-!
-!***********************************************************************
-! STBTEL
-!***********************************************************************
-!
-!brief    Read a boundary conditions file and stores its data in the
-!+        given arrays
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NLIM           |-->| Logical unit of boundary conditions file
-!| LIHBOR         |<->| Type of boundary conditions on depth
-!| LIUBOR         |<->| Type of boundary conditions on u
-!| LIVBOR         |<->| Type of boundary conditions on v
-!| HBOR           |<->| Prescribed boundary condition on depth
-!| UBOR           |<->| Prescribed boundary condition on velocity u
-!| VBOR           |<->| Prescribed boundary condition on velocity v
-!| CHBORD         |<->| Friction coefficient at boundary
-!| LITBOR         |<->| Type of boundary conditions on tracer
-!| TBOR           |<->| Prescribed boundary condition on tracer
-!| ATBOR          |<->| Boundary condition coefficient for tracer flux
-!| BTBOR          |<->| Boundary condition coefficient for tracer flux
-!| NBOR           |<->| Boundary numbering
-!| NPMAX          |-->| Maximum number of points
-!| NPTFR          |<--| Number of boundary points
-!| NCOLOR         |<--| Array of node colours
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

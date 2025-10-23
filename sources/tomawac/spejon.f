@@ -1,33 +1,17 @@
-!                   *****************
-                    SUBROUTINE SPEJON
-!                   *****************
-!
+!> @brief COMPUTES A JONSWAP FREQUENCY SPECTRUM BASED
+!!        ON A SERIES OF FREQUENCIES.
+!!
+!! @param[in,out] SPEC   JONSWAP VARIANCE DENSITY FREQUENCY SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     AL     PHILLIPS CONSTANT (ALPHA)
+!! @param[in]     FP     JONSWAP SPECTRUM PEAK FREQUENCY
+!! @param[in]     GAMMA  JONSWAP SPECTRUM PEAK FACTOR
+!! @param[in]     SIGMAA VALUE OF SIGMA FOR JONSWAP SPECTRUM (F<FP)
+!! @param[in]     SIGMAB VALUE OF SIGMA FOR JONSWAP SPECTRUM (F>FP)
+!! @param[in]     FPMIN  MINIMUM PEAK FREQUENCY VALUE
+      SUBROUTINE SPEJON
      &( SPEC  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
      &  FPMIN )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   28/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES A JONSWAP FREQUENCY SPECTRUM BASED
-!+                ON A SERIES OF FREQUENCIES.
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        15/11/95
-!+        V1P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AL             |-->| PHILLIPS CONSTANT (ALPHA)
-!| FP             |-->| JONSWAP SPECTRUM PEAK FREQUENCY
-!| FPMIN          |-->| MINIMUM PEAK FREQUENCY VALUE
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| GAMMA          |-->| JONSWAP SPECTRUM PEAK FACTOR
-!| GRAVIT         |-->| GRAVITY ACCELERATION
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| SIGMAA         |-->| VALUE OF SIGMA FOR JONSWAP SPECTRUM (F<FP)
-!| SIGMAB         |-->| VALUE OF SIGMA FOR JONSWAP SPECTRUM (F>FP)
-!| SPEC           |<--| JONSWAP VARIANCE DENSITY FREQUENCY SPECTRUM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, DEUPI, FREQ, E2FMIN
       USE INTERFACE_TOMAWAC, EX_SPEJON => SPEJON

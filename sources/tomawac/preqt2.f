@@ -1,30 +1,19 @@
-!                   *****************
-                    SUBROUTINE PREQT2
-!                   *****************
+!> @brief SOURCE TERM RELATED TO NON-LINEAR INTERACTIONS
+!!        BETWEEN FREQUENCY TRIPLETS.
+!!        DEVELOPED FROM THE BOUSSINESQ EQUATIONS.
+      SUBROUTINE PREQT2
 !
-!***********************************************************************
-! TOMAWAC   V8P0                                   32/12/2018
-!***********************************************************************
-!
-!brief    SOURCE TERM RELATED TO NON-LINEAR INTERACTIONS
-!+                BETWEEN FREQUENCY TRIPLETS.
-!+                DEVELOPED FROM THE BOUSSINESQ EQUATIONS.
-!
-!history  EDF/DER/LNH
-!+        11/06/98
-!+        V5P0
-!+
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_PREQT2 => PREQT2
       IMPLICIT NONE
 !
 !.....VARIABLES FROM MODULE TOMAWAC
 !     """""""""""""""""""""""""""""
-!| QINDI          |<--| CONFIGURATION INDEX
-!| NBD            |-->| NUMBER OF TRIAD CONFIGURATIONS
-!| BDISPB         |-->| LOWER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
-!| BDSSPB         |-->| UPPER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
-!| KSPB           |-->| COEFFICIENT K OF SPB TRIAD INTERACTION MODEL
+! QINDI   CONFIGURATION INDEX
+! NBD     NUMBER OF TRIAD CONFIGURATIONS
+! BDISPB  LOWER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
+! BDSSPB  UPPER DIRECTIONAL BOUND. OF SPB TRIAD MODEL
+! KSPB    COEFFICIENT K OF SPB TRIAD INTERACTION MODEL
 
 !
 !.....LOCAL VARIABLES

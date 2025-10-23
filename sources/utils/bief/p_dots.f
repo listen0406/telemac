@@ -1,64 +1,17 @@
-!                   ********************************
-                    DOUBLE PRECISION FUNCTION P_DOTS
-!                   ********************************
-!
+!> @brief SAME AS DOTS BUT TAKING PARALLELISM INTO ACCOUNT.
+!!        SCALAR PRODUCT OF TWO OBJECTS, WHICH CAN BE:
+!!        TWO VECTORS STRUCTURES, OR
+!!        TWO VECTOR BLOCKS STRUCTURES OF IDENTICAL NUMBER AND
+!!        CHARACTERISTICS.
+!!
+!! @warning IF THE VECTORS HAVE A SECOND DIMENSION, IT IS IGNORED
+!!          FOR THE TIME BEING
+!!
+!! @param[in]     MESH MESH STRUCTURE
+!! @param[in]     X    BIEF_OBJ STRUCTURE (MAY BE A BLOCK)
+!! @param[in]     Y    BIEF_OBJ STRUCTURE (MAY BE A BLOCK)
+      DOUBLE PRECISION FUNCTION P_DOTS
      &( X , Y , MESH )
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    SAME AS DOTS BUT TAKING PARALLELISM INTO ACCOUNT.
-!+
-!+            SCALAR PRODUCT OF TWO OBJECTS, WHICH CAN BE:
-!+
-!+            TWO VECTORS STRUCTURES, OR
-!+
-!+            TWO VECTOR BLOCKS STRUCTURES OF IDENTICAL NUMBER AND
-!+                CHARACTERISTICS.
-!
-!warning  IF THE VECTORS HAVE A SECOND DIMENSION, IT IS IGNORED
-!+            FOR THE TIME BEING
-!
-!history  J-M HERVOUET (LNH)
-!+        24/04/97
-!+        V5P1
-!+   AFTER REINHARD HINKELMANN (HANNOVER UNI.)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/06/2015
-!+        V7P1
-!+   Moving from double precisiion FAC to integer IFAC.
-!
-
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+      ADD MODASS=3
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| MESH STRUCTURE
-!| X              |-->| BIEF_OBJ STRUCTURE (MAY BE A BLOCK)
-!| Y              |-->| BIEF_OBJ STRUCTURE (MAY BE A BLOCK)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_P_DOTS => P_DOTS
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
@@ -67,12 +20,12 @@
       USE INTERFACE_PARALLEL, ONLY : P_SUM, P_DSUMERR
       IMPLICIT NONE
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)  :: X,Y
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER NPX,IBL,TYPX
       DOUBLE PRECISION PAIR(2),P_ERR

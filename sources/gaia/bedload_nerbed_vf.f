@@ -1,36 +1,26 @@
-!                   ****************************
-                    SUBROUTINE BEDLOAD_NERBED_VF
-!                   ****************************
-!
+!> @brief NON ERODABLE METHOD FOR FINITE VOLUMES.
+!!
+!! @param[in,out] MESH      Mesh structure
+!! @param[in]     LIEBOR    Physical boundary conditions for bed evolution
+!! @param[in]     KSORT     Convention for free output
+!! @param[in]     V2DPAR    Integral of test functions, assembled in parallel
+!! @param[in]     QSX       Solid discharge x
+!! @param[in]     QSY       Solid discharge y
+!! @param[in]     NPOIN     Number of points
+!! @param[in]     NSEG      Number of segments per control section
+!! @param[in]     NPTFR     Number of boundary points
+!! @param[in]     DT        Time step
+!! @param[in,out] QS        Bedload transport rate
+!! @param[in,out] T1        WORK   Bief_obj structure
+!! @param[in,out] T2        WORK   Bief_obj structure
+!! @param[in,out] T3        WORK   Bief_obj structure
+!! @param[in,out] BREACH    Indicator for non erodible bed (finite volumes schemes)
+!! @param[in]     NUBO      Global number of edge extremities
+!! @param[in]     VNOIN     Outward unit normals
+!! @param[in]     MASS_SAND Mass sand of the active layer
+      SUBROUTINE BEDLOAD_NERBED_VF
      &(MESH,LIEBOR,KSORT,V2DPAR,QSX,QSY,NPOIN,NSEG,
      & NPTFR,DT,QS,T1,T2,T3,BREACH,NUBO,VNOIN,MASS_SAND)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    NON ERODABLE METHOD FOR FINITE VOLUMES.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] BREACH    Indicator for non erodible bed (finite volumes schemes)
-!>@param[in]     DT        Time step
-!>@param[in]     KSORT     Convention for free output
-!>@param[in,out] LIEBOR    Physical boundary conditions for bed evolution
-!>@param[in,out] MESH      Mesh structure
-!>@param[in]     NPOIN     Number of points
-!>@param[in]     NPTFR     Number of boundary points
-!>@param[in]     NSEG      Number of segments per control section
-!>@param[in]     NUBO      Global number of edge extremities
-!>@param[in,out] QS        Bedload transport rate
-!>@param[in]     QSX       Solid discharge x
-!>@param[in]     QSY       Solid discharge y
-!>@param[in,out] T1 WORK   Bief_obj structure
-!>@param[in,out] T2 WORK   Bief_obj structure
-!>@param[in,out] T3 WORK   Bief_obj structure
-!>@param[in]     V2DPAR    Integral of test functions, assembled in parallel
-!>@param[in]     VNOIN     Outward unit normals
-!>@param[in]     MASS_SAND Mass sand of the active layer
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_BEDLOAD_NERBED_VF => BEDLOAD_NERBED_VF
       USE BIEF

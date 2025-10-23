@@ -1,90 +1,37 @@
-!                   *****************
-                    SUBROUTINE CLHUVT
-!                   *****************
-!
+!> @brief DEFINES THE DEPTHS, VELOCITIES, ... TO BE IMPOSED
+!!        AT THE NODES, FROM THE DEPTHS AND AVERAGE FLOWS
+!!        ON THE SEGMENTS CONSTITUTING THE SINGULARITY.
+!!
+!! @param[in]     NWEIRS NUMBER OF SINGULARITIES
+!! @param[in]     NPSING NUMBER OF POINTS FOR EVERY SINGULARITY
+!! @param[in]     NDGA1  NDGA1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
+!!                       OF WEIR I (side1)
+!! @param[in]     NDGB1  NDGB1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
+!!                       OF WEIR I (side2)
+!! @param[in]     ZDIG   ELEVATIONS OF POINTS OF WEIRS
+!! @param[in]     X      ABSCISSAE OF NODES
+!! @param[in]     Y      ORDINATES OF NODES
+!! @param[in]     ZF     BOTTOM TOPOGRAPHY
+!! @param[in]     IOPTAN OPTION FOR TANGENTIAL VELOCITIES
+!! @param[in]     UNORM  NORM OF VELOCITY
+!! @param[in]     CHESTR FRICTION COEFFICIENT
+!! @param[in]     NKFROT FRICTION LAW, PER POINT
+!! @param[in]     KARMAN VON KARMAN CONSTANT
+!! @param[in]     T      BLOCK OF TRACERS
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in]     H      WATER DEPTH
+!! @param[in,out] UBOR   PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in,out] VBOR   PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in,out] TBOR   PRESCRIBED BOUNDARY CONDITION ON TRACER
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in,out] LIHBOR TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in,out] LIUBOR TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in,out] LIVBOR
+!! @param[in,out] LITBOR TYPE OF BOUNDARY CONDITIONS ON TRACERS
+      SUBROUTINE CLHUVT
      &(NWEIRS,NPSING,NDGA1,NDGB1,ZDIG,X,Y,ZF,IOPTAN,UNORM,CHESTR,
      & NKFROT,KARMAN,T,NTRAC,H,UBOR,VBOR,TBOR,NBOR,
      & LIHBOR,LIUBOR,LIVBOR,LITBOR)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    DEFINES THE DEPTHS, VELOCITIES, ... TO BE IMPOSED
-!+                AT THE NODES, FROM THE DEPTHS AND AVERAGE FLOWS
-!+                ON THE SEGMENTS CONSTITUTING THE SINGULARITY.
-!
-!history  V. GUINOT (LHF)
-!+        19/04/1996
-!+
-!+
-!
-!history  J.-M. HERVOUET (LNH)
-!+        23/11/2005
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        09/08/2011
-!+        V6P2
-!+   Adaptation to parallelism
-!+
-!
-!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
-!+        12/06/2013
-!+        V6P3
-!+   Adaptation to the dynamic allocation of weirs
-!
-!history  J.-M. HERVOUET (EDF LAB, LNHE)
-!+        11/02/2014
-!+        V7P0
-!+   All formulas involving P_MAX and P_MIN simplified.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHESTR         |-->| FRICTION COEFFICIENT.
-!| H              |-->| WATER DEPTH.
-!| IOPTAN         |-->| OPTION FOR TANGENTIAL VELOCITIES.
-!| KARMAN         |-->| VON KARMAN CONSTANT.
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| LITBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON TRACERS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NKFROT         |-->| FRICTION LAW, PER POINT
-!| NPSING         |-->| NUMBER OF POINTS FOR EVERY SINGULARITY.
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| NDGA1          |-->| NDGA1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
-!|                |   | OF WEIR I (side1)
-!| NDGB1          |-->| NDGB1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
-!|                |   | OF WEIR I (side2)
-!| NWEIRS         |-->| NUMBER OF SINGULARITIES
-!| T              |-->| BLOCK OF TRACERS.
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
-!| UNORM          |-->| NORM OF VELOCITY
-!| X              |-->| ABSCISSAE OF NODES
-!| Y              |-->| ORDINATES OF NODES
-!| ZDIG           |-->| ELEVATIONS OF POINTS OF WEIRS
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,111 +1,73 @@
-!                   *****************
-                    SUBROUTINE MATVCT
-!                   *****************
-!
+!> @brief MATRIX VECTOR OPERATIONS.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND MATRIX M.
+!!   THE RESULT IS VECTOR X (A NON-ASSEMBLED PART OF WHICH CAN BE IN
+!!   ARRAY W IF LEGO = .FALSE.)
+!!   THESE OPERATIONS ARE DIFFERENTS DEPENDING ON THE DIAGONAL TYPE
+!!   AND THE OFF-DIAGONAL TERMS TYPE.
+!!   IMPLEMENTED OPERATIONS :
+!!      OP = 'X=AY    '  : X = AY
+!!      OP = 'X=X+AY  '  : X = X + AY
+!!      OP = 'X=X-AY  '  : X = X - AY
+!!      OP = 'X=X+CAY '  : X = X + C AY
+!!      OP = 'X=TAY   '  : X = TA Y (TA: TRANSPOSE OF A)
+!!      OP = 'X=X+TAY '  : X = X + TA Y
+!!      OP = 'X=X-TAY '  : X = X - TA Y
+!!      OP = 'X=X+CTAY'  : X = X + C TA Y
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE
+!! @param[in,out] X      RESULTING VECTOR
+!! @param[in]     DA     MATRIX DIAGONAL
+!! @param[in]     TYPDIA TYPE OF DIAGONAL:
+!!                       TYPDIA = 'Q' : ANY VALUE
+!!                       TYPDIA = 'I' : IDENTITY
+!!                       TYPDIA = '0' : ZERO
+!! @param[in]     XA     OFF-DIAGONAL TERMS IN THE MATRIX A
+!! @param[in]     TYPEXT TYPE OF OFF-DIAGONAL TERMS
+!!                       TYPEXT = 'Q' : ANY VALUE
+!!                       TYPEXT = 'S' : SYMMETRIC
+!!                       TYPEXT = '0' : ZERO
+!! @param[in]     Y      A GIVEN VECTOR USED IN OPERATION OP
+!! @param[in]     C      A GIVEN CONSTANT
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in,out] NPT    DIMENSION OF DIAGONAL
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W      WORK ARRAY WITH NON ASSEMBLED RESULT
+!! @param[in]     LEGO   = .TRUE. W1,2,... ARE ASSEMBLED ON X
+!!                       =.FALSE. W1,2,... ARE NOT ASSEMBLED
+!! @param[in]     IELM1  TYPE OF ELEMENT FOR LINES
+!! @param[in]     IELM2  TYPE OF ELEMENT FOR COLUMNS
+!! @param[in]     IELMX  TYPE OF ELEMENT OF RESULT
+!!                       CAN BE IELM1 OR IELM2 DEPENDING ON OP
+!! @param[in]     LV     VECTOR LENGTH OF THE MACHINE
+!! @param[in]     S      TYPE OF STORAGE
+!! @param[in]     P      TYPE OF MATRIX X VECTOR PRODUCT
+!! @param[in]     IKLEM1 CONNECTIVITY TABLE USED FOR MATRIX-VECTOR 2
+!! @param[in]     DIMIKM FIRST DIMENSION OF IKLEM1
+!! @param[in]     LIMVOI ARRAY USED FOR MATRIX-VECTOR 2
+!! @param[in]     MXPTVS MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
+!! @param[in]     NPMAX  MAXIMUM NUMBER OF POINTS IN THE MESH
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     GLOSEG FIRST AND SECOND POINT OF SEGMENTS
+!! @param[in]     SIZGLO FIRST DIMENSION OF GLOSEG
+!! @param[in]     SIZXA  FIRST DIMENSION OF ARRAY XA
+!! @param[in]     NDP
+!! @param[in,out] MESH
+!! @param[in]     STOX   STORAGE OPTION OF OFF-DIAGONAL TERMS
+!!                       1=(NELMAX,NDP)  2=(NDP,NELMAX)
+!! @param[in,out] X_ERR
+!! @param[in]     Y_ERR
+!! @param[in]     DA_ERR
+      SUBROUTINE MATVCT
      &(OP, X , DA,TYPDIA,XA,TYPEXT, Y ,
      & C,IKLE,NPT,NELEM,NELMAX,W,LEGO,IELM1,IELM2,IELMX,LV,
      & S,P,IKLEM1,DIMIKM,LIMVOI,MXPTVS,NPMAX,NPOIN,
      & GLOSEG,SIZGLO,SIZXA,NDP,MESH,STOX
      & ,X_ERR,Y_ERR,DA_ERR)
-!
-!***********************************************************************
-! BIEF   V7P2
-!***********************************************************************
-!
-!brief    MATRIX VECTOR OPERATIONS.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND MATRIX M.
-!+
-!+   THE RESULT IS VECTOR X (A NON-ASSEMBLED PART OF WHICH CAN BE IN
-!+   ARRAY W IF LEGO = .FALSE.)
-!+
-!+   THESE OPERATIONS ARE DIFFERENTS DEPENDING ON THE DIAGONAL TYPE
-!+   AND THE OFF-DIAGONAL TERMS TYPE.
-!+
-!+   IMPLEMENTED OPERATIONS :
-!+
-!+      OP = 'X=AY    '  : X = AY
-!+      OP = 'X=X+AY  '  : X = X + AY
-!+      OP = 'X=X-AY  '  : X = X - AY
-!+      OP = 'X=X+CAY '  : X = X + C AY
-!+      OP = 'X=TAY   '  : X = TA Y (TA: TRANSPOSE OF A)
-!+      OP = 'X=X+TAY '  : X = X + TA Y
-!+      OP = 'X=X-TAY '  : X = X - TA Y
-!+      OP = 'X=X+CTAY'  : X = X + C TA Y
-!
-!history  ALGIANE FROEHLY (MATMECA)
-!+        31/03/2008
-!+
-!+   QUADRATIC TRIANGLE
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/02/2010
-!+        V6P0
-!+   NSEG1 AND NSEG2 MODIFIED BEFORE CALLING MVSEG
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+        ADD MODASS=3
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT
-!| DA             |-->| MATRIX DIAGONAL
-!| DIMIKM         |-->| FIRST DIMENSION OF IKLEM1.
-!| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| IELM1          |-->| TYPE OF ELEMENT FOR LINES
-!| IELM2          |-->| TYPE OF ELEMENT FOR COLUMNS
-!| IELMX          |-->| TYPE OF ELEMENT OF RESULT
-!|                |   | CAN BE IELM1 OR IELM2 DEPENDING ON OP
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| IKLEM1         |-->| CONNECTIVITY TABLE USED FOR MATRIX-VECTOR 2
-!| LEGO           |-->| = .TRUE. W1,2,... ARE ASSEMBLED ON X
-!|                |   | =.FALSE. W1,2,... ARE NOT ASSEMBLED
-!| LIMVOI         |-->| ARRAY USED FOR MATRIX-VECTOR 2
-!| LV             |-->| VECTOR LENGTH OF THE MACHINE
-!| MXPTVS         |-->| MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPMAX          |-->| MAXIMUM NUMBER OF POINTS IN THE MESH
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPT            |-->| DIMENSION OF DIAGONAL
-!| OP             |-->| OPERATION TO BE DONE
-!| P              |-->| TYPE OF MATRIX X VECTOR PRODUCT.
-!| S              |-->| TYPE OF STORAGE.
-!| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| SIZXA          |-->| FIRST DIMENSION OF ARRAY XA
-!| STOX           |-->| STORAGE OPTION OF OFF-DIAGONAL TERMS
-!|                |   | 1=(NELMAX,NDP)  2=(NDP,NELMAX)
-!| TYPDIA         |-->| TYPE OF DIAGONAL:
-!|                |   | TYPDIA = 'Q' : ANY VALUE
-!|                |   | TYPDIA = 'I' : IDENTITY
-!|                |   | TYPDIA = '0' : ZERO
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!|                |   | TYPEXT = 'Q' : ANY VALUE
-!|                |   | TYPEXT = 'S' : SYMMETRIC
-!|                |   | TYPEXT = '0' : ZERO
-!| W              |<--| WORK ARRAY WITH NON ASSEMBLED RESULT
-!| X              |<--| RESULTING VECTOR
-!| XA             |-->| OFF-DIAGONAL TERMS IN THE MATRIX A
-!| Y              |-->| A GIVEN VECTOR USED IN OPERATION OP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MATVCT => MATVCT
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

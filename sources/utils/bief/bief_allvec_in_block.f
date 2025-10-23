@@ -1,58 +1,27 @@
-!                   *******************************
-                    SUBROUTINE BIEF_ALLVEC_IN_BLOCK
-!                   *******************************
-!
+!> @brief ALLOCATES MEMORY FOR N VECTORS, WHICH WILL BE PART
+!!        OF A GIVEN BLOCK.
+!!
+!! @note THIS MODIFICATION OF ALLVEC_IN_BLOCK ALLOWS ADDING A NUMBER
+!!       OF IDENTICALLY NUMBERED VECTORS TO AN ALREADY EXISTING BLOCK
+!!       WITHOUT DESTROYING THE PREVIOUS STRUCTURE.
+!!
+!! @param[in,out] BLO    BLOCK WHERE THE VECTORS WILL BE ALLOCATED
+!! @param[in]     N      NUMBER OF VECTORS TO BE ALLOCATED
+!! @param[in]     NAT    1: REAL VECTOR   2:VECTOR OF INTEGERS
+!! @param[in]     NOMGEN GENERIC NAME OF VECTORS
+!!                       WILL BE COMPLETED WITH RANK
+!! @param[in]     IELM   TYPE OF ELEMENT OF VECTORS, OR DIMENSION
+!!                       (DEPENDING ON 'STATUT', SEE BELOW)
+!! @param[in]     NDIM   SECOND DIMENSION OF VECTORS
+!! @param[in]     STATUT VECTOR STATUS:
+!!                       0 : FREE VECTOR, IELM IS ITS DIMENSION
+!!                       1 : VECTOR DEFINED ON A MESH
+!!                       IELM IS THEN THE ELEMENT TYPE
+!!                       CHANGING DISCRETISATION FORBIDDEN
+!!                       2 : LIKE 1 BUT CHANGING DISCRETISATION ALLOWED
+!! @param[in]     MESH
+      SUBROUTINE BIEF_ALLVEC_IN_BLOCK
      &( BLO , N , NAT , NOMGEN , IELM , NDIM , STATUT , MESH )
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    ALLOCATES MEMORY FOR N VECTORS, WHICH WILL BE PART
-!+                OF A GIVEN BLOCK.
-!
-!note     THIS MODIFICATION OF ALLVEC_IN_BLOCK ALLOWS ADDING A NUMBER
-!+         OF IDENTICALLY NUMBERED VECTORS TO AN ALREADY EXISTING BLOCK
-!+         WITHOUT DESTROYING THE PREVIOUS STRUCTURE.
-!
-!history  J-M HERVOUET (LNH)
-!+        11/07/1995
-!+        V5P1
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (jubilado)
-!+        07/09/2017
-!+        V7P3
-!+   Allowing several successive allocations of the same BIEF_OBJ.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BLO            |<->| BLOCK WHERE THE VECTORS WILL BE ALLOCATED
-!| IELM           |-->| TYPE OF ELEMENT OF VECTORS, OR DIMENSION
-!|                |   | (DEPENDING ON 'STATUT', SEE BELOW)
-!| N              |-->| NUMBER OF VECTORS TO BE ALLOCATED
-!| NAT            |<--| 1: REAL VECTOR   2:VECTOR OF INTEGERS
-!| NDIM           |-->| SECOND DIMENSION OF VECTORS
-!| NOMGEN         |-->| GENERIC NAME OF VECTORS
-!|                |   | WILL BE COMPLETED WITH RANK
-!| STATUT         |-->| VECTOR STATUS:
-!|                |   | 0 : FREE VECTOR, IELM IS ITS DIMENSION
-!|                |   | 1 : VECTOR DEFINED ON A MESH
-!|                |   | IELM IS THEN THE ELEMENT TYPE
-!|                |   | CHANGING DISCRETISATION FORBIDDEN
-!|                |   | 2 : LIKE 1 BUT CHANGING DISCRETISATION ALLOWED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_BIEF_ALLVEC_IN_BLOCK => BIEF_ALLVEC_IN_BLOCK
 !

@@ -1,52 +1,23 @@
-!                   *****************
-                    SUBROUTINE VECLE3
-!                   *****************
-!
+!> @brief DETERMINES THE LENGTH OF A VECTOR WITHOUT BACK
+!!        DEPENDENCIES FOR LOOPS ON THE ELEMENTS.
+!!
+!! @note ONLY LOOKS FOR VALUES:
+!!       1 , 64 , 128 , 256 , 512 , 1024.
+!!       THE PRINCIPLE IS TO PERFORM, IN SCALAR AND VECTOR
+!!       MODE, AN ALGORITHM WHICH COMPUTES THE NUMBER OF
+!!       ADJACENT ELEMENTS AT EACH POINT.
+!!       ELEMENT CONSIDERED: TRIANGLE.
+!!
+!! @warning IN VECTOR MODE WITH DEPENDENCIES, THE RESULT IS WRONG
+!!
+!! @param[in,out] LV     VECTOR LENGTH OF THE MACHINE
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in,out] V      ARRAY OF SIZE NPOIN
+      SUBROUTINE VECLE3
      & (LV,IKLE,NELEM,NELMAX,NPOIN,V)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    DETERMINES THE LENGTH OF A VECTOR WITHOUT BACK
-!+                DEPENDENCIES FOR LOOPS ON THE ELEMENTS.
-!+
-!+            ONLY LOOKS FOR VALUES :
-!+                1 , 64 , 128 , 256 , 512 , 1024.
-!+
-!+            THE PRINCIPLE IS TO PERFORM, IN SCALAR AND VECTOR
-!+                MODE, AN ALGORITHM WHICH COMPUTES THE NUMBER OF
-!+                ADJACENT ELEMENTS AT EACH POINT.
-!+
-!+            ELEMENT CONSIDERED: TRIANGLE.
-!
-!warning  IN VECTOR MODE WITH DEPENDENCIES, THE RESULT IS WRONG
-!
-!history  J-M HERVOUET (LNH)
-!+        19/08/94
-!+        V5P1
-!+   ORIGINAL IDEA FROM J.-P. GREGOIRE
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| LV             |-->| VECTOR LENGTH OF THE MACHINE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| V              |-->| ARRAY OF SIZE NPOIN
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VECLE3 => VECLE3
 !

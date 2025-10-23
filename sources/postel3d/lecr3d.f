@@ -1,55 +1,20 @@
-!                       *****************
-                        SUBROUTINE LECR3D
-!                       *****************
-!
+!> @brief LIT LES ENREGISTREMENTS 3D D'UN PAS DE TEMPS
+!!
+!! @param[in]     IREC    PAS DE TEMPS TRAITE
+!! @param[in,out] AT      TEMPS CORRESPONDANT AU PAS TRAITE
+!! @param[in,out] Z       COTES DES NOEUDS
+!! @param[in,out] U       COMPOSANTES U DE LA VITESSE
+!! @param[in,out] V       COMPOSANTES V DE LA VITESSE
+!! @param[in,out] W       COMPOSANTES W DE LA VITESSE
+!! @param[in]     NPOIN3  NOMBRE DE POINTS DU MAILLAGE 3D
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in,out] NPLAN   NOMBRE DE PLANS
+!! @param[in]     NRES    NUMERO DE CANAL DU FICHIER DE RESULTAT 3D
+!! @param[in]     FFORMAT
+!! @param[in,out] NVA3
+!! @param[in,out] TAB
+      SUBROUTINE LECR3D
      &(IREC,AT,Z,U,V,W,NPOIN3,NPOIN2,NPLAN,NRES,FFORMAT,NVA3,TAB)
-!
-!***********************************************************************
-! POSTEL3D VERSION 5.1   01/09/99   T. DENOT (LNH) 01 30 87 74 89
-! FORTRAN90
-!***********************************************************************
-!
-!     FONCTION  : LIT LES ENREGISTREMENTS 3D D'UN PAS DE TEMPS
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !   IREC         !--> ! PAS DE TEMPS TRAITE                          !
-! !   AT           !<-- ! TEMPS CORRESPONDANT AU PAS TRAITE            !
-! !   U,V,W        !<-- ! COMPOSANTES 3D DE LA VITESSE                 !
-! !   TA,TP        !<-- ! CONCENTRATIONS DES TRACEURS                  !
-! !   NUX,NUY,NUZ  !<-- ! COEFFICIENTS DE VISCOSITE POUR LES VITESSES  !
-! !   NAX,NAY,NAZ  !<-- ! COEFFICIENTS DE VISCOSITE POUR LES TR.ACTIFS !
-! !   NPX,NPY,NPZ  !<-- ! COEFFICIENTS DE VISCOSITE POUR LES TR.PASSIFS!
-! !   RI           !<-- ! NOMBRE DE RICHARDSON                         !
-! !   AK,EP        !<-- ! VARIABLES DU MODELE K-EPSILON                !
-! !   RHO          !<-- ! ECARTS RELATIFS DE DENSITE                   !
-! !   H            !<-- ! HAUTEUR D'EAU                                !
-! !   Z            !<-- ! COTES DES NOEUDS                             !
-! !   ZSTAR        ! -->! COTES RELATIVES DES NOEUDS                   !
-! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
-! !   NPOIN3       ! -->! NOMBRE DE POINTS DU MAILLAGE 3D              !
-! !   NRES         ! -->! NUMERO DE CANAL DU FICHIER DE RESULTAT 3D    !
-! !   NPLAN        ! -->! NOMBRE DE PLANS                              !
-! !   NPLINT       ! -->! NUMERO DU PLAN DE CHANGEMENT DE TRANSFORMATION
-! !   NTRAC        ! -->! NOMBRE DE TRACEURS ACTIFS                    !
-! !   NTRPA        ! -->! NOMBRE DE TRACEURS PASSIFS                   !
-! !   SORG3D       ! -->! INDICATEUR DES VARIABLES ENREGISTREES        !
-! !   R4           ! -->! TABLEAU DE REELS SIMPLE PRECISION POUR LIT   !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-! SOUS-PROGRAMME APPELE PAR : POSTEL3D
-! SOUS-PROGRAMME APPELES : LIT
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!**********************************************************************
 !
       USE BIEF
       USE DECLARATIONS_POSTEL3D, ONLY: TEXTLU

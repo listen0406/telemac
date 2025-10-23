@@ -39,17 +39,8 @@
 
 !***********************************************************************
 !
-!                   *****************************
-                    SUBROUTINE INIT_SURF_ROL()
-!                   *****************************
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!>@brief INTIALIZE SURFACE ROLLER MODULE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief INTIALIZE SURFACE ROLLER MODULE
+      SUBROUTINE INIT_SURF_ROL()
 !
       USE DECLARATIONS_TOMAWAC
       IMPLICIT NONE
@@ -119,19 +110,8 @@
       RETURN
       END
 !***********************************************************************
-!                   *****************************
-                    SUBROUTINE CALC_SURF_ROL()
-!                   *****************************
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!>@brief CALCULATION OF SURFACE ROLLERS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief CALCULATION OF SURFACE ROLLERS
+      SUBROUTINE CALC_SURF_ROL()
 !
       USE DECLARATIONS_TOMAWAC
       IMPLICIT NONE
@@ -166,18 +146,8 @@
       END
 !***********************************************************************
 
-!                   *****************************
-                    SUBROUTINE PREPO_SURF_ROL()
-!                   *****************************
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!>@brief PREPARATION OF ADVECTION OF SURFACE ROLLERS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief PREPARATION OF ADVECTION OF SURFACE ROLLERS
+      SUBROUTINE PREPO_SURF_ROL()
 !
       USE DECLARATIONS_TOMAWAC
       IMPLICIT NONE
@@ -198,7 +168,7 @@
       ENDIF
 
       !calculate wave directions and frequency from spectrum
-      !note that no transfer to absoulte frequency is done.
+!> @note that no transfer to absoulte frequency is done.
       !So wave-current interaction may not be taken into account correctly
 
       CALL FREMOY(FREQ_ROL, F,NF, NDIRE, NPOIN2)
@@ -228,7 +198,7 @@
         SIN_DIR(IPOIN2) = SIN(DIR_ROL(IPOIN2))
       ENDDO
 
-      !note that the sin and cos, are chosen such that there is an 
+!> @note that the sin and cos, are chosen such that there is an
       !implicit convertion from the nautical directions in TOMAWAC 
       ! to cartesian ones for the surface rolles
       DO IPOIN2=1,NPOIN2
@@ -256,19 +226,8 @@
       END
 
 !***********************************************************************
-!                   *****************************
-                    SUBROUTINE PROPA_SURF_ROL()
-!                   *****************************
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!>@brief ADVECTION OF SURFACE ROLLERS USING CHARACTERISTIC METHOD
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief ADVECTION OF SURFACE ROLLERS USING CHARACTERISTIC METHOD
+      SUBROUTINE PROPA_SURF_ROL()
 !
       USE DECLARATIONS_TOMAWAC
       IMPLICIT NONE
@@ -323,17 +282,8 @@
       RETURN
       END
 !***********************************************************************
-!                   *****************************
-                    SUBROUTINE SOURCE_SURF_ROL()
-!                   *****************************
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!>@brief SOURCE AND SINK TERMS FOR SURFACE ROLLERS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief SOURCE AND SINK TERMS FOR SURFACE ROLLERS
+      SUBROUTINE SOURCE_SURF_ROL()
 !
       USE DECLARATIONS_TOMAWAC
       IMPLICIT NONE
@@ -384,24 +334,14 @@
       END
 
 !***********************************************************************
-!                   *****************************
-                    SUBROUTINE RAD_STRESS_SURF_ROL
-!                   *****************************
+!> @brief RADIATION STRESS DUE TO SURFACE ROLLERS
+!!
+!! @param[in,out] SXX    xx-component of radiation stress
+!! @param[in,out] SXY    xy-component of radiation stress
+!! @param[in,out] SYY    yy-component of radiation stress
+!! @param[in]     NPOIN2 Number of points in the mesh
+      SUBROUTINE RAD_STRESS_SURF_ROL
      &                  (SXX,SXY,SYY,NPOIN2)
-!
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!>@brief RADIATION STRESS DUE TO SURFACE ROLLERS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] SXX    xx-component of radiation stress
-!>@param[in,out] SXY    xy-component of radiation stress
-!>@param[in,out] SYY    yy-component of radiation stress
-!>@param[in]  NPOIN2    Number of points in the mesh
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -438,17 +378,8 @@
       RETURN
       END
 !***********************************************************************
-!                   *****************************
-                    SUBROUTINE POSTPROC_SURF_ROL
-!                   *****************************
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!>@brief POSTPROCESSING SURFACE ROLLERS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief POSTPROCESSING SURFACE ROLLERS
+      SUBROUTINE POSTPROC_SURF_ROL
 !
       USE DECLARATIONS_TOMAWAC
       IMPLICIT NONE
@@ -485,19 +416,8 @@
       END
 
 !***********************************************************************
-!                   *****************************
-                    SUBROUTINE END_SURF_ROL()
-!                   *****************************
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!>@brief DEALLOCATE VARIABLES FOR SURFACE ROLLERS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DEALLOCATE VARIABLES FOR SURFACE ROLLERS
+      SUBROUTINE END_SURF_ROL()
 !
       USE DECLARATIONS_TOMAWAC
       IMPLICIT NONE

@@ -1,42 +1,28 @@
-!                   *********************
-                    SUBROUTINE P_DOTPAIR
-!                   *********************
-!
+!> @brief SCALAR PRODUCT OF VECTORS X AND Y (SIZE NPOIN)
+!!        TAKING PARALLELISM INTO ACCOUNT
+!!        RETURN THE PAIR RESULT AND ERROR
+!!
+!! @param[in]     NPOIN SIZE OF X AND Y
+!! @param[in]     X     VECTOR
+!! @param[in]     Y     VECTOR
+!! @param[in]     IFAC
+!! @param[out]    PAIR  DOT RESULT AND DOT ERROR
+      SUBROUTINE P_DOTPAIR
      &(NPOIN,X,Y,IFAC,PAIR)
-!
-!***********************************************************************
-! BIEF   V7                                  24/02/2016
-!***********************************************************************
-!
-!brief     SCALAR PRODUCT OF VECTORS X AND Y (SIZE NPOIN)
-!+                TAKING PARALLELISM INTO ACCOUNT
-!+                RETURN THE PAIR RESULT AND ERROR
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FAC            |-->| FAC=1/(NUMBER OF NEIGHBOURING SUB-DOMAINS)
-!| NPOIN          |-->| SIZE OF X AND Y
-!| X              |-->| VECTOR
-!| Y              |-->| VECTOR
-!| PAIR           |-->| DOT RESULT AND DOT ERROR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_P_DOTPAIR => P_DOTPAIR
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER, INTENT(IN) :: NPOIN
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
       INTEGER, INTENT(IN)          :: IFAC(NPOIN)
       DOUBLE PRECISION, INTENT(OUT) ::PAIR(2)
 
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       DOUBLE PRECISION :: P,S,H,R,Q
       DOUBLE PRECISION :: TMP

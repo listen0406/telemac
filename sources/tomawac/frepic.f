@@ -1,23 +1,14 @@
-!                   *****************
-                    SUBROUTINE FREPIC
-!                   *****************
-!
+!> @brief COMPUTES THE PEAK FREQUENCY FOR ALL THE NODES IN THE
+!!        2D MESH. THIS PEAK FREQUENCY IS DEFINED AS THE
+!!        DISCRETISED FREQUENCY FOR WHICH E(F) IS GREATEST.
+!!
+!! @param[in,out] FPIC   PEAK FREQUENCIES
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE FREPIC
      &( FPIC, F, NF, NDIRE, NPOIN2 )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   15/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE PEAK FREQUENCY FOR ALL THE NODES IN THE
-!+                2D MESH. THIS PEAK FREQUENCY IS DEFINED AS THE
-!+                DISCRETISED FREQUENCY FOR WHICH E(F) IS GREATEST.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FPIC           |<--| PEAK FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_FREPIC => FREPIC
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ

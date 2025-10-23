@@ -1,75 +1,42 @@
-!                   *****************
-                    SUBROUTINE DLDU21
-!                   *****************
-!
+!> @brief L D U FACTORISATION OF THE ELEMENTARY MATRICES
+!!        IN MATRIX A
+!!        FOR Q1 QUADRILATERALS.
+!!        REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY.
+!!
+!! @verbatim
+!!            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
+!!            LE * DE * UE
+!!            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!            DE : DIAGONAL
+!!            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!                                                   T
+!!            IF THE MATRIX IS SYMMETRICAL : LE =  UE
+!!            "DE" MATRICES ARE CONSIDERED LIKE DIAGONALS OF SIZE
+!!            NPOIN X NPOIN, WHICH ARE FILLED WITH 1S FOR THE POINTS
+!!            WHICH DO NOT BELONG TO THE CONSIDERED ELEMENT
+!!            THEN PERFORMS THE PRODUCT OF ALL THESE DIAGONALS
+!!            YIELDING DIAGONAL DB
+!! @endverbatim
+!!
+!! @warning FOR NONSYMMETRICAL MATRICES: UE  LE
+!!          UE (THE BETAS) IS STORED IN XB (. , 1 TO  6)
+!!          LE (THE ALFAS) IS STORED IN XB (. , 7 TO 12)
+!!
+!! @param[in,out] DB     DIAGONAL OF MATRIX B
+!! @param[in,out] XB     OFF-DIAGONAL TERMS OF MATRIX B
+!! @param[in]     TYPDIA TYPE OF DIAGONAL ( 'Q', 'I' , OR '0' )
+!! @param[in]     XA     OFF-DIAGONAL TERMS OF MATRIX A
+!! @param[in]     TYPEXA TYPE OF OFF-DIAGONAL TERMS ('Q','S',OR '0')
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[out]    W      WORK ARRAY OF DIMENSION (NELMAX,3)
+!! @param[in]     COPY   IF .TRUE. A IS COPIED INTO B
+!!                       IF .FALSE. B IS CONSIDERED ALREADY INITIALISED
+!! @param[in]     LV     VECTOR LENGTH OF THE COMPUTER
+      SUBROUTINE DLDU21
      &(DB,XB,TYPDIA,XA,TYPEXA,IKLE,NELEM,NELMAX,NPOIN,W,COPY,LV)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    L D U FACTORISATION OF THE ELEMENTARY MATRICES
-!+                IN MATRIX A
-!+                FOR Q1 QUADRILATERALS.
-!+
-!+            REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY.
-!code
-!+            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
-!+
-!+            LE * DE * UE
-!+
-!+            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+            DE : DIAGONAL
-!+            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+
-!+                                                   T
-!+            IF THE MATRIX IS SYMMETRICAL : LE =  UE
-!+
-!+            "DE" MATRICES ARE CONSIDERED LIKE DIAGONALS OF SIZE
-!+            NPOIN X NPOIN, WHICH ARE FILLED WITH 1S FOR THE POINTS
-!+            WHICH DO NOT BELONG TO THE CONSIDERED ELEMENT
-!+
-!+            THEN PERFORMS THE PRODUCT OF ALL THESE DIAGONALS
-!+            YIELDING DIAGONAL DB
-!
-!warning  FOR NONSYMMETRICAL MATRICES: UE  LE
-!+
-!+  UE (THE BETAS) IS STORED IN XB (. , 1 TO  6)
-!+
-!+  LE (THE ALFAS) IS STORED IN XB (. , 7 TO 12)
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        24/04/97
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COPY           |-->| IF .TRUE. A IS COPIED INTO B.
-!|                |   | IF .FALSE. B IS CONSIDERED ALREADY INITIALISED
-!| DB             |<--| DIAGONAL OF MATRIX B
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| LV             |-->| VECTOR LENGTH OF THE COMPUTER
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| TYPDIA         |<--| TYPE OF DIAGONAL ( 'Q', 'I' , OR '0' )
-!| TYPEXA         |<--| TYPE OF OFF-DIAGONAL TERMS ('Q','S',OR '0')
-!| W              |-->| WORK ARRAY OF DIMENSION (NELMAX,3)
-!| XA             |<--| OFF-DIAGONAL TERMS OF MATRIX A
-!| XB             |<--| OFF-DIAGONAL TERMS OF MATRIX B
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DLDU21 => DLDU21
 !

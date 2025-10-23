@@ -1,94 +1,40 @@
-!                   *************************
-                    SUBROUTINE READ_FIC_FRLIQ
-!                   *************************
-!
+!> @brief READS AND INTERPOLATES VALUES FROM THE LIQUID BOUNDARY FILE.
+!!
+!! @param[in,out] Q      VARIABLE READ AND INTERPOLATED
+!! @param[in]     WHAT   VARIABLE TO LOOK FOR IN 9 CHARACTERS
+!! @param[in]     AT     TIME_RFF IN SECONDS
+!! @param[in]     NFIC   LOGICAL UNIT OF FILE
+!! @param[in]     LISTIN IF YES, PRINTS INFORMATION
+!! @param[out]    FOUND  IF FALSE: VARIABLE NOT FOUND
+      SUBROUTINE READ_FIC_FRLIQ
      &( Q , WHAT , AT , NFIC , LISTIN , FOUND)
-!
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!brief    READS AND INTERPOLATES VALUES FROM THE LIQUID BOUNDARY FILE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        10/08/2009
-!+        V6P0
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/06/2010
-!+        V6P0
-!+   SIZE OF LIGN PARAMETERIZED (SEE SIZELIGN)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification size WHAT and CHOIX_RFF due to modification of TRACER
-!
-!history  U.H. Merkel (BAW)
-!+        17/07/2012
-!+        V6P2
-!+   NAG: MAXVAL intrinsic! -> MAXVALUE_RFF
-!
-!history  J-M HERVOUET (LNHE)
-!+        13/12/2012
-!+        V6P3
-!+   Now works with tabs as well as spaces as delimiters.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        15/07/2016
-!+        V7P2
-!+   Now controlling that the time of a new line is greater than the
-!+   time of the previous line.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME_RFF IN SECONDS
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
-!| NFIC           |-->| LOGICAL UNIT OF FILE
-!| Q              |<--| VARIABLE READ AND INTERPOLATED
-!| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
-!| WHAT           |-->| VARIABLE TO LOOK FOR IN 9 CHARACTERS
-!| MARDAT         |-->| REFERENCE DATE OF THE SIMUMATION
-!| MARTIM         |-->| REFERENCE TIME OF THE SIMULATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : INFIC_RFF,TIME_RFF,CHOIX_RFF,
      &                                   IL1_RFF,IL2_RFF,TL1_RFF,
      &                                   TL2_RFF,NVALUE_RFF,
      &                                   LASTWHAT_RFF,LASTAT_RFF,
      &                                   NLIG_RFF,MAXVALUE_RFF,DEJA_RFF,
-     &                                   LIQ_REF_DATE, LIQ_TEL_OFFSET
+     &                                   LIQ_REF_DATE, LIQ_TEL_OFFSET,
+     &                                   LIQTYP
       USE BIEF, ONLY : DATE_MJD2SEC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9), INTENT(IN)       :: WHAT
-      DOUBLE PRECISION, INTENT(IN)       :: AT
-      DOUBLE PRECISION, INTENT(INOUT)    :: Q
-      INTEGER         , INTENT(IN)       :: NFIC
-      LOGICAL         , INTENT(IN)       :: LISTIN
-      LOGICAL         , INTENT(OUT)      :: FOUND
+      CHARACTER(LEN=11), INTENT(IN)       :: WHAT
+      DOUBLE PRECISION , INTENT(IN)       :: AT
+      DOUBLE PRECISION , INTENT(INOUT)    :: Q
+      INTEGER          , INTENT(IN)       :: NFIC
+      LOGICAL          , INTENT(IN)       :: LISTIN
+      LOGICAL          , INTENT(OUT)      :: FOUND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
 !     MAXIMUM NUMBER OF CHARACTERS PER LIGN (MAY BE CHANGED)
 !
-      INTEGER, PARAMETER :: SIZELIGN = 3000
+      INTEGER, PARAMETER :: SIZELIGN = 50000
 !
       INTEGER IVALUE,ILIG,OK,J,IWHAT,IDEB,IFIN
       DOUBLE PRECISION TETA
@@ -170,7 +116,7 @@
           STOP
           ENDIF
         ELSEIF(NVALUE_RFF.LE.MAXVALUE_RFF) THEN
-          CHOIX_RFF(NVALUE_RFF)='         '
+          CHOIX_RFF(NVALUE_RFF)='            '
           CHOIX_RFF(NVALUE_RFF)(1:IFIN-IDEB+1)=LIGNE(IDEB:IFIN-1)
         ELSE
           WRITE(LU,*) 'INCREASE MAXVALUE_RFF IN READ_FIC_FRLIQ'
@@ -244,7 +190,7 @@
         TL1_RFF = TIME_RFF(1)
         TL2_RFF = TIME_RFF(2)
 !
-        LASTWHAT_RFF = '         '
+        LASTWHAT_RFF = '            '
         LASTAT_RFF = 0.D0
 !
         WRITE(LU,*) 'THE LIQUID BOUNDARIES FILE CONTAINS'
@@ -322,7 +268,7 @@
 !
 !     PRINTS ONLY IF NEW TIME_RFF OR NEW VALUE IS ASKED
 !
-      IF(LISTIN) THEN
+      IF(LISTIN.AND.LIQTYP.EQ.1) THEN
         IF(ABS(AT_DATE-LASTAT_RFF).GT.TOL.OR.LASTWHAT_RFF.NE.WHAT) THEN
           WRITE(LU,*) 'LIQUID BOUNDARY: ',WHAT,'=',Q
         ENDIF

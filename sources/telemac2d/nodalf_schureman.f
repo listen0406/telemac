@@ -1,40 +1,12 @@
-!                       ***************************
-                        SUBROUTINE NODALF_SCHUREMAN
-!                       ***************************
-!
+!> @brief COMPUTES NODAL FACTORS F FROM SCHUREMAN FORMULAE
+!!
+!! @param[in,out] FWAVE  NODAL FACTOR FOR 61 WAVES
+!! @param[in]     TEMPS  TIME
+!! @param[in]     DEJA   LOGICAL FOR 1ST TIME STEP
+!! @param[in]     MARDAT DATE (YEAR,MONTH,DAY)
+!! @param[in]     MARTIM TIME (HOUR,MINUTE,SECOND)
+      SUBROUTINE NODALF_SCHUREMAN
      &(FWAVE,TEMPS,DEJA,MARDAT,MARTIM)
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    COMPUTES NODAL FACTORS F FROM SCHUREMAN FORMULAE
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        13/01/2012
-!+        V6P2
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        08/01/2014
-!+        V7P0
-!+   Adding 7 extra harmonic constituents, for Previmer database.
-!+
-!
-!history  L.LEBALLEUR (ACTIMAR)
-!+        30/03/2017
-!+        V7P3
-!+   Adding 7 extra harmonic constituents, for FES2014 database.
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEJA           |-->| LOGICAL FOR 1ST TIME STEP
-!| FWAVE          |<--| NODAL FACTOR FOR 61 WAVES
-!| MARDAT         |-->| DATE (YEAR,MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR,MINUTE,SECOND)
-!| TEMPS          |-->| TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_NODALF_SCHUREMAN => NODALF_SCHUREMAN
       USE DECLARATIONS_TELEMAC2D, ONLY : YEAR,NDAY,HOUR,MINUTE,SECOND

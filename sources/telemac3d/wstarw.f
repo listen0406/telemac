@@ -1,103 +1,52 @@
-!                   *****************
-                    SUBROUTINE WSTARW
-!                   *****************
-!
+!> @brief ENSURES THE TRANSFER OF THE AVERAGE PER LAYER
+!!        FROM DZ/DZSTAR*WSTAR TO W
+!!        BY SOLVING THE EQUATION:
+!!
+!! @verbatim
+!!                 DZ            DZ      DZ      DZ
+!!           W =  ---- WSTAR + (--- + U --- + V ---)
+!!               DZSTAR          DT      DX      DY
+!!      INTEGRATED ON EACH LAYER!!!
+!!      BEWARE: THIS EQUATION IS WRITTEN IN THE TRANSFORMED MESH!
+!!      EQUATION INTEGRATED ON A LAYER, MULTIPLIED BY A 2D TEST
+!!      FUNCTION, THEN INTEGRATED ON THE 2D OMEGA DOMAIN!
+!!      FOR EACH PLANE IP WITHIN [2,NPLAN-2], SOLVES :
+!!      M2D * ( W(IP+1) + W(IP) ) =  2 * M2D * DZW*(IP+1/2)
+!!            1
+!!         + --- * M2D * (Z(N+1,IP+1)+Z(N+1,IP)-Z(N,IP+1)-Z(N,IP))
+!!           DT
+!!                /   /Z*(IP+1)       1           DZ      DZ
+!!         + 2 * /   /           ----------- ( U --- + V --- ) PSIH
+!!              /OM /Z*(IP)      DZ*(IP+1/2)     DX      DY
+!!              BEWARE: PSIH IS A 2D LINEAR BASE
+!! ALSO COMPUTES WUP STARTING FROM THE BOTTOM, AND WDOWN STARTING FROM
+!! THE TOP, THEN COMPUTES THE AVERAGE OF BOTH
+!! NOTE : ALTERNATE AND SIMPLER VERSION BY JMH :
+!! 1. INITIALISATION
+!!     CALL OS('X=Y     ',X=WW,Y=WSS)
+!! 2. DZ/DT TERM
+!!     CALL OS('X=X+CY  ',X=WW,Y=Z3   ,C= 1.D0/DT)
+!!     CALL OS('X=X+CY  ',X=WW,Y=ZPROP,C=-1.D0/DT)
+!! 3. HORIZONTAL GRADIENTS FOR Z TERM
+!!     DO IPLAN=1,NPLAN
+!!       CALL GRAD2D(T2_01,T2_02,ZPROP,IPLAN,SVIDE,
+!!    *              UNSV2D,T2_03,IELM2H,MESH2D,MSK,MASKEL)
+!!       DO I=1,NPOIN2
+!!         IAD=I+(IPLAN-1)*NPOIN2
+!!         WW%R(IAD)=WW%R(IAD)+U%R(IAD)*T2_01%R(I)+V%R(IAD)*T2_02%R(I)
+!!       ENDDO
+!!     ENDDO
+!! @endverbatim
+!!
+!! @note ZPROP IS HERE USED LIKE ZN.
+!!
+!! @param[in,out] WW
+!! @param[in]     WSS    AVERAGE OF DZ*WSTAR PER LAYER AT N+1
+!! @param[in,out] WUP
+!! @param[in,out] WDOWN
+!! @param[in,out] SOMMEW
+      SUBROUTINE WSTARW
      & (WW,WSS,WUP,WDOWN,SOMMEW)
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief    ENSURES THE TRANSFER OF THE AVERAGE PER LAYER
-!+                FROM DZ/DZSTAR*WSTAR TO W
-!+                BY SOLVING THE EQUATION:
-!code
-!+                 DZ            DZ      DZ      DZ
-!+           W =  ---- WSTAR + (--- + U --- + V ---)
-!+               DZSTAR          DT      DX      DY
-!+
-!+
-!+      INTEGRATED ON EACH LAYER!!!
-!+
-!+      BEWARE: THIS EQUATION IS WRITTEN IN THE TRANSFORMED MESH!
-!+
-!+      EQUATION INTEGRATED ON A LAYER, MULTIPLIED BY A 2D TEST
-!+      FUNCTION, THEN INTEGRATED ON THE 2D OMEGA DOMAIN!
-!+
-!+      FOR EACH PLANE IP WITHIN [2,NPLAN-2], SOLVES :
-!+
-!+      M2D * ( W(IP+1) + W(IP) ) =  2 * M2D * DZW*(IP+1/2)
-!+
-!+            1
-!+         + --- * M2D * (Z(N+1,IP+1)+Z(N+1,IP)-Z(N,IP+1)-Z(N,IP))
-!+           DT
-!+
-!+                /   /Z*(IP+1)       1           DZ      DZ
-!+         + 2 * /   /           ----------- ( U --- + V --- ) PSIH
-!+              /OM /Z*(IP)      DZ*(IP+1/2)     DX      DY
-!+
-!+
-!+              BEWARE: PSIH IS A 2D LINEAR BASE
-!+
-!+
-!+
-!+ ALSO COMPUTES WUP STARTING FROM THE BOTTOM, AND WDOWN STARTING FROM
-!+ THE TOP, THEN COMPUTES THE AVERAGE OF BOTH
-!+
-!+
-!+ NOTE : ALTERNATE AND SIMPLER VERSION BY JMH :
-!+
-!+ 1. INITIALISATION
-!+
-!+     CALL OS('X=Y     ',X=WW,Y=WSS)
-!+
-!+ 2. DZ/DT TERM
-!+
-!+     CALL OS('X=X+CY  ',X=WW,Y=Z3   ,C= 1.D0/DT)
-!+     CALL OS('X=X+CY  ',X=WW,Y=ZPROP,C=-1.D0/DT)
-!+
-!+ 3. HORIZONTAL GRADIENTS FOR Z TERM
-!+
-!+     DO IPLAN=1,NPLAN
-!+       CALL GRAD2D(T2_01,T2_02,ZPROP,IPLAN,SVIDE,
-!+    *              UNSV2D,T2_03,IELM2H,MESH2D,MSK,MASKEL)
-!+       DO I=1,NPOIN2
-!+         IAD=I+(IPLAN-1)*NPOIN2
-!+         WW%R(IAD)=WW%R(IAD)+U%R(IAD)*T2_01%R(I)+V%R(IAD)*T2_02%R(I)
-!+       ENDDO
-!+     ENDDO
-!
-!note     ZPROP IS HERE USED LIKE ZN.
-!
-!history  A. DECOENE (INRIA-LNHE)
-!+        10/12/04
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (jubilado)
-!+        10/09/2017
-!+        V7P3
-!+   Adaptation to cases where MESH3D%NELMAX is not equal to NELEM3.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SOMMEW         |<->|
-!| WDOWN          |<->|
-!| WSS            |-->| AVERAGE OF DZ*WSTAR PER LAYER AT N+1
-!| WUP            |<->|
-!| WW             |<->|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

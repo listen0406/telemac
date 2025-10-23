@@ -1,43 +1,11 @@
-!                   *****************
-                    SUBROUTINE CPSTMT
-!                   *****************
-!
+!> @brief COPIES A MATRIX STRUCTURE ONTO ANOTHER.
+!!        X COPIED ONTO Y.
+!!
+!! @param[in]     X     THE STRUCTURE OF X WILL BE COPIED ON Y
+!! @param[in,out] Y     THE MODIFIED MATRIX STRUCTURE
+!! @param[in]     TRANS IF YES, Y WILL BE CONSIDERED TRANSPOSED OF X
+      SUBROUTINE CPSTMT
      &( X , Y , TRANS )
-!
-!***********************************************************************
-! BIEF   V7P2
-!***********************************************************************
-!
-!brief    COPIES A MATRIX STRUCTURE ONTO ANOTHER.
-!+                X COPIED ONTO Y.
-!
-!history  J-M HERVOUET (LNHE)
-!+        03/02/2010
-!+        V6P0
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        22/03/2016
-!+        V7P2
-!+   Adding the copy of STOX.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TRANS          |-->| IF YES, Y WILL BE CONSIDERED TRANSPOSED OF X
-!| X              |-->| THE STRUCTURE OF X WILL BE COPIED ON Y
-!| Y              |<->| THE MODIFIED MATRIX STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CPSTMT => CPSTMT
 !

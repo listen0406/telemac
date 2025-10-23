@@ -1,41 +1,31 @@
-!                 *************************
-                  SUBROUTINE BEDLOAD_DIFFIN
-!                 *************************
-!
+!> @brief Initialises the boundary conditions.
+!!
+!! @param[in]     U2D    Mean flow velocity x-direction
+!! @param[in]     V2D    Mean flow velocity y-direction
+!! @param[in]     NBOR   Number of boudary points
+!! @param[in]     XNEBOR X-coordinates of the boundary point
+!! @param[in]     YNEBOR Y-coordinates of the boundary point
+!! @param[in]     MASKEL Masking of elements
+!! @param[in]     NELBOR Numbers of elements touching the border
+!! @param[in]     NPTFR  Number of boudaries
+!! @param[in]     KENT   Convention for liquid input with prescribed value
+!! @param[in]     KSORT  Convention for free output
+!! @param[in]     KLOG   Convention for solid boundary
+!! @param[in]     KDIR   Convention for dirichlet point
+!! @param[in]     KDDL   Convention for degree of freedom
+!! @param[in]     KNEU   Convention for neumann condition
+!! @param[in]     MSK    If yes, there is masked elements
+!! @param[in,out] CLT    Type of boundary conditions for tracer
+!! @param[in,out] LITBOR Type of boundary conditions for tracer (***)
+!! @param[in,out] MASKTR Masking for tracers, per point
+!! @param[in,out] LIMTRA Type of boundary condition for tracer
+!! @param[in]     IKLBOR Connectivity of boundary elements.
+!! @param[in]     NELEB  Number of boudary elements
+!! @param[in]     NELEBX Maximum number of boudary elements
+      SUBROUTINE BEDLOAD_DIFFIN
      &(U2D, V2D, NBOR, XNEBOR, YNEBOR, MASKEL, NELBOR, NPTFR,
      & KENT, KSORT, KLOG, KDIR, KDDL, KNEU, MSK, CLT, LITBOR,
      & MASKTR, LIMTRA,IKLBOR,NELEB,NELEBX)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Initialises the boundary conditions.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     U2D    Mean flow velocity x-direction
-!>@param[in]     V2D    Mean flow velocity y-direction
-!>@param[in]     NBOR   Number of boudary points
-!>@param[in]     XNEBOR X-coordinates of the boundary point
-!>@param[in]     YNEBOR Y-coordinates of the boundary point
-!>@param[in]     MASKEL Masking of elements
-!>@param[in]     NELBOR Numbers of elements touching the border
-!>@param[in]     NPTFR  Number of boudaries
-!>@param[in]     KENT   Convention for liquid input with prescribed value
-!>@param[in]     KSORT  Convention for free output
-!>@param[in]     KLOG   Convention for solid boundary
-!>@param[in]     KDIR   Convention for dirichlet point
-!>@param[in]     KDDL   Convention for degree of freedom
-!>@param[in]     KNEU   Convention for neumann condition
-!>@param[in]     MSK    If yes, there is masked elements
-!>@param[in,out] CLT    Type of boundary conditions for tracer
-!>@param[in,out] LITBOR Type of boundary conditions for tracer (***)
-!>@param[in,out] MASKTR Masking for tracers, per point
-!>@param[in,out] LIMTRA Type of boundary condition for tracer
-!>@param[in]     IKLBOR Connectivity of boundary elements.
-!>@param[in]     NELEB  Number of boudary elements
-!>@param[in]     NELEBX Maximum number of boudary elements
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_BEDLOAD_DIFFIN => BEDLOAD_DIFFIN
       USE BIEF

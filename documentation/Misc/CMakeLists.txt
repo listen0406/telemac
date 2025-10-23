@@ -1,0 +1,4 @@
+add_subdirectory(developer_guide)
+add_subdirectory(git_guide)
+add_subdirectory(software_quality_plan)
+add_subdirectory(TelemacDocTemplate)

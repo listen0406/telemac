@@ -1,72 +1,23 @@
-!                   *****************
-                    SUBROUTINE ECRSPE
-!                   *****************
-!
+!> @brief WRITES OUT THE DIRECTIONAL VARIANCE SPECTRUM
+!!        AT SELECTED NODES.
+!!        (SERAPHIN BINARY FORMAT).
+!!
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     LT
+!! @param[in,out] AUXIL  DIRECTIONAL SPECTRUM WORK TABLE
+!! @param[in]     NOLEO  INDEX ARRAY OF SPECTRUM PRINTOUT POINTS
+!! @param[in]     NLEO   NUMBER OF SPECTRUM PRINTOUT POINTS
+!! @param[in]     DEBRES LOGICAL INDICATING THE FIRST TIME STEP TO PRINT
+!! @param[in]     DATE   START DATE
+!! @param[in]     TIME   START TIME
+!! @param[in]     KNOLG  ARRAY LINKING LOCAL TO GLOBAL INDEXES IN PARALL
+!! @param[in,out] MESH
+      SUBROUTINE ECRSPE
      &( F     , NDIRE , NF    , NPOIN2, LT ,    AUXIL ,
      &  NOLEO , NLEO  , DEBRES, DATE  , TIME  , KNOLG , MESH)
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   15/06/2011
-!***********************************************************************
-!
-!brief    WRITES OUT THE DIRECTIONAL VARIANCE SPECTRUM
-!+                AT SELECTED NODES.
-!+                (SERAPHIN BINARY FORMAT).
-!
-!history  OPTIMER
-!+        28/08/2000
-!+        V5P0
-!+   CREATED
-!
-!     history  M. BENOIT
-!+        13/07/2004
-!+        V5P5
-!+   CORRECTED A BUG IN THE DECLARATION OF IPOBO WHEN PASSED
-!
-!history  A. LAUGEL & J-M HERVOUET (EDF - LNHE)
-!+        22/11/2012
-!+        V6P3
-!+   Parallelism treated with files.
-!
-!history  E. GAGNAIRE-RENOU (EDF - LNHE)
-!+        12/03/2013
-!+        V6P3
-!+   Print out the 1D frequential spectrum at (same) selected nodes.
-!+   Scopgene format.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history A JOLY (LNHE)
-!+       16/02/2017
-!+       V7P3
-!+   In some instances, PROXIM could find a node in only one processor
-!+   domain (and therefore NOLEO), but MESH%ELTCAR was in another.
-!+   This case is now taken into account.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AUXIL          |<->| DIRECTIONAL SPECTRUM WORK TABLE
-!| DATE           |-->| START DATE
-!| DEBRES         |-->| LOGICAL INDICATING THE FIRST TIME STEP TO PRINT
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| ISLEO          |-->| ARRAY OF LOGICAL
-!| KNOLG          |-->| ARRAY LINKING LOCAL TO GLOBAL INDEXES IN PARALL
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NK             |-->| DUMMY VARIABLE
-!| NLEO           |-->| NUMBER OF SPECTRUM PRINTOUT POINTS
-!| NOLEO          |-->| INDEX ARRAY OF SPECTRUM PRINTOUT POINTS
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TIME           |-->| START TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

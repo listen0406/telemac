@@ -1,17 +1,7 @@
-!                   *************************
-                    SUBROUTINE USER_UTIMP_ART
-!                   *************************
-!
-!***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ALMOST ALL THE COMPUTATION VARIABLES ARE AVAILABLE
-!+             HERE TO WRITE OUT SPECIFIC OUTPUT, COMPUTE ANALYTICAL
-!+             SOLUTIONS...
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief ALMOST ALL THE COMPUTATION VARIABLES ARE AVAILABLE
+!!        HERE TO WRITE OUT SPECIFIC OUTPUT, COMPUTE ANALYTICAL
+!!        SOLUTIONS...
+      SUBROUTINE USER_UTIMP_ART
 !
       USE INTERFACE_ARTEMIS, EX_USER_UTIMP_ART=> USER_UTIMP_ART
       USE DECLARATIONS_ARTEMIS

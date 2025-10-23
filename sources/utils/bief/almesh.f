@@ -1,117 +1,32 @@
-!                   *****************
-                    SUBROUTINE ALMESH
-!                   *****************
-!
+!> @brief ALLOCATES A BIEF_MESH MESH STRUCTURE.
+!!
+!! @param[in,out] MESH        MESH STRUCTURE TO BE ALLOCATED
+!! @param[in]     NOM         NAME OF THE MESH
+!! @param[in]     IELM        ELEMENT TYPE WITH THE LARGET NUMBER OF DEGREES
+!!                            OF FREEDOM THAT WILL BE USED
+!! @param[in]     SPHERI      LOGICAL, IF YES : SPHERICAL COORDINATES
+!! @param[in,out] CFG
+!! @param[in]     FFORMAT
+!! @param[in]     NFIC        LOGICAL UNIT WHERE TO READ THE MESH
+!! @param[in]     EQUA        NAME IN 20 CHARACTERS TO ENABLE DIFFERENT
+!!                            OPTIONS. OPTIONS ARE:
+!!                            "SAINT-VENANT EF"
+!!                            "SAINT-VENANT VF"
+!!                            "BOUSSINESQ"
+!! @param[in]     REFINE      NUMBER OF REFINEMENT LEVELS FOR CONVERGENCE
+!! @param[in]     NPLAN       NUMBER OF PLANES (OPTIONAL,3D MESHES OF PRISMS)
+!! @param[in]     NPMAX       MAXIMUM NUMBER OF POINTS IN THE MESH
+!! @param[in]     NPTFRX      MAXIMUM NUMBER OF BOUNDARY NODES
+!! @param[in]     NELMAX      MAXIMUM NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     PROJECTION  SPATIAL PROJECTION TYPE
+!! @param[in]     LATI0       LATITUDE OF ORIGIN POINT
+!! @param[in]     LONGI0      LONGITUDE OF ORIGIN POINT
+!! @param[in]     CONVERGENCE IF YES, WE ARE IN A REFINEMENT PROCEDURE
+!! @param[in]     RLEVEL      REFINEMENT LEVEL FOR CONVERGENCE
+!! @param[in]     LATLON      LOGICAL, IF YES : LATLON VALUES ALLOCATED
+      SUBROUTINE ALMESH
      &(MESH,NOM,IELM,SPHERI,CFG,FFORMAT,NFIC,EQUA,REFINE,NPLAN,NPMAX,
-     & NPTFRX,NELMAX,PROJECTION,LATI0,LONGI0,CONVERGENCE,RLEVEL)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    ALLOCATES A BIEF_MESH MESH STRUCTURE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/02/2010
-!+        V6P0
-!+   EDGE-BASED STUCTURES ALWAYS ALLOCATED
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/11/2011
-!+        V6P2
-!+   Calls to eleb3d and eleb3dt changed. Calls of READGEO3 and CPIKLE2
-!+   and CPIKLE3 swapped (now KNOLG used in CPIKLE3).
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/07/2012
-!+        V6P2
-!+   Finding the original number of nodes in parallel, and completing
-!+   KNOLG for upper planes in 3D.
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/02/2013
-!+        V6P3
-!+   Argument NELMAX removed in call to SEGBOR.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        11/03/2013
-!+        V6P3
-!+   Dimension of LIMVOI now set to (11,2).
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!     ALLOCATE BUFER FOR ERRORS
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        15/05/2015
-!+        V7P1
-!+   Call to a new subroutine that checks the mesh (coordinates...).
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        30/07/2015
-!+        V7P1
-!+   Introducing MESH%IFAC, to replace MESH%FAC.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        08/09/2017
-!+        V7P3
-!+   New optional argument RLEVEL added. Parts of the subroutine not
-!+   executed when RLEVEL > 0 and NPOIN, NPTFR, NELEM retrieved in
-!+   structure MESH.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        23/09/2017
-!+        V7P3
-!+   In the convergence procedure, exact formulas are now used for
-!+   dimensioning the arrays. Moreover IKLES and IPOBO, and a number
-!+   of other arrays need not be overdimensioned.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CONVERGENCE    |-->| IF YES, WE ARE IN A REFINEMENT PROCEDURE
-!| EQUA           |-->| NAME IN 20 CHARACTERS TO ENABLE DIFFERENT
-!|                |   | OPTIONS. OPTIONS ARE:
-!|                |   | "SAINT-VENANT EF"
-!|                |   | "SAINT-VENANT VF"
-!|                |   | "BOUSSINESQ"
-!| IELM           |-->| ELEMENT TYPE WITH THE LARGET NUMBER OF DEGREES
-!|                |   | OF FREEDOM THAT WILL BE USED
-!| LATI0          |-->| LATITUDE OF ORIGIN POINT
-!| LONGI0         |-->| LONGITUDE OF ORIGIN POINT
-!| MESH           |-->| MESH STRUCTURE TO BE ALLOCATED
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN THE MESH
-!| NFIC           |-->| LOGICAL UNIT WHERE TO READ THE MESH
-!| NOM            |-->| NAME OF THE MESH
-!| NPLAN          |-->| NUMBER OF PLANES (OPTIONAL,3D MESHES OF PRISMS)
-!| NPMAX          |-->| MAXIMUM NUMBER OF POINTS IN THE MESH
-!| NPTFRX         |-->| MAXIMUM NUMBER OF BOUNDARY NODES
-!| PROJECTION     |<->| SPATIAL PROJECTION TYPE
-!| REFINE         |-->| NUMBER OF REFINEMENT LEVELS FOR CONVERGENCE
-!| RLEVEL         |-->| REFINEMENT LEVEL FOR CONVERGENCE
-!| SPHERI         |-->| LOGICAL, IF YES : SPHERICAL COORDINATES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     & NPTFRX,NELMAX,PROJECTION,LATI0,LONGI0,CONVERGENCE,RLEVEL,LATLON)
 !
       USE BIEF, EX_ALMESH => ALMESH
       USE DECLARATIONS_TELEMAC
@@ -138,7 +53,7 @@
       INTEGER          , INTENT(IN),    OPTIONAL :: NELMAX,RLEVEL
       INTEGER          , INTENT(IN),    OPTIONAL :: PROJECTION
       DOUBLE PRECISION , INTENT(IN),    OPTIONAL :: LATI0,LONGI0
-      LOGICAL          , INTENT(IN),    OPTIONAL :: CONVERGENCE
+      LOGICAL          , INTENT(IN),    OPTIONAL :: CONVERGENCE,LATLON
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -146,7 +61,7 @@
       INTEGER NNPTFRX,NNELEB,ERR,NNELMAX,NNPLAN,NPOIN,NPTFR,NELEM
       INTEGER MXPTVS,MXELVS,NDP,IELEM,NSEGBOR,IPLAN,NPOIN_GLOB
       INTEGER NVAR,TYP_ELEM,TYP_BND_ELEM,IERR,REFLEVEL
-      LOGICAL CONV
+      LOGICAL CONV,STORE_LATLON
 !
 !     TEMPORARY CONNECTIVITY TABLE
 !
@@ -165,6 +80,8 @@
 !
 !     EARTH RADIUS
       DOUBLE PRECISION, PARAMETER :: R=6.37D6
+      DOUBLE PRECISION, PARAMETER :: PI = 4.D0*ATAN(1.D0)
+      DOUBLE PRECISION HALFPI,RTD,RTDSR,CONST
 !
 !-----------------------------------------------------------------------
 !
@@ -172,6 +89,11 @@
         CONV = CONVERGENCE
       ELSE
         CONV = .FALSE.
+      ENDIF
+      IF(PRESENT(LATLON)) THEN
+        STORE_LATLON = LATLON
+      ELSE
+        STORE_LATLON = .FALSE.
       ENDIF
       IF(PRESENT(RLEVEL).AND.CONV) THEN
         REFLEVEL=RLEVEL
@@ -429,6 +351,18 @@
       ELSE
         CALL BIEF_ALLVEC(1,MESH%COSLAT,'COSLAT',   0,1,0,MESH)
         CALL BIEF_ALLVEC(1,MESH%SINLAT,'SINLAT',   0,1,0,MESH)
+      ENDIF
+!     LATITUDE AND LONGITUDE. NEEDED FOR WAQTEL TEMPERATURE
+      IF (REFLEVEL.EQ.0) CALL FIRST_ALL_BIEFOBJ(MESH%LAT)
+      IF (REFLEVEL.EQ.0) CALL FIRST_ALL_BIEFOBJ(MESH%LON)
+      IF(STORE_LATLON) THEN
+        CALL BIEF_ALLVEC(1,MESH%LAT,'LAT   ',IELM,1,2,MESH)
+        CALL BIEF_ALLVEC(1,MESH%LON,'LON   ',IELM,1,2,MESH)
+        CALL CPSTVC(MESH%X,MESH%LAT)
+        CALL CPSTVC(MESH%X,MESH%LON)
+      ELSE
+        CALL BIEF_ALLVEC(1,MESH%LAT,'LAT   ',   0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,MESH%LON,'LON   ',   0,1,0,MESH)
       ENDIF
 !
 !     DISTANCES TO BOUNDARIES : DISBOR
@@ -905,6 +839,27 @@
         CALL PLANTE(1)
         STOP
 !
+      ENDIF
+
+      IF(STORE_LATLON) THEN
+        IF(SPHERI.AND.PROJEC.EQ.2) THEN
+!         TRANSFORM LAT/LON BACK FROM MERCATOR COORDINATES
+          CONST  = TAN(0.5D0*LATI*PI/180.D0+0.25D0*PI)
+          HALFPI = 0.5D0*PI
+          RTD    = 180.D0/PI
+          RTDSR  = RTD/R
+          DO I=1,NPOIN
+            MESH%LON%R(I) = MESH%X%R(I)*RTDSR + LONGI
+            MESH%LAT%R(I) = (2.D0*ATAN(EXP(MESH%Y%R(I)/R)*CONST)-HALFPI)
+     &                     *RTD
+          ENDDO
+        ELSEIF(SPHERI.AND.PROJEC.EQ.3) THEN
+!         NOW LAT/LON ARE READ FROM FILE
+!         COPY BEFORE THEY ARE OVERWRITTEN IN INBIEF
+          CALL OS('X=Y     ',X=MESH%LAT,Y=MESH%Y)
+          CALL OS('X=Y     ',X=MESH%LON,Y=MESH%X)
+        ENDIF
+!       IN CASE PROJEC.EQ.1, SETTING A CONSTANT VALUE IS DONE IN WAQTEL
       ENDIF
 !
 !     NOW WE HAVE KNOLG IN 2D

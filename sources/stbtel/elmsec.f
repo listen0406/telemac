@@ -1,42 +1,26 @@
-!                       *****************
-                        SUBROUTINE ELMSEC
-!                       *****************
-!
+!> @brief Removing dried-up elements
+!!
+!! @param[in]     ELPSEC Eliminate marker for virtually dried-up elements
+!! @param[in]     SEUSEC Threshold defining wet/dry values
+!! @param[in,out] TPSFIN Time of the last time step
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE   Connectivity table
+!! @param[in,out] NCOLOR Array of node colours
+!! @param[in,out] ISDRY  Marker for virtually dried-up elements
+!!                       = 1 node always dry,
+!!                       = 0 below seusec at least for 1 time step
+!! @param[in]     IHAUT  Index for the variable water depth in the selafin
+!! @param[in]     NVAR   Number of variables in the selfin
+!! @param[in,out] H      Water depth
+!! @param[in,out] WORK   Working array
+!! @param[in,out] NEW    Working array for the new node numbers
+!! @param[in]     STD    File binary type (unused)
+!! @param[in]     NGEO   Index refering to the mesh generator file
+!! @param[in]     TEXTE  Names and units of the variables
+      SUBROUTINE ELMSEC
      &( ELPSEC, SEUSEC, TPSFIN,  X, Y, IKLE, NCOLOR, ISDRY,
      &  IHAUT, NVAR, H, WORK, NEW, STD, NGEO, TEXTE )
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Removing dried-up elements
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NBPB          |<--| Number of nodes to be deleted
-!| NUMPB         |-->| Node numbers to be deleted
-!| X,Y           |<--| Coordinates
-!| IKLE          |-->| Connectivity matrix
-!| MESH          |<--| Mesh
-!| NDP           |-->| Number of nodes per element
-!| NPOIN         |<--| Total number of nodes in the mesh
-!| NELEM         |<--| Total number of element in the mesh
-!| NPMAX         |-->| Actual size of the node-based x and y arrays
-!|               |   | (NPMAX = NPOIN + 0.1*NELEM)
-!| NCOLOR        |<--| Array of node colours
-!| ELPSEC        |<--| Elimin marker for virtually dried up elements
-!| SEUSEC        |-->| Threshold defining wet/dry values
-!| ISDRY(NELMAX) |-->| Marker for virtually dried up elements
-!|               |   | = 1 node always dry,
-!|               |   | = 0 below seusec at least for 1 time step
-!| IHAUT         |-->| Index for the variable water depth in the selafin
-!| NVAR          |-->| Number of variables in the selfin
-!| H             |-->| Water depth
-!| WORK          |-->| Working array
-!| NRES          |-->| Index refering to the serafin file
-!| NGEO          |-->| Index refering to the mesh generator file
-!| NLIM          |-->| Index refering to the dynam file
-!| NFO1          |-->| Index refering to the triangle trigrid file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX,NPMAX,FFORMAT

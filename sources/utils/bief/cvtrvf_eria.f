@@ -1,113 +1,83 @@
-!                   **********************
-                    SUBROUTINE CVTRVF_ERIA
-!                   **********************
-!
+!> @brief Distributive advection scheme ERIA
+!!
+!! @warning SEE BELOW FOR DEFINITION OF IOPT1 AND IOPT2, RETRIEVED FROM IOPT
+!!          IOPT2=1 NOT TREATED HERE, MASS-CONSERVATION WILL BE DOWNGRADED
+!!          IN THIS CASE (A CORRECT TREATMENT MAY RESULT IN INFINITE F)
+!!          THE PROGRAM WILL NOT STOP IF IOPT2=1
+!!
+!! @param[in,out] F        F AT TIME T(N+1)
+!! @param[in]     FN       F AT TIME T(N)
+!! @param[in]     FSCEXP   EXPLICIT PART OF THE SOURCE TERM
+!!                         EQUAL TO ZERO EVERYWHERE BUT ON SOURCES
+!!                         WHERE THERE IS FSCE - (1-TETAT) FN
+!!                         SEE DIFSOU
+!! @param[in]     H
+!! @param[in]     HN
+!! @param[in]     HPROP    PROPAGATION DEPTH (DONE IN CVDFTR)
+!! @param[in]     UDEL     X-COMPONENT OF ADVECTION VELOCITY
+!! @param[in]     VDEL     X-COMPONENT OF ADVECTION VELOCITY
+!! @param[in]     DM1      THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                         IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in]     ZCONV    THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                         IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in]     SOLSYS   1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
+!! @param[in,out] SM       SOURCE TERMS
+!! @param[in]     SMH      SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     YASMH    IF YES, SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in]     SMI      IMPLICIT SOURCE TERM
+!! @param[in]     YASMI    IF YES, SMI MUST BE TAKEN INTO ACCOUNT
+!! @param[in,out] FBOR     DIRICHLET CONDITIONS ON F
+!! @param[in]     MASKTR
+!! @param[in]     MESH     MESH STRUCTURE
+!! @param[in,out] T1       WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2       WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T3       WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T4       WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T5       WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T6       WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T7       WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] HT       WORK ARRAY (DEPTH GOING FROM HN TO H)
+!! @param[in]     DT       TIME STEP
+!! @param[in]     ENTET    LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
+!!                         CONSERVATION.
+!! @param[in]     MSK      IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL   MASKING OF ELEMENTS
+!!                         =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     OPTSOU   TYPE OF SOURCES
+!!                         1: NORMAL
+!!                         2: DIRAC
+!! @param[in,out] LIMTRA   BOUNDARY CONDITIONS ON BOOUNDARY POINTS
+!! @param[in]     KDIR     CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL     CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in]     NPTFR    NUMBER OF BOUNDARY POINTS
+!! @param[in,out] FLBOR    FLUXES AT BOUNDARIES
+!! @param[in]     YAFLBOR  IF YES FLBOR IS GIVEN
+!! @param[in]     UNSV2D   INVERSE OF V2DPAR
+!! @param[in]     IOPT     OPTIONS FOR COMPUTATION (NUMBER BETWEEN 0 AND 13)
+!!                         THE TENS (IOPT2, I.E. 0 OR 1):
+!!                         0: UCONV OBEYS THE CONTINUITY EQUATION
+!!                         1: UCONV DOES NOT OBEY THE CONTINUITY EQUATION
+!!                         THE UNITS (IOPT1, I.E. 0 TO 3): VARIANT FOR FLUXES
+!!                         0: CONSTANT PER ELEMENT = 0
+!!                         1: CHI-TUAN PHAM'S CONSTANT
+!!                         2: N SCHEME
+!!                         3: PSI SCHEME
+!! @param[in,out] FLBORTRA TRACER FLUXES AT BOUNDARIES
+!! @param[in]     NBOR     GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in]     RAIN     IF YES: RAIN OR EVAPORATION
+!! @param[in]     PLUIE    RAIN OR EVAPORATION, IN M/S
+!! @param[in]     TRAIN    VALUE OF TRACER IN THE RAIN
+!! @param[in]     NITMAX   MAXIMUM NUMBER OF ITERATIONS
+!! @param[in]     NCO_DIST NUMBER OF CORRECTIONS IN DISTRIBUTIVE SCHEMES
+!! @param[in]     OPTADV   FOR ERIA SCHEME 1: FIRST ORDER
+!!                         2: SECOND ORDER
+      SUBROUTINE CVTRVF_ERIA
      &(F,FN,FSCEXP,H,HN,HPROP,UDEL,VDEL,DM1,ZCONV,SOLSYS,
      & SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
      & T1,T2,T3,T4,T5,T6,T7,HT,DT,ENTET,
      & MSK,MASKEL,OPTSOU,LIMTRA,KDIR,KDDL,NPTFR,FLBOR,
      & YAFLBOR,UNSV2D,IOPT,FLBORTRA,NBOR,
      & RAIN,PLUIE,TRAIN,NITMAX,NCO_DIST,OPTADV)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    Distributive advection scheme ERIA
-!
-!warning  SEE BELOW FOR DEFINITION OF IOPT1 AND IOPT2, RETRIEVED FROM IOPT
-!+        IOPT2=1 NOT TREATED HERE, MASS-CONSERVATION WILL BE DOWNGRADED
-!+        IN THIS CASE (A CORRECT TREATMENT MAY RESULT IN INFINITE F)
-!+        THE PROGRAM WILL NOT STOP IF IOPT2=1
-!
-!history  J-M HERVOUET   (EDF LAB, LNHE)
-!+        09/09/2016
-!+        V7P2
-!+   First version. Comes from the former cvtrvf_pos with option 1.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        23/11/2016
-!+        V7P3
-!+   Adding an option for predictor for sharing volumes of points
-!+   between elements (see variable OPTPRE, OPTPRE=1 old strategy,
-!+   OPTPRE=2, new and simpler strategy). Tests do not show much
-!+   difference, kept here to be tested in other cases.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        02/01/2017
-!+        V7P3
-!+   Second order in time added.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        09/09/2017
-!+        V7P3
-!+   Treating cases where NELMAX is not equal to NELEM.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!| DT             |-->| TIME STEP
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
-!|                |   | CONSERVATION.
-!| F              |<--| F AT TIME T(N+1)
-!| FBOR           |-->| DIRICHLET CONDITIONS ON F.
-!| FLBOR          |-->| FLUXES AT BOUNDARIES
-!| FLBORTRA       |<->| TRACER FLUXES AT BOUNDARIES
-!| FN             |-->| F AT TIME T(N)
-!| FSCEXP         |-->| EXPLICIT PART OF THE SOURCE TERM
-!|                |   | EQUAL TO ZERO EVERYWHERE BUT ON SOURCES
-!|                |   | WHERE THERE IS FSCE - (1-TETAT) FN
-!|                |   | SEE DIFSOU
-!| HT             |<--| WORK ARRAY (DEPTH GOING FROM HN TO H)
-!| HPROP          |-->| PROPAGATION DEPTH (DONE IN CVDFTR).
-!| IOPT           |-->| OPTIONS FOR COMPUTATION (NUMBER BETWEEN 0 AND 13)
-!|                |   | THE TENS (IOPT2, I.E. 0 OR 1):
-!|                |   | 0: UCONV OBEYS THE CONTINUITY EQUATION
-!|                |   | 1: UCONV DOES NOT OBEY THE CONTINUITY EQUATION
-!|                |   | THE UNITS (IOPT1, I.E. 0 TO 3): VARIANT FOR FLUXES
-!|                |   | 0: CONSTANT PER ELEMENT = 0
-!|                |   | 1: CHI-TUAN PHAM'S CONSTANT
-!|                |   | 2: N SCHEME
-!|                |   | 3: PSI SCHEME
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| LIMTRA         |-->| BOUNDARY CONDITIONS ON BOOUNDARY POINTS
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
-!| NCO_DIST       |-->| NUMBER OF CORRECTIONS IN DISTRIBUTIVE SCHEMES
-!| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPTADV         |-->| FOR ERIA SCHEME 1: FIRST ORDER
-!|                |   |                 2: SECOND ORDER
-!| OPTSOU         |-->| TYPE OF SOURCES
-!|                |   | 1: NORMAL
-!|                |   | 2: DIRAC
-!| PLUIE          |-->| RAIN OR EVAPORATION, IN M/S
-!| RAIN           |-->| IF YES: RAIN OR EVAPORATION
-!| SM             |-->| SOURCE TERMS.
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SMI            |-->| IMPLICIT SOURCE TERM
-!| SOLSYS         |-->| 1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| T3             |<->| WORK BIEF_OBJ STRUCTURE
-!| T4             |<->| WORK BIEF_OBJ STRUCTURE
-!| T5             |<->| WORK BIEF_OBJ STRUCTURE
-!| T6             |<->| WORK BIEF_OBJ STRUCTURE
-!| T7             |<->| WORK BIEF_OBJ STRUCTURE
-!| TRAIN          |-->| VALUE OF TRACER IN THE RAIN
-!| UDEL           |-->| X-COMPONENT OF ADVECTION VELOCITY
-!| UNSV2D         |-->| INVERSE OF V2DPAR
-!| VDEL           |-->| X-COMPONENT OF ADVECTION VELOCITY
-!| YAFLBOR        |-->| IF YES FLBOR IS GIVEN
-!| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
-!| YASMI          |-->| IF YES, SMI MUST BE TAKEN INTO ACCOUNT
-!| ZCONV          |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CVTRVF_ERIA => CVTRVF_ERIA
       USE DECLARATIONS_TELEMAC, ONLY : DEJA_CPOS, INDIC_CPOS

@@ -1,30 +1,20 @@
-!                 **************************
-                  SUBROUTINE BEDLOAD_VANRIJN
-!                 **************************
-!
+!> @brief Van Rijn bedload transport formulation.
+!!
+!! @param[in]     TETAP   Adimensional skin friction
+!! @param[in]     NPOIN   Number of points
+!! @param[in]     DCLA    Sediment grain diameter
+!! @param[in]     DENS    Relative density of sediment
+!! @param[in]     GRAV    Acceleration of gravity
+!! @param[in]     DSTAR   Non-dimensional diameter
+!! @param[in]     AC      Critical shields parameter
+!! @param[in,out] ACP     Modified shields parameter
+!! @param[in,out] QSC     Bedload transport rate
+!! @param[in]     XMVS    Sediment density
+!! @param[in]     SLOPEFF Formula for slope effect
+!! @param[in]     COEFCR  Correction of critical Shields for sloping bed effect
+      SUBROUTINE BEDLOAD_VANRIJN
      &     (TETAP, NPOIN, DCLA, DENS, GRAV, DSTAR, AC, ACP, QSC, XMVS,
      &      SLOPEFF, COEFCR)
-!
-!***********************************************************************
-! GAIA   V8P3                                   02/02/2022
-!***********************************************************************
-!
-!>@brief Van Rijn bedload transport formulation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     AC     Critical shields parameter
-!>@param[in,out] ACP     Modified shields parameter
-!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect         
-!>@param[in]     DENS   Relative density of sediment
-!>@param[in]     DCLA    Sediment grain diameter
-!>@param[in]     DSTAR  Non-dimensional diameter
-!>@param[in]     GRAV   Acceleration of gravity
-!>@param[in]     NPOIN  Number of points
-!>@param[in,out] QSC    Bedload transport rate
-!>@param[in]     SLOPEFF Formula for slope effect
-!>@param[in]     TETAP  Adimensional skin friction
-!>@param[in]     XMVS   Sediment density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_VANRIJN => BEDLOAD_VANRIJN
       USE BIEF

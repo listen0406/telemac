@@ -1942,13 +1942,137 @@ Figure \ref{fig:CFEN} gives the shape of the drowning coefficients as a function
 \end{figure}
 
 %...............................................................................
+
+\subsection{Gates}
+\label{LoiVannes}
+%...............................................................................
+
+This section presents the new methodology for modelling singularities of the type gate or sluice, as implemented in the both transcritical and subcritical engines. 
+
+The laws for gates implemented in the transcritical and subcritical engines give the user a choice between two types of laws: the original single-coefficient law  or the new four-coefficients law. The original single-coefficient law determines the flow coefficients under different flow regimes automatically based on one single coefficient. The new four-coefficients law distinguishes four flow regimes and uses the flow coefficients, for each regime, given by the user. More details on the formulas  are given in \cite{SL537_2011}.
+
+%...............................................................................
+\subsubsection{Free weir flow}
+%...............................................................................
+
+The gate under the free weir flow regime is determined by the upstream water depth, the downstream water depth and the opening of the gate:
+
+\begin{equation}
+  \label{frWeirCondi}
+  \frac{e}{H} > 0.65  \quad\mbox{and}\quad  \frac{h}{H} < 0.70
+ \end{equation}
+
+The flow through a gate under the free weir flow regime can be expressed as:
+
+\begin{equation}
+ \label{frWeirQ}
+ Q = \mu _1 b H \sqrt{2 g H}
+\end{equation}
+
+where:
+
+\begin{itemize}
+ \item $H$ is the upstream water level of the gate: $H = Z_{u/s} - Z_{inf}$;
+ \item $h$ is the downstream water level of the gate: $h = Z_{d/s} - Z_{inf}$;
+ \item $g$ is the gravity;
+ \item $b$ is the width of the gate;
+ \item $e$ is the opening of the gate;
+ \item $\mu _1$ is a discharge coefficient which depends on flow regime and on approximations made when writing the formula (\ref{frWeirQ}). This coefficient, $\mu _1$, is determined by the user and can result from a calibration of the model.
+\end{itemize}
+
+%...............................................................................
+\subsubsection{Drowned weir flow}
+%...............................................................................
+
+The gate under the drowned weir flow regime is determined by the upstream water depth, the downstream water depth and the opening of the gate:
+
+\begin{equation}
+  \label{drWeirCondi}
+  \frac{e}{H} > 0.65  \quad\mbox{and}\quad  \frac{h}{H} \geqslant  0.70
+ \end{equation}
+
+The flow through a gate under the free weir flow regime can be expressed as:
+
+\begin{equation}
+ \label{drWeirQ}
+ Q = \mu _2 b h \sqrt{2 g (H - h)}
+\end{equation}
+
+where:
+
+\begin{itemize}
+ \item $H$ is the upstream water level of the gate: $H = Z_{u/s} - Z_{inf}$;
+ \item $h$ is the downstream water level of the gate: $h = Z_{d/s} - Z_{inf}$;
+ \item $g$ is the gravity;
+ \item $b$ is the width of the gate;
+ \item $\mu _2$ is a discharge coefficient which depends on flow regime and on approximations made when writing the formula (\ref{drWeirQ}). This coefficient, $\mu _2$, is determined by the user and can result from a calibration of the model.
+\end{itemize}
+
+%...............................................................................
+\subsubsection{Free orifice flow}
+%...............................................................................
+
+The gate under the free orifice flow regime is determined by the upstream water depth, the downstream water depth and the opening of the gate:
+
+\begin{equation}
+  \label{frOrifCondi}
+  \frac{e}{H} \leqslant 0.65  \quad\mbox{and}\quad  {h} \leqslant {e}
+ \end{equation}
+
+The flow through a gate under the free orifice flow regime can be expressed as:
+
+\begin{equation}
+ \label{frOrifQ}
+ Q = \mu _3 b e \sqrt{2 g ( H - 0.05e)}
+\end{equation}
+
+where:
+
+\begin{itemize}
+ \item $H$ is the upstream water level of the gate: $H = Z_{u/s} - Z_{inf}$;
+ \item $h$ is the downstream water level of the gate: $h = Z_{d/s} - Z_{inf}$;
+ \item $g$ is the gravity;
+ \item $b$ is the width of the gate;
+ \item $e$ is the opening of the gate;
+ \item $\mu _3$ is a discharge coefficient which depends on flow regime and on approximations made when writing the formula (\ref{frOrifQ}). This coefficient, $\mu _3$, is determined by the user and can result from a calibration of the model.
+\end{itemize}
+
+%...............................................................................
+\subsubsection{Drowned orifice flow}
+%...............................................................................
+
+The gate under the drowned orifice flow regime is determined by the upstream water depth, the downstream water depth and the opening of the gate:
+
+\begin{equation}
+  \label{drOrifCondi}
+  \frac{e}{H} \leqslant 0.65  \quad\mbox{and}\quad  {h} > {e}
+ \end{equation}
+
+The flow through a gate under the drowned orifice flow regime can be expressed as:
+
+\begin{equation}
+ \label{drOrifQ}
+ Q = \mu _4 b e \sqrt{2 g Z}
+\end{equation}
+
+where:
+
+\begin{itemize}
+ \item $Z$ is the difference of upstream and downstream water level of the gate: $Z = Z_{u/s} - Z_{d/s}$;
+ \item $g$ is the gravity;
+ \item $b$ is the width of the gate;
+ \item $e$ is the opening of the gate;
+ \item $\mu _4$ is a discharge coefficient which depends on flow regime and on approximations made when writing the formula (\ref{drOrifQ}). This coefficient, $\mu _4$, is determined by the user and can result from a calibration of the model.
+\end{itemize}
+
+%...............................................................................
 \subsection{Summary of the treatment of singularities}
 \label{BilanSing}
 %...............................................................................
 
-There may exist in a river some regions where the Saint-Venant equations do not apply because the assumptions (for example, uniform distribution of the speeds along the vertical) are no longer valid. Flows over weirs, valves etc... are some examples.
+There may exist in a river some regions where the Saint-Venant equations do not apply because the assumptions (for example, uniform distribution of the speeds along the vertical) are no longer valid. Flows over weirs, valves (gates) etc... are some examples.
 
-The relationships between the elevation and the discharge in the close vicinity of the singularities are then described by explicit laws. The subcritical engines of \mascaret{} can model singularities such as weirs and valves in a river when those are explicitly modelled by hydraulic laws relating the discharge through the singularity, the upstream and downstream elevations and the characteristics of the singularity. Although a number of singularities are implemented in MASCARET, they are not all available for the transcritical engine. The following table lists the various singularities and their availability in the subcritical and transcritical engines.
+The relationships between the elevation and the discharge in the close vicinity of the singularities are then described by explicit laws. The subcritical engines of \mascaret{} can model singularities such as weirs and valves (gates) in a river when those are explicitly modelled by hydraulic laws relating the discharge through the singularity, the upstream and downstream elevations and the characteristics of the singularity. Although a number of singularities are implemented in MASCARET, they are not all available for the transcritical engine. The following table lists the various singularities and their availability in the subcritical and transcritical engines.
 
 \begin{table}[H]
 \centering
@@ -1965,7 +2089,7 @@ The relationships between the elevation and the discharge in the close vicinity 
   $Z_{u/s}=f(Z_{d/s},Q)$ & \textbf{yes} & no \\
   Weir with crest defined by multiple points & \textbf{yes} & no \\
   $Z_{u/s}=f(t)$ & \textbf{yes} & no \\
-  Law for valves & \textbf{yes} & no \\
+  Law for valves (gates) & \textbf{yes} & \textbf{yes} \\
   \hline
  \end{tabular}
 \end{table}

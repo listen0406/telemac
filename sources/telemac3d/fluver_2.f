@@ -1,34 +1,18 @@
-!                   *******************
-                    SUBROUTINE FLUVER_2
-!                   *******************
-!
+!> @brief COMPUTES THE VERTICAL FLUXES IN THE REAL MESH
+!!        WE HAVE FLUVER=FLUVER2+(VOLU-VOLUN)/DT
+!!        SEE RELEASE NOTES 6.1
+!!
+!! @param[in,out] FLUVER2 RESULT
+!! @param[in]     UP      INTERMEDIATE VELOCITY FIELD
+!! @param[in]     VP      INTERMEDIATE VELOCITY FIELD
+!! @param[in]     WP      INTERMEDIATE VELOCITY FIELD
+!! @param[in]     GRADZF  BOTTOM GRADIENT
+!! @param[in]     VOLU2D  2D VOLUME
+!! @param[in]     DSSUDT  (H-HN)/DT
+!! @param[in]     NPLAN   NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     NPOIN2  NUMBER OF 2D POINTS
+      SUBROUTINE FLUVER_2
      &(FLUVER2,UP,VP,WP,GRADZF,VOLU2D,DSSUDT,NPLAN,NPOIN2)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE VERTICAL FLUXES IN THE REAL MESH
-!+                WE HAVE FLUVER=FLUVER2+(VOLU-VOLUN)/DT
-!+                SEE RELEASE NOTES 6.1
-!
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/08/2010
-!+        V6P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DSSUDT         |-->| (H-HN)/DT
-!| FLUVER2        |<->| RESULT
-!| GRADZF         |-->| BOTTOM GRADIENT
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| VOLU2D         |-->| 2D VOLUME
-!| UP             |-->| INTERMEDIATE VELOCITY FIELD
-!| VP             |-->| INTERMEDIATE VELOCITY FIELD
-!| WP             |-->| INTERMEDIATE VELOCITY FIELD
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

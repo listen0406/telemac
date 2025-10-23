@@ -29,196 +29,78 @@
 
 
       CONTAINS
-!                   *********************
-                    SUBROUTINE TEL4DELWAQ
-!                   *********************
-!
+!> @brief COUPLES LNH-TELEMAC-3D TO DELFT-WAQ ONLINE.
+!!
+!! @note JMH 12/06/2009 : THE COMPUTATION OF VERTICAL FLUXES IS EXACTLY
+!!       WHAT IS DONE IN TRIDW2. WE HAVE:
+!!       VERTICAL FLOW HERE = -WSS/UNSV2D IN TRIDW2.
+!!       CALLING TRIDW2 BEFORE AND USING WSS
+!!       WOULD PROBABLY SIMPLIFY A LOT HERE.
+!!
+!! @note JMH : FLUXES OF SEGMENTS ARE POSITIVE IF THEY GO FROM
+!!       POINT 1 TO POINT 2. THE VERTICAL SEGMENTS HERE
+!!       ARE ORIENTED FROM TOP TO BOTTOM, SO A POSITIVE
+!!       VALUE REPRESENTS A FLUX GOING DOWNWARD.
+!!
+!! @param[in]     NPOIN     NUMBER OF 3D POINTS IN THE MESH
+!! @param[in]     NPOIN2    NUMBER OF 2D POINTS IN THE MESH
+!! @param[in]     NSEG      NUMBER OF 2D SEGMENTS IN THE MESH
+!! @param[in]     IKLE      CONNECTIVITY TABLE
+!! @param[in]     ELTSEG    SEGMENTS COMPOSING AN ELEMENT
+!! @param[in]     GLOSEG    GLOBAL NUMBERS OF POINTS OF A SEGMENT
+!! @param[in]     MAXSEG    DIMENSION OF GLOSEG
+!! @param[in]     X         COORDINATES OF HORIZONTAL MESH
+!! @param[in]     Y         COORDINATES OF HORIZONTAL MESH
+!! @param[in]     NPTFR     NUMBER OF 3D BOUNDARY POINTS
+!! @param[in]     LIHBOR    TYPE OF 2D BOUNDARIES FOR DEPTH
+!! @param[in]     NBOR      GLOBAL NUMBERS OF BOUNDARY NODES
+!! @param[in]     NOLAY     NUMBER OF PLANES
+!! @param[in]     AAT       CURRENT TIME
+!! @param[in]     DDT       TIME STEP
+!! @param[in]     LLT       ITERATION NUMBER
+!! @param[in]     NNIT      NUMBER OF ITERATIONS
+!! @param[in]     HNEW      DEPTH AT NEW TIME (2D) ELEVATION Z (3D)
+!! @param[in]     HPROP     DEPTH IN THE DIV(HU) TERM
+!! @param[in]     ZNEW      COORDINATE OF Z
+!! @param[in]     U         COMPONENT OF HORIZONTAL VELOCITY
+!! @param[in]     V         COMPONENT OF HORIZONTAL VELOCITY
+!! @param[in]     SALI      SALINITY (IF SALI_DEL)
+!! @param[in]     TEMP      TEMPERATURE (IF TEMP_DEL)
+!! @param[in]     VISC      DIFFUSION COEFFICIENT
+!! @param[in]     TITRE     TITLE OF STUDY
+!! @param[in]     NOMGEO    RESULT FILE OF THE SIMULATION
+!! @param[in]     NOMLIM    BOUNDARY FILE OF THE SIMULATION
+!! @param[in,out] NSTEPA    NUMBER OF TIME-STEPS FOR TIME AGGREGATION
+!! @param[in]     NNSOU
+!! @param[in]     NNMAB
+!! @param[in]     NNCOU
+!! @param[in]     NNINI
+!! @param[in]     NNVEB
+!! @param[in]     NNMAF
+!! @param[in]     NNCOB
+!! @param[in]     NNSAL
+!! @param[in]     NNTEM
+!! @param[in]     NNVEL
+!! @param[in]     NNVIS
+!! @param[in]     INFOGR    IF YES, INFORMATION PRINTED ON LISTING
+!! @param[in]     NELEM2    NUMBER OF ELEMENTS IN 2D
+!! @param[in]     SALI_DEL  IF YES, THERE IS SALINITY
+!! @param[in]     TEMP_DEL  IF YES, THERE IS TEMPERATURE
+!! @param[in]     VELO_DEL  IF YES, WRITES VELOCITY FILE FOR DELWAQ
+!! @param[in]     DIFF_DEL  IF YES, WRITES DIFFUSION FILE FOR DELWAQ
+!! @param[in]     MARDAT    DATE (YEAR, MONTH,DAY)
+!! @param[in]     MARTIM    TIME (HOUR, MINUTE,SECOND)
+!! @param[in,out] FLOW      FLOW
+!! @param[in]     V2DPAR    INTEGRAL OF TEST FUNCTIONS, ASSEMBLED IN PARALLEL
+!! @param[in]     KNOLG     GLOBAL NUMBERS OF LOCAL POINTS IN PARALLEL
+!! @param[in]     TEL_FILES T2D_FILES or T3D_FILES depending on who calls
+      SUBROUTINE TEL4DELWAQ
      &(NPOIN,NPOIN2,NSEG,IKLE,ELTSEG,GLOSEG,MAXSEG,
      & X,Y,NPTFR,LIHBOR,NBOR,NOLAY,AAT,DDT,LLT,NNIT,HNEW,HPROP,ZNEW,
      & U,V,SALI,TEMP,VISC,TITRE,NOMGEO,NOMLIM,NSTEPA,
      & NNSOU,NNMAB,NNCOU,NNINI,NNVEB,NNMAF,NNCOB,NNSAL,NNTEM,NNVEL,
      & NNVIS,INFOGR,NELEM2,SALI_DEL,TEMP_DEL,VELO_DEL,DIFF_DEL,
      & MARDAT,MARTIM,FLOW,V2DPAR,KNOLG,TEL_FILES)
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    COUPLES LNH-TELEMAC-3D TO DELFT-WAQ ONLINE.
-!
-!note     JMH 12/06/2009 : THE COMPUTATION OF VERTICAL FLUXES IS EXACTLY
-!+                       WHAT IS DONE IN TRIDW2. WE HAVE:
-!+                       VERTICAL FLOW HERE = -WSS/UNSV2D IN TRIDW2.
-!+                       CALLING TRIDW2 BEFORE AND USING WSS
-!+                       WOULD PROBABLY SIMPLIFY A LOT HERE.
-!note  JMH : FLUXES OF SEGMENTS ARE POSITIVE IF THEY GO FROM
-!+               POINT 1 TO POINT 2. THE VERTICAL SEGMENTS HERE
-!+               ARE ORIENTED FROM TOP TO BOTTOM, SO A POSITIVE
-!+               VALUE REPRESENTS A FLUX GOING DOWNWARD.
-!
-!history
-!+        **/11/2004
-!+
-!+   ORIGINAL VERSION
-!
-!history  LEO POSTMA
-!+        07/03/2005
-!+
-!+   MODIFIED
-!
-!history  LEO POSTMA
-!+        14/11/2005
-!+
-!+   MODIFIED, MAKING IT ONLINE
-!
-!history
-!+        22/02/2007
-!+
-!+   MODIFIED DURING LEO'S VISIT IN LNHE
-!
-!history
-!+        18/05/2007
-!+
-!+   LAST VERTICAL FLOWS LOOP
-!
-!history  JMH
-!+        11/09/2007
-!+
-!+   SALINITY AND TEMPERATURE ADDED
-!
-!history  JMH
-!+        20/12/2007
-!+
-!+   RESFIL CHANGED TO NOMGEO, CLIFIL TO NOMLIM
-!
-!history
-!+        20/05/2008
-!+
-!+   FLOW IS NOW AN ARGUMENT AND IS INITIALISED ONLY IF INIFLOW
-!
-!history  JMH
-!+        24/09/2008
-!+
-!+   F AND G VARIABLE IN TIME AND SPACE FOR GENERALISED SIGMA TRANSFORMATION
-!
-!history
-!+        25/09/2008
-!+
-!+   FLUXES NOW RECEIVED IN ARRAY W(NELEM,*) AND COMPUTED BEFORE BY
-!+   TELEMAC-2D OR 3D
-!
-!history  JMH
-!+        27/03/2009
-!+
-!+   EXCHANGE AREAS, BUG CORRECTED, LOOK FOR 'JMH 27/03/2009'
-!
-!history  LEO POSTMA
-!+        05/04/2009
-!+
-!+   BOUNDARY CELLS IN MODEL GRID , LOOK FOR 'LP 05/04/2009'
-!
-!history  CHI-TUAN PHAM
-!+        15/06/2009
-!+
-!+   V2DPAR AND KNOLG ADDED, ADAPTED FOR PARALLELISM
-!
-!history
-!+        03/09/2009
-!+
-!+   CALLS FLUX_EF_VF TO COMPUTE THE FLUXES
-!
-!history  LEO POSTMA (DELFT HYDRAULICS); CHARLES MOULINEC (LNHE)
-!+        25/11/2009
-!+        V6P0
-!+   WRITTEN IN FORTRAN 95 (CM)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/07/2012
-!+        V6P2
-!+   Computation of FLOW removed and let to Telemac-2D and 3D
-!+   Consequently 6 arguments  removed.
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/08/2015
-!+        V7P1
-!+   Arguments lonked to files changed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AAT            |-->| CURRENT TIME
-!| DDT            |-->| TIME STEP
-!| DIFF_DEL       |-->| IF YES, WRITES DIFFUSION FILE FOR DELWAQ
-!| ELTSEG         |-->| SEGMENTS COMPOSING AN ELEMENT
-!| FLOW           |<->| FLOW
-!| GLOSEG         |-->| GLOBAL NUMBERS OF POINTS OF A SEGMENT
-!| HNEW           |-->| DEPTH AT NEW TIME (2D) ELEVATION Z (3D)
-!| HPROP          |-->| DEPTH IN THE DIV(HU) TERM
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| INFOGR         |-->| IF YES, INFORMATION PRINTED ON LISTING
-!| KNOLG          |-->| GLOBAL NUMBERS OF LOCAL POINTS IN PARALLEL
-!| LIHBOR         |-->| TYPE OF 2D BOUNDARIES FOR DEPTH
-!| LLT,NNIT       |-->| ITERATION NUMBER,NUMBER OF ITERATIONS
-!| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR, MINUTE,SECOND)
-!| MAXSEG         |-->| DIMENSION OF GLOSEG
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY NODES
-!| NCOB           |-->| DELWAQ STEERING FILE CANAL
-!| NCOU           |-->| FLUX CANAL
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NINI           |-->| HORIZONTAL SURFACE CANAL
-!| NMAB           |-->| AREA CANAL
-!| NMAF           |-->| NODE DISTANCE CANAL
-!| NOLAY          |-->| NUMBER OF PLANES
-!| NOMCOU         |-->| FLUX FILE
-!| NOMGEO         |-->| RESULT FILE OF THE SIMULATION
-!| NOMLIM         |-->| BOUNDARY FILE OF THE SIMULATION
-!| NOMINI         |-->| HORIZONTAL SURFACE FILE
-!| NOMMAB         |-->| AREA FILE
-!| NOMMAF         |-->| NODE DISTANCE FILE
-!| NOMSAL         |-->| SALINITY FOR DELWAQ FILE
-!| NOMSOU         |-->| VOLUME FILE
-!| NOMTEM         |-->| TEMPERATURE FOR DELWAQ FILE
-!| NOMVEB         |-->| NODE EXCHANGE FILE
-!| NOMVEL         |-->| VELOCITY FILE
-!| NOMVIS         |-->| DIFFUSION FILE
-!| NPOIN          |-->| NUMBER OF 3D POINTS IN THE MESH
-!| NPOIN2         |-->| NUMBER OF 2D POINTS IN THE MESH
-!| NPTFR          |-->| NUMBER OF 3D BOUNDARY POINTS
-!| NSAL           |-->| SALINITY FOR DELWAQ CANAL
-!| NSEG           |-->| NUMBER OF 2D SEGMENTS IN THE MESH
-!| NSOU           |-->| VOLUME CANAL
-!| NSTEPA         |<->| NUMBER OF TIME-STEPS FOR TIME AGGREGATION
-!| NTEM           |-->| TEMPERATURE FOR DELWAQ CANAL
-!| NVEB           |-->| NODE EXCHANGE CANAL
-!| NVEL           |-->| VELOCITY CANAL
-!| NVIS           |-->| DIFFUSION CANAL
-!| SALI           |-->| SALINITY (IF SALI_DEL)
-!| SALI_DEL       |-->| IF YES, THERE IS SALINITY
-!| TEMP           |-->| TEMPERATURE (IF TEMP_DEL)
-!| TEL_FILES      |-->| T2D_FILES or T3D_FILES depending on who calls.
-!| TEMP_DEL       |-->| IF YES, THERE IS TEMPERATURE
-!| TITRE          |-->| TITLE OF STUDY
-!| U              |-->| COMPONENT OF HORIZONTAL VELOCITY
-!| V              |-->| COMPONENT OF HORIZONTAL VELOCITY
-!| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS, ASSEMBLED IN PARALLEL
-!| VELO_DEL       |-->| IF YES, WRITES VELOCITY FILE FOR DELWAQ
-!| VISC           |-->| DIFFUSION COEFFICIENT
-!| X              |-->| COORDINATES OF HORIZONTAL MESH
-!| Y              |-->| COORDINATES OF HORIZONTAL MESH
-!| ZNEW           |-->| COORDINATE OF Z
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D
@@ -1127,15 +1009,9 @@
 !
       RETURN
       END SUBROUTINE TEL4DELWAQ
-!                   **************************
-                    SUBROUTINE DEALLOC_TEL4DEL
-!                   **************************
 !
-!***********************************************************************
-! TELEMAC2D   V6P2                                  21/08/2010
-!***********************************************************************
-!
-!brief    CLEANUP OF MODULE ALLOCATIONS
+!> @brief CLEANUP OF MODULE ALLOCATIONS
+      SUBROUTINE DEALLOC_TEL4DEL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

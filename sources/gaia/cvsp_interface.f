@@ -1,17 +1,6 @@
-!                   *************************
-                    SUBROUTINE CVSP_INTERFACE
-!                   *************************
+!> @brief interface to cvsm model
+      SUBROUTINE CVSP_INTERFACE
 !
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief interface to cvsm model
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-
       USE INTERFACE_GAIA_BEDLOAD
       USE DECLARATIONS_GAIA
       USE INTERFACE_PARALLEL, ONLY:  P_DSUM

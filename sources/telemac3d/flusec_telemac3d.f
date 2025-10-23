@@ -1,52 +1,35 @@
-!                   ***************************
-                    SUBROUTINE FLUSEC_TELEMAC3D
-!                   ***************************
-!
+!> @brief COMPUTES FLUXES THROUGH CONTROL SECTIONS
+!!        AND SUMS THEM UP TO REACH OSCILLATING VOLUMES.
+!!        GRIDS OF DIMENSION 2 AND WATER DEPTH CONSIDERED.
+!!
+!! @param[in]     U      U COMPONENT OF THE VELOCITY FIELD
+!! @param[in]     V      V COMPONENT OF THE VELOCITY FIELD
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     DT     TIME STEP
+!! @param[in,out] NCP    TWO TIMES THE NUMBER OF CONTROL SECTIONS
+!! @param[in,out] CTRLSC DATA ON CONTROL SECTIONS
+!! @param[in]     INFO   IF YES, PRINT
+!! @param[in]     TPS    TIME IN SECONDS
+!! @param[in,out] MSKSEC BLOCK OF WORK ARRAYS, PER SECTION
+!! @param[in,out] BM1    WORK MATRIX
+!! @param[in,out] BM2    WORK MATRIX
+!! @param[in]     HPROP  PROPAGATION DEPTH
+!! @param[in]     MESH   MESH STRUCTURE
+!! @param[in]     S      VOID STRUCTURE
+!! @param[in,out] CV1    WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in]     IFABOR ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                       IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
+!!                       BOUNDARY
+!! @param[in]     COMFLU KEYWORD: COMPATIBLE COMPUTATION OF FLUXES
+!! @param[in]     CUMFLO KEYWORD: PRINTING CUMULATED FLOWRATES
+      SUBROUTINE FLUSEC_TELEMAC3D
      &(U,V,H,IKLE,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS,
      & MSKSEC,BM1,BM2,HPROP,MESH,S,CV1,IFABOR,COMFLU,CUMFLO)
-!
-!***********************************************************************
-! TELEMAC3D   V8P5
-!***********************************************************************
-!
-!brief    COMPUTES FLUXES THROUGH CONTROL SECTIONS
-!+                AND SUMS THEM UP TO REACH OSCILLATING VOLUMES.
-!+
-!+            GRIDS OF DIMENSION 2 AND WATER DEPTH CONSIDERED.
-!
-!history  C.-T. PHAM (LNHE)
-!+        05/03/2023
-!+        V8P5
-!+   Creation from TELEMAC-2D version flusec_telemac2d.f
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BM1            |<->| WORK MATRIX
-!| BM2            |<->| WORK MATRIX
-!| COMFLU         |-->| KEYWORD: COMPATIBLE COMPUTATION OF FLUXES
-!| CTRLSC         |-->| DATA ON CONTROL SECTIONS
-!| CUMFLO         |-->| KEYWORD: PRINTING CUMULATED FLOWRATES
-!| CV1            |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| DT             |-->| TIME STEP
-!| H              |-->| WATER DEPTH
-!| HPROP          |-->| PROPAGATION DEPTH
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
-!|                |   | BOUNDARY
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| INFO           |-->| IF YES, PRINT
-!| MESH           |-->| MESH STRUCTURE
-!| MSKSEC         |<->| BLOCK OF WORK ARRAYS, PER SECTION
-!| NCP            |-->| TWO TIMES THE NUMBER OF CONTROL SECTIONS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| S              |-->| VOID STRUCTURE
-!| TPS            |-->| TIME IN SECONDS
-!| U,V            |-->| VELOCITY FIELD COMPONENTS
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY: CHAIN,LISTE_FS,DEJA_FS,NSEG_FS,

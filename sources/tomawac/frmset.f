@@ -1,35 +1,19 @@
-!                       *****************
-                        SUBROUTINE FRMSET
-!                       *****************
-!
+!> @brief DIFFRACTION
+!!        SETTING THE DOMAINS FOR THE FREE-MESH METHOD
+!!
+!! @param[in,out] NEIGB  NEIGHBOUR POINTS FOR MESHFREE METHOD
+!! @param[in,out] NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NELEM2 NUMBER OF ELEMENTS IN 2D MESH
+!! @param[in]     IKLE   TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
+!!                       OF THE 2D MESH
+!! @param[in,out] RK     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in,out] RX     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in,out] RY     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in,out] RXX    ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in,out] RYY    ARRAY USED IN THE MESHFREE TECHNIQUE
+      SUBROUTINE FRMSET
      &( NEIGB , NPOIN2, NELEM2,
      &  IKLE  , RK    , RX    , RY    , RXX   , RYY )
-!
-!***********************************************************************
-! TOMAWAC   V6P2                                   25/06/2012
-!***********************************************************************
-!
-!brief    DIFFRACTION
-!+
-!+         SETTING THE DOMAINS FOR THE FREE-MESH METHOD
-!
-!history  E. KRIEZI (LNH)
-!+        04/12/2006
-!+        V5P5
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
-!|                |   | OF THE 2D MESH
-!| MAXNSP         |-->| CONSTANT FOR MESHFREE TECHNIQUE
-!| NEIGB          |<->| NEIGHBOUR POINTS FOR MESHFREE METHOD
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| RK             |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RX             |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RXX            |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RY             |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RYY            |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : ILM_POIN,CLM,KACC,NB_C,SUR_P,
      &                                 STACK,STACK2,ALREADY_POM,
@@ -53,7 +37,7 @@
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""
-!| NRD            |-->| CONSTANT FOR MESHFREE TECHNIQUE
+!     NRD CONSTANT FOR MESHFREE TECHNIQUE
       INTEGER, PARAMETER :: NRD = 30
 
       INTEGER IP, IPOIN, IP2, I

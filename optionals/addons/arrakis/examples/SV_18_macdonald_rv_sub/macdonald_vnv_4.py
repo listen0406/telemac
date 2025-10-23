@@ -19,7 +19,7 @@ class macdonald_2(Study):
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 2
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BOUNDARY CONDITION OPTION'] = 0
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 0
         self.cases.append(case_inputs)
 
         # BND OPT 1
@@ -29,7 +29,7 @@ class macdonald_2(Study):
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 2
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BOUNDARY CONDITION OPTION'] = 1
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 1
         self.cases.append(case_inputs)
 
         # BND OPT 2
@@ -39,7 +39,7 @@ class macdonald_2(Study):
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 2
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BOUNDARY CONDITION OPTION'] = 2
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 2
         self.cases.append(case_inputs)
         
         # BND OPT 3
@@ -51,7 +51,7 @@ class macdonald_2(Study):
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 2
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BOUNDARY CONDITION OPTION'] = 3
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 3
         self.cases.append(case_inputs)
 
     def post(self, show=True):
@@ -136,6 +136,7 @@ if __name__ == '__main__':
     parser.add_argument('-p', '--post', default=False, action="store_true", help='post processing')
     parser.add_argument('-c', '--check', default=False, action="store_true", help='check results')
     parser.add_argument('--reset-ref', default=False, action="store_true", help='WARNING: only use in extreme necessity')
+    parser.add_argument('-nc', '--ncsize', type=int, default=4, help='number of OpenMP threads (default: 4)')
     args = parser.parse_args()
 
     # execute study

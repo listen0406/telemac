@@ -1,88 +1,5 @@
-!                   **************************
-                    SUBROUTINE POINT_TELEMAC3D
-!                   **************************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V9P0
-!***********************************************************************
-!
-!brief    ALLOCATES TELEMAC3D STRUCTURES.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+   FORTRAN 95 VERSION
-!
-!history  J-M HERVOUET (LNHE)
-!+        19/10/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2012
-!+        V6P2
-!+   New variables for graphic printouts added, for a clean restart.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        18/06/2013
-!+        V6P3
-!+   Size of IT1,2,3,4 modified in case of weak characteristics.
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        14/05/2014
-!+        V7P0
-!+   ZCONV and ZFLATS now declared as type 15, discontinuous linear.
-!
-!history  G. ANTOINE (EDF LAB, LNHE)
-!+        19/09/2014
-!+        V7P0
-!+   Adding variables for mixed sediment, see IF(S3D_MIXTE).
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        28/07/2015
-!+        V7P1
-!+   Adding aliases and 2D private arrays.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/03/2016
-!+        V7P2
-!+   Adding ZN.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        22/08/2016
-!+        V7P2
-!+   Adding TB2, a block of work arrays for the LIPS advection scheme.
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        01/03/2017
-!+        V7P2
-!+   Allowing k-epsilon model on a direction and not on the other.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief ALLOCATES TELEMAC3D STRUCTURES.
+      SUBROUTINE POINT_TELEMAC3D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -98,7 +15,8 @@
 !
       INTEGER CFG(2),CFG2D(2),CFGMURD(2),CFGBOR2D(2),CFGMURD_TF(2)
       INTEGER ITRAC,ITAB,IELM,IELV,IELH,STATUT,NTR,I,NSEG,SIZ,K,IPLAN
-      LOGICAL YESWEAK,YESLIPS
+      INTEGER NSEG3
+      LOGICAL YESWEAK,YESLIPS,YESLIPSJAC,LATLON
       CHARACTER(LEN=1) TYPDIA, TYPEXT
 !
 !-----------------------------------------------------------------------
@@ -126,15 +44,22 @@
 !     WILL THERE BE A LIPS SCHEME?
 !
       YESLIPS=.FALSE.
+      YESLIPSJAC=.FALSE.
 !     LOOKING AT VELOCITIES
       IF((SCHCVI.EQ.ADV_NSC.OR.SCHCVI.EQ.ADV_PSI).AND.
      &   OPTADV_VI.EQ.4) THEN
         YESLIPS=.TRUE.
+        IF(.NOT.(SLVDVI%SLV.EQ.7.OR.SLVDVI%SLV.EQ.8)) THEN
+          YESLIPSJAC=.TRUE.
+        ENDIF
       ENDIF
 !     LOOKING AT K-EPSILON
       IF((SCHCKE.EQ.ADV_NSC.OR.SCHCKE.EQ.ADV_PSI).AND.
      &   OPTADV_KE.EQ.4) THEN
         YESLIPS=.TRUE.
+        IF(.NOT.(SLVDKE%SLV.EQ.7.OR.SLVDKE%SLV.EQ.8)) THEN
+          YESLIPSJAC=.TRUE.
+        ENDIF
       ENDIF
 !     LOOKING AT TRACERS
       IF(NTRAC.GT.0) THEN
@@ -142,6 +67,10 @@
           IF((SCHCTA(ITRAC).EQ.ADV_NSC.OR.SCHCTA(ITRAC).EQ.ADV_PSI).AND.
      &        OPTADV_TR(ITRAC).EQ.4) THEN
             YESLIPS=.TRUE.
+            IF(.NOT.(SLVDTA(ITRAC)%SLV.EQ.7.OR.
+     &               SLVDTA(ITRAC)%SLV.EQ.8)) THEN
+              YESLIPSJAC=.TRUE.
+            ENDIF
           ENDIF
         ENDDO
       ENDIF
@@ -188,10 +117,18 @@
 !
       EQUA = 'NO_EQUATION_IS_GIVEN'
 !
+      IF(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (11*INT(WAQPROCESS/11).EQ.WAQPROCESS.OR.
+     &    13*INT(WAQPROCESS/13).EQ.WAQPROCESS)) THEN
+        LATLON = .TRUE.
+      ELSE
+        LATLON = .FALSE.
+      ENDIF
       CALL ALMESH(MESH2D,'MESH2D',IELMX,SPHERI,CFG2D,
      &            T3D_FILES(T3DGEO)%FMT,
      &            T3D_FILES(T3DGEO)%LU,EQUA,0,NPLAN=1,
-     &            PROJECTION=PROTYP,LATI0=LATIT,LONGI0=LONGIT)
+     &            PROJECTION=PROTYP,LATI0=LATIT,LONGI0=LONGIT,
+     &            LATLON=LATLON)
       NSEG=MESH2D%NSEG
 !
 ! ALIASES FOR CERTAIN COMPONENTS OF THE 2D MESH STRUCTURE
@@ -264,6 +201,7 @@
 ! VARIOUS MESH PARAMETER FIX
 !
       NETAGE = NPLAN - 1
+      NSEG3  = MESH3D%NSEG
 !
 !     NUMBER OF ADVECTED VARIABLES (3 FOR VELOCITY, 2 FOR K-EPSILON
 !                                   THEN TRACERS)
@@ -1334,6 +1272,15 @@
         CALL BIEF_ALLVEC_IN_BLOCK(TB2,9,1,'TB2   ',IELM3,1,2,MESH3D)
       ELSE
         CALL BIEF_ALLVEC_IN_BLOCK(TB2,9,1,'TB2   ',    0,1,0,MESH3D)
+      ENDIF
+      IF(YESLIPSJAC) THEN
+        CALL BIEF_ALLVEC(1,XTMP01,'XTMP01',NSEG3,1,0,MESH3D)
+        CALL BIEF_ALLVEC(2,II01  ,'II01  ',NSEG3,1,0,MESH3D)
+        CALL BIEF_ALLVEC(2,II02  ,'II02  ',NSEG3,1,0,MESH3D)
+      ELSE
+        CALL BIEF_ALLVEC(1,XTMP01,'XTMP01',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(2,II01  ,'II01  ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(2,II02  ,'II02  ',0,1,0,MESH3D)
       ENDIF
 !
 ! POINTERS TO 3D WORK VECTORS; FIRST 10 EXIST FOR SURE

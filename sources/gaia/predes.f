@@ -1,23 +1,13 @@
-!                   *****************
-                    SUBROUTINE PREDES
-!                   *****************
-!
+!> @brief Prepares the variables which will be written to
+!!        the results file or to the listing.
+!!
+!! @param[in]     LLT       Local lt
+!! @param[in]     AAT       Current time (for building solutions)
+!! @param[in]     YAGOUT    If yes graphic output anyway (steered by t2d)
+!! @param[in]     CODE      Name of calling programme (telemac2d or 3d)
+!! @param[in]     LISTCOUNT Listing printout period
+      SUBROUTINE PREDES
      &(LLT,AAT,YAGOUT,CODE,LISTCOUNT)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Prepares the variables which will be written to
-!!          the results file or to the listing.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] AAT       Current time (for building solutions)
-!>@param[in] CODE      Name of calling programme (telemac2d or 3d)
-!>@param[in] LLT       Local lt
-!>@param[in] LISTCOUNT Listing printout period
-!>@param[in] YAGOUT    If yes graphic output anyway (steered by t2d)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA
@@ -34,6 +24,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER LTT,I,J,K
+      DOUBLE PRECISION USTAR
       LOGICAL IMP,LEO,LEOHIS
 !
 !-----------------------------------------------------------------------
@@ -99,6 +90,38 @@
         IF((LEO.AND.SORLEO(19)).OR.(IMP.AND.SORIMP(19))) THEN
           CALL OS('X=0     ',X=KS)
         ENDIF
+      ENDIF
+!
+!=======================================================================
+!
+!     ROUSE NUMBER
+!
+      IF(    (LEO.AND.SORLEO(NVAR_ROUSE+1))
+     &   .OR.(IMP.AND.SORIMP(NVAR_ROUSE+1))) THEN
+        IF(LLT.NE.0) THEN
+          DO J=1,NSICLA
+            DO I=1,NPOIN
+              USTAR = SQRT(TOBCW_MEAN%R(I)/XMVE)
+              ROUSE%ADR(J)%P%R(I) = XWC(J)/(KARMAN*MAX(USTAR,ZERO))
+            ENDDO
+          ENDDO
+        ELSE
+          DO J=1,NSICLA
+            CALL OS('X=0     ', X=ROUSE%ADR(J)%P)
+          ENDDO
+        ENDIF
+      ENDIF
+!
+!     SHIELDS NUMBER
+!
+      IF(    (LEO.AND.SORLEO(NVAR_SHIELDS+1))
+     &   .OR.(IMP.AND.SORIMP(NVAR_SHIELDS+1))) THEN
+        DO J=1,NSICLA
+          DO I=1,NPOIN
+            SHIELD%ADR(J)%P%R(I) = MAX(TOBCW_MEAN%R(I)*MU%R(I),0.D0)
+     &                            /(GRAV*(XMVS0(J)-XMVE)*DCLA(J))
+          ENDDO
+        ENDDO
       ENDIF
 !
 !=======================================================================

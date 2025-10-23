@@ -232,9 +232,10 @@ value set in the preceding calculation.
 See Chapter \ref{ch:gen:par:def:comp}).
 
 When resuming a computation, if wanting to find maximum elevation and its
-associated time, maximum velocity and its associated time, maximum water depth
-or maximum flowrate and its associated time (with MAXZ, TMXZ, MAXV, TMXV, MAXH,
-MAXQ, TMXQ for \telkey{VARIABLES FOR GRAPHIC PRINTOUTS}), the user can set
+associated time, maximum velocity and its associated time, maximum water depth,
+maximum flowrate and its associated time or time of surge arrival
+(with MAXZ, TMXZ, MAXV, TMXV, MAXH, MAXQ, TMXQ, TSAR for
+\telkey{VARIABLES FOR GRAPHIC PRINTOUTS}), the user can set
 the keyword \telkey{USE MAXIMUM VALUES FROM PREVIOUS COMPUTATION FILE} with
 2 options:
 \begin{itemize}
@@ -644,6 +645,16 @@ If a \#REFDATE with a date + hour in YYYY-MM-DD HH:MM:SS
 in year, month, day, hour, minute, second format is written in the file (after first \# line)
 the date+hour will be added to the times in these ASCII files.
 
+Setting \telkey{OPTION FOR LIQUID BOUNDARIES FILE} = 2, allows the user to specify
+the liquid boundary values on a node by node basis, instead of on a boundary by
+boundary basis. Elevation (SL), velocity (U,V) and tracer (TR) can be imposed using
+this option. If this option is chosen, all imposed boundary variables should
+be specified on a node by node basis (apart from discharge (Q)). If velocity is
+imposed, the U and V components should be specified using the variables names
+U and V in the header. The number inside the brackets in the header is the global
+node number for each boundary node.  The value for \telkey{MAXIMUM NUMBER OF BOUNDARIES} must
+be set to at least the number of the nodes on the model boundary.
+
 \subsection{Stage-discharge curves}
 \label{subs:stage:dis:curve}
 It is possible to manage a boundary where the prescribed value of the elevation
@@ -865,8 +876,16 @@ should give one integer for each open boundary:
 
 \item 1: Method 1. Proportional to speed,
 
-\item 2: Method 2. Proportional to speed squared.
+\item 2: Method 2. Proportional to speed squared,
+
+\item 3: Method 3. Proportional to speed, using the velocity specified in the
+\telkey{LIQUID BOUNDARIES FILE}.
+
 \end{itemize}
+
+Method 3 is used together with the node by node boundary specified by a liquid
+boundary file. The velocity in the liquid boundary file is used to modify the
+elevation so that the boundary velocity is more like the specified velocity.
 
 Each soft boundary needs a coefficient.
 These coefficients are specified by the keyword

@@ -1,55 +1,23 @@
-!                   *****************
-                    SUBROUTINE GTSH11
-!                   *****************
-!
+!> @brief Gives the starting element and the barycentric coordinates of
+!!        the head of characteristics.
+!!
+!! @note In most cases (linear, quadratic) ELT is a mere copy of ELTCAR,
+!!       but it will be changed in the computation of charactristics.
+!!
+!! @param[in,out] SHP    BARYCENTRIC COORDINATES OF NODES IN THEIR
+!!                       ASSOCIATED ELEMENT "ELT"
+!! @param[in,out] ELT    ELEMENT CHOSEN FOR EVERY POINT
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     ELTCAR STARTING ELEMENT FOR LINEAR AND QUADRATIC POINTS
+!!                       MUST HAVE THE RELEVANT SIZE.
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NSEG   NUMBER OF SEGMENTS
+!! @param[in]     QUAB   IF YES, THERE ARE QUASI-BUBBLE VARIABLES
+!! @param[in]     QUAD   IF YES, THERE ARE QUADRATIC VARIABLES
+      SUBROUTINE GTSH11
      &(SHP,ELT,IKLE,ELTCAR,NPOIN,NELEM,NELMAX,NSEG,QUAB,QUAD)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    Gives the starting element and the barycentric coordinates of
-!+        the head of characteristics.
-!
-!note    In most cases (linear, quadratic) ELT is a mere copy of ELTCAR,
-!+       but it will be changed in the computation of charactristics.
-!
-!history  J-M HERVOUET (LNHE)
-!+        19/08/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. DENIS (SINETICS) & J-M HERVOUET (LNHE)
-!+        09/05/2012
-!+        V6P2
-!+   New version using ELTCAR (done in MAKE_ELTCAR called by INBIEF)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELT            |<--| ELEMENT CHOSEN FOR EVERY POINT
-!| ELTCAR         |-->| STARTING ELEMENT FOR LINEAR AND QUADRATIC POINTS
-!|                |   | MUST HAVE THE RELEVANT SIZE.
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| QUAB           |-->| IF YES, THERE ARE QUASI-BUBBLE VARIABLES
-!| QUAD           |-->| IF YES, THERE ARE QUADRATIC VARIABLES
-!| SHP            |<--| BARYCENTRIC COORDINATES OF NODES IN THEIR
-!|                |   | ASSOCIATED ELEMENT "ELT"
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

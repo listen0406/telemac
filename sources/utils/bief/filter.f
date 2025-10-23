@@ -1,55 +1,33 @@
-!                   *****************
-                    SUBROUTINE FILTER
-!                   *****************
-!
+!> @brief FILTERS A VECTOR USING A MATRIX.
+!!        FOR EXAMPLE, THE USE OF A MASS MATRIX YIELDS
+!!        SMOOTHING.
+!!
+!! @note IF BLDMAT=.FALSE. MATRIX A IS GIVEN, IT IS NOT RE-BUILT.
+!!
+!! @param[in,out] VEC    VECTOR TO BE FILTERED
+!! @param[in]     BLDMAT IF YES : MATRIX BUILT ACCORDING TO FORMUL
+!! @param[in,out] T1     WORK ARRAY
+!! @param[in,out] T2     WORK ARRAY. MATRIX A LUMPED AT THE END
+!! @param[in,out] A      MATRIX (GIVEN OR BUILT DEPENDING ON BLDMAT)
+!! @param[in]     FORMUL FORMULA DESCRIBING THE MATRIX (AS IN MATRIX)
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!!                       NO INFLUENCE EXCEPT ON T2.
+!! @param[in]     F      FUNCTION THAT MAY BE USED FOR BUILDING A
+!! @param[in]     G      FUNCTION THAT MAY BE USED FOR BUILDING A
+!! @param[in]     H      FUNCTION THAT MAY BE USED FOR BUILDING A
+!! @param[in]     U      FUNCTION THAT MAY BE USED FOR BUILDING A
+!! @param[in]     V      FUNCTION THAT MAY BE USED FOR BUILDING A
+!! @param[in]     W      FUNCTION THAT MAY BE USED FOR BUILDING A
+!! @param[in,out] MESH
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     N      FILTERING WILL BE DONE N TIMES
+      SUBROUTINE FILTER
      &(VEC,BLDMAT,T1,T2,
      & A,FORMUL,
      & XMUL,F,G,H,U,V,W,
      & MESH,MSK,MASKEL,N)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FILTERS A VECTOR USING A MATRIX.
-!+
-!+            FOR EXAMPLE, THE USE OF A MASS MATRIX YIELDS
-!+                SMOOTHING.
-!
-!note     IF BLDMAT=.FALSE. MATRIX A IS GIVEN, IT IS NOT RE-BUILT.
-!
-!history  J-M HERVOUET (LNH)
-!+        24/04/97
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |<->| MATRIX (GIVEN OR BUILT DEPENDING ON BLDMAT)
-!| BLDMAT         |-->| IF YES : MATRIX BUILT ACCORDING TO FORMUL
-!| F,G,H,U,V,W    |-->| FUNCTIONS THAT MAY BE USED FOR BUILDING A
-!| FORMUL         |-->| FORMULA DESCRIBING THE MATRIX (AS IN MATRIX)
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| N              |-->| FILTERING WILL BE DONE N TIMES
-!| T1             |<->| WORK ARRAY
-!| T2             |<->| WORK ARRAY. MATRIX A LUMPED AT THE END
-!| VEC            |<->| VECTOR TO BE FILTERED
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!|                |   | NO INFLUENCE EXCEPT ON T2.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_FILTER => FILTER
 !

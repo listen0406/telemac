@@ -1,56 +1,31 @@
-!                   *****************
-                    SUBROUTINE PREBOR
-!                   *****************
-!
+!> @brief PREPARES THE BOUNDARY CONDITIONS FOR TREATMENT BY THOMPSON.
+!!
+!! @details
+!! UBOR, VBOR, HBOR, TBOR ARE INITIALISED HERE WITH VALUES AT TIME N
+!! AFTER BORD, THESE ARRAYS THEREFORE CONTAIN EITHER THE VALUE AT
+!! TIME N OR THE IMPOSED VALUE.
+!! STORES H IN A TEMPORARY ARRAY TO SAVE ITS VALUE AT
+!! THE BOUNDARY AT TIME N (MODIFIED IN BORD).
+!!
+!! @param[in,out] HBOR   PRESCRIBED DEPTH
+!! @param[in,out] UBOR   PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in,out] VBOR   PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in,out] TBOR   BLOCK OF IMPOSED TRACERS AT BOUNDARIES
+!! @param[in]     U      X-COMPONENT OF VELOCITY
+!! @param[in]     V      Y-COMPONENT OF VELOCITY
+!! @param[in]     H      WATER DEPTH AT TIME N
+!! @param[in,out] HN     PROPAGATION DEPTH (OPTION H-U)
+!! @param[in]     T      BLOCK OF TRACERS AT TIME N
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in]     NFRLIQ NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     FRTYPE
+!! @param[in]     NUMLIQ
+      SUBROUTINE PREBOR
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,HN,T,NBOR,NPOIN,NPTFR,NTRAC,NFRLIQ,
      & FRTYPE,NUMLIQ)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    PREPARES THE BOUNDARY CONDITIONS FOR TREATMENT BY THOMPSON.
-!+     UBOR, VBOR, HBOR, TBOR ARE INITIALISED HERE WITH VALUES AT TIME N
-!+     AFTER BORD, THESE ARRAYS THEREFORE CONTAIN EITHER THE VALUE AT
-!+     TIME N OR THE IMPOSED VALUE.
-!+
-!+
-!+            STORES H IN A TEMPORARY ARRAY TO SAVE ITS VALUE AT
-!+     THE BOUNDARY AT TIME N (MODIFIED IN BORD).
-!
-!history  E DAVID (LHF)
-!+        03/09/2007
-!+        V5P8
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H              |-->| WATER DEPTH AT TIME N
-!| HBOR           |<--| PRESCRIBED DEPTH
-!| HN             |-->| PROPAGATION DEPTH (OPTION H-U)
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| T              |-->| BLOCK OF TRACERS AT TIME N
-!| TBOR           |<--| BLOCK OF IMPOSED TRACERS AT BOUNDARIES
-!| U              |<->| X-COMPONENT OF VELOCITY
-!| V              |<->| Y-COMPONENT OF VELOCITY
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

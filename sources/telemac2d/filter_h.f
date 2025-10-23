@@ -1,51 +1,20 @@
-!                   *******************
-                    SUBROUTINE FILTER_H
-!                   *******************
-!
+!> @brief SMOOTHES NEGATIVE DEPTHS AND COMPUTES CORRESPONDING
+!!        FLUXES IN THE EQUATION OF CONTINUITY.
+!!
+!! @param[in,out] VEC      VECTOR TO BE FILTERED
+!! @param[in,out] T1       WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] MESH
+!! @param[in]     MSK      IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL   MASKING OF ELEMENTS
+!!                         =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     N        OPERATION WILL BE REPEATED N TIMES
+!! @param[in,out] FLODEL   FLUXES ALONG SEGMENTS
+!! @param[in]     YAFLODEL LOGICAL INDICATING IF FLODEL MUST BE UPDATED
+!! @param[in]     DT       TIME STEP IN SECONDS
+!! @param[in,out] W1       WORK ARRAY
+!! @param[in]     UNSV2D   1/(INTEGRAL OF TEST FUNCTIONS)
+      SUBROUTINE FILTER_H
      &(VEC,T1,MESH,MSK,MASKEL,N,FLODEL,YAFLODEL,DT,W1,UNSV2D)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    SMOOTHES NEGATIVE DEPTHS AND COMPUTES CORRESPONDING
-!+                FLUXES IN THE EQUATION OF CONTINUITY.
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/05/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/07/2012
-!+        V6P2
-!+   FLODEL no longer initialised, due to a different use.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP IN SECONDS
-!| FLODEL         |<->| FLUXES ALONG SEGMENTS
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| N              |-->| OPERATION WILL BE REPEATED N TIMES.
-!| T1             |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| UNSV2D         |-->| 1/(INTEGRAL OF TEST FUNCTIONS)
-!| VEC            |<->| VECTOR TO BE FILTERED
-!| W1             |<->| WORK ARRAY
-!| YAFLODEL       |-->| LOGICAL INDICATING IF FLODEL MUST BE UPDATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

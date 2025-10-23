@@ -83,6 +83,7 @@ def validate_sve(ini=False):
         #"SVE_14_bedload_benchmark",
         "SVE_15_suspension_deposition",
         "SVE_16_suspension_vanrijn",
+        "SVE_18_slope_effect",
         ]
 
     for case in caselist:

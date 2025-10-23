@@ -7,11 +7,12 @@ def build_bnd_file(bnd_file="BC.liq",
                    u_funct=None,
                    q_funct=None,
                    t_funct=None, ntrac=0,
+                   qs_funct=None,
                    verbose=False):
     """ 
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     Build boundary condition file
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     @param bnd_file (str): boundary file (default: "BC.liq")
     @param ntimes (int): number of times (default: 100)
     @param t0 (int): initial time (default: 0.)
@@ -22,7 +23,7 @@ def build_bnd_file(bnd_file="BC.liq",
     @param q_funct (function): flow rate function (default: None)
     @param t_funct (function): tracers function (default: None)
     @param ntrac (int): number of tracers (default: 0)
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     """
     # check bnd data type
     # ~~~~~~~~~~~~~~~~~~~
@@ -31,18 +32,22 @@ def build_bnd_file(bnd_file="BC.liq",
     u_flag = bool(u_funct is not None)
     q_flag = bool(q_funct is not None)
     t_flag = bool(ntrac > 0)
+    qs_flag = bool(qs_funct is not None)
 
     # bnd type
     if (z_flag or h_flag) and (u_flag or q_flag):
         critical = True
         nfields = 3 + ntrac
-        field_labels = ["-" for i in range(nfields)]
-        field_units  = ["-" for i in range(nfields)]
     else:
         critical = False
         nfields = 2 + ntrac
-        field_labels = ["-" for i in range(nfields)]
-        field_units  = ["-" for i in range(nfields)]
+
+    if qs_flag: 
+        nfields += 1
+
+    # inititalize labels and units
+    field_labels = ["-" for i in range(nfields)]
+    field_units  = ["-" for i in range(nfields)]
 
     # exceptions
     if z_flag and h_flag:
@@ -62,6 +67,7 @@ def build_bnd_file(bnd_file="BC.liq",
     array[0, :] = np.linspace(t0, tf, ntimes)
     field_labels[0] = "T"
     field_units[0]  = "s"
+
     # Zs or H
     if z_flag:
         field_labels[1] = "ZS"
@@ -73,6 +79,7 @@ def build_bnd_file(bnd_file="BC.liq",
         field_units[1]  = "m"
         for i in range(ntimes):
             array[1, i] = h_funct(array[0, i])
+
     # U or Q
     if not critical:
         l = 1
@@ -85,9 +92,18 @@ def build_bnd_file(bnd_file="BC.liq",
             array[l, i] = u_funct(array[0, i])
     elif q_flag:
         field_labels[l] = "Q"
-        field_units[l]  = "m2/s"
+        field_units[l]  = "m3/s"
         for i in range(ntimes):
             array[l, i] = q_funct(array[0, i])
+
+    # bedload flux
+    if qs_flag:
+        l += 1
+        field_labels[l] = "QS"
+        field_units[l]  = "m3/s"
+        for i in range(ntimes):
+            array[l, i] = qs_funct(array[0, i])
+
     # tracers
     if t_flag:
         l += 1
@@ -96,6 +112,7 @@ def build_bnd_file(bnd_file="BC.liq",
             field_units[l+k]  = "-"
             for i in range(ntimes):
                 array[l+k, i] = t_funct(array[0, i], k)
+
     if verbose:
         print("fields :", array)
         print("labels :", field_labels)

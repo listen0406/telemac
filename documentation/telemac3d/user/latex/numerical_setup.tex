@@ -61,7 +61,8 @@ keywords by the following keywords:
 \begin{itemize}
 \item \telkey{SCHEME FOR DIFFUSION OF VELOCITIES},
 
-\item \telkey{SCHEME FOR DIFFUSION OF TRACERS} (one value common to all tracers),
+\item \telkey{SCHEME FOR DIFFUSION OF TRACERS} (since release 9.1, one value per
+tracer),
 
 \item \telkey{SCHEME FOR DIFFUSION OF K-EPSILON} for both $k-\epsilon$ model
 and Spalart-Allmaras model.
@@ -70,11 +71,23 @@ and Spalart-Allmaras model.
 The 0 value at each keyword cancels the diffusion, whereas the 1 value
 (default value) leads to the implicit calculation of diffusion.
 
-%Deleted keyword in v7.3
-%For the treatment of the diffusion, two choices are possible for the keyword
-%\telkey{OPTION FOR THE DIFFUSION}. The default value 1 means an implicit
-%treatment whereas the value 2 means an uncoupled treatment between the
-%horizontal diffusion and the vertical diffusion.
+For the treatment of the diffusion, three choices are possible for the keyword
+\telkey{SCHEME FOR DIFFUSION OF TRACERS}.
+Since release 9.1, it is possible to set 1 value per tracer.
+The default value 1 means an implicit treatment of horizontal and vertical
+diffusion, 0 means no horizontal and vertical diffusion, whereas the value 2
+means only vertical diffusion (no horizontal diffusion).
+In the latter case, the vertical diffusion is calculated using a tri-diagonal
+solver in the subroutine \telfile{SET\_DIF}.
+Using this option, a substantial reduction of the calculation time can be
+obtained, in particular when there is a large number of advected tracers.
+In many situations, the results are not very different from the results with
+horizontal diffusion switched on, especially when one of the more diffusive
+advection schemes is used (such as NERD or the N-Scheme).
+However, this option is not suited for local problems, where horizontal
+turbulent mixing is physically very important.
+On example of this is the mixing of tracers in the wake of a bridge pillar, like
+in the \telkey{pildepon} test case.
 
 
 \subsection{Propagation step}
@@ -182,16 +195,20 @@ The default value for both
 \telkey{SCHEME FOR ADVECTION OF K-EPSILON}
 is 5 since release 8.1
 (old value until release 8.0 was 1 i.e. method of characteristics). 
-Combined with the new default values of the keywords
+Combined with the new default values (since release 9.1) of the keywords
 \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES} = 4
 and \telkey{SCHEME OPTION FOR ADVECTION OF K-EPSILON} = 4,
 that means that a LIPS scheme is used (see \ref{sec:MURD}).
 That value is advisable, since it is satisfactory in many instances.
 % and is by far the fastest.
 The default value for the tracers is still 5 and also with the default value of
-\telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} equal to 4. It is the
-most reliable scheme, since the "mass" conservation of the active tracers is a
-frequently essential point in \telemac{3D}.
+\telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} equal to 4 (since release 8.1).
+It is the most reliable scheme, since the "mass" conservation of the active
+tracers is a frequently essential point in \telemac{3D}.
+
+Note that if \telkey{SCHEME FOR ADVECTION OF...} is not equal to 4 or 5, default
+choice for \telkey{SCHEME OPTION FOR ADVECTION OF...} = 1 for velocities,
+tracers or $k-\epsilon$ variables, since release 9.1.
 
 Since release 6.0, the value concerning the water depth advection scheme is
 ignored by \telemac{3D}. The optimum advection scheme is automatically selected
@@ -270,11 +287,12 @@ It can be set to:
  \item 2: first order predictor-corrector scheme,
  \item 3: second order predictor-corrector scheme,
  \item 4: locally semi-implicit predictor-corrector scheme
-(for tidal flats): LIPS (default value since release 8.1).
+(for tidal flats): LIPS (default value since release 9.1).
 \end{itemize}
 The default value for \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES} is
-4 (i.e. LIPS) since release 8.1 which works with tidal flats (old value = 1
-i.e. explicit scheme until release 8.0).
+4 (i.e. LIPS) if \telkey{SCHEME FOR ADVECTION OF VELOCITIES} = 4 or 5 since
+release 9.1 which works with tidal flats (old value = 1 i.e. explicit scheme
+until release 9.0).
 If there are no tidal flats in the domain, using option 2 (first order
 predictor-corrector scheme) may accelerate the computation but it does not
 work with tidal flats.

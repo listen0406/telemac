@@ -1,0 +1,32 @@
+#
+#   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+#
+#_____________________________________________________________
+#
+ NUMBER OF CULVERTS :     1
+#
+ NAME OF THE CULVERT   :    SIPHON 1
+   TYPE OF HYDRAULIC LAW      = 1
+   SECTIONAL SHAPE            = 0
+   OPENING HEIGHTS                  = 2.523;2.523
+   HEAD LOSS COEFFICIENT AS ENTRY   =  0.5 ; 0.5
+   HEAD LOSS COEFFICIENT AS EXIT    =  1.0 ; 1.0
+   LINEAR HEAD LOSS COEFFICIENT     = 0.2
+   NAME OF THE PAIRED STORAGE POND = POND 1; POND 2
+#
+ NUMBER OF STORAGE PONDS :     2
+#
+ NAME OF THE POND : POND 1
+   INITIAL WATER LEVEL          = 4.0
+   INITIAL TRACER CONCENTRATION = 100.;1.0
+   H : 0.0;    10.0
+   V : 0.0; 400000.
+#
+ NAME OF THE POND : POND 2
+   INITIAL WATER LEVEL          = 2.0
+   INITIAL TRACER CONCENTRATION = 50.;1.0
+   H : 0.0;    10.0
+   V : 0.0; 400000.
+#
+#_____________________________________________________________
+#

@@ -1,57 +1,28 @@
-!                   *****************
-                    SUBROUTINE MT08PP
-!                   *****************
-!
+!> @brief COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
+!!
+!! @verbatim
+!!                  /                     D
+!!  A(I,J)=-XMUL   /  PSI2(J) *    F    * --( PSI1(I) ) D(OMEGA)
+!!                /OMEGA                  DX
+!!  BEWARE THE MINUS SIGN !!
+!!  PSI1 AND PSI2: BASES OF TYPE P1 PRISM
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning NEED TO CHECK THE SIGN; SEE USE IN DIFF3D!!!!!!!!!!!!!!!!
+!!
+!! @param[in,out] T      WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
+!! @param[in,out] XM     OFF-DIAGONAL TERMS
+!! @param[in]     XMUL   COEFFICIENT FOR MULTIPLICATION
+!! @param[in]     SF     STRUCTURE OF FUNCTIONS F
+!! @param[in]     F      FUNCTION USED IN THE FORMULA
+!! @param[in]     SURFAC AREA OF 2D ELEMENTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE MT08PP
      &( T,XM,XMUL,SF,F,SURFAC,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
-!code
-!+
-!+                  /                     D
-!+  A(I,J)=-XMUL   /  PSI2(J) *    F    * --( PSI1(I) ) D(OMEGA)
-!+                /OMEGA                  DX
-!+
-!+  BEWARE THE MINUS SIGN !!
-!+
-!+  PSI1 AND PSI2: BASES OF TYPE P1 PRISM
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  NEED TO CHECK THE SIGN; SEE USE IN DIFF3D!!!!!!!!!!!!!!!!
-!
-!history  J-M HERVOUET (LNH)    ; F  LEPEINTRE (LNH)
-!+        28/11/94
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| FORMUL         |-->| FORMULA DESCRIBING THE RESULTING MATRIX
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| STRUCTURE OF FUNCTIONS F
-!| SURFAC         |-->| AREA OF 2D ELEMENTS
-!| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| Z              |-->| ELEVATIONS OF POINTS
-!| XM             |<->| OFF-DIAGONAL TERMS
-!| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT08PP => MT08PP
 !

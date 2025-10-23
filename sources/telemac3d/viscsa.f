@@ -1,37 +1,23 @@
-!                   *****************
-                    SUBROUTINE VISCSA
-!                   *****************
-!
+!> @brief COMPUTES THE TURBULENT VISCOSITY
+!!        AND TURBULENT THERMAL DIFFUSIVITY, K AND EPSILON.
+!!        USING THE SPALART ALLMARAS MODLE
+!!
+!! @param[in,out] VISCVI  TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
+!! @param[in,out] VISCNU
+!! @param[in,out] VISCTA  TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
+!! @param[in]     NU
+!! @param[in]     NTRAC   NUMBER OF TRACERS
+!! @param[in]     DNUVIH  COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUVIV  COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUTAH
+!! @param[in]     DNUTAV
+!! @param[in,out] AK      TURBULENT ENERGY
+!! @param[in,out] EP      TURBULENT DISSIPATION
+!! @param[in]     STRAIN
+!! @param[in]     PRANDTL PRANDTL NUMBER
+      SUBROUTINE VISCSA
      &(VISCVI,VISCNU,VISCTA,NU,NTRAC,
      & DNUVIH,DNUVIV,DNUTAH,DNUTAV,AK,EP,STRAIN,PRANDTL)
-!
-!***********************************************************************
-! TELEMAC3D   V8P4
-!***********************************************************************
-!
-!brief    COMPUTES THE TURBULENT VISCOSITY
-!+           AND TURBULENT THERMAL DIFFUSIVITY, K AND EPSILON.
-!            USING THE SPALART ALLMARAS MODLE
-!
-!history A. Bourgoin & R. ATA
-!+        21/08/2018
-!+        V8P0
-!+   Creation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |-->| TURBULENT ENERGY
-!| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
-!| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
-!| EMIN           |-->| MINIMUM VALUE OF EPSILON FOR CLIPPING
-!| EP             |-->| TURBULENT DISSIPATION
-!| KMIN           |-->| MINIMUM VALUE OF K FOR CLIPPING
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| PRANDTL        |-->| PRANDTL NUMBER
-!| VISCTA         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
-!| VISCVI         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_VISCSA => VISCSA

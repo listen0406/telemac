@@ -1,47 +1,20 @@
-!                   *****************
-                    SUBROUTINE SD_MDM
-!                   *****************
-!
+!> @brief FORMS ELEMENT FROM UNELIMINATED NEIGHBOURS OF VK.
+!!
+!! @note INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
+!!
+!! @param[in]     VK   VERTEX NUMBER
+!! @param[in,out] TAIL UNELIMINATED NEIGHBOURS OF VERTEX VK
+!! @param[in]     V    INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
+!! @param[in,out] L    INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
+!! @param[in]     LAST INTEGER ONE-DIMENSIONAL ARRAY USED TO RETURN THE
+!!                     PERMUTATION OF THE ROWS AND COLUMNS OF M
+!!                     CORRESPONDING TO THE MINIMUM DEGREE ORDERING;
+!!                     DIMENSION = N
+!! @param[in]     NEXT INVERSE OF THE PERMUTATION RETURNED IN LAST
+!!                     DIMENSION = N
+!! @param[in,out] MARK INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
+      SUBROUTINE SD_MDM
      &(VK,TAIL,V,L,LAST,NEXT,MARK)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/07/2011
-!***********************************************************************
-!
-!brief    FORMS ELEMENT FROM UNELIMINATED NEIGHBOURS OF VK.
-!
-!note     IMPORTANT : INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
-!
-!history  E. RAZAFINDRAKOTO (LNH)
-!+        20/11/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| L              |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
-!| LAST           |-->| INTEGER ONE-DIMENSIONAL ARRAY USED TO RETURN THE
-!|                |   | PERMUTATION OF THE ROWS AND COLUMNS OF M
-!|                |   | CORRESPONDING TO THE MINIMUM DEGREE ORDERING;
-!|                |   | DIMENSION = N
-!| MARK           |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
-!| NEXT           |-->| INVERSE OF THE PERMUTATION RETURNED IN LAST
-!|                |   | DIMENSION = N
-!| TAIL           |<--| UNELIMINATED NEIGHBOURS OF VERTEX VK
-!| V              |-->| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
-!| VK             |-->| VERTEX NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SD_MDM => SD_MDM
 !

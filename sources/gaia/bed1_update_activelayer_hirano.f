@@ -1,12 +1,4 @@
-!                 *****************************************
-                  SUBROUTINE BED1_UPDATE_ACTIVELAYER_HIRANO
-!                 *****************************************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief  Mass transfer between the active layer (first layer) and the
+!> @brief Mass transfer between the active layer (first layer) and the
 !!        layer underneath. This is possible and needed only if there
 !!        is no consolidation. The algorithm is based on the classical
 !!        active layer formulation of Hirano, improved to consider
@@ -18,8 +10,7 @@
 !!        For the case of consolidation, the mass transfer between layers
 !!        is only caused by consolidation and the active layer is virtual
 !!        and therefore recomputed when needed from the consolidation layers
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE BED1_UPDATE_ACTIVELAYER_HIRANO
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

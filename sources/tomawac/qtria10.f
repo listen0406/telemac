@@ -1,39 +1,19 @@
-!                   ******************
-                    SUBROUTINE QTRIA10
-!                   ******************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE NON-LINEAR
+!!        INTERACTIONS SOURCE TERM (FREQUENCY TRIADS).
+!!
+!! @param[in,out] F      DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     FTOT   SPECTRUM VARIANCE
+!! @param[in]     FMOY   MEAN FREQUENCIES F-10
+!! @param[in]     DT     TIME STEP
+      SUBROUTINE QTRIA10
      &( F  , XK    , NF    , NDIRE , NPOIN2, FTOT  , FMOY, DT  )
 !
-!***********************************************************************
-! TOMAWAC   V6P1                                   27/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE NON-LINEAR
-!+                INTERACTIONS SOURCE TERM (FREQUENCY TRIADS).
-!
-!history  W.A.Breugem
-!+        23/12/2022
-!+        V6P1
-!+   Add time loops and restructred from qrtria1.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALFLTA         |-->| COEFFICIENT ALPHA OF LTA TRIAD INTERACTION MODEL
-!| DEPTH          |-->| WATER DEPTH
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FMOY           |-->| MEAN FREQUENCIES F-10
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| FTOT           |-->| SPECTRUM VARIANCE
-!| GRAVIT         |-->| GRAVITY ACCELERATION
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| RFMLTA         |-->| COEFFICIENT OF LTA TRIAD INTERACTION MODEL
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA
-     &                , RAISF, FREQ, DEPTH, XDTBRK, NSTRI, STSTOT
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA,
+     &                RAISF, FREQ, DEPTH, XDTBRK, NSTRI, STSTOT, LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_QTRIA10 => QTRIA10
       IMPLICIT NONE
@@ -47,9 +27,9 @@
 !
 !.....VARIABLES FROM MODULE TOMAWAC
 !     """""""""""""""""""""""""""""
-!| ALFLTA         |-->| COEFFICIENT ALPHA OF LTA TRIAD INTERACTION MODEL
-!| RFMLTA         |-->| COEFFICIENT OF LTA TRIAD INTERACTION MODEL
-!| RAISF          |-->| FREQUENTIAL RATIO
+! ALFLTA  COEFFICIENT ALPHA OF LTA TRIAD INTERACTION MODEL
+! RFMLTA  COEFFICIENT OF LTA TRIAD INTERACTION MODEL
+! RAISF   FREQUENTIAL RATIO
 !
 !
 !.....LOCAL VARIABLES
@@ -127,10 +107,10 @@
 !
             IF (IIND1(IFF).GT.0) THEN
               DEUKD=2.D0*XKP*D
-              IF(DEUKD.LE.7.D2) THEN
-                CGR = CPH*(0.5D0+XKP*D/SINH(2.D0*XKP*D))
+              IF(DEUKD.GT.LIMSINH) THEN
+                CGR=CPH*0.5D0
               ELSE
-                CGR = 0.5D0*CPH
+                CGR = CPH*(0.5D0+XKP*D/SINH(DEUKD))
               ENDIF
               CALL WNSCOU(XKPS2,FPS2,D)
               CPHS2 = DEUPI*FPS2/XKPS2
@@ -153,11 +133,11 @@
               CALL WNSCOU(XK2P,F2P,D)
               CPH2P = OM2P/XK2P
               DEUKD=2.D0*XK2P*D
-              IF(DEUKD.LE.700D2) THEN
-                CGR2P = CPH2P*(0.5D0+XK2P*D/SINH(2.D0*XK2P*D))
-              ELSE
+              IF (DEUKD.GT.LIMSINH) THEN
                 CGR2P = CPH2P*0.5D0
-              ENDIF
+              ELSE
+                CGR2P = CPH2P*(0.5D0+XK2P*D/SINH(DEUKD))
+              ENDIF  
               RP(IFF) = CPH2P*CGR2P*(
      &                XKP**2*(GRAVIT*D+2.D0*CPH**2)/(XK2P*D)/
      &   (GRAVIT*D+(2.D0/15.D0)*GRAVIT*D**3*XK2P**2-0.4D0*(OM2P*D)**2)

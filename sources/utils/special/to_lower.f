@@ -1,4 +1,4 @@
-      FUNCTION TO_LOWER(STRIN) RESULT(STROUT)
+      FUNCTION TO_LOWER(STRIN)
       ! Adapted from http://www.star.le.ac.uk/~cgp/fortran.html (25 May
       ! 2012)
       ! Original author: Clive Page

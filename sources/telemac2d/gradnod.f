@@ -1,47 +1,15 @@
-!                   ******************
-                    SUBROUTINE GRADNOD
-!                   ******************
-!
+!> @brief COMPUTES THE GRADIENTS BY TRIANGLES AND NODE
+!!
+!! @param[in]     IKLE NUMBERING OF NODES IN THE TRIANGLE
+!! @param[in]     UA   UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
+!! @param[in]     DPX
+!! @param[in]     DPY
+!! @param[in,out] DJX  GRADIENTS PER TRIANGLE IN X DIRECTION
+!! @param[in,out] DJY  GRADIENTS PER TRIANGLE IN Y DIRECTION
+!! @param[in,out] DX   GRADIENTS AT NODES IN X DIRECTION
+!! @param[in,out] DY   GRADIENTS AT NODES IN Y DIRECTION
+      SUBROUTINE GRADNOD
      &(IKLE,UA,DPX,DPY,DJX,DJY,DX,DY)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE GRADIENTS BY TRIANGLES AND NODE
-!
-!history  INRIA
-!+
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R. ATA (EDF R&D-LNHE)
-!+        13/04/2013
-!+        V6P3
-!+   Optimization and parallel implementation
-!+   More explicit english comments
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DJX,DJY        |<--| GRADIENTS PER TRIANGLE
-!| IVIS           |-->| OPTION FOR DIFFUSION OF VELOCITY
-!| DX,DY          |<--| GRADIENTS AT NODES
-!| IKLE           |-->| NUMBERING OF NODES IN THE TRIANGLE
-!| UA             |-->| UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
-!| DT             |<->| TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE

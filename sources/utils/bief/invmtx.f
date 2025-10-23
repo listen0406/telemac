@@ -1,42 +1,14 @@
-!                   *****************
-                    SUBROUTINE INVMTX
-!                   *****************
-!
+!> @brief INVERTS A MATRIX OF NP BY NP.
+!!        BM IS THE INVERSION OF AM.
+!!
+!! @note THIS SUBROUTINE CALLS LUDCMP AND LUBKSB, WHICH WERE
+!!       COPIED FROM "NUMERIC RECIPES" -- A WELL-KNOWN BOOK.
+!!
+!! @param[in,out] AM MATRIX TO BE INVERTED
+!! @param[in,out] BM INVERTED MATRIX
+!! @param[in,out] NP RANK OF MATRICES AM AND BM
+      SUBROUTINE INVMTX
      &(AM,BM,NP)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    INVERTS A MATRIX OF NP BY NP.
-!+
-!+            BM IS THE INVERSION OF AM.
-!
-!note     THIS SUBROUTINE CALLS LUDCMP AND LUBKSB, WHICH WERE
-!+         COPIED FROM "NUMERIC RECIPES" -- A WELL-KNOWN BOOK.
-!
-!history  CHUN WANG
-!+        28/07/2006
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AM             |-->| MATRIX TO BE INVERTED
-!| BM             |<--| INVERTED MATRIX
-!| NP             |-->| RANK OF MATRICES AM AND BM.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

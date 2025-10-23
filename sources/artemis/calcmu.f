@@ -1,36 +1,10 @@
-!                   *****************
-                    SUBROUTINE CALCMU
-!                   *****************
+!> @brief COMPUTES DISSIPATION COEFFICIENT FOR RANDOM SEAS
+!!        (RANDOM SEAS) :
+!!        MU : DISSIP COEFF
+!!
+!! @param[in]     ITERMU INDICE OF THE CURRENT CALCULATION
+      SUBROUTINE CALCMU
      &(ITERMU)
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    COMPUTES DISSIPATION COEFFICIENT FOR RANDOM SEAS
-!+               (RANDOM SEAS) :
-!+                    MU : DISSIP COEFF
-!
-!history  C PEYRARD (LNHE)
-!+        27/03/2014
-!+        V7P0
-!+   CREATION OF THE ROUTINE
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   PI now defined in DECLARATIONS_ARTEMIS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ITERMU             |-->| INDICE OF THE CURRENT CALCULATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -1,22 +1,6 @@
-!                   ***************************
-                    MODULE DECLARATIONS_PARTEL
-!                   ***************************
-!
-!
-!***********************************************************************
-! PARTEL                                             09/05/2014
-!***********************************************************************
-!
-!brief    Defining parameters that need to be created first because they
-!+        could be used by any other library.
-!
-!history  Y. AUDOUIN & J-M HERVOUET (EDF LAB, LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Defining parameters that need to be created first because they
+!!        could be used by any other library.
+      MODULE DECLARATIONS_PARTEL
 !
       IMPLICIT NONE
 !----------------------------------------------------------------------

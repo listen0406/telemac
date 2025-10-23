@@ -1,101 +1,19 @@
-!                   ***********************
-                    SUBROUTINE TELEMAC2D_FV
-!                   ***********************
-!
-     &(PASS,ATDEP,NITER,CODE,DOPRINT,NITERORI,CONVERGENCE_LEVEL)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief  Solves the Shallow Water Equations system using finite volume
+!> @brief Solves the Shallow Water Equations system using finite volume
 !!        schemes. Initialization step
-!
-!>@history  N.GOUTAL; INRIA
-!!        22/03/1998
 !!
-!!   ROE SCHEME (NG); KINETIC SCHEMES (INRIA)
-!
-!>@history  J-M HERVOUET (LNHE)
-!!        05/09/2007
-!!
-!!   MULTIPLE TRACERS
-!
-!>@history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!!        13/07/2010
-!!        V6P0
-!!   Translation of French comments within the FORTRAN sources into
-!!   English comments
-!
-!>@history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!!        21/08/2010
-!!        V6P0
-!!   Creation of DOXYGEN tags for automated documentation and
-!!   cross-referencing of the FORTRAN sources
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        03/15/2011
-!!        V6P1
-!!    CHANGE EXPLICIT EULER BY NEWMARK SCHEME
-!!    ADD TCHAMEN AND ZOKAGOA FLUXES
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        07/15/2012
-!!        V6P2
-!!     ADD HLLC AND WAF FLUXES
-!
-!>@history  R. ATA (EDF-LNHE)
-!!
-!!        01/07/2013
-!!        V6P3
-!!      adaptation with the new data structure (common with FEM)
-!!      remove unused variables
-!!      parallel version
-!
-!>@history  R. ATA
-!!        28/01/2014
-!!        V7P0
-!!    change diemensions of CMI
-!!    from (2,NSEG) to (NSEG,2)
-!
-!>@history S.PAVAN
-!!        02/05/2014
-!!        V7P0
-!!    Initialization of flux_old
-!!    for kinetic schemes
-!
-!>@history R. ATA (EDF R&D-LNHE)
-!!        20/06/2014
-!!        V7P0
-!!    change winf values which are directly
-!!    obtained by bord
-!!    add parcom_bord after cdl routines
-!!    change cdl routines to exactly impose boundary conditions
-!!    initiliaze QU,QV and Hn
-!!
-!>@history R. ATA (EDF R&D-LNHE)
-!!        20/01/2015
-!!        V7P0
-!!    correction for parallelization
-!!    parcom_bord removed and parcom placed
-!!    after cdl of each scheme
-!
-!>@history  R. ATA
-!!        25/12/2016
-!!        V7P2
-!!    include rain and evaporation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!param atdep     [in] starting time when called for coupling
-!param code      [in] calling program (if coupling)
-!param doprint   [in] for overwriting the keyword on listing
-!param niter     [in] number of iterations when called for coupling
-!param pass      [in] -1 : all steps
-!+                     0 : only initialisation
-!+                     1 : only one computation time-step
-!+                     2 : only results writing
-!+                     3 : only restart writing
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!! @param[in]     PASS              -1: all steps
+!!                                   0: only initialisation
+!!                                   1: only one computation time-step
+!!                                   2: only results writing
+!!                                   3: only restart writing
+!! @param[in]     ATDEP             Starting time when called for coupling
+!! @param[in]     NITER             Number of iterations when called for coupling
+!! @param[in]     CODE              Calling program (if coupling)
+!! @param[in]     DOPRINT           For overwriting the keyword on listing
+!! @param[in]     NITERORI
+!! @param[in]     CONVERGENCE_LEVEL
+      SUBROUTINE TELEMAC2D_FV
+     &(PASS,ATDEP,NITER,CODE,DOPRINT,NITERORI,CONVERGENCE_LEVEL)
 !
       USE BIEF
       USE COUPLE_MOD
@@ -121,6 +39,7 @@
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
+      USE OBSTACLES
 !
       IMPLICIT NONE
 !
@@ -743,6 +662,12 @@
         CALL VALRO(RO,T,ROEAU)
       ENDIF
 !
+!  INITIATE VARIABLES FOR FLOW THROUGH OBSTACLES
+!
+      IF(MSKOBS) THEN
+        CALL SET_OBS_VARIABLE(HN,UN,VN,TN,ZF,V2DPAR)
+      ENDIF
+!
 !  SOURCE TERMS DUE TO TUBES, BRIDGES OR SIPHONS.
 !
       IF(NBUSE.GT.0) THEN
@@ -896,6 +821,11 @@
 #if defined COMPAD
       CALL AD_TELEMAC2D_SUBITERATION_END
 #endif
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE(H,T,ZF,MESH%IKLE%I,MESH%NELMAX,
+     &                        MESH%NPOIN,1,ENTET)
+      ENDIF
 !
 !=======================================================================
 !

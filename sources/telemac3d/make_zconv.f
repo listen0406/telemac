@@ -1,39 +1,23 @@
-!                   *********************
-                    SUBROUTINE MAKE_ZCONV
-!                   *********************
-!
+!> @brief COMPUTES ZCONV AND GRAZCO. THE ADVECTING FIELD WILL BE:
+!!        UCONV-GRAV*DT*TETAU*TETAH*GRAD(ZCONV)
+!!
+!! @param[in,out] ZCONV     PIECE-WISE LINEAR FREE SURFACE AT NEW TIME STEP
+!!                          WHOSE GRADIENT WILL BE A PIECE-WISE CONSTANT
+!! @param[in,out] GRAZCO    GRADIENT OF ZCONV
+!! @param[in]     ZFLATS    PIECE-WISE LINEAR FREE SURFACE AT OLD TIME STEP
+!! @param[in]     DH
+!! @param[in]     HN        DEPTH AT OLD TIME STEP
+!! @param[in]     ZF        BOTTOM TOPOGRAPHY
+!! @param[in]     TETAZCOMP COMPATIBILITY OF FREE-SURFACE GRADIENT
+!! @param[in]     TETAH     IMPLICITATION ON DEPTH
+!! @param[in]     NELEM2    NUMBER OF 2D ELEMENTS
+!! @param[in]     NELMAX2
+!! @param[in]     OPTBAN    OPTION FOR THE TREATMENT OF TIDAL FLATS
+!! @param[in]     IKLE2
+!! @param[in,out] MESH2D
+      SUBROUTINE MAKE_ZCONV
      &(ZCONV,GRAZCO,ZFLATS,DH,HN,ZF,TETAZCOMP,TETAH,NELEM2,NELMAX2,
      & OPTBAN,IKLE2,MESH2D)
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief    COMPUTES ZCONV AND GRAZCO. THE ADVECTING FIELD WILL BE:
-!+        UCONV-GRAV*DT*TETAU*TETAH*GRAD(ZCONV)
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/03/2012
-!+        V6P2
-!+   First version.
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/09/2017
-!+        V7P3
-!+   Adding argument NELMAX2 to be used sometimes instead of NELEM2.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GRAZCO         |<->| GRADIENT OF ZCONV
-!| HN             |-->| DEPTH AT OLD TIME STEP
-!| NELEM2         |-->| NUMBER OF 2D ELEMENTS
-!| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
-!| TETAH          |-->| IMPLICITATION ON DEPTH
-!| TETAZCOMP      |-->| COMPATIBILITY OF FREE-SURFACE GRADIENT
-!| ZCONV          |<->| PIECE-WISE LINEAR FREE SURFACE AT NEW TIME STEP
-!|                |   | WHOSE GRADIENT WILL BE A PIECE-WISE CONSTANT
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!| ZFLATS         |<->| PIECE-WISE LINEAR FREE SURFACE AT OLD TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

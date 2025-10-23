@@ -1,66 +1,27 @@
-!                   *****************
-                    SUBROUTINE FRONT2
-!                   *****************
-!
+!> @brief IDENTIFIES AND NUMBERS THE LIQUID AND SOLID BOUNDARIES.
+!!
+!! @note SOLID BOUNDARIES ARE INDICATED WITH LIHBOR(K) = KLOG
+!!       FOR A BOUNDARY NODE NUMBER K.
+!!       A SEGMENT CONNECTING A LIQUID AND A SOLID NODE IS
+!!       CONSIDERED TO BE SOLID.
+!!
+!! @param[out]    NFRLIQ NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     LIHBOR TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     LIUBOR TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in]     X
+!! @param[in]     Y
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     KP1BOR GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
+!! @param[out]    DEJAVU WORK ARRAY
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     KLOG   LIHBOR(K)=KLOG : SOLID BOUNDARY
+!! @param[in]     LISTIN IF YES, PRINTING ON LISTING
+!! @param[out]    NUMLIQ BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     MAXFRO MAXIMUM NUMBER OF LIQUID OR SOLID BOUNDARIES
+      SUBROUTINE FRONT2
      &(NFRLIQ,LIHBOR,LIUBOR,
      & X,Y,NBOR,KP1BOR,DEJAVU,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ,MAXFRO)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    IDENTIFIES AND NUMBERS THE LIQUID AND SOLID BOUNDARIES.
-!
-!note     SOLID BOUNDARIES ARE INDICATED WITH LIHBOR(K) = KLOG
-!+         FOR A BOUNDARY NODE NUMBER K.
-!+         A SEGMENT CONNECTING A LIQUID AND A SOLID NODE IS
-!+         CONSIDERED TO BE SOLID.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET
-!+        15/09/2015
-!+        V7P1
-!+   Now checking the maximum number of boundaries before using the
-!+   would-be undersized arrays.
-!
-!history  R. ATA
-!+        19/04/2016
-!+        v7p2
-!+   Bug correction:LIQF and SOLF were not changed for cases where
-!+   the 3 nodes (prevK, K,kp1bor(k)) are all liquid
-!
-!history  S.E.BOURBAN (HRW))
-!+        02/02/2017
-!+        v7p2
-!+   Bug correction: Allowing for circular liquid boundaries
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEJAVU         |<->| WORK ARRAY
-!| FINLIQ         |<--| END OF LIQUID BOUNDARIES
-!| FINSOL         |<--| END OF SOLID BOUNDARIES
-!| KLOG           |-->| LIHBOR(K)=KLOG : SOLID BOUNDARY
-!| KP1BOR         |-->| GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LISTIN         |-->| IF YES, PRINTING ON LISTING
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| MAXFRO         |-->| MAXIMUM NUMBER OF LIQUID OR SOLID BOUNDARIES
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NFRLIQ         |<--| NUMBER OF LIQUID BOUNDARIES
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMLIQ         |-->| BOUNDARY NUMBER OF BOUNDARY POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

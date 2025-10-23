@@ -1,43 +1,33 @@
-!                   *****************
-                    SUBROUTINE NOUVEN
-!                   *****************
-!
+!> @brief GET THE  WIND VELOCITY FOR THE CURRENT TIME STEP.
+!!
+!! @param[in,out] F1       FIRST VARIABLE TO READ
+!! @param[in]     NAME1    NAME OF FIRST VARIABLE
+!! @param[in]     MODE1    MODE: 0= DO NOT READ
+!!                         1= READ IF PRESENT
+!! @param[in,out] F2       SECOND VARIABLE TO READ
+!! @param[in]     NAME2    NAME OF SECOND VARIABLE
+!! @param[in]     MODE2    LIKE MODE1 FOR SECOND VARIABLE
+!! @param[in]     NPOIN    NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NDON     LOGICAL UNIT NUMBER OF THA DATA FILE
+!! @param[in]     FFORMAT  DATA FILE FORMAT
+!! @param[in]     AT       COMPUTATION TIME
+!! @param[in,out] TV1      TIME T1 IN THE DATA FILE
+!! @param[in,out] TV2      TIME T2 IN THE DATA FILE
+!! @param[in,out] F11      DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F1
+!! @param[in,out] F12      DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F1
+!! @param[in,out] F21      DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F2
+!! @param[in,out] F22      DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F2
+!! @param[in]     INDIC    FILE FORMAT
+!! @param[in,out] NVAR     NUMBER OF VARIABLES TO BE READ
+!! @param[in]     TEXTE    NAMES OF VARIABLES IN SERAFIN FILE
+!! @param[in,out] TROUVE   2 LOGICAL, WILL SAY IF VARIABLES HAVE BEEN FOUND
+!! @param[in]     UNITIME  UNIT OF TIME IN FILE
+!! @param[in]     PHASTIME TIME SHIFT IN FILE
+      SUBROUTINE NOUVEN
      &     (F1,NAME1,MODE1, F2,NAME2,MODE2,
      &     NPOIN,NDON,FFORMAT,AT,TV1,TV2,
      &     F11,F12,F21,F22,INDIC,NVAR,TEXTE,
      &     TROUVE,UNITIME,PHASTIME)
-!
-!***********************************************************************
-!     TOMAWAC   V9P0
-!***********************************************************************
-!
-!     brief    GET THE  WIND VELOCITY FOR THE CURRENT TIME STEP.
-!     +
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     | AT         |-->| COMPUTATION TIME
-!     | FFORMAT    |-->| DATA FILE FORMAT
-!     | F1         |<--| FIRST VARIABLE TO READ
-!     | F2         |<--| SECOND VARIABLE TO READ
-!     | F11        |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F1
-!     | F12        |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F1
-!     | F21        |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F2
-!     | F22        |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F2
-!     | INDIC      |-->| FILE FORMAT
-!     | MODE1      |-->| MODE: 0= DO NOT READ
-!     |            |   |       1= READ IF PRESENT
-!     | MODE2      |-->| LIKE MODE1 FOR SECOND VARIABLE
-!     | NAME1      |-->| NAME OF FIRST VARIABLE
-!     | NAME2      |-->| NAME OF SECOND VARIABLE
-!     | NDON       |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
-!     | NPOIN      |-->| NUMBER OF POINTS IN 2D MESH
-!     | NVAR       |-->| NUMBER OF VARIABLES TO BE READ
-!     | PHASTIME   |-->| TIME SHIFT IN FILE
-!     | TEXTE      |<->| NAMES OF VARIABLES IN SERAFIN FILE
-!     | TROUVE     |<->| 2 LOGICAL, WILL SAY IF VARIABLES HAVE BEEN FOUND
-!     | TV1        |<->| TIME T1 IN THE DATA FILE
-!     | TV2        |<->| TIME T2 IN THE DATA FILE
-!     | UNITIME    |-->| UNIT OF TIME IN FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC,ONLY: DEBUG, RECORD_WIND1, RECORD_WIND2

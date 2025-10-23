@@ -1,47 +1,19 @@
-!                   *********************************
-                    SUBROUTINE P_MPI_ALLTOALLV_CHARAC
-!                   *********************************
-!
+!> @brief CALLS FUNCTION MPI_ALLTOALLV.
+!!
+!! @param[in]     SEND_BUFFER SEND BUFFER
+!! @param[in]     NSEND       SPECIFIES THE NUMBER OF ELEMENTS TO SEND TO EACH
+!!                            PROCESSOR
+!! @param[in]     SEND_DISPL  DISPLACEMENT ARRAY FOR THE SEND BUFFER
+!! @param[in]     SEND_DATYP  DATA TYPE OF SEND BUFFER ELEMENTS
+!! @param[in,out] RECV_BUFFER RECEIVE BUFFER
+!! @param[in]     NRECV       SPECIFIES THE MAXIMUM NUMBER OF ELEMENTS THAT
+!!                            CAN BE RECEIVED FROM EACH PROCESSOR
+!! @param[in]     RECV_DISPL  DISPLACEMENT ARRAY FOR THE RECEIVE BUFFER
+!! @param[in]     RECV_DATYP  DATA TYPE OF RECEIVE BUFFER ELEMENTS
+!! @param[out]    IERR        ERROR VALUE
+      SUBROUTINE P_MPI_ALLTOALLV_CHARAC
      &(SEND_BUFFER,NSEND,SEND_DISPL,SEND_DATYP,RECV_BUFFER,NRECV,
      & RECV_DISPL,RECV_DATYP,IERR)
-!
-!***********************************************************************
-! PARALLEL   V6P2                                  21/08/2010
-!***********************************************************************
-!
-!brief    CALLS FUNCTION MPI_ALLTOALLV.
-!
-!history  C. DENIS (SINETICS)
-!+        27/10/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SEND_BUFFER    |-->| SEND BUFFER
-!| NSEND          |-->| SPECIFIES THE NUMBER OF ELEMENTS TO SEND TO EACH
-!|                |   | PROCESSOR
-!| SEND_DISPL     |-->| DISPLACEMENT ARRAY FOR THE SEND BUFFER
-!| SEND_DATYP     |-->| DATA TYPE OF SEND BUFFER ELEMENTS
-!| RECV_BUFFER    |<--| RECEIVE BUFFER
-!| NRECV          |-->| SPECIFIES THE MAXIMUM NUMBER OF ELEMENTS THAT
-!|                |   | CAN BE RECEIVED FROM EACH PROCESSOR
-!| RECV_DISPL     |-->| DISPLACEMENT ARRAY FOR THE RECEIVE BUFFER
-!| RECV_DATYP     |-->| DATA TYPE OF RECEIVE BUFFER ELEMENTS
-!| COMM           |-->| COMMUNICATOR
-!| IERR           |-->| ERROR VALUE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

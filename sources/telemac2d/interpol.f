@@ -1,46 +1,14 @@
-!                   *******************
-                    SUBROUTINE INTERPOL
-!                   *******************
-!
+!> @brief COMPUTES RO = -B/2A, MINIMUM OF THE FUNCTION :
+!!        A * (RO**2) + B * RO +C.
+!!
+!! @param[in,out] RO     COEFFICIENT OF DESCENT
+!! @param[in]     R02    COEFFICIENT CORRESPONDING TO JCOUT2
+!! @param[in]     R03    COEFFICIENT CORRESPONDING TO JCOUT3
+!! @param[in]     JCOUT1 J(RO)
+!! @param[in]     JCOUT2 COST FUNCTION AT R02
+!! @param[in]     JCOUT3 COST FUNCTION AT R03
+      SUBROUTINE INTERPOL
      &(RO,R02,R03,JCOUT1,JCOUT2,JCOUT3)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES RO = -B/2A, MINIMUM OF THE FUNCTION :
-!+                A * (RO**2) + B * RO +C.
-!
-!history  E. BARROS
-!+        27/04/1993
-!+
-!+
-!
-!history  A. LEOPARDI (UNINA)
-!+        05/10/2000
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| JCOUT1         |-->| J(RO)
-!| JCOUT2         |-->| COST FUNCTION AT R02
-!| JCOUT3         |-->| COST FUNCTION AT R03
-!| R02            |-->| COEFFICIENT CORRESPONDING TO JCOUT2
-!| R03            |-->| COEFFICIENT CORRESPONDING TO JCOUT3
-!| RO             |<--| COEFFICIENT OF DESCENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

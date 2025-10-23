@@ -1,20 +1,11 @@
-!                   **************************
-                    SUBROUTINE TELEMAC2D_INIT
-!                   **************************
-!
+!> @brief INITIALIZATION OF THE SUBROUTINE TELEMAC2D.F
+!!
+!! @param[in]     CODE Name of the code that called this function
+      SUBROUTINE TELEMAC2D_INIT
      &(CODE)
 !
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    INITIALIZATION OF THE SUBROUTINE TELEMAC2D.F
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!param code      [in] Name of the code that called this function
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF
+      USE MOD_FIND_VARIABLE
       USE COUPLE_MOD
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
@@ -33,6 +24,8 @@
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM
+      USE OBSTACLES, ONLY : SET_OBS_PROPERTY,GET_OBS_VARIABLE,
+     &  GET_OBS_BLOCKAGE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -416,16 +409,35 @@
 !
 !=======================================================================
 !
+!     SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
+!     (HAS TO BE CALLED BEFORE MASKOB AND POROS,
+!      BUT AFTER LECLIM AND PARINI)
+!
+      IF(MSKOBS) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_OBSTACLE'
+        CALL POINT_OBSTACLE(T2D_FILES(T2DOBS),T2D_FILES(T2DOGE),
+     &                      T2D_FILES(T2DOTS),T2D_FILES(T2DOHY),MESH)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_OBSTACLE'
+      ENDIF
+!
+!=======================================================================
+!
 ! FILLS IN MASKEL BY DEFAULT
 ! (ALL THE ELEMENTS ARE TO BE CONSIDERED)
 !
-      IF(MSK) CALL OS ( 'X=C     ',X=MASKEL,C=1.D0)
+      IF(MSK) CALL OS( 'X=C     ',X=MASKEL,C=1.D0)
 !
 !     USER CHOOSES TO HIDE SOME OF THE ELEMENTS
 !     THIS SUBROUTINE IS ALSO CALLED AT EVERY TIME STEP
       IF(MSKUSE) THEN
-        CALL MASKOB (MASKEL%R,MESH%X%R,MESH%Y%R,
-     &               IKLE%I,NELEM,NELMAX,NPOIN,0.D0,0)
+        CALL MASKOB(MASKEL%R,MESH%X%R,MESH%Y%R,
+     &              IKLE%I,NELEM,NELMAX,NPOIN,0.D0,0)
+      ENDIF
+!
+!  MASKING AS COMPUTED FOR OBSTACLE
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_BLOCKAGE(MASKEL%R,NELEM,AT,LT)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -436,6 +448,16 @@
       CALL MASBAS2D(VOLU2D,V2DPAR,UNSV2D,IELM1,MESH,.FALSE.,
      &              MASKEL,T2,T2)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM MASBAS2D'
+!
+!=======================================================================
+!
+!     FINALISE SETUP OF OBSTACLE PROPERTIES INCLUDING
+!       - NODE SURFACES (ADDED CONTRIBUTION IN PARALLEL)
+!       - CONNECTION OF OBSTACLES WITH PONDS
+!       - OTHER REMAINING MEMORY ALLOCATION
+      IF(MSKOBS) THEN
+        CALL SET_OBS_PROPERTY(V2DPAR,MESH,1,NTRAC,OPTOBS,SPHERI)
+      ENDIF
 !
 !=======================================================================
 !
@@ -541,6 +563,17 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CONDIN'
       ENDIF
 !
+!=======================================================================
+!
+!     INITIALISING THE PONDS
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE(H,T,ZF,MESH%IKLE%I,MESH%NELMAX,
+     &                        MESH%NPOIN,1,ENTET)
+      ENDIF
+!
+!=======================================================================
+!
 !     STARTING TIME (AT MAY BE INITIALISED BY USER IN CONDIN)
 !     V8P5: WITH NEW KEYWORD INITIAL TIME, THE FOLLOWING LINE IS NOT
 !     MANDATORY ANY MORE
@@ -552,8 +585,16 @@
 !
 ! COMPUTES REFERENCE HEIGHT FOR BOUSSINESQ EQUATIONS
 !
-      IF(EQUA(1:10).EQ.'BOUSSINESQ') THEN
+      IF(EQUA(1:10).EQ.'BOUSSINESQ'.OR.SORLEO(47).OR.SORIMP(47)
+     &   .OR.SORLEO(46).OR.SORIMP(46)) THEN
         CALL HREF
+      ENDIF
+!
+! ALLOCATION OF ARRAY TO KNOW IF SURGE HAS ALREADY ARRIVED
+!
+      IF(SORLEO(46).OR.SORIMP(46)) THEN
+        ALLOCATE(FIND_TSAR(NPOIN))
+        CALL OS('X=0     ', X=FIND_TSAR_RST)
       ENDIF
 !
 ! SET ALIRE TO 1 WHEN VARIABLE IS RELEVANT OR 0 IF NOT
@@ -573,7 +614,7 @@
       IF(ITURB.NE.3) ALIRE(11) = 0
       IF(ITURB.EQ.1) ALIRE(12) = 0
 !
-!     FOR READING MAXZ,TMXZ,MAXV,TMXV,MAXH,MAXQ,TMXQ
+!     FOR READING MAXZ,TMXZ,MAXV,TMXV,MAXH,MAXQ,TMXQ,TSAR,H0,FIND_TSAR_RST
 !
       IF(MAX_PREV) THEN
         IF(SORLEO(27)) THEN
@@ -591,6 +632,14 @@
         IF(SORLEO(44)) THEN
           ALIRE(44) = 1
           IF(SORLEO(45)) ALIRE(45) = 1
+        ENDIF
+        IF(SORLEO(46)) THEN
+          ALIRE(46) = 1
+          ALIRE(47) = 1
+          ALIRE(48) = 1
+        ENDIF
+        IF(SORLEO(47)) THEN
+          ALIRE(47) = 1
         ENDIF
       ENDIF
 !
@@ -669,6 +718,18 @@
 !       CASE WHERE POSITIVE DEPTHS ARE NECESSARY
         IF(OPTBAN.EQ.1.AND.OPT_HNEG.EQ.2) THEN
           CALL CLIP(H,0.D0,.TRUE.,1.D6,.FALSE.,-NPOIN)
+        ENDIF
+!
+!       CONVERT DOUBLE PRECISION TO LOGICAL
+!
+        IF(SORLEO(46).OR.SORIMP(46)) THEN
+          DO I=1,NPOIN
+            IF(FIND_TSAR_RST%R(I).GT.0.5D0) THEN
+              FIND_TSAR(I) = .TRUE.
+            ELSE
+              FIND_TSAR(I) = .FALSE.
+            ENDIF
+          ENDDO
         ENDIF
       ENDIF
 !
@@ -1321,7 +1382,7 @@
 !     FIRST COMPUTATION OF POROSITY
 !
       IF(OPTBAN.EQ.3) THEN
-        CALL POROS(TE5,ZF,H,MESH)
+        CALL POROS(TE5,ZF,H,MESH,AT,LT,MSKOBS)
         IF(MSK) CALL OS('X=XY    ',X=TE5,Y=MASKEL)
       ENDIF
 !

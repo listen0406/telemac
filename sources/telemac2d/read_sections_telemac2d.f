@@ -1,49 +1,16 @@
-!                   **********************************
-                    SUBROUTINE READ_SECTIONS_TELEMAC2D
-!                   **********************************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    - READS SECTIONS INPUT FILE IN SCALAR AND PARALLEL MODES
-!+
-!+            - DEFINES THE CONTROL SECTIONS, OR...
-!+
-!+            - ...RE-DEFINES THE ONES DECLARED PREVIOUSLY IN THE STEERING FILE
-!+
-!+            - SECTIONS ARE DEFINED BY GLOBAL NODE NUMBERS OR,
-!+                BY END POINT COORDINATES (THEN NEAREST NODE FOUND)
-!+
-!+            - IN PARALLEL MODE, TWO OPTIONS:
-!+
-!+                 -> TAKES THE "SCALAR" FILE (AS "PREVIOUSLY")
-!+
-!+                 -> TAKES A PARTITIONED FILE - COMPUTING FLUXES THROUGH SECTIONS
-!+                     - CROSSING NUMEROUS MESH PARTITIONS IS POSSIBLE
-!+
-!+            - MODIFIES CTRLSC AND NCP
-!
-!history  JAJ PINXIT, JACEK.JANKOWSKI@BAW.DE
-!+        15/02/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS SECTIONS INPUT FILE IN SCALAR AND PARALLEL MODES
+!!
+!! @details
+!! - DEFINES THE CONTROL SECTIONS, OR...
+!! - ...RE-DEFINES THE ONES DECLARED PREVIOUSLY IN THE STEERING FILE
+!! - SECTIONS ARE DEFINED BY GLOBAL NODE NUMBERS OR,
+!!   BY END POINT COORDINATES (THEN NEAREST NODE FOUND)
+!! - IN PARALLEL MODE, TWO OPTIONS:
+!!   * TAKES THE "SCALAR" FILE (AS "PREVIOUSLY")
+!!   * TAKES A PARTITIONED FILE - COMPUTING FLUXES THROUGH SECTIONS
+!! - CROSSING NUMEROUS MESH PARTITIONS IS POSSIBLE
+!! - MODIFIES CTRLSC AND NCP
+      SUBROUTINE READ_SECTIONS_TELEMAC2D
 !
       USE BIEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY: MESH,CHAIN,NCP,CTRLSC,

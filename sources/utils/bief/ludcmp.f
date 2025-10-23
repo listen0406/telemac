@@ -1,52 +1,23 @@
-!                   *****************
-                    SUBROUTINE LUDCMP
-!                   *****************
-!
+!> @brief GIVEN A MATRIX A(1:N,1:N), WITH PHYSICAL DIMENSION NP
+!!        BY NP, THIS ROUTINE REPLACES IT BY THE LU FACTORISATION
+!!        OF A ROWWISE PERMUTATION OF ITSELF.
+!!
+!! @details
+!! A AND N ARE INPUT.
+!! A IS OUTPUT, ARRANGED AS IN EQUATION (2.3.14) ABOVE;
+!! INDX(1:N) IS AN OUTPUT VECTOR THAT RECORDS THE ROW
+!! PERMUTATION EFFECTED BY THE PARTIAL PIVOTING; D IS
+!! OUTPUT AS SIGMA1 DEPENDING ON WHETHER THE NUMBER OF
+!! ROW INTERCHANGES WAS EVEN OR ODD, RESPECTIVELY. THIS
+!! SUBROUTINE IS USED IN COMBINATION WITH LUBKSB TO SOLVE
+!! LINEAR EQUATIONS OR INVERT A MATRIX.
+!!
+!! @param[in,out] A    MATRIX OF THE SYSTEM
+!! @param[in]     N    SIZE OF B
+!! @param[in,out] NP   RANK OF MATRIX A
+!! @param[in,out] INDX ADDRESS IN RIGHT-HAND SIDE
+      SUBROUTINE LUDCMP
      &(A,N,NP,INDX)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    GIVEN A MATRIX A(1:N,1:N), WITH PHYSICAL DIMENSION NP
-!+                BY NP, THIS ROUTINE REPLACES IT BY THE LU FACTORISATION
-!+                OF A ROWWISE PERMUTATION OF ITSELF. A AND N ARE INPUT.
-!+                A IS OUTPUT, ARRANGED AS IN EQUATION (2.3.14) ABOVE;
-!+                INDX(1:N) IS AN OUTPUT VECTOR THAT RECORDS THE ROW
-!+                PERMUTATION EFFECTED BY THE PARTIAL PIVOTING; D IS
-!+                OUTPUT AS SIGMA1 DEPENDING ON WHETHER THE NUMBER OF
-!+                ROW INTERCHANGES WAS EVEN OR ODD, RESPECTIVELY. THIS
-!+                SUBROUTINE IS USED IN COMBINATION WITH LUBKSB TO SOLVE
-!+                LINEAR EQUATIONS OR INVERT A MATRIX.
-!
-!history  CHUN WANG
-!+        28/07/2006
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/07/2012
-!+        V6P2
-!+   Correction of one test of division by 0.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX OF THE SYSTEM
-!| INDX           |-->| ADDRESS IN RIGHT-HAND SIDE
-!| N              |-->| SIZE OF B
-!| NP             |-->| RANK OF MATRIX A
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

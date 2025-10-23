@@ -1,72 +1,25 @@
-!                   *****************
-                    SUBROUTINE VISCKO
-!                   *****************
-!
+!> @brief COMPUTES THE TURBULENT VISCOSITY
+!!        AND TURBULENT THERMAL DIFFUSIVITY
+!!        ACCORDING TO K AND EPSILON.
+!!
+!! @param[in,out] VISCVI  TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
+!! @param[in,out] VISCTA  TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
+!! @param[in]     ROTAT   KIND OF L1 NORM OF VORTICITY
+!! @param[in]     AK      TURBULENT ENERGY
+!! @param[in]     EP      TURBULENT DISSIPATION
+!! @param[in]     NTRAC   NUMBER OF TRACERS
+!! @param[in]     DNUVIH  COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUVIV  COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUTAH  COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
+!! @param[in]     DNUTAV  COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
+!! @param[in]     ITURBH  HORIZONTAL TURBULENT MODEL
+!! @param[in]     ITURBV  VERTICAL TURBULENT MODEL
+!! @param[in,out] T1      WORK ARRAY
+!! @param[in,out] T2      WORK ARRAY
+!! @param[in]     PRANDTL PRANDTL NUMBER
+      SUBROUTINE VISCKO
      &(VISCVI,VISCTA,ROTAT,AK,EP,NTRAC,DNUVIH,DNUVIV,DNUTAH,DNUTAV,
      & ITURBH,ITURBV,T1,T2,PRANDTL)
-!
-!***********************************************************************
-! TELEMAC3D   V8P4
-!***********************************************************************
-!
-!brief    COMPUTES THE TURBULENT VISCOSITY
-!+                AND TURBULENT THERMAL DIFFUSIVITY
-!+                ACCORDING TO K AND EPSILON.
-!
-!history  HOLGER WEILBEER   ISEB/UHA
-!+        25/11/97
-!+        V5P3
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  HOLGER WEILBEER   ISEB/UHA
-!+        **/02/01
-!+
-!+   K-OMEGA
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/06/2015
-!+        V7P1
-!+   DNUTAH and DNUTAV are now arrays.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/05/2016
-!+        V7P2
-!+   ITURBH and ITURBV may now be independent.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |-->| TURBULENT ENERGY
-!| DNUTAH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
-!| DNUTAV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
-!| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
-!| EP             |-->| TURBULENT DISSIPATION
-!| ITURBH         |-->| HORIZONTAL TURBULENT MODEL
-!| ITURBV         |-->| VERTICAL TURBULENT MODEL
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| PRANDTL        |-->| PRANDTL NUMBER
-!| ROTAT          |-->| KIND OF L1 NORM OF VORTICITY
-!| T1             |<->| WORK ARRAY
-!| T2             |<->| WORK ARRAY
-!| VISCTA         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
-!| VISCVI         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_VISCKO => VISCKO

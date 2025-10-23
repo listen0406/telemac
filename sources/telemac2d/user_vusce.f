@@ -1,22 +1,12 @@
-!                   *********************
-                    SUBROUTINE USER_VUSCE
-!                   *********************
-!
+!> @brief GIVES THE VALUE OF VELOCITY ALONG X AT SOURCES.
+!!        ALLOWS TO DEFINE VELOCITIES THAT ARE VARIABLE IN
+!!        TIME AND IN THE VERTICAL.
+!!
+!! @param[in,out] VUSCE
+!! @param[in]     TIME  TIME
+!! @param[in]     I     NUMBER OF THE SOURCE
+      SUBROUTINE USER_VUSCE
      &( VUSCE, TIME , I )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    GIVES THE VALUE OF VELOCITY ALONG X AT SOURCES.
-!+                ALLOWS TO DEFINE VELOCITIES THAT ARE VARIABLE IN
-!+                TIME AND IN THE VERTICAL.
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF THE SOURCE
-!| TIME           |-->| TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

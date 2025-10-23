@@ -1,54 +1,36 @@
-!                   *****************
-                    SUBROUTINE QWIND2
-!                   *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE WAVE GENERATION
+!!        (BY WIND) SOURCE TERM BASED ON SNYDER ET AL. (1981),
+!!        MODIFIED BY KOMEN ET AL. (1984) TO MAKE USE OF THE
+!!        FRICTION VELOCITY U* INSTEAD OF THE U5 VELOCITY
+!!        (MEASURED 5 METERS ABOVE) FOR THE WIND.
+!!
+!! @note THIS GENERATION THEORY IS IDENTICAL TO THAT IN WAM-CYCLE 3.
+!!
+!! @par References
+!! - SNYDER ET AL. (1981) :
+!!   "ARRAY MEASUREMENTS OF ATMOSPHERIC PRESSURE
+!!   FLUCTUATIONS ABOVE SURFACE GRAVITY WAVES".
+!!   JOURNAL OF FLUID MECH., VOL 102., PP 1-59.
+!! - KOMEN ET AL. (1984) :
+!!   "ON THE EXISTENCE OF A FULLY DEVELOPED
+!!   WINDSEA SPECTRUM". JPO, VOL 14, PP 1271-1285.
+!!
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] TSDER  DERIVED PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     USOLD  FRICTION VELOCITY AT TIME N
+!! @param[in]     USNEW  FRICTION VELOCITY AT TIME N+1
+!! @param[in]     TWOLD  WIND DIRECTION AT TIME N
+!! @param[in]     TWNEW  WIND DIRECTION AT TIME N+1
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] USN    WORK TABLE
+!! @param[in,out] USO    WORK TABLE
+      SUBROUTINE QWIND2
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
      &  NF    , NDIRE , NPOIN2, USN   , USO   )
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   27/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE WAVE GENERATION
-!+               (BY WIND) SOURCE TERM BASED ON SNYDER ET AL. (1981),
-!+                MODIFIED BY KOMEN ET AL. (1984) TO MAKE USE OF THE
-!+                FRICTION VELOCITY U* INSTEAD OF THE U5 VELOCITY
-!+               (MEASURED 5 METERS ABOVE) FOR THE WIND.
-!+
-!+            THIS GENERATION THEORY IS IDENTICAL TO THAT IN WAM-CYCLE 3.
-!
-!reference  SNYDER ET AL. (1981) :
-!+                     "ARRAY MEASUREMENTS OF ATMOSPHERIC PRESSURE
-!+                      FLUCTUATIONS ABOVE SURFACE GRAVITY WAVES".
-!+                      JOURNAL OF FLUID MECH., VOL 102., PP 1-59.
-!reference KOMEN ET AL.  (1984) :
-!+                     "ON THE EXISTENCE OF A FULLY DEVELOPED
-!+                      WINDSEA SPECTRUM". JPO, VOL 14, PP 1271-1285.
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        26/03/96
-!+        V1P1
-!+
-!history  J-M HERVOUET (EDF/LNHE)
-!+        23/12/2012
-!+        V6P3
-!+   A first optimisation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| TWNEW          |-->| WIND DIRECTION AT TIME N+1
-!| TWOLD          |-->| WIND DIRECTION AT TIME N
-!| USN            |<--| WORK TABLE
-!| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
-!| USO            |<--| WORK TABLE
-!| USOLD          |-->| FRICTION VELOCITY AT TIME N
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,ROAIR,ROEAU,CIMPLI,
      &                TETA, FREQ

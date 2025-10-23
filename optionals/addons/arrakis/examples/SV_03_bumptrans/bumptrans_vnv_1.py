@@ -111,7 +111,9 @@ if __name__ == '__main__':
     parser.add_argument('-p', '--post', default=False, action="store_true", help='post processing')
     parser.add_argument('-c', '--check', default=False, action="store_true", help='check results')
     parser.add_argument('--reset-ref', default=False, action="store_true", help='WARNING: only use in extreme necessity')
+    parser.add_argument('-nc', '--ncsize', type=int, default=4, help='number of OpenMP threads (default: 4)')
     args = parser.parse_args()
+    
     if args.run==False and args.post==False and args.check==False and args.reset_ref==False:
         no_args = True
     else:

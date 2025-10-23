@@ -1,54 +1,26 @@
-!                   *******************
-                    SUBROUTINE AS3_1211
-!                   *******************
-!
+!> @brief ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
+!!        IN THE CASE OF EDGE-BASED STORAGE.
+!!        CASE OF QUASIBUBBLE-LINEAR ELEMENT.
+!!
+!! @param[in,out] XM      ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
+!! @param[in]     NSEG11  NUMBER OF SEGMENTS (HERE JOINING LINEAR POINTS)
+!! @param[in]     NSEG12  NUMBER OF SEGMENTS (HERE QUADRATIC)
+!! @param[in]     XMT     ELEMENT BY ELEMENT STORAGE OF MATRIX
+!! @param[in]     NELMAX  FIRST DIMENSION OF IKLE AND W
+!! @param[in]     NELEM   NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     ELTSEG1 FIRST SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG2 SECOND SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG3 THIRD SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG4 FOURTH SEGMENT OF A QUADRATIC TRIANGLE
+!! @param[in]     ELTSEG5 FIFTH SEGMENT OF A QUADRATIC TRIANGLE
+!! @param[in]     ELTSEG6 SIXTH SEGMENT OF A QUADRATIC TRIANGLE
+!! @param[in]     ORISEG1 ORIENTATION OF SEGMENT 1 OF TRIANGLE
+!! @param[in]     ORISEG2 ORIENTATION OF SEGMENT 2 OF TRIANGLE
+!! @param[in]     ORISEG3 ORIENTATION OF SEGMENT 3 OF TRIANGLE
+      SUBROUTINE AS3_1211
      &(XM,NSEG11,NSEG12,XMT,NELMAX,NELEM,ELTSEG1,ELTSEG2,ELTSEG3,
      &                                   ELTSEG4,ELTSEG5,ELTSEG6,
      &                                   ORISEG1,ORISEG2,ORISEG3)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
-!+                IN THE CASE OF EDGE-BASED STORAGE.
-!+
-!+            CASE OF QUASIBUBBLE-LINEAR ELEMENT.
-!
-!history  J-M HERVOUET (LNH)
-!+        29/12/05
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG1        |-->| FIRST SEGMENT OF A TRIANGLE
-!| ELTSEG2        |-->| SECOND SEGMENT OF A TRIANGLE
-!| ELTSEG3        |-->| THIRD SEGMENT OF A TRIANGLE
-!| ELTSEG4        |-->| FOURTH SEGMENT OF A QUADRATIC TRIANGLE
-!| ELTSEG5        |-->| FIFTH SEGMENT OF A QUADRATIC TRIANGLE
-!| ELTSEG6        |-->| SIXTH SEGMENT OF A QUADRATIC TRIANGLE
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| FIRST DIMENSION OF IKLE AND W.
-!| NSEG11         |-->| NUMBER OF SEGMENTS (HERE JOINING LINEAR POINTS)
-!| NSEG12         |-->| NUMBER OF SEGMENTS (HERE QUADRATIC)
-!| ORISEG1        |-->| ORIENTATION OF SEGMENT 1 OF TRIANGLE
-!| ORISEG2        |-->| ORIENTATION OF SEGMENT 2 OF TRIANGLE
-!| ORISEG3        |-->| ORIENTATION OF SEGMENT 3 OF TRIANGLE
-!| XM             |<--| ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
-!| XMT            |-->| ELEMENT BY ELEMENT STORAGE OF MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,24 +1,14 @@
-!                       *****************
-                        SUBROUTINE IMPRIM
-!                       *****************
-!
+!> @brief General information listing printout
+!!
+!! @param[in]     NPOIN1 Number of nodes provided by the mesh generator
+!! @param[in]     NPOIN  Actual number of nodes
+!! @param[in]     TYPELE Element type
+!! @param[in]     NELEM  Number of elements
+!! @param[in]     TITRE  Title
+!! @param[in]     MAILLE Name of the mesh generator
+!! @param[in]     PRECIS Format used to read node coordinates
+      SUBROUTINE IMPRIM
      &(NPOIN1,NPOIN,TYPELE,NELEM,TITRE,MAILLE,PRECIS)
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    General information listing printout
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN1     | -->| Number of nodes provided by the mesh generator
-!| NPOIN      | -->| Actual number of nodes
-!| TYPELE     | -->| Element type
-!| NELEM      | -->| Number of elements
-!| TITRE      | -->| Title
-!| MAILLE     | -->| Name of the mesh generator
-!| PRECIS     | -->| Format used to read node coordinates
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,81 +1,37 @@
-!                   ************************
-                    SUBROUTINE FLUX_EF_VF_3D
-!                   ************************
-!
+!> @brief The 3D Element By Element fluxes leaving points are grouped
+!!        on every plane (one contribution from below, one from above).
+!!        Then every plane is considered like a 2D mesh, and the 2D
+!!        EBE fluxes are transformed into horizontal fluxes between
+!!        points (with a call to flux_ef_vf). This gives all the 3D
+!!        horizontal fluxes between points.
+!!
+!! @warning For element 51 the result is summed on the vertical, and is
+!!          a 2D result (see correction_depth_3d where flux_ef_vf_3d is
+!!          called, otherwise this routine should not be called for
+!!          tetrahedra).
+!!
+!! @param[in,out] FLOW    FLUX
+!! @param[in,out] W2D     NON ASSEMBLED FLUXES LEAVING POINTS,PER TRIANGLE
+!! @param[in]     W3D     NON ASSEMBLED FLUXES LEAVING POINTS,PER PRISM
+!! @param[in]     NSEG2D  NUMBER OF SEGMENTS IN 2D
+!! @param[in]     NELEM2  NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in,out] MESH2D  2D MESH
+!! @param[in]     INIFLO  IF(YES) FLOW WILL BE INITIALISED AT 0
+!! @param[in]     IOPT    CHOICE OF THE CONSTANT IN FLUX_EF_VF
+!! @param[in]     SENS    IF 1: HORIZONTAL FLUXES FROM BOTTOM TO TOP
+!!                        IF 2: HORIZONTAL FLUXES FROM TOP TO BOTTOM
+!! @param[in]     IELM3   DISCRETISATION IN 3D
+!!                        (41: PRISMS 51:PRISMS CUT INTO TETRAHEDRONS)
+!! @param[in]     NPLAN   NUMBER OF PLANES IN THE 3D MESH
+!! @param[in]     IKLE    CONNECTIVITY TABLE
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS (SEE IKLE)
+!! @param[in]     KNOLG   GIVES THE ORIGINAL GLOBAL NUMBER OF POINTS
+!!                        IN SCALAR MODE (SIZE NPOIN3 BUT FILLED ONLY
+!!                        UP TO NPOIN2)
+      SUBROUTINE FLUX_EF_VF_3D
      &(FLOW,W2D,W3D,NSEG2D,NELEM2,NELMAX2,MESH2D,INIFLO,
      & IOPT,SENS,IELM3,NPLAN,IKLE,NELMAX,KNOLG)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    The 3D Element By Element fluxes leaving points are grouped
-!+        on every plane (one contribution from below, one from above).
-!+        Then every plane is considered like a 2D mesh, and the 2D
-!+        EBE fluxes are transformed into horizontal fluxes between
-!+        points (with a call to flux_ef_vf). This gives all the 3D
-!+        horizontal fluxes between points.
-!+
-!+
-!warning  For element 51 the result is summed on the vertical, and is
-!+        a 2D result (see correction_depth_3d where flux_ef_vf_3d is
-!+        called, otherwise this routine should not be called for
-!+        tetrahedra).
-!+
-!
-!history
-!+        15/05/2009
-!+        V6P0
-!+   INSPIRED FROM LEO POSTMA (DELTARES)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        26/08/2011
-!+        V6P2
-!+   Adaptation to element 51 (prisms cut into tetrahedrons)
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        24/08/2012
-!+        V6P2
-!+   Computation of fluxes and assembly swapped in intermediate planes.
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        11/09/2017
-!+        V7P3
-!+   Argument NELMAX2 added for dimensioning arrays.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FLOW           |<--| FLUX
-!| IELM3          |-->| DISCRETISATION IN 3D
-!|                |   | (41: PRISMS 51:PRISMS CUT INTO TETRAHEDRONS)
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| INIFLO         |-->| IF(YES) FLOW WILL BE INITIALISED AT 0.
-!| IOPT           |-->| CHOICE OF THE CONSTANT IN FLUX_EF_VF
-!| KNOLG          |-->| GIVES THE ORIGINAL GLOBAL NUMBER OF POINTS
-!|                |   | IN SCALAR MODE (SIZE NPOIN3 BUT FILLED ONLY
-!|                |   | UP TO NPOIN2)
-!| MESH2D         |-->| 2D MESH
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS (SEE IKLE)
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH
-!| NSEG2D         |-->| NUMBER OF SEGMENTS IN 2D
-!| SENS           |-->| IF 1: HORIZONTAL FLUXES FROM BOTTOM TO TOP
-!|                |   | IF 2: HORIZONTAL FLUXES FROM TOP TO BOTTOM
-!| W2D            |<--| NON ASSEMBLED FLUXES LEAVING POINTS,PER TRIANGLE
-!| W3D            |-->| NON ASSEMBLED FLUXES LEAVING POINTS,PER PRISM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_FLUX_EF_VF_3D => FLUX_EF_VF_3D
       USE DECLARATIONS_TELEMAC, ONLY : TETRA
@@ -83,7 +39,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER, INTENT(IN)             :: NSEG2D,NELEM2
 !                                             *=NSEG2D*NPLAN+NPOIN2*NETAGE
@@ -100,7 +56,7 @@
       LOGICAL, INTENT(IN)             :: INIFLO
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER IPLAN,N1,N2,N3,N4,IELEM,I1,I2,I3,S1,S2,S3,IT,IELEM3D,K,L
 !

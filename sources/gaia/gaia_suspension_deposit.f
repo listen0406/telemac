@@ -1,17 +1,8 @@
-!                   **********************************
-                    SUBROUTINE GAIA_SUSPENSION_DEPOSIT
-!                   **********************************
+!> @brief Compute deposition step of suspension
+!!
+!! @param[in]     CODE Name of calling programme (telemac2d or 3d)
+      SUBROUTINE GAIA_SUSPENSION_DEPOSIT
      &(CODE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Compute deposition step of suspension
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      CODE       Name of calling programme (telemac2d or 3d)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_GAIA_SUSPENSION_DEPOSIT =>
      &                    GAIA_SUSPENSION_DEPOSIT

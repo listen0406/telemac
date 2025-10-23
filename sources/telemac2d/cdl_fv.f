@@ -1,26 +1,16 @@
-!                       *****************
-                        SUBROUTINE CDL_FV
-!                       *****************
-!
-     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,UBOR,VBOR)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief  COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
+!> @brief COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
 !!        FOR FINITE VOLUME SCHEMES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  CE         FLUX
-!>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
-!>@param  [in,out]  FLUENT     ENTERING MASS FLUX
-!>@param  [in,out]  FLUSORT    EXITING MASS FLUX
-!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
-!>@param  [in]      W          WORKING TABLE CONTAINING H,HU,HV
-!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
-!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     LIMPRO  TYPES OF BOUNDARY CONDITION
+!! @param[in]     W       WORKING TABLE CONTAINING H,HU,HV
+!! @param[in,out] CE      FLUX
+!! @param[in,out] FLUENT  ENTERING MASS FLUX
+!! @param[in,out] FLUSORT EXITING MASS FLUX
+!! @param[in,out] FLBOR   IN AND OUT WATER MASS FLUX
+!! @param[in,out] UBOR    PRESCRIBED VALUES ON BOUNDARIES FOR U
+!! @param[in,out] VBOR    PRESCRIBED VALUES ON BOUNDARIES FOR V
+      SUBROUTINE CDL_FV
+     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,UBOR,VBOR)
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU
@@ -69,8 +59,13 @@
         IF(IFRLIQ.GT.0) THEN
           VNX=MESH%XNEBOR%R(K+NPTFR)
           VNY=MESH%YNEBOR%R(K+NPTFR)
-          Q2(IFRLIQ) = Q2(IFRLIQ)
-     &                 -W(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)
+          IF(NCSIZE.GT.1) THEN
+            Q2(IFRLIQ) = Q2(IFRLIQ)
+     &       -W(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)*MESH%IFAC%I(IS)
+          ELSE
+            Q2(IFRLIQ) = Q2(IFRLIQ)
+     &       -W(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)
+          ENDIF
         ENDIF
       ENDDO
       DO IFRLIQ = 1,NFRLIQ

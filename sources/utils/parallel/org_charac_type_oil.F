@@ -1,53 +1,11 @@
-!                   ******************************
-                    SUBROUTINE ORG_CHARAC_TYPE_OIL
-!                   ******************************
-!
+!> @brief MPI TYPE FOR TYPE CHARAC_TYPE - CHARACTERISTICS /
+!!
+!! @param[in,out] OIL_CHARAC DATATYPE FOR CHARACTERISTIC
+      SUBROUTINE ORG_CHARAC_TYPE_OIL
      &(OIL_CHARAC)
-!
-!***********************************************************************
-! PARALLEL   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    MPI TYPE FOR TYPE CHARAC_TYPE - CHARACTERISTICS /
-!
-!history  C. DENIS
-!+        01/07/2011
-!+        V6P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET
-!+        22/06/2012
-!+        V6P2
-!+   DX,DY and DZ added. Problem of integer 8 treated as a double
-!+   solved. Much clearer now.
-!+
-!history  J-M HERVOUET
-!+        04/10/2012
-!+        V6P3
-!+   NOMB = 0 now allowed
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NOMB           |<---| NUMBER OF VARIABLES
-!| TRACE          |<---| IF .TRUE. TRACE EXECUTION
-!| CHARACTERISTIC |--->| DATATYPE FOR CHARACTERISTIC
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_MPI_TYPE_GET_EXTENT,
-     &     P_MPI_TYPE_CREATE_STRUCT, P_MPI_TYPE_COMMIT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

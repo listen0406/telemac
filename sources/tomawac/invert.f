@@ -1,27 +1,12 @@
-!                       *****************
-                        SUBROUTINE INVERT
-!                       *****************
-!
+!> @brief CALCULATION OF INVERSE MATRIX NXN
+!!        TAKEN FROM NUMERICAL RECEIPES IN FORTRAN 77
+!!        USED IN THE FREE-MESH METHOD (DIFFRACTION)
+!!
+!! @param[in,out] RN MATRIX TO INVERT
+!! @param[in]     N  MATRIX DIMENSION
+!! @param[in,out] NP MATRIX PHYSICAL DIMENSION
+      SUBROUTINE INVERT
      &( RN    , N     , NP    )
-!
-!***********************************************************************
-! TOMAWAC   V6P2                                   25/06/2012
-!***********************************************************************
-!
-!brief    CALCULATION OF INVERSE MATRIX NXN
-!+
-!+            TAKEN FROM NUMERICAL RECEIPES IN FORTRAN 77
-!+            USED IN THE FREE-MESH METHOD (DIFFRACTION)
-!
-!history  E. KRIEZI (LNH)
-!+        04/12/2006
-!+        V5P5
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| N              |-->| MATRIX DIMENSION
-!| NP             |-->| MATRIX PHYSICAL DIMENSION
-!| RN             |<->| MATRIX TO INVERT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_INVERT => INVERT
       IMPLICIT NONE

@@ -1,59 +1,29 @@
-!                   ******************
-                    SUBROUTINE SMAGO3D
-!                   ******************
-!
+!> @brief COMPUTES TURBULENT VISCOSITY USING
+!!        3D SMAGORINSKY MODEL:
+!!
+!! @verbatim
+!!                                            (1/2)
+!!    NUSMAGO    =   CS2 * ( 2.0 * SIJ * SIJ )      * (MESH SIZE)**2
+!! @endverbatim
+!!
+!! @param[in]     U      COMPONENT OF VELOCITY
+!! @param[in]     V      COMPONENT OF VELOCITY
+!! @param[in]     W      COMPONENT OF VELOCITY
+!! @param[in,out] TRAV1  WORK ARRAY
+!! @param[in,out] TRAV2  WORK ARRAY
+!! @param[in,out] TRAV3  WORK ARRAY
+!! @param[in,out] TRAV4  WORK ARRAY
+!! @param[in,out] TRAV5  WORK ARRAY
+!! @param[in,out] TRAV6  WORK ARRAY
+!! @param[in,out] SVIDE  VOID STRUCTURE
+!! @param[in]     MESH3  3D MESH
+!! @param[in]     IELM3  TYPE OF ELEMENT
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+      SUBROUTINE SMAGO3D
      &(U,V,W,TRAV1,TRAV2,TRAV3,TRAV4,TRAV5,TRAV6,
      & SVIDE,MESH3,IELM3,MSK,MASKEL)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES TURBULENT VISCOSITY USING
-!+                3D SMAGORINSKI MODEL:
-!code
-!+                                            (1/2)
-!+    NUSMAGO    =   CS2 * ( 2.0 * SIJ * SIJ )      * (MESH SIZE)**2
-!
-!history  OLIVER GOETHEL - UNI HANNOVER
-!+        17/02/04
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        28/05/2015
-!+        V7P1
-!+   Adding a missing coefficient unsv3d**(1/3) in the formula.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM3          |-->| TYPE OF ELEMENT
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3          |-->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| SVIDE          |<->| VOID STRUCTURE
-!| TRAV1          |<->| WORK ARRAY
-!| TRAV2          |<->| WORK ARRAY
-!| TRAV3          |<->| WORK ARRAY
-!| TRAV4          |<->| WORK ARRAY
-!| TRAV5          |<->| WORK ARRAY
-!| TRAV6          |<->| WORK ARRAY
-!| U              |-->| COMPONENT OF VELOCITY
-!| V              |-->| COMPONENT OF VELOCITY
-!| W              |-->| COMPONENT OF VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

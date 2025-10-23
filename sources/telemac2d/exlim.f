@@ -1,39 +1,13 @@
-!                   *******************************
-                    DOUBLE PRECISION FUNCTION EXLIM
-!                   *******************************
-!
+!> @brief EXTRAPOLATES THE GRADIENT AND USES OF A SLOPE LIMITER.
+!!
+!! @param[in]     ILIM OPTIONS FOR THE LIMITER
+!!                     1 : MINMOD
+!!                     2 : VAN ALBADA
+!! @param[in]     BETA EXTRAPOLATION COEFFICIENT FOR ORDRE 2
+!! @param[in]     GRI  GRADIENT
+!! @param[in]     GRIJ GRADIENT
+      DOUBLE PRECISION FUNCTION EXLIM
      &(ILIM,BETA,GRI,GRIJ)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    EXTRAPOLATES THE GRADIENT AND USES OF A SLOPE LIMITER.
-!
-!history  INRIA
-!+
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |-->| EXTRAPOLATION COEFFICIENT FOR ORDRE 2
-!| GRI,GRIJ       |-->| GRADIENTS
-!| ILIM           |-->| OPTIONS FOR THE LIMITER
-!|                |   | 1 : MINMOD
-!|                |   | 2 : VAN ALBADA
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

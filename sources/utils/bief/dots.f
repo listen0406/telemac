@@ -1,44 +1,15 @@
-!                   ******************************
-                    DOUBLE PRECISION FUNCTION DOTS
-!                   ******************************
-!
+!> @brief SCALAR PRODUCT OF TWO OBJECTS, WHICH CAN BE:
+!!        TWO VECTORS STRUCTURES, OR
+!!        TWO VECTOR BLOCKS STRUCTURES OF IDENTICAL NUMBER AND
+!!        CHARACTERISTICS.
+!!
+!! @warning IF THE VECTORS HAVE A SECOND DIMENSION, IT IS IGNORED
+!!          FOR THE TIME BEING
+!!
+!! @param[in]     X FIRST VECTOR OR BLOCK
+!! @param[in]     Y SECOND VECTOR OR BLOCK
+      DOUBLE PRECISION FUNCTION DOTS
      &( X , Y )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    SCALAR PRODUCT OF TWO OBJECTS, WHICH CAN BE:
-!+
-!+            TWO VECTORS STRUCTURES, OR
-!+
-!+            TWO VECTOR BLOCKS STRUCTURES OF IDENTICAL NUMBER AND
-!+                CHARACTERISTICS.
-!
-!warning  IF THE VECTORS HAVE A SECOND DIMENSION, IT IS IGNORED
-!+            FOR THE TIME BEING
-!
-!history  J-M HERVOUET (LNH)
-!+        08/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X              |-->| FIRST VECTOR OR BLOCK
-!| Y              |-->| SECOND VECTOR OR BLOCK
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DOTS => DOTS
 !

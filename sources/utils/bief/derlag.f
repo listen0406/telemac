@@ -1,86 +1,43 @@
-!                   *****************
-                    SUBROUTINE DERLAG
-!                   *****************
-!
+!> @brief
+!!        - SETS THE BARYCENTRIC COORDINATES IN THE MESH,
+!!          AT THE START OF COMPUTATION FOR EACH DRIFTING FLOAT.
+!!          HERE WE COMPUTE THE LAGRANGIAN DRIFT.
+!!        - COMPUTES THE SUCCESSIVE POSITIONS OF THIS FLOAT
+!!          (SUBSEQUENT TIMESTEPS).
+!!
+!! @warning Will not work in parallel (this would require calling scaract
+!!          instead of char11, and adaptation of scaract)
+!!
+!! @param[in]     U       X-COMPONENT OF VELOCITY
+!! @param[in]     V       Y-COMPONENT OF VELOCITY
+!! @param[in]     DT      TIME STEP
+!! @param[in]     X       ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y       ORDINATES OF POINTS IN THE MESH
+!! @param[in]     LT      TIME STEP NUMBER
+!! @param[in]     IELM    TYPE OF ELEMENT IN THE MESH
+!! @param[in]     IELMU   TYPE OF ELEMENT FOR THE VELOCITIES
+!! @param[in]     NDP     NUMBER OF POINTS PER ELEMENT
+!! @param[in,out] NPOIN   NUMBER OF POINTS
+!! @param[in]     NELEM   NUMBER OF ELEMENTS
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] XLAG    INSTANTANEOUS X POSITIONS OF FLOATS
+!! @param[in,out] YLAG    INSTANTANEOUS Y POSITIONS OF FLOATS
+!! @param[in,out] DX      WORK ARRAY
+!! @param[in,out] DY      WORK ARRAY
+!! @param[in,out] NSP     NUMBER OF SUB-STEPS IN THE RUNGE-KUTTA METHOD
+!! @param[in,out] SHPLAG  BARYCENTRIC COORDINATES OF FLOATS
+!!                        IN THEIR ELEMENTS.
+!! @param[in,out] DEBLAG  TIME STEP FOR STARTING THE COMPUTATION
+!! @param[in,out] FINLAG  TIME STEP FOR ENDING THE COMPUTATION
+!! @param[in,out] ELTLAG  ELEMENT NUMBERS OF FLOATS
+!! @param[in,out] NLAG    NUMBER OF FLOATS
+!! @param[in,out] RESUX   ARRAY WITH SUCCESSIVE ABSCISSAE OF FLOATS
+!! @param[in,out] RESUY   ARRAY WITH SUCCESSIVE ORDINATES OF FLOATS
+!! @param[in,out] ISPDONE
+!! @param[in,out] MESH    MESH STRUCTURE
+      SUBROUTINE DERLAG
      &(U,V,DT,X,Y,LT,IELM,IELMU,NDP,NPOIN,NELEM,NELMAX,XLAG,YLAG,DX,DY,
      & NSP,SHPLAG,DEBLAG,FINLAG,ELTLAG,NLAG,RESUX,RESUY,ISPDONE,MESH)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    - SETS THE BARYCENTRIC COORDINATES IN THE MESH,
-!+                  AT THE START OF COMPUTATION FOR EACH DRIFTING FLOAT.
-!+                  HERE WE COMPUTE THE LAGRANGIAN DRIFT.
-!+
-!+            - COMPUTES THE SUCCESSIVE POSITIONS OF THIS FLOAT
-!+                 (SUBSEQUENT TIMESTEPS).
-!
-!warning  Will not work in parallel (this would require calling scaract
-!+        instead of char11, and adaptation of scaract)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        19/06/2012
-!+        V6P2
-!+   Adapted to call SCARACT instead of CHAR11. However further
-!+   modifications are required for parallelism.
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/10/2014
-!+        V7P0
-!+   Stopping drifts that exit the domain has been added
-!+   + error message : parallelism does not work here.
-!+   (possible but a long implementation copied on particles)
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        14/08/2015
-!+        V7P1
-!+   Hardcoded argument NRK added for SCARACT.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEBLAG         |-->| TIME STEP FOR STARTING THE COMPUTATION
-!| DT             |-->| TIME STEP
-!| DX             |<->| WORK ARRAY
-!| DY             |<->| WORK ARRAY
-!| ELTLAG         |<->| ELEMENT NUMBERS OF FLOATS
-!| FINLAG         |-->| TIME STEP FOR ENDING THE COMPUTATION
-!| IELM           |-->| TYPE OF ELEMENT IN THE MESH
-!| IELMU          |-->| TYPE OF ELEMENT FOR THE VELOCITIES
-!| LT             |-->| TIME STEP NUMBER.
-!| MASKEL         |-->| MASKING OF ELEMENTS.
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!| MESH           |-->| MESH STRUCTURE
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS.
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS.
-!| NLAG           |-->| NOMBER OF FLOATS.
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSP            |-->| NUMBER OF SUB-STEPS IN THE RUNGE-KUTTA METHOD
-!| RESUX          |<--| ARRAY WITH SUCCESSIVE ABSCISSAE OF FLOATS
-!| RESUY          |<--| ARRAY WITH SUCCESSIVE ORDINATES OF FLOATS
-!| SHPLAG         |<->| BARYCENTRIC COORDINATES OF FLOATS
-!|                |   | IN THEIR ELEMENTS.
-!| T8             |-->| BLOCK OF WORK BIEF_OBJ STRUCTURES.
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XLAG           |<->| INSTANTANEOUS X POSITIONS OF FLOATS
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| YLAG           |<->| INSTANTANEOUS Y POSITIONS OF FLOATS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DERLAG => DERLAG
       USE STREAMLINE

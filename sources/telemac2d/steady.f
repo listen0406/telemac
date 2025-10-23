@@ -1,52 +1,25 @@
-!                   *****************
-                    SUBROUTINE STEADY
-!                   *****************
-!
+!> @brief CHECKS IF A STEADY STATE IS REACHED.
+!!
+!! @warning ARRET IS NOT INITIALISED
+!!
+!! @param[in]     H1     DEPTH TO BE COMPARED WITH H2
+!! @param[in]     H2     DEPTH TO BE COMPARED WITH H1
+!! @param[in]     NPH    NUMBER OF POINTS FOR DEPTH
+!! @param[in]     U1     VELOCITY U TO BE COMPARED WITH U2
+!! @param[in]     U2     VELOCITY U TO BE COMPARED WITH U1
+!! @param[in]     NPU    NUMBER OF POINTS FOR VELOCITY U
+!! @param[in]     V1     VELOCITY V TO BE COMPARED WITH V2
+!! @param[in]     V2     VELOCITY V TO BE COMPARED WITH V1
+!! @param[in]     NPV    NUMBER OF POINTS FOR VELOCITY V
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in]     T1     TRACERS TO BE COMPARED WITH T2
+!! @param[in]     T2     TRACERS TO BE COMPARED WITH T1
+!! @param[in]     NPT    NUMBER OF POINTS FOR TRACERS
+!! @param[in]     CRIPER STOP CRITERIA IN FOLLOWING ORDER:
+!!                       H , U , V , T
+!! @param[in,out] ARRET  .TRUE. IF STEADY STATE REACHED
+      SUBROUTINE STEADY
      &(H1,H2,NPH,U1,U2,NPU,V1,V2,NPV,NTRAC,T1,T2,NPT,CRIPER,ARRET)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CHECKS IF A STEADY STATE IS REACHED.
-!
-!warning  ARRET IS NOT INITIALISED
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/09/2007
-!+        V5P8
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ARRET          |<--| .TRUE. IF STEADY STATE REACHED
-!| CRIPER         |-->| STOP CRITERIA IN FOLLOWING ORDER:
-!|                |   | H , U , V , T
-!| H1             |-->| DEPTH TO BE COMPARED WITH H2
-!| H2             |-->| DEPTH TO BE COMPARED WITH H1
-!| NPH            |-->| NUMBER OF POINTS FOR DEPTH
-!| NPT            |-->| NUMBER OF POINTS FOR TRACERS
-!| NPU            |-->| NUMBER OF POINTS FOR VELOCITY U
-!| NPV            |-->| NUMBER OF POINTS FOR VELOCITY V
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| T1             |-->| TRACERS TO BE COMPARED WITH T2
-!| T2             |-->| TRACERS TO BE COMPARED WITH T1
-!| U1             |-->| VELOCITY U TO BE COMPARED WITH U2
-!| U2             |-->| VELOCITY U TO BE COMPARED WITH U1
-!| V1             |-->| VELOCITY V TO BE COMPARED WITH V2
-!| V2             |-->| VELOCITY V TO BE COMPARED WITH V1
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

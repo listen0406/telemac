@@ -7,7 +7,7 @@ def zb(x):
 
 def friction(x):
     if x<5000:
-        return 30.
+        return 48.56
     else:
         return 60.
 
@@ -29,6 +29,6 @@ if __name__ == '__main__':
         geo_file="MESH.geo",
         ini_file="INIC.ini",
         h=5.,
-        q=9.807453645,
+        q=10.,
         friction_funct=friction,
         verbose=False)

@@ -1,26 +1,17 @@
-!                   ***************************
-                    SUBROUTINE SUSPENSION_ROUSE
-!                   ***************************
-!
+!> @brief Computes the deposition flux and concentration according to
+!!        Rouse profile
+!!
+!! @param[in]     USTAR    Shear velocity
+!! @param[in]     HN       Water depth
+!! @param[in]     NPOIN    Number of points
+!! @param[in]     KARMAN   Von Karman constant
+!! @param[in]     ZERO     Zero
+!! @param[in]     XWC      Settling velocity
+!! @param[in]     ZREF     Reference elevation
+!! @param[in,out] CSRATIO  Working bief containing the Rouse profile
+!! @param[in]     OPTROUSE
+      SUBROUTINE SUSPENSION_ROUSE
      &(USTAR,HN,NPOIN,KARMAN,ZERO,XWC,ZREF,CSRATIO,OPTROUSE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the deposition flux and concentration according to
-!Rouse profile
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     USTAR      Shear velocity
-!>@param[in]     HN         Water depth
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     KARMAN     Von Karman constant
-!>@param[in]     ZERO       Zero
-!>@param[in]     XWC        Settling velocity
-!>@param[in]     ZREF       Reference elevation
-!>@param[in,out] CSRATIO         Working bief containing the Rouse profile
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -78,9 +78,9 @@ class friction_2(Study):
 
         # exact solution
         he = np.ones(len(x))*5.0
-        qe = np.ones(len(x))*9.807453645088732
+        qe = np.ones(len(x))*10.
         ue = qe/he
-        fe = abs(ue)/np.sqrt(9.80665*he)
+        fe = abs(ue)/np.sqrt(10.*he)
         ax[0,0].plot(x, zb+he, label="Exact", color="k", ls='--', lw=1.)
         ax[0,1].plot(x, qe, label="Exact", color="k", ls='--', lw=1.)
         ax[1,1].plot(x, ue, label="Exact", color="k", ls='--', lw=1.)
@@ -114,6 +114,7 @@ if __name__ == '__main__':
     parser.add_argument('-p', '--post', default=False, action="store_true", help='post processing')
     parser.add_argument('-c', '--check', default=False, action="store_true", help='check results')
     parser.add_argument('--reset-ref', default=False, action="store_true", help='WARNING: only use in extreme necessity')
+    parser.add_argument('-nc', '--ncsize', type=int, default=4, help='number of OpenMP threads (default: 4)')
     args = parser.parse_args()
 
     # execute study

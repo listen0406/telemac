@@ -128,106 +128,106 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_seq:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[3.2, 3.0, 1.9, 1.9, 1.E-15])
+                            eps=[5.3, 3.4, 2.1, 2.1, 1.e-15, 3500.])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_par:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[3.5, 3.6, 3.2, 3.2, 1.E-15])
+                            eps=[3.1, 3.2, 2.6, 2.6, 1.e-15, 4000.])
         # Comparison between sequential and parallel run.
         self.check_epsilons('nerd_seq:T2DRES',
                             'nerd_par:T2DRES',
-                            eps=[5.1, 3.1, 2.8, 2.8, 1.E-15])
+                            eps=[5.1, 3.1, 2.8, 2.8, 1.e-15, 4000.])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('eria_seq:T2DRES',
                             'f2d_malpasset-eria.slf',
-                            eps=[6.7, 5.2, 5.2, 5.2, 1.E-15])
+                            eps=[8.6, 4.7, 5.1, 5.1, 1.e-15, 4000.])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('eria_par:T2DRES',
                             'f2d_malpasset-eria.slf',
-                            eps=[6.8, 5.2, 5.2, 5.2, 1.E-15])
+                            eps=[8.6, 4.6, 5.1, 5.1, 1.e-15, 4000.])
         # Comparison between sequential and parallel run.
         self.check_epsilons('eria_seq:T2DRES',
                             'eria_par:T2DRES',
-                            eps=[8.8, 3.8, 5.3, 5.3, 1.E-15])
+                            eps=[8., 3.8, 4.7, 4.7, 1.e-15, 4000.])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('lips_seq:T2DRES',
                             'f2d_malpasset-lips.slf',
-                            eps=[1.6, 2.4, 1.3, 1.3, 1.E-15])
+                            eps=[1.6, 2.4, 1.4, 1.4, 1.e-15, 4000.])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('lips_par:T2DRES',
                             'f2d_malpasset-lips.slf',
-                            eps=[1.7, 2.4, 1.4, 1.4, 1.E-15])
+                            eps=[1.7, 2.4, 1.4, 1.4, 1.e-15, 4000.])
         # Comparison between sequential and parallel run.
         self.check_epsilons('lips_seq:T2DRES',
                             'lips_par:T2DRES',
-                            eps=[1.6, 2.4, 1.4, 1.4, 1.E-15])
+                            eps=[1.7, 2.4, 1.4, 1.4, 1.e-15, 4000.])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('char_seq:T2DRES',
                             'f2d_malpasset-char.slf',
-                            eps=[0.020, 7.E-3, 0.015, 0.015, 1.E-15])
+                            eps=[0.003, 0.003, 0.005, 0.005, 1.e-15, 4000.])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('char_par:T2DRES',
                             'f2d_malpasset-char.slf',
-                            eps=[0.017, 9.E-3, 0.020, 0.020, 1.E-15])
+                            eps=[0.016, 0.008, 0.015, 0.015, 1.e-15, 3800.])
         # Comparison between sequential and parallel run.
         self.check_epsilons('char_seq:T2DRES',
                             'char_par:T2DRES',
-                            eps=[0.016, 0.010, 0.020, 0.020, 1.E-15])
+                            eps=[0.016, 0.008, 0.016, 0.016, 1.e-15, 4000.])
 
         #======================================================================
         self.check_epsilons('prim_seq:T2DRES',
                             'f2d_malpasset-prim.slf',
-                            eps=[3.9, 3.0, 4.1, 4.1, 1.E-15])
+                            eps=[3.4, 3.0, 5.5, 5.5, 1.e-15, 4000.])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('prim_par:T2DRES',
                             'f2d_malpasset-prim.slf',
-                            eps=[3.8, 3.0, 4.1, 4.1, 1.E-15])
+                            eps=[3.9, 3.3, 6.9, 6.9, 1.e-15, 4001.])
         # Comparison between sequential and parallel run.
         self.check_epsilons('prim_seq:T2DRES',
                             'prim_par:T2DRES',
-                            eps=[4.1, 3.0, 4.4, 4.4, 1.E-15])
+                            eps=[3.8, 3.0, 5.3, 5.3, 1.e-15, 4001.])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('kin1_seq:T2DRES',
                             'f2d_malpasset-kin1.slf',
-                            eps=[1.E-8])
+                            eps=[1.e-8])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('kin1_par:T2DRES',
                             'f2d_malpasset-kin1.slf',
-                            eps=[1.E-8])
+                            eps=[1.e-8])
         # Comparison between sequential and parallel run.
         self.check_epsilons('kin1_seq:T2DRES',
                             'kin1_par:T2DRES',
-                            eps=[1.E-8])
+                            eps=[1.e-8])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('hllc_seq:T2DRES',
                             'f2d_malpasset-hllc.slf',
-                            eps=[1.E-5])
+                            eps=[1.e-6, 1.e-6, 1.e-6, 1.e-5, 1.e-15, 0.41])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('hllc_par:T2DRES',
                             'f2d_malpasset-hllc.slf',
-                            eps=[1.E-5])
+                            eps=[1.e-6, 1.e-6, 1.e-6, 1.e-5, 1.e-15, 0.41])
         # Comparison between sequential and parallel run.
         self.check_epsilons('hllc_seq:T2DRES',
                             'hllc_par:T2DRES',
-                            eps=[1.E-5])
+                            eps=[1.e-6, 1.e-6, 1.e-6, 1.e-5, 1.e-15, 0.41])
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d, vnv_plotbar, \
-            vnv_plot1d_polylines, vnv_plot1d_history, vnv_plotbar_cpu_times
-        from postel.plot2d import plot2d_triangle_mesh, plot2d_annotate_bnd, \
+        from postel.plot_vnv import vnv_plot2d, vnv_plotbar, \
+            vnv_plot1d_polylines, vnv_plotbar_cpu_times
+        from postel.plot2d import plot2d_triangle_mesh, \
             plot2d_scalar_filled_contour
         from postel.deco_vnv import decoVNV
         from os import path

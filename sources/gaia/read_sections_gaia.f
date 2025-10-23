@@ -1,32 +1,16 @@
-!                   *****************************
-                    SUBROUTINE READ_SECTIONS_GAIA
-!                   *****************************
-!
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Reads sections input file in scalar and parallel modes
+!> @brief Reads sections input file in scalar and parallel modes
 !!
-!!       - Defines the control sections, or...
-!!
-!!       - ...Re-defines the ones declared previously in the steering file
-!!
-!!       - Sections are defined by global node numbers or,
-!!         by end point coordinates (then nearest node found)
-!!
-!!       - In parallel mode, two options:
-!!
-!!         -> Takes the "scalar" file (as "previously")
-!!
-!!         -> Takes a partitioned file - computing fluxes through sections
-!!            - Crossing numerous mesh partitions is possible
-!!
-!!       - Modifies CTRLSC and NCP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!! @details
+!! - Defines the control sections, or...
+!! - ...Re-defines the ones declared previously in the steering file
+!! - Sections are defined by global node numbers or,
+!!   by end point coordinates (then nearest node found)
+!! - In parallel mode, two options:
+!!   * Takes the "scalar" file (as "previously")
+!!   * Takes a partitioned file - computing fluxes through sections
+!! - Crossing numerous mesh partitions is possible
+!! - Modifies CTRLSC and NCP
+      SUBROUTINE READ_SECTIONS_GAIA
 !
       USE BIEF, ONLY: NCSIZE
       USE DECLARATIONS_GAIA, ONLY: MESH, CHAIN, NCP, CTRLSC,

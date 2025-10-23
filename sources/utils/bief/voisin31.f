@@ -1,66 +1,28 @@
-!                   *******************
-                    SUBROUTINE VOISIN31
-!                   *******************
-!
+!> @brief BUILDS THE ARRAY IFABOR, WHERE IFABOR(IELEM, IFACE) IS
+!!        THE GLOBAL NUMBER OF THE NEIGHBOUR OF SIDE IFACE OF
+!!        ELEMENT IELEM (IF THIS NEIGHBOUR EXISTS) AND 0 IF THE
+!!        SIDE IS ON THE DOMAIN BOUNDARY.
+!!
+!! @param[in,out] IFABOR  ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                        IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
+!!                        BOUNDARY
+!! @param[in]     NELEM   NUMBER OF ELEMENTS
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     IELM    31: TETRAHEDRA
+!!                        51: PRISMS CUT INTO TETRAHEDRA
+!! @param[in]     IKLE    CONNECTIVITY TABLE
+!! @param[in]     SIZIKL  FIRST DIMENSION OF IKLE
+!! @param[in]     NPOIN   NUMBER OF POINTS
+!! @param[in]     NBOR    GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPTFR   NUMBER OF BOUNDARY POINTS
+!! @param[in]     LIHBOR  TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     KLOG    CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     INDPU   IF NOT 0, INTERFACE POINT IN PARALLEL
+!! @param[in]     IKLESTR CONNECTIVITY TABLE OF BOUNDARY TRIANGLES
+!! @param[in]     NELEB2  NUMBER OF BOUNDARY TRIANGLES (oversized)
+      SUBROUTINE VOISIN31
      &(IFABOR,NELEM,NELMAX,IELM,IKLE,SIZIKL,NPOIN,NBOR,NPTFR,
      & LIHBOR,KLOG,INDPU,IKLESTR,NELEB2)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS THE ARRAY IFABOR, WHERE IFABOR(IELEM, IFACE) IS
-!+                THE GLOBAL NUMBER OF THE NEIGHBOUR OF SIDE IFACE OF
-!+                ELEMENT IELEM (IF THIS NEIGHBOUR EXISTS) AND 0 IF THE
-!+                SIDE IS ON THE DOMAIN BOUNDARY.
-!
-!history  REGINA NEBAUER (LNHE)
-!+        22/01/08
-!+        V5P8
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        10/09/2012
-!+        V6P3
-!+   Treatment of prisms cut into tetrahedra added (IELM=51)
-!+   and simplifications.
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| 31: TETRAHEDRA
-!|                |   | 51: PRISMS CUT INTO TETRAHEDRA
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
-!|                |   | BOUNDARY
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| INDPU          |-->| IF NOT 0, INTERFACE POINT IN PARALLEL
-!| IKLESTR        |-->| CONNECTIVITY TABLE OF BOUNDARY TRIANGLES
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELEB2         |-->| NUMBER OF BOUNDARY TRIANGLES (oversized)
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| SIZIKL         |-->| FIRST DIMENSION OF IKLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VOISIN31 => VOISIN31
 !

@@ -1,143 +1,19 @@
-!                   ***************************
-                    SUBROUTINE LECDON_TELEMAC3D
-!                   ***************************
-!
+!> @brief READS THE STEERING FILE USING DAMOCLES.
+!!        SETS SOME DEFAULT VALUES.
+!!        CHECKS SOME INCONSISTENCIES.
+!!
+!! @param[in,out] MOTCAR         KEYWORD IN CHARACTER
+!! @param[in,out] FILE_DESC      STORES STRINGS 'SUBMIT' OF DICTIONARY
+!! @param[in]     PATH           FULL PATH TO CODE DICTIONARY
+!! @param[in]     NCAR           NUMBER OF LETTERS IN STRING PATH
+!! @param[in]     CAS_FILE
+!! @param[in]     DICO_FILE
+!! @param[in]     GAIA_CAS_FILE
+!! @param[in]     GAIA_DICO_FILE
+      SUBROUTINE LECDON_TELEMAC3D
      &(MOTCAR,FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE,
      & GAIA_CAS_FILE,GAIA_DICO_FILE)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    READS THE STEERING FILE USING DAMOCLES.
-!+        SETS SOME DEFAULT VALUES.
-!+        CHECKS SOME INCONSISTENCIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2012
-!+        V6P2
-!+   A clean restart implemented: RESTART_MODE and restart file.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/01/2013
-!+        V6P3
-!+   Keyword for spherical coordinates added.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/04/2013
-!+        V6P3
-!+   New keyword FILE FOR 2D CONTINUATION added, and coherence checked.
-!+   Look for T3DS2D.
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history  J-M HERVOUET (EDF LAB LNHE)
-!+        12/09/2014
-!+        V7P0
-!+   Variable SORG2D(37) set to false if .NOT.S3D_SEDI
-!
-!history  G. ANTOINE (EDF LAB, LNHE)
-!+        19/09/2014
-!+        V7P0
-!+   Adding 3 keywords for mixed sediment
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        18/05/2015
-!+        V7P1
-!+  Adding CHECK_MESH for the keyword 'CHECKING THE MESH'
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/06/2015
-!+        V7P1
-!+  Adding vertical velocity of sources and diffusion coefficient of
-!+  tracers given per tracer.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        28/09/2015
-!+        V7P1
-!+  Allocating arrays with new keywords.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        16/11/2015
-!+        V7P1
-!+  Checking that wave driven currents will be given if they have to be
-!+  taken into account.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        01/02/2016
-!+        V7P1
-!+  Adding the line CALL MAJUS(COUPLING) like in Telemac-2D.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/02/2016
-!+        V7P2
-!+  Adaptation to the possibility of OPT_HNEG=3 for new advection 15.
-!+  (the latter not yet implemented in Telemac-3D).
-!
-!history  C-T PHAM (EDF LAB, LNHE)
-!+        29/02/2016
-!+        V7P2
-!+  Changes for the filling of tracer arrays
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        22/03/2016
-!+        V7P2
-!+  New keywords and options for distributive schemes. All like in 2D.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        31/05/2016
-!+        V7P2
-!+  Scheme for advection of tracers (SCHCTA) completed when there are
-!+  several tracers and not the corresponding number of values given.
-!+  Previously the default value 5 was given. Exit of S3D_PVSCO and S3D_PVSNCO
-!+  precluded when no sediment. A section reading sediment parameters
-!+  is now executed also IF(S3D_MIXTE)...
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/08/2016
-!+        V7P2
-!+  Checking the number of values of the tracers at sources, and
-!+  stop if wrong.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        15/09/2016
-!+        V7P2
-!+  Default values of COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!+  managed differently. The missing values are completed with the last
-!+  value given by the user, not by 1.D-6.
-!
-!history  M JODEAU (EDF LAB, LNHE)
-!+        08/2016
-!+        V7P3
-!+  Water quality: AED2 coupling
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        01/03/2017
-!+        V7P2
-!+   Allowing k-epsilon model on a direction and not on the other.
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Re-working NAMETRAC to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes in 2d.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
-!| MOTCAR         |<->| KEYWORD IN CHARACTER
-!| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
-!| PATH           |-->| FULL PATH TO CODE DICTIONARY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF
@@ -179,7 +55,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL CONVEC,YES2D,GRAP_PRINT2D
-      INTEGER I,J,K,NTRTOT,ITRAC,TEMP_SCHDTA,NFR,NTRACE1,IPLAN
+      INTEGER I,J,K,NTRTOT,ITRAC,NFR,NTRACE1,IPLAN
       INTEGER NTRACET
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
@@ -398,6 +274,16 @@
           T3DBB1=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DBB2') THEN
           T3DBB2=I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DOBS') THEN
+          T3DOBS = I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DOUT') THEN
+          T3DOUT = I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DOGE') THEN
+          T3DOGE = I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DOTS') THEN
+          T3DOTS = I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DOHY') THEN
+          T3DOHY = I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DFLO') THEN
           T3DFLO=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DBLO') THEN
@@ -418,6 +304,8 @@
           T3DSEC = I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSEO') THEN
           T3DSEO = I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DREC') THEN
+          T3DREC=I
         ENDIF
       ENDDO
 !
@@ -457,6 +345,8 @@
       ALLOCATE(OKSL3(MAXFRO))
       ALLOCATE(OKTR3(MAXFRO,MAXTRA))
       ALLOCATE(OKVIT3(MAXFRO))
+      ALLOCATE(OKU3(MAXFRO))
+      ALLOCATE(OKV3(MAXFRO))
       ALLOCATE(BND_TIDE(MAXFRO))
       ALLOCATE(ISCE(MAXSCE))
       ALLOCATE(KSCE(MAXSCE))
@@ -472,6 +362,7 @@
       ALLOCATE(OKDEBSCE(MAXSCE))
       ALLOCATE(OKTRSCE(MAXSCE,MAXTRA))
       ALLOCATE(SCHCTA(MAXTRA))
+      ALLOCATE(SCHDTA(MAXTRA))
       ALLOCATE(TRAIN(MAXTRA))
       ALLOCATE(TRAC0(MAXTRA))
       ALLOCATE(T0AC(MAXTRA))
@@ -501,6 +392,8 @@
         OKQ3(K)=.TRUE.
         OKSL3(K)=.TRUE.
         OKVIT3(K)=.TRUE.
+        OKU3(K)=.TRUE.
+        OKV3(K)=.TRUE.
       ENDDO
       DO ITRAC=1,MAXTRA
         DO K=1,MAXFRO
@@ -519,6 +412,7 @@
         DNUTAH(ITRAC)=1.D-6
         DNUTAV(ITRAC)=1.D-6
         SCHCTA(ITRAC)=5
+        SCHDTA(ITRAC)=1
         SLVDTA(ITRAC)%PRECON=2
         SLVDTA(ITRAC)%SLV=1
         SLVDTA(ITRAC)%EPS=1.D-8
@@ -674,7 +568,7 @@
           DO K=DIMEN(1,19)+1,NTRAC
             SCHCTA(K) = MOTINT(ADRESS(1,19)+DIMEN(1,19)-1)
           ENDDO
-        ELSEIF(DIMEN(1,19).EQ.NTRAC) THEN
+        ELSEIF(DIMEN(1,19).GE.NTRAC) THEN
           DO K=1,NTRAC
             SCHCTA(K) = MOTINT(ADRESS(1,19)+K-1)
           ENDDO
@@ -710,34 +604,35 @@
       SCHCKE    = MOTINT(ADRESS(1,21))
       SCHCH     = MOTINT(ADRESS(1,22))
       SCHDVI    = MOTINT(ADRESS(1,23))
-      SCHDTA    = MOTINT(ADRESS(1,24))
 !
-!     POSSIBLE CHANGE IN SCHDTA IF SEDIMENTS
-      IF(NTRAC.GT.0.AND.INCLUS(COUPLING,'GAIA').AND.IND_SED.GT.0) THEN
-        TEMP_SCHDTA = SCHDTA
-        SCHDTA = SCHDSED
-        IF(IND_SED.GT.1.AND.TEMP_SCHDTA.NE.SCHDTA) THEN
-!         CASE WITH TRACERS AND SEDIMENTS AT THE SAME TIME
-          WRITE(LU,*) '!!! WARNING !!!'
-          WRITE(LU,*) 'DIFFERENT VALUES FOR SCHEME FOR DIFFUSION:'
-          WRITE(LU,*) TEMP_SCHDTA,' FOR TRACERS'
-          WRITE(LU,*) SCHDTA,' FOR SEDIMENTS.'
-          WRITE(LU,*) 'ONLY THE VALUE FOR SEDIMENTS IS KEPT'
+!     SCHEME FOR THE DIFFUSION OF TRACERS, DEFAULT INITIALLY SET TO 1
+      IF(NTRAC.GT.0) THEN
+        IF(DIMEN(1,24).LT.NTRAC.AND.DIMEN(1,24).GT.0) THEN
+          DO K=1,DIMEN(1,24)
+            SCHDTA(K) = MOTINT(ADRESS(1,24)+K-1)
+          ENDDO
+!         COMPLETING WITH THE LAST VALUE GIVEN
+          DO K=DIMEN(1,24)+1,NTRAC
+            SCHDTA(K) = MOTINT(ADRESS(1,24)+DIMEN(1,24)-1)
+          ENDDO
+        ELSEIF(DIMEN(1,24).GE.NTRAC) THEN
+          DO K=1,NTRAC
+            SCHDTA(K) = MOTINT(ADRESS(1,24)+K-1)
+          ENDDO
         ENDIF
       ENDIF
-!
-!     POSSIBLE CHANGE IN SCHDTA IF SEDIMENTS
+!     ADDING VALUES FOR SEDIMENTS AFTER TRACERS IN SCHDTA
+      IF(NTRAC.GT.0.AND.INCLUS(COUPLING,'GAIA').AND.IND_SED.GT.0) THEN
+        DO K=IND_SED,IND_SED+LOCAL_NSUSP_TEL-1
+          ISUSP=K-IND_SED+1
+          SCHDTA(K)=SCHDSED(ISUSP)
+        ENDDO
+      ENDIF
+!     ADDING VALUES FOR FRAZIL AFTER TRACERS IN SCHDTA
       IF(NTRAC.GT.0.AND.INCLUS(COUPLING,'KHIONE').AND.IND_FRA.GT.0) THEN
-        TEMP_SCHDTA = SCHDTA
-        SCHDTA = SCHDFRZL
-        IF(IND_FRA.GT.1.AND.TEMP_SCHDTA.NE.SCHDTA) THEN
-!         CASE WITH TRACERS AND SEDIMENTS AT THE SAME TIME
-          WRITE(LU,*) '!!! WARNING !!!'
-          WRITE(LU,*) 'DIFFERENT VALUES FOR SCHEME FOR DIFFUSION:'
-          WRITE(LU,*) TEMP_SCHDTA,' FOR TRACERS'
-          WRITE(LU,*) SCHDTA,' FOR FRAZIL.'
-          WRITE(LU,*) 'ONLY THE VALUE FOR FRAZIL IS KEPT'
-        ENDIF
+        DO K=IND_FRA,IND_FRA+NC_FRA-1
+          SCHDTA(K)=SCHDFRZL
+        ENDDO
       ENDIF
 !
       KFROTL    = MOTINT(ADRESS(1,25))
@@ -844,6 +739,9 @@
       BC_BOTTOM =     MOTINT(ADRESS(1,48))
       TRBAKE    =     MOTINT(ADRESS(1,49))
 !
+!     OPTSOU : TREATMENT OF SOURCES, NORMAL (1) OR DIRAC (2)
+      OPTSOU    = MOTINT( ADRESS(1,55) )
+!
 ! NEW ONES 60,61 (50++ FOR SEDIMENT)
 !
       LVMAC     =     MOTINT(ADRESS(1,61))
@@ -909,6 +807,8 @@
         TEL_OFFSET = 0.D0
       ENDIF
 !     HYDSTEP       = MOTINT( ADRESS(1,94) )
+!     COEFFICIENT OF WIND INFLUENCE FORMULA
+      FAIROPT       = MOTINT( ADRESS(1,83) )
       NBUSE         = MOTINT( ADRESS(1,58) )
       OPTBUSE       = MOTINT( ADRESS(1,57) )
       DIRFLU(0)=0
@@ -1109,6 +1009,13 @@
           IF(OPT_SOFT(K).NE.0) SOFTFR=.TRUE.
         END DO
       ENDIF
+      LIQTYP = MOTINT( ADRESS(1,44) )
+      IF(ANY(OPT_SOFT.EQ.3).AND.LIQTYP.NE.2) THEN
+        WRITE(LU,*) 'OPTION FOR SOFT BOUNDARIES = 3 REQUIRES ' //
+     &              'OPTION FOR LIQUID BOUNDARIES FILE = 2'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !     KEYWORD: VERTICAL VELOCITY DERIVATIVES
       LINLOG = MOTINT( ADRESS(1,110) )
 !     OPTION FOR TIDAL BOUNDARY CONDITIONS (TIDALTYPE IS DEDUCED FROM BND_TIDE)
@@ -1155,7 +1062,13 @@
 !     KEYWORD 57 BY JACQUES, TO BE MERGED
 !
 !     SCHEME OPTION FOR ADVECTION OF VELOCITIES
-      OPTADV_VI=1
+!     FROM V9.1, REAL DEFAULT IS 4 FOR ADVECTION SCHEME = 4 OR 5
+!     (LEADING TO LIPS), OTHERWISE = 1
+      IF(SCHCVI.EQ.4.OR.SCHCVI.EQ.5) THEN
+        OPTADV_VI=4
+      ELSE
+        OPTADV_VI=1
+      ENDIF
       IF(SCHCVI.EQ.1) THEN
 !       CHARACTERISTICS
         OPTADV_VI=OPTCHA
@@ -1171,7 +1084,13 @@
         IF(SCHCVI.EQ.1.AND.OPTADV_VI.EQ.2) OPTCHA=2
       ENDIF
 !     SCHEME OPTION FOR ADVECTION OF K-EPSILON
-      OPTADV_KE=1
+!     FROM V9.1, REAL DEFAULT IS 4 FOR ADVECTION SCHEME = 4 OR 5
+!     (LEADING TO LIPS), OTHERWISE = 1
+      IF(SCHCKE.EQ.4.OR.SCHCKE.EQ.5) THEN
+        OPTADV_KE=4
+      ELSE
+        OPTADV_KE=1
+      ENDIF
       IF(SCHCKE.EQ.1) THEN
 !       CHARACTERISTICS
         OPTADV_KE=OPTCHA
@@ -1192,8 +1111,13 @@
 !       IF SCHEME OPTION FOR ADVECTION OF TRACERS NOT PRESENT
 !       VALUES TAKEN FROM PREVIOUSLY USED KEYWORDS
         DO ITRAC=1,NTRAC
-        ! DEFAULT VALUE CHANGED IN V8P1 FROM 1 (EXPLICIT) TO 4 (IMPLICIT)
-          OPTADV_TR(ITRAC)=4
+!         FROM V9.1, DEFAULT IS 4 (IMPLICIT) FOR ADVECTION SCHEME = 4 OR
+!         5 (LEADING TO LIPS), OTHERWISE = 1
+          IF(SCHCTA(ITRAC).EQ.4.OR.SCHCTA(ITRAC).EQ.5) THEN
+            OPTADV_TR(ITRAC)=4
+          ELSE
+            OPTADV_TR(ITRAC)=1
+          ENDIF
           IF(SCHCTA(ITRAC).EQ.1) THEN
 !           CHARACTERISTICS
             OPTADV_TR(ITRAC)=OPTCHA
@@ -1273,7 +1197,7 @@
       CST_WINDY = MOTREA(ADRESS(2, 6))
 !
       IF(NTRAC.GT.0) THEN
-        IF(TROUVE_KEY(2,8).EQ.2.AND.DIMEN(2,8).EQ.NTRAC) THEN
+        IF(TROUVE_KEY(2,8).EQ.2.AND.DIMEN(2,8).GE.NTRAC) THEN
           DO I=1,NTRAC
             BETAC(I)  = MOTREA(ADRESS(2, 8)+I-1)
           ENDDO
@@ -1339,7 +1263,7 @@
       DNUVIV    = MOTREA(ADRESS(2,17))
 !
       IF(NTRAC.GT.0) THEN
-        IF(TROUVE_KEY(2,18).GE.1.AND.DIMEN(2,18).EQ.NTRAC) THEN
+        IF(TROUVE_KEY(2,18).GE.1.AND.DIMEN(2,18).GE.NTRAC) THEN
           DO I=1,NTRAC
             DNUTAH(I) = MOTREA(ADRESS(2,18)+I-1)
           ENDDO
@@ -1354,7 +1278,7 @@
             DNUTAH(I) = MOTREA(ADRESS(2,18)+DIMEN(2,18)-1)
           ENDDO
         ENDIF
-        IF(TROUVE_KEY(2,19).GE.1.AND.DIMEN(2,19).EQ.NTRAC) THEN
+        IF(TROUVE_KEY(2,19).GE.1.AND.DIMEN(2,19).GE.NTRAC) THEN
           DO I=1,NTRAC
             DNUTAV(I) = MOTREA(ADRESS(2,19)+I-1)
           ENDDO
@@ -1520,6 +1444,8 @@
 !
       HMIN_VIT_IC = MOTREA(ADRESS(2,41))
       HMIN_VIT_BC = MOTREA(ADRESS(2,42))
+      HMIN_VDIF   = MOTREA(ADRESS(2,45))
+      HMIN_STOKES = MOTREA(ADRESS(2,46))
 !
 ! BED BOUNDARY CONDITIONS
 !
@@ -1875,7 +1801,6 @@
 !     RESTART_MODE = MOTLOG(ADRESS(3,20))
 !     This one is in declarations_telemac.f
       CHECK_MESH   = MOTLOG(ADRESS(3,21))
-      FAIRACCU     = MOTLOG(ADRESS(3,22))
       VITINI_TPXO  = MOTLOG(ADRESS(3,23))
       VIT_IN_T3DBB2= MOTLOG(ADRESS(3,24))
       CUMFLO       = MOTLOG(ADRESS(3,25))
@@ -2069,6 +1994,16 @@
       T3D_FILES(T3DBB1)%NAME=MOTCAR( ADRESS(4,89) )
 !     BINARY TIDE DATABASE FILE 2 (FOR SATELLITE ALTIMETRY)
       T3D_FILES(T3DBB2)%NAME=MOTCAR( ADRESS(4,90) )
+!     FILE OF SETTINGS FOR THE OBSTACLES
+      T3D_FILES(T3DOBS)%NAME=MOTCAR( ADRESS(4,104) )
+!     RESULT FILE FOR THE OBSTACLES
+      T3D_FILES(T3DOUT)%NAME=MOTCAR( ADRESS(4,105) )
+!     FILE OF GEOMETRIES FOR THE OBSTACLES
+      T3D_FILES(T3DOGE)%NAME=MOTCAR( ADRESS(4,106) )
+!     TEMPORAL CONTROL FILE FOR THE OBSTACLES
+      T3D_FILES(T3DOTS)%NAME=MOTCAR( ADRESS(4,107) )
+!     FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
+      T3D_FILES(T3DOHY)%NAME=MOTCAR( ADRESS(4,108) )
 !
 !     INITIAL CONDITIONS
       CDTINI    = MOTCAR(ADRESS(4,59))(1:72)
@@ -2104,7 +2039,7 @@
       CALL MAJUS(T3D_FILES(T3DHI2)%FMT)
 !     FORMAT OF THE 3D TIME SERIES FILE
       T3D_FILES(T3DHI3)%FMT = MOTCAR( ADRESS(4,40) )(1:8)
-      CALL MAJUS(T3D_FILES(T3DHI3)%FMT)      
+      CALL MAJUS(T3D_FILES(T3DHI3)%FMT)
 !
       ELEMENT = MOTCAR(ADRESS(4,60))(1:72)
 !
@@ -2227,6 +2162,15 @@
         DO I=1,N_NAMES_PRIV2D
           NAMES_PRIVE2D(I) = MOTCAR(ADRESS(4,94)+I-1)(1:32)
         ENDDO
+      ENDIF
+!
+!     RECIRCULATION DATA FILE
+      T3D_FILES(T3DREC)%NAME=MOTCAR( ADRESS(4,96) )
+!     SWITCH TO INCLUDE RECIRCULATION
+      IF(T3D_FILES(T3DREC)%NAME(1:1).NE.' ') THEN
+        RECIRC = .TRUE.
+      ELSE
+        RECIRC = .FALSE.
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -2374,7 +2318,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(OPT_HNEG.EQ.2) THEN
+      IF(OPT_HNEG.EQ.2.AND.ABS(AGGLOH-1.D0).GT.0.01D0) THEN
         WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS = 2'
         AGGLOH = 1.D0
         WRITE(LU,*) 'MASS-LUMPING FOR DEPTH AUTOMATICALLY SET TO 1.D0'
@@ -2448,6 +2392,34 @@
 !
 !-----------------------------------------------------------------------
 !
+!     USER MASK FOR OBSTACLES
+!
+      MSKOBS = (T3D_FILES(T3DOBS)%NAME(1:1).NE.' ').AND.
+     &         (T3D_FILES(T3DOGE)%NAME(1:1).NE.' ')
+!
+!     MAKING SURE THAT OPTSOU = 2 FOR OBSTACLES REGARDELESS OF SCHEMES
+!
+      IF(MSKOBS.AND.OPTSOU.NE.2) THEN
+        WRITE(LU,1020)
+1020    FORMAT(1X,'TYPE OF SOURCES SWITCHED TO 2 FOR OBSTACLES')
+        OPTSOU = 2
+      ENDIF
+!
+!     SORTING OUT SCHEME SPECIFICS FOR TRACER WITH OBSTACLES
+!
+      ALLOCATE(OPTOBS(MAX(1,NTRAC)))
+!
+      OPTOBS = OPTSOU
+!
+!     THESE SCHEMES BEHAVE DIFFERENTLY
+      IF( NTRAC.GT.0 ) THEN
+        DO I = 1,NTRAC
+          IF( SCHCTA(I).EQ.13 ) OPTOBS(I) = OPTOBS(I) * 3
+          IF( SCHCTA(I).EQ.14 ) OPTOBS(I) = OPTOBS(I) * 3
+          IF( SCHCTA(I).EQ.15 ) OPTOBS(I) = OPTOBS(I) * 3
+        ENDDO
+      ENDIF
+!
       IELMH = 11
 !
       IELMU = IELMH
@@ -2462,7 +2434,7 @@
         MSK  = .TRUE.
 !       WITH A NEGATIVE HMIN, MASKBD WILL FAIL
         HMIN = MAX(HMIN,0.D0)
-      ELSEIF(MSKUSE) THEN
+      ELSEIF(MSKUSE.OR.MSKOBS) THEN
         MSK  = .TRUE.
       ELSE
 !       MASKING BY THE USER DOES NOT APPEAR TO HAVE
@@ -2489,8 +2461,6 @@
 !     OPTION FOR DIFFUSION OF VELOCITY
 !
       OPDVIT = 1
-!     OPTSOU : TREATMENT OF SOURCES, NORMAL (1) OR DIRAC (2)
-      OPTSOU    = MOTINT( ADRESS(1,55) )
 !
 !-----------------------------------------------------------------------
 ! SETS VARIABLES WHEN THE ADVECTION STEP IS NOT REQUIRED
@@ -2533,7 +2503,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     IF SMAGORINSKI IS SELECTED FOR VERTICAL TURBULENCE
+!     IF SMAGORINSKY IS SELECTED FOR VERTICAL TURBULENCE
 !     IT IS MANDATORY FOR HORIZONTAL TURBULENCE
 !     AND NOT REVERSE !!!!!!!!!!!
 !
@@ -2833,7 +2803,7 @@
       DIF(2) = .FALSE.
 !
       IF(SCHDVI.LT.0.OR.SCHDVI.GT.2.OR.
-     &   SCHDTA.LT.0.OR.SCHDTA.GT.2.OR.
+     &   ANY(SCHDTA.LT.0).OR.ANY(SCHDTA.GT.2).OR.
      &   SCHDKE.LT.0.OR.SCHDKE.GT.2) THEN
         WRITE(LU,*) 'KEYWORDS SCHEME FOR DIFFUSION OF...'
         WRITE(LU,*) 'MUST BE BETWEEN 0 AND 2'
@@ -2843,7 +2813,9 @@
       ENDIF
 !
       DIF(SCHDVI) = .TRUE.
-      DIF(SCHDTA) = .TRUE.
+      DO I=1,NTRAC
+        DIF(SCHDTA(I)) = .TRUE.
+      ENDDO
       DIF(SCHDKE) = .TRUE.
 !
 !-----------------------------------------------------------------------
@@ -3550,6 +3522,26 @@
         WRITE(LU,*) 'PLEASE GIVE A CULVERTS DATA FILE'
         CALL PLANTE(1)
         STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     SCHEME FOR DIFFUSION OF TRACERS = 2 NOT COMPATIBLE WITH
+!     EVERY ADVECTION SCHEME COMBINED WITH RAIN OR SOURCES/CULVERTS
+!
+      IF(NTRAC.GT.0) THEN
+        IF(ANY(SCHDTA.EQ.2)) THEN
+          DO K=1,NTRAC
+            IF((SCHCTA(K).EQ.ADV_CAR.OR.SCHCTA(K).EQ.ADV_SUP).AND.
+     &         (RAIN.OR.NSCE.GT.0).AND.SCHDTA(K).EQ.2) THEN
+              WRITE (LU,*) 'TRACER ',K,
+     &           ' IN CASE OF SCHEME FOR DIFFUSION OF TRACERS = 2, ',
+     &           'ADVECTION SCHEMES 1 OR 2 CANNOT BE USED IN ' ,
+     &           'COMBINATION WITH RAIN OR SOURCES/CULVERTS'
+              CALL PLANTE(1)
+            ENDIF
+          ENDDO
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------

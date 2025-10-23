@@ -1,40 +1,24 @@
-!                   *********************
-                    SUBROUTINE AS3_3131_S
-!                   *********************
-!
+!> @brief ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
+!!        IN THE CASE OF EDGE-BASED STORAGE.
+!!        CASE OF TETRAHEDRON ELEMENT AND SYMMETRICAL MATRIX.
+!!
+!! @param[in,out] XM      ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
+!! @param[in]     NSEG    NUMBER OF SEGMENTS
+!! @param[in,out] XMT     ELEMENT BY ELEMENT STORAGE OF MATRIX
+!! @param[in]     DIM1XMT FIRST DIMENSION OF XMT
+!! @param[in,out] DIM2XMT SECOND DIMENSION OF XMT
+!! @param[in]     STOXMT  STORAGE MODE OF XMT
+!! @param[in]     NELMAX  FIRST DIMENSION OF IKLE AND W
+!! @param[in]     NELEM   NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     ELTSEG1 FIRST SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG2 SECOND SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG3 THIRD SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG4 FOURTH SEGMENT OF A QUADRATIC TRIANGLE
+!! @param[in]     ELTSEG5 FIFTH SEGMENT OF A QUADRATIC TRIANGLE
+!! @param[in]     ELTSEG6 SIXTH SEGMENT OF A QUADRATIC TRIANGLE
+      SUBROUTINE AS3_3131_S
      &(XM,NSEG,XMT,DIM1XMT,DIM2XMT,STOXMT,NELMAX,NELEM,
      & ELTSEG1,ELTSEG2,ELTSEG3,ELTSEG4,ELTSEG5,ELTSEG6)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
-!+                IN THE CASE OF EDGE-BASED STORAGE.
-!+
-!+            CASE OF TETRAHEDRON ELEMENT AND SYMMETRICAL MATRIX.
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/08/2011
-!+        V6P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM1XMT        |-->| FIRST DIMENSION OF XMT
-!| DIM2XMT        |-->| SECOND DIMENSION OF XMT
-!| ELTSEG1        |-->| FIRST SEGMENT OF A TRIANGLE
-!| ELTSEG2        |-->| SECOND SEGMENT OF A TRIANGLE
-!| ELTSEG3        |-->| THIRD SEGMENT OF A TRIANGLE
-!| ELTSEG4        |-->| FOURTH SEGMENT OF A QUADRATIC TRIANGLE
-!| ELTSEG5        |-->| FIFTH SEGMENT OF A QUADRATIC TRIANGLE
-!| ELTSEG6        |-->| SIXTH SEGMENT OF A QUADRATIC TRIANGLE
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| FIRST DIMENSION OF IKLE AND W.
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| STOXMT         |-->| STORAGE MODE OF XMT
-!| XM             |<--| ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
-!| XMT            |-->| ELEMENT BY ELEMENT STORAGE OF MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

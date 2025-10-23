@@ -1,76 +1,6 @@
-!                   ***************************
-                    SUBROUTINE PRERES_TELEMAC2D
-!                   ***************************
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
-!+                THE RESULTS FILE OR TO THE LISTING.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. GOEURY (EDF R&D LNHE)
-!+        25/07/2013
-!+        V6P3
-!+   Sum of HAP in oilspills has been added.
-!
-!history  J-M HERVOUET EDF R&D, LNHE)
-!+        02/01/2014
-!+        V7P0
-!+   Securing bound checking in parallelism.
-!
-!history  J-M HERVOUET EDF R&D, LNHE)
-!+        28/10/2014
-!+        V7P0
-!+   Initialising Lagrangian drifts for iteration 0 in case they are
-!+   in outputs.
-!
-!history  R. ATA & J-M HERVOUET (EDF LAB, LNHE)
-!+        10/06/2015
-!+        V7P1
-!+   Now all the variables asked for graphic printouts are written for
-!+   remarkable points.
-!
-!history  R. ATA (EDF LAB, LNHE)
-!+        11/01/2016
-!+        V7P2
-!+   Now preres gives instruction to bief_desimp to write graphical
-!+   results (through leo and imp)
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+        20/07/2016
-!+        V7P2
-!+   When Elder model of turbulence is asked, the longitudinal
-!+   dispersion is retrieved from NUXX and NUYY, and KL+PROPNU put in
-!+   T10.
-!
-!history S.E.BOURBAN (HRW)
-!+        11/11/2016
-!+        V7P2
-!+   Adding the DIFFERENTIATORS to the list of updated variables for
-!+   for printing purposes.
-!+   Updating function calls within WRITE statements for NAG compliancy.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
+!!        THE RESULTS FILE OR TO THE LISTING.
+      SUBROUTINE PRERES_TELEMAC2D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
@@ -262,6 +192,37 @@
         ENDIF
       ENDIF
 !
+!=======================================================================
+! COMPUTES THE TIME OF SURGE ARRIVAL
+!=======================================================================
+!
+      IF(SORLEO(46).OR.SORIMP(46)) THEN
+        IF(.NOT.DEJA5_PRERES) THEN
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(46).NE.1) THEN
+            CALL OS('X=0     ', X=TSAR)
+          ENDIF
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(47).NE.1) THEN
+            CALL OS('X=Y     ', X=H0, Y=H)
+          ENDIF
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(48).NE.1) THEN
+            DO N=1,NPOIN
+              FIND_TSAR(N) = .FALSE.
+              IF(RESTART_MODE) FIND_TSAR_RST%R(N) = 0.D0
+            ENDDO
+          ENDIF
+          DEJA5_PRERES=.TRUE.
+        ELSE
+          DO N=1,NPOIN
+            IF(H%R(N)-H0%R(N).GT.EPS_SURGE_ARR
+     &         .AND..NOT.FIND_TSAR(N)) THEN
+              TSAR%R(N) = AT
+              FIND_TSAR(N) = .TRUE.
+              IF(RESTART_MODE) FIND_TSAR_RST%R(N) = 1.D0
+            ENDIF
+          ENDDO
+        ENDIF
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       ELSE
@@ -288,6 +249,17 @@
         ENDIF
         IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(45).NE.1) THEN
           IF(SORLEO(45).OR.SORIMP(45)) CALL OS('X=C     ',X=TMAXQ,C=AT)
+        ENDIF
+        IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(46).NE.1) THEN
+          IF(SORLEO(46).OR.SORIMP(46)) THEN
+            CALL OS('X=0     ',X=TSAR)
+            DO N=1,NPOIN
+              FIND_TSAR(I) = .FALSE.
+            ENDDO 
+          ENDIF
+        ENDIF
+        IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(47).NE.1) THEN
+          IF(SORLEO(47).OR.SORIMP(47)) CALL OS('X=Y     ',X=H0, Y=H)
         ENDIF
 !
 !     ENDIF FOR : IF(LT.GE.PTINIG) THEN

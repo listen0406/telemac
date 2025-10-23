@@ -1,35 +1,17 @@
-!                   ********************
-                    PROGRAM GREHIS_AUTOP
-!                   ********************
-!
-!
-!***********************************************************************
-! PARALLEL   V8P5
-!***********************************************************************
-!
-!brief    MERGES THE TIME SERIES OF A PARALLEL COMPUTATION
-!+                TO WRITE A SINGLE FILE IN A GIVEN FORMAT.
-!
-!
-!
-!history W.A. Breugem (IMDC)
-!+        19/11/2022
-!+
-!+   Creation from gretel_autop to add merging of time series files.
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] GEO Name of the geometry file
-!>@param[in,out] GEOFORMAT Format of the geometry file
-!>@param[in] BND Name of the boudnary file
-!>@param[in] RES Name of the result file
-!>@param[in,out] RESFORMAT Format of the result file
-!>@param[in] NPROC Number of processors
-!>@param[in] NPLAN_RES Number of planes for the result file
-!>@param[in] METHOD method for merging data information:
-!!                  1: No more dans npoin*nvar in memory loop on time
-!!                  2: Max memory npoin*nvar*ntimestep loop on files
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief MERGES THE TIME SERIES OF A PARALLEL COMPUTATION
+!!        TO WRITE A SINGLE FILE IN A GIVEN FORMAT.
+!!
+!! @param[in]     GEO       Name of the geometry file
+!! @param[in,out] GEOFORMAT Format of the geometry file
+!! @param[in]     BND       Name of the boudnary file
+!! @param[in]     RES       Name of the result file
+!! @param[in,out] RESFORMAT Format of the result file
+!! @param[in]     NPROC     Number of processors
+!! @param[in]     NPLAN_RES Number of planes for the result file
+!! @param[in]     METHOD    method for merging data information:
+!!                          1: No more dans npoin*nvar in memory loop on time
+!!                          2: Max memory npoin*nvar*ntimestep loop on files
+      PROGRAM GREHIS_AUTOP
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL

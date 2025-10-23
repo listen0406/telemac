@@ -1,23 +1,13 @@
-!                   ************************
-                    SUBROUTINE READ_FIC_CONC
-!                   ************************
-!
+!> @brief Reads and interpolates values from the liquid boundary file.
+!!
+!! @param[in,out] CGL    Variable read and interpolated
+!! @param[in]     WHAT   Variable to look for in 8 characters
+!! @param[in]     AT     Time_rfc in seconds
+!! @param[in]     NFIC   Logical unit of file
+!! @param[in]     LISTIN If yes, prints information
+!! @param[out]    FOUND  If false: variable not found
+      SUBROUTINE READ_FIC_CONC
      &(CGL , WHAT , AT , NFIC , LISTIN , FOUND )
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Reads and interpolates values from the liquid boundary file.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     AT       Time_rfc in seconds
-!>@param[in]     LISTIN   If yes, prints information
-!>@param[in]     NFIC     Logical unit of file
-!>@param[in,out] CGL Variable read and interpolated
-!>@param[out]    FOUND    If false: variable not found
-!>@param[in]     WHAT     Variable to look for in 8 characters
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_GAIA, ONLY : DEJA_RFC,INFIC_RFC,TIME_RFC,
      &                                 CHOIX_RFC,IL1_RFC,IL2_RFC,

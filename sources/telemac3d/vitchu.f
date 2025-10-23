@@ -1,72 +1,40 @@
-!                   *****************
-                    SUBROUTINE VITCHU
-!                   *****************
-!
+!> @brief COMPUTES THE SETTLING VELOCITY AS A FUNCTION
+!!        OF TEMPERATURE, SALINITY AND CONCENTRATION OF
+!!        SUSPENDED SEDIMENT.
+!!
+!! @param[in,out] S3D_WCHU      SEDIMENT SETTLING VELOCITY (M/S)
+!! @param[in]     S3D_WCHU0     CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
+!! @param[in]     U             U COMPONENT OF THE VELOCITY
+!! @param[in]     V             V COMPONENT OF THE VELOCITY
+!! @param[in]     S3D_TURBA     FLOCCULATION COEFFICIENT
+!! @param[in]     S3D_TURBB     COEFFICIENT RELATIVE TO S3D_FLOCDESTRUCTION
+!! @param[in,out] TRAV1         WORK ARRAY
+!! @param[in,out] TRAV2         WORK ARRAY
+!! @param[in,out] TRAV3         WORK ARRAY
+!! @param[in]     S             VOID STRUCTURE
+!! @param[in,out] MESH3D        3D MESH
+!! @param[in]     IELM3         DISCRETISATION TYPE FOR 3D
+!! @param[in]     NPOIN2        NUMBER OF POINTS IN 2D
+!! @param[in]     NPOIN3        NUMBER OF POINTS IN 3D
+!! @param[in]     NPLAN         NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     NTRAC         NUMBER OF TRACERS
+!! @param[in]     MSK           IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL        MASKING OF ELEMENTS
+!!                              =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     UETCAR        SQUARE OF THE FRICTION VELOCITY
+!! @param[in]     TA            TRACER CONCENTRATION (LAST ONE, NTRAC, IS SED)
+!! @param[in]     HN            WATER DEPTH AT TIME N
+!! @param[in]     S3D_FLOC
+!! @param[in]     S3D_FLOC_TYPE
+!! @param[in]     S3D_HINDER
+!! @param[in]     S3D_HIND_TYPE
+!! @param[in]     S3D_CGEL
+!! @param[in]     S3D_CINI
+      SUBROUTINE VITCHU
      &(S3D_WCHU,S3D_WCHU0,U,V,S3D_TURBA,
      & S3D_TURBB,TRAV1,TRAV2,TRAV3,S,MESH3D,IELM3,NPOIN2,NPOIN3,NPLAN,
      & NTRAC,MSK,MASKEL,UETCAR,TA,HN,S3D_FLOC,S3D_FLOC_TYPE,
      & S3D_HINDER,S3D_HIND_TYPE,S3D_CGEL,S3D_CINI)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2                                  31/08/2016
-!***********************************************************************
-!
-!brief    COMPUTES THE SETTLING VELOCITY AS A FUNCTION
-!+                OF TEMPERATURE, SALINITY AND CONCENTRATION OF
-!+                SUSPENDED SEDIMENT.
-!
-!history  C LE NORMANT (LNH)
-!+        01/08/91
-!+        V5P1
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM3          |-->| DISCRETISATION TYPE FOR 3D
-!| HN             |-->| WATER DEPTH AT TIME N
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF POINTS IN 3D
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| S              |-->| VOID STRUCTURE
-!| S3D_TURBA      |-->| FLOCCULATION COEFFICIENT
-!| S3D_TURBB      |-->| COEFFICIENT RELATIVE TO S3D_FLOCDESTRUCTION
-!| S3D_WCHU       |<--| SEDIMENT SETTLING VELOCITY (M/S)
-!| S3D_WCHU0      |-->| CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
-!| SOULSBYWC      |-->| SWITCH FOR SOULSBY FLOCCULATION FORMULA
-!| TA             |-->| TRACER CONCENTRATION (LAST ONE, NTRAC, IS SED)
-!| TOB            |-->| BED SHEAR STRESS (INCLUDES TURBULENCE DAMPING)
-!| TRAV1          |<->| WORK ARRAY
-!| TRAV2          |<->| WORK ARRAY
-!| TRAV3          |<->| WORK ARRAY
-!| U,V            |-->| VELOCITY COMPONENTS
-!| UETCAR         |-->| SQUARE OF THE FRICTION VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_VITCHU => VITCHU

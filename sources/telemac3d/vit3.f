@@ -1,50 +1,13 @@
-!                   ******************************
-                    DOUBLE PRECISION FUNCTION VIT3
-!                   ******************************
-!
+!> @brief PRESCRIBES THE VELOCITY FOR VEL IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     ENTET LOGICAL, IF YES INFORMATION IS PRINTED
+!! @param[in]     I     NUMBER OF LIQUID BOUNDARY
+!! @param[in]     N     GLOBAL NUMBER OF POINT
+!!                      IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
+!! @param[in]     TIME  TIME OF TIME STEP
+      DOUBLE PRECISION FUNCTION VIT3
      &( I , TIME , N , ENTET )
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    PRESCRIBES THE VELOCITY FOR VEL IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/04/09
-!+        V6P0
-!+   Original version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification size FCT due to modification of TRACER numbering
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/09/2015
-!+        V7P1
-!+   Removing hardcoded array OK.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS PRINTED
-!| I              |-->| NUMBER OF LIQUID BOUNDARY
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
-!| TIME           |-->| TIME OF TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF
@@ -61,7 +24,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9) :: FCT
+      CHARACTER(LEN=12) :: FCT
 !
 !-----------------------------------------------------------------------
 !
@@ -72,7 +35,7 @@
       IF(OKVIT3(I).AND.T3D_FILES(T3DIMP)%NAME(1:1).NE.' ') THEN
 !
 !       FCT WILL BE VIT(1), VIT(2), ETC, VIT(99), DEPENDING ON I
-        FCT='VIT(     '
+        FCT='VIT(        '
         IF(I.LT.10) THEN
           WRITE(FCT(5:5),FMT='(I1)') I
           FCT(6:6)=')'

@@ -1,63 +1,39 @@
-!                   *****************
-                    SUBROUTINE MASK3D
-!                   *****************
-!
-     &(IFABOR3D,MASKEL,MASKPT,MASKBR,
-     & X,Y,ZF,ZFE,H,HMIN,AT,LT,ITRA01,NELBO3,
-     & NELMA2,NELEM2,NPOIN2,NELEB2D,NPLAN,NETAGE,IELM3,MESH2D)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET
-!+        13/01/2016
-!+        V7P1
-!+   Name NELEB2D changed into NELEB2D.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME OF TIME STEP
-!| H              |-->| WATER DEPTH
-!| HMIN           |-->| ACCEPTABLE MINIMUM VALUE OF DEPTH
-!| IELM3          |-->| 3D DISCRETISATION TYPE
-!| IFABOR3D       |<->| ARRAY OF ELEMENT ADJACENT TO EDGES (3D)
-!| ITRA01         |<->| WORK ARRAY OF INTEGERS
-!| LT             |-->| CURRENT TIME STEP NUMBER
-!| MASKBR         |<->| 3D MASK ON LATERAL BOUNDARIES
-!| MASKEL         |<->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |<->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MESH2D         |<->| 2D MESH
-!| NELBO3         |-->| ELEMENTS OF THE BORDER
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELMA2         |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NETAGE         |-->| NPLAN - 1
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NELEB2D        |-->| NUMBER OF BOUNDARY ELEMENTS IN 2D
-!| X              |-->| COORDINATE
-!| Y              |-->| COORDINATE
-!| ZF             |-->| ELEVATION OF BOTTOM
-!| ZFE            |-->| ELEVATION OF BOTTOM PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief
+!!
+!! @param[in,out] IFABOR3D ARRAY OF ELEMENT ADJACENT TO EDGES (3D)
+!! @param[in,out] MASKEL   MASKING OF ELEMENTS
+!!                         =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in,out] MASKPT   MASKING PER POINT.
+!!                         =1. : NORMAL   =0. : MASKED
+!! @param[in,out] MASKBR   3D MASK ON LATERAL BOUNDARIES
+!! @param[in]     X        COORDINATE
+!! @param[in]     Y        COORDINATE
+!! @param[in]     ZF       ELEVATION OF BOTTOM
+!! @param[in]     ZFE      ELEVATION OF BOTTOM PER ELEMENT
+!! @param[in]     H        WATER DEPTH
+!! @param[in]     HMIN     ACCEPTABLE MINIMUM VALUE OF DEPTH
+!! @param[in]     AT       TIME OF TIME STEP
+!! @param[in]     LT       CURRENT TIME STEP NUMBER
+!! @param[in,out] ITRA01   WORK ARRAY OF INTEGERS
+!! @param[in]     NELBO3   ELEMENTS OF THE BORDER
+!! @param[in]     NELMA2   MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NELEM2   NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NPOIN2   NUMBER OF POINTS IN 2D
+!! @param[in]     NELEB2D  NUMBER OF BOUNDARY ELEMENTS IN 2D
+!! @param[in]     NPLAN    NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     NETAGE   NPLAN - 1
+!! @param[in]     IELM3    3D DISCRETISATION TYPE
+!! @param[in,out] MESH2D   2D MESH
+!! @param[in]     MSKUSE   MASKING OF ELEMENTS BY USER
+!! @param[in]     MSKOBS   MASKING OF ELEMENTS BY OBSTACLES
+      SUBROUTINE MASK3D
+     &(IFABOR3D,MASKEL,MASKPT,MASKBR,X,Y,ZF,ZFE,H,
+     & HMIN,AT,LT,ITRA01,NELBO3,NELMA2,NELEM2,NPOIN2,NELEB2D,
+     & NPLAN,NETAGE,IELM3,MESH2D,MSKUSE,MSKOBS)
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
+      USE OBSTACLES, ONLY : GET_OBS_BLOCKAGE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -76,6 +52,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: HMIN, AT
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: MASKPT
+      LOGICAL, INTENT(IN)             :: MSKUSE,MSKOBS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -94,7 +71,13 @@
       CALL MASKBD(MASKEL,ZFE,ZF,H,HMIN,MESH2D%IKLE%I,MESH2D%IFABOR%I,
      &            ITRA01,NELEM2,NPOIN2)
 !
-      CALL MASKOB(MASKEL,X,Y,MESH2D%IKLE%I,NELEM2,NELMA2,NPOIN2,AT,LT)
+      IF(MSKUSE) THEN
+        CALL MASKOB(MASKEL,X,Y,MESH2D%IKLE%I,
+     &              NELEM2,NELMA2,NPOIN2,AT,LT)
+      ENDIF
+      IF(MSKOBS) THEN
+        CALL GET_OBS_BLOCKAGE( MASKEL,NELEM2,AT,LT )
+      ENDIF
 !
       CALL MASKTO(MASKEL,MASKPT,IFABOR3D,MESH2D%IKLE%I,
      &            MESH2D%IFABOR%I,MESH2D%ELTSEG%I,MESH2D%NSEG,

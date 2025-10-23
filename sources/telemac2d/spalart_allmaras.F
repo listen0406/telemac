@@ -1,82 +1,55 @@
-!                   ***************************
-                    SUBROUTINE SPALART_ALLMARAS
-!                   ***************************
-!
+!> @brief DIFFUSION STEP FOR SOURCE TERMS (SPALART-ALLMARAS MODEL).
+!!
+!! @param[in]     U
+!! @param[in]     V
+!! @param[in,out] VISCSA      SPALART ALL. VISCOSITY (NU_TILDE) AT TIME T(N+1)
+!! @param[in]     DT          TIME STEP
+!! @param[in]     NUN         SPALART ALLAMRAS VISCOSITY AT TIME T(N)
+!! @param[in,out] NUTILD      SPALART ALLAMRAS VISCOSITY AFTER ADVECTION
+!! @param[in]     PROPNU      KINEMATIC VISCOSITY
+!! @param[in]     IELMNU      TYPE OF ELEMENT FOR VISCSA
+!! @param[in,out] SLVNU       STRUCTURE WITH SOLVER OPTIONS FOR VISCSA
+!! @param[in]     INFOSA      IF YES, INFORMATION ON LINEAR SYSTEMS
+!! @param[in]     MSK         IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL      MASKING OF ELEMENTS
+!!                            =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     MASKPT      MASKING PER POINT
+!!                            =1. : NORMAL   =0. : MASKED
+!! @param[in]     NPTFR       NUMBER OF BOUNDARY POINTS
+!! @param[in,out] LIMSA       BOUNDARY CONDITIONS ON VISCSA
+!! @param[in,out] NUBOR       SPALART ALLAMRAS VISCOSITY ON BOUNDARIES
+!! @param[in]     S           VOID STRUCTURE
+!! @param[in]     UCONV       X-COMPONENT OF ADVECTION VELOCITY FIELD
+!! @param[in]     VCONV       Y-COMPONENT OF ADVECTION VELOCITY FIELD
+!! @param[in]     ICONV       TYPE OF ADVECTION
+!!                            1 : CHARACTERISTICS
+!!                            2 : SUPG, ...
+!! @param[in,out] MAS         MATRIX FOR VISCSA EQUATION
+!! @param[in,out] DIF         DIFFUSION MATRIX
+!! @param[in,out] SM          RIGHT-HAND SIDE OF EQUATION
+!! @param[in,out] CM2         MATRIX
+!! @param[in,out] T3          WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T1          WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2          WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] MESH        MESH STRUCTURE
+!! @param[in,out] TB          BLOCK OF WORK ARRAYS
+!! @param[in,out] T4          WORK BIEF_OBJ STRUCTURE
+!! @param[in]     WDIST       DISTANCE TO THE SOLID BOUNDARIES
+!! @param[in]     NUMIN       MINIMUM VALUE FOR CLIPPING OF NU
+!! @param[in]     NUMAX       MAXIMUM VALUE FOR CLIPPING OF NU
+!! @param[in]     YAFLULIM    IF YES TAKE FLULIM INTO ACCOUNT
+!! @param[in]     FLULIM      FLUX LIMITATION, PER SEGMENT
+!! @param[in]     YAFLULIMEBE IF YES TAKE FLULIMEBE INTO ACCOUNT
+!! @param[in]     FLULIMEBE   FLUX LIMITATION, PER SEGMENT BUT EBE
+!! @param[in,out] TE1         WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
+!! @param[in,out] TE2         WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
+!! @param[in]     YASMH
+      SUBROUTINE SPALART_ALLMARAS
      &(U,V,VISCSA,DT,NUN,NUTILD,PROPNU,IELMNU,SLVNU,
      & INFOSA, MSK, MASKEL, MASKPT, NPTFR, LIMSA, NUBOR, S, UCONV,
      & VCONV, ICONV,MAS,DIF,SM,CM2,T3,T1,T2,MESH,TB,T4,
      & WDIST,NUMIN,NUMAX,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
      & TE1,TE2,YASMH)
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    DIFFUSION STEP FOR SOURCE TERMS (SPALART-ALLMARAS MODEL).
-!
-!history  A BOURGOIN (LNHE) & R. ATA(LNHE)
-!+        31/08/2016
-!+        V7P2
-!+     First version.
-!
-!history  J-M HERVOUET (JUBILADO)
-!+        06/11/2016
-!+        V7P3
-!+     Calling CVTRVF_NERD instead of CVTRVF_NERD_2 for the only
-!+     variable to be advected. Dummy variables FLULIM, FLULIMEBE and
-!+     YAFLULIMEBE added.
-!
-!history R.ATA & A. BOURGOIN
-!      29/07/2016
-!      V7P3
-!      new adaptation of constants used for the model
-!      they seem to give better results
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CM2            |<->| MATRIX
-!| DIF            |<->| DIFFUSION MATRIX
-!| DT             |-->| TIME STEP
-!| FLULIM         |-->| FLUX LIMITATION, PER SEGMENT.
-!| FLULIMEBE      |-->| FLUX LIMITATION, PER SEGMENT BUT EBE.
-!| ICONV          |-->| TYPE OF ADVECTION
-!|                |   |   1 : CHARACTERISTICS
-!|                |   |   2 : SUPG, ...
-!| IELMNU         |-->| TYPE OF ELEMENT FOR VISCSA
-!| INFOSA         |-->| IF YES, INFORMATION ON LINEAR SYSTEMS
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| LIMSA          |-->| BOUNDARY CONDITIONS ON VISCSA
-!| MAE            |<->| MATRIX FOR EPSILON EQUATION
-!| MAS            |<->| MATRIX FOR VISCSA EQUATION
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUBOR          |-->| SPALART ALLAMRAS VISCOSITY ON BOUNDARIES
-!| NUMIN,NUMAX    |-->| LIMITS FOR CLIPPING OF NU
-!| NUN            |-->| SPALART ALLAMRAS VISCOSITY AT TIME T(N)
-!| NUTILD         |-->| SPALART ALLAMRAS VISCOSITY AFTER ADVECTION
-!| PROPNU         |-->| KINEMATIC VISCOSITY
-!| S              |-->| VOID STRUCTURE
-!| SLVNU          |-->| STRUCTURE WITH SOLVER OPTIONS FOR VISCSA
-!| SM             |<--| RIGHT-HAND SIDE OF EQUATION
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| T3             |<->| WORK BIEF_OBJ STRUCTURE
-!| T4             |<->| WORK BIEF_OBJ STRUCTURE
-!| T5             |<->| WORK BIEF_OBJ STRUCTURE
-!| TB             |<->| BLOCK OF WORK ARRAYS
-!| TE1            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| TE2            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| UCONV          |-->| X-COMPONENT OF ADVECTION VELOCITY FIELD
-!| VCONV          |-->| Y-COMPONENT OF ADVECTION VELOCITY FIELD
-!| VISCSA         |<--| SPALART ALL. VISCOSITY (NU_TILDE) AT TIME T(N+1)
-!| WDIST          |-->| DISTANCE TO THE SOLID BOUNDARIES
-!| YAFLULIM       |-->| IF YES TAKE FLULIM INTO ACCOUNT
-!| YAFLULIMEBE    |-->| IF YES TAKE FLULIMEBE INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -84,7 +57,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY : H,HN,HPROP,TB2,DM1,
      &   ZCONV,SOLSYS,SMH,UNSV2D,V2DPAR,VOLU2D,OPTSOU,FLBOR,
      &   FLBORTRA,MASKTR,OPTADV_SA,AM2,DEBUG,NCO_DIST,NSP_DIST,
-     &   MAXADV
+     &   MAXADV,II01,II02,XTMP01
       USE INTERFACE_TELEMAC2D, EX_SPALART_ALLMARAS => SPALART_ALLMARAS
       IMPLICIT NONE
 !
@@ -272,7 +245,7 @@
 !                     RAIN  PLUIE  TRAIN
      &              .FALSE.,  S ,  0.D0 ,OPTADV_SA,TB,12,AM2,TB2,
      &              NCO_DIST,NSP_DIST, YAFLULIM,FLULIM%R,
-     &              YAFLULIMEBE,FLULIMEBE%R,SLVNU)
+     &              YAFLULIMEBE,FLULIMEBE%R,SLVNU,II01,II02,XTMP01)
 !
         CALL MATVEC('X=AY    ',SM,MAS,NUTILD,C,MESH)
       IF(DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-33'
@@ -367,7 +340,7 @@
 !     2- COMPUTE FIRST PRODUCTION TERM PROD1 (STOCKED IN T1)
 !
 !      DO I=1, NPOIN
-!        CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-10) !+CR1*KS/D
+!        CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-10) !!CR1*KS/D
 !        FT2=CT3*EXP(-CT4*CHI**2)
 !        T1%R(I)=CB1*T4%R(I)*VISCSA%R(I)*(1.D0-FT2)
 !      ENDDO
@@ -390,9 +363,9 @@
       DISTB=SUM(MESH%DISBOR%R)/REAL(NPTFR)
 !
       DO I=1, NPOIN
-!       D=MAX(WDIST%R(I),1.D-12)!+0.03*KS
-        D=WDIST%R(I)+DISTB   !+0.03*KS
-        CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-12) !+CR1*KS/D
+!       D=MAX(WDIST%R(I),1.D-12)!!0.03*KS
+        D=WDIST%R(I)+DISTB   !!0.03*KS
+        CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-12) !!CR1*KS/D
         FT2=CT3*EXP(-CT4*CHI**2)
         CHI3=CHI**3
         FV1=CHI3/MAX((CHI3+CV13),1.D-12)

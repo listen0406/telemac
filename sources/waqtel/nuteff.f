@@ -1,31 +1,15 @@
-!                  **********************
-                    SUBROUTINE NUTEFF
-!                   **********************
-!
+!> @brief COMPUTES LNUT: EFFECTS OF PHOSPHORIOUS AND NITROGENIOUS
+!!        NUTRIMENTS ON ALGAE GROWTH
+!!
+!! @param[in,out] LNUT  NUTRIMENTS EFFECT ON ALGAE GROWTH
+!! @param[in]     TRR   TRACER (CAN BE PHY: PHYTOPLAKTONIC BIOMASS)
+!! @param[in]     NPOIN TOTAL NUMBER OF MESH NODES
+!! @param[in]     IPO4  INDEX OF PO4 IN TRR
+!! @param[in]     INO3  INDEX OF NO3 IN TRR
+!! @param[in]     KP    CONSTANT OF HALF-SATURATION WITH NITROGEN
+!! @param[in]     KN    CONSTANT OF SEMI-SATURATION WITH PHOSPHATE
+      SUBROUTINE NUTEFF
      &(LNUT,TRR,NPOIN,IPO4,INO3,KP,KN)
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES LNUT: EFFECTS OF PHOSPHORIOUS AND NITROGENIOUS
-!           NUTRIMENTS ON ALGAE GROWTH
-!
-!
-!history  R. ATA (LNHE)
-!+        02/09/2015
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| INO3           |-->| INDEX OF NO3 IN TRR
-!| IPO4           |-->| INDEX OF PO4 IN TRR
-!| KN             |-->| CONSTANT OF SEMI-SATURATION WITH PHOSPHATE
-!| KP             |-->| CONSTANT OF HALF-SATURATION WITH NITROGEN
-!| LNUT           |<--| NUTRIMENTS EFFECT ON ALGAE GROWTH
-!| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
-!| TRR            |-->| TRACER (CAN BE PHY: PHYTOPLAKTONIC BIOMASS)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

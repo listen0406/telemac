@@ -1,15 +1,6 @@
-!                     ***********************
-                      SUBROUTINE POINT_STBTEL
-!                     ***********************
-!
-!***********************************************************************
-!   STBTEL V5P1
-!***********************************************************************
-!
-!brief    Use to building array pointers and larger array A and IA
-!+        Dynamic memory allocation changed it all to just sizing.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Use to building array pointers and larger array A and IA
+!!        Dynamic memory allocation changed it all to just sizing.
+      SUBROUTINE POINT_STBTEL
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL

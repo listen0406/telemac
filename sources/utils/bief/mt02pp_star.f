@@ -1,111 +1,61 @@
-!                   **********************
-                    SUBROUTINE MT02PP_STAR
-!                   **********************
-!
+!> @brief COMPUTES THE DIFFUSION MATRIX AS IN MT02PP BUT HERE
+!!        WITH A PRIOR DECOMPOSITION OF GRADIENTS ALOGN PLANES
+!!        AND ON THE VERTICAL.
+!!
+!! @details
+!! THIS GIVES 4 TERMS WHICH ARE
+!! SUCCESSIVELY COMPUTED HERE, AND MAY BE COMPUTED
+!! SEPARATELY. AS THERE ARE APPROXIMATIONS WHICH ARE
+!! DIFFERENT, THE RESULT IS SLIGHTLY DIFFERENT FROM MT02PP
+!! THIS IS USED E.G. FOR CORRECTING HORIZONTAL AND VERTICAL
+!! TO GET DIVERGENCE FREE FLUXES.
+!! THE FUNCTION DIFFUSION COEFFICIENT IS HERE A P1
+!! DIAGONAL TENSOR.
+!! CASE OF THE PRISM.
+!!
+!! @verbatim
+!!     STORAGE CONVENTION FOR EXTRA-DIAGONAL TERMS:
+!!     XM(IELEM, 1)  ---->  M(1,2) = M(2,1)
+!!     XM(IELEM, 2)  ---->  M(1,3) = M(3,1)
+!!     XM(IELEM, 3)  ---->  M(1,4) = M(4,1)
+!!     XM(IELEM, 4)  ---->  M(1,5) = M(5,1)
+!!     XM(IELEM, 5)  ---->  M(1,6) = M(6,1)
+!!     XM(IELEM, 6)  ---->  M(2,3) = M(3,2)
+!!     XM(IELEM, 7)  ---->  M(2,4) = M(4,2)
+!!     XM(IELEM, 8)  ---->  M(2,5) = M(5,2)
+!!     XM(IELEM, 9)  ---->  M(2,6) = M(6,2)
+!!     XM(IELEM,10)  ---->  M(3,4) = M(4,3)
+!!     XM(IELEM,11)  ---->  M(3,5) = M(5,3)
+!!     XM(IELEM,12)  ---->  M(3,6) = M(6,3)
+!!     XM(IELEM,13)  ---->  M(4,5) = M(5,4)
+!!     XM(IELEM,14)  ---->  M(4,6) = M(6,4)
+!!     XM(IELEM,15)  ---->  M(5,6) = M(6,5)
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] T      WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
+!! @param[in,out] XM     OFF-DIAGONAL TERMS
+!! @param[in]     XMUL   COEFFICIENT FOR MULTIPLICATION
+!! @param[in]     SF     STRUCTURE OF FUNCTIONS F
+!! @param[in]     SG     STRUCTURE OF FUNCTIONS G
+!! @param[in]     SH     STRUCTURE OF FUNCTIONS H
+!! @param[in]     F      FUNCTION USED IN THE FORMULA
+!! @param[in]     G      FUNCTION USED IN THE FORMULA
+!! @param[in]     H      FUNCTION USED IN THE FORMULA
+!! @param[in]     X      ABSCISSAE OF POINTS, PER ELEMENT
+!! @param[in]     Y      ORDINATES OF POINTS, PER ELEMENT
+!! @param[in]     Z      ELEVATIONS OF POINTS, PER POINT
+!! @param[in]     SURFAC AREA OF 2D ELEMENTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     INCHYD IF YES, TREATS HYDROSTATIC INCONSISTENCIES
+!! @param[in]     FORMUL FORMULA DESCRIBING THE RESULTING MATRIX
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE MESH OF PRISMS
+      SUBROUTINE MT02PP_STAR
      &(T,XM,XMUL,SF,SG,SH,F,G,H,X,Y,Z,SURFAC,IKLE,NELEM,NELMAX,INCHYD,
      & FORMUL,NPLAN)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE DIFFUSION MATRIX AS IN MT02PP BUT HERE
-!+               WITH A PRIOR DECOMPOSITION OF GRADIENTS ALOG PLANES
-!+               AND ON THE VERTICAL, THIS GIVES 4 TERMS WHICH ARE
-!+               SUCCESSIVELY COMPUTED HERE, AND MAY BE COMPUTED
-!+               SEPARATELY. AS THERE ARE APPROXIMATIONS WHICH ARE
-!+               DIFFERENT, THE RESULT IS SLIGHTLY DIFFERENT FROM MT02PP
-!+               THIS IS USED E.G. FOR CORRECTING HORIZONTAL AND VERTICAL
-!+               TO GET DIVERGENCE FREE FLUXES.
-!+
-!+            THE FUNCTION DIFFUSION COEFFICIENT IS HERE A P1
-!+                DIAGONAL TENSOR.
-!+
-!+            CASE OF THE PRISM.
-!code
-!+     STORAGE CONVENTION FOR EXTRA-DIAGONAL TERMS:
-!+
-!+     XM(IELEM, 1)  ---->  M(1,2) = M(2,1)
-!+     XM(IELEM, 2)  ---->  M(1,3) = M(3,1)
-!+     XM(IELEM, 3)  ---->  M(1,4) = M(4,1)
-!+     XM(IELEM, 4)  ---->  M(1,5) = M(5,1)
-!+     XM(IELEM, 5)  ---->  M(1,6) = M(6,1)
-!+     XM(IELEM, 6)  ---->  M(2,3) = M(3,2)
-!+     XM(IELEM, 7)  ---->  M(2,4) = M(4,2)
-!+     XM(IELEM, 8)  ---->  M(2,5) = M(5,2)
-!+     XM(IELEM, 9)  ---->  M(2,6) = M(6,2)
-!+     XM(IELEM,10)  ---->  M(3,4) = M(4,3)
-!+     XM(IELEM,11)  ---->  M(3,5) = M(5,3)
-!+     XM(IELEM,12)  ---->  M(3,6) = M(6,3)
-!+     XM(IELEM,13)  ---->  M(4,5) = M(5,4)
-!+     XM(IELEM,14)  ---->  M(4,6) = M(6,4)
-!+     XM(IELEM,15)  ---->  M(5,6) = M(6,5)
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history
-!+        22/08/07
-!+
-!+   CAN OPTIONALLY TREAT (USES DIMDISC) A P0 VERTICAL
-!
-!history
-!+        06/02/07
-!+
-!+   IF FORMUL(14:16)='MON' :
-!
-!history  JMH
-!+        15/03/2010
-!+
-!+   PARAMETER EPSILON ADDED
-!
-!history  J-M HERVOUET (LNHE)     ; F  LEPEINTRE (LNH)
-!+        20/05/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  U.H.MErkel
-!+        18/07/2012
-!+        V6P2
-!+   Replaced EPSILON with CHOUIA due to nag compiler problems
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/01/2013
-!+        V6P3
-!+   XEL and YEL sent instead of XPT and YPT.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| FORMUL         |-->| FORMULA DESCRIBING THE RESULTING MATRIX
-!| G              |-->| FUNCTION USED IN THE FORMULA
-!| H              |-->| FUNCTION USED IN THE FORMULA
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| INCHYD         |-->| IF YES, TREATS HYDROSTATIC INCONSISTENCIES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE MESH OF PRISMS
-!| SF             |-->| STRUCTURE OF FUNCTIONS F
-!| SG             |-->| STRUCTURE OF FUNCTIONS G
-!| SH             |-->| STRUCTURE OF FUNCTIONS H
-!| SURFAC         |-->| AREA OF 2D ELEMENTS
-!| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| X              |-->| ABSCISSAE OF POINTS, PER ELEMENT
-!| Y              |-->| ORDINATES OF POINTS, PER ELEMENT
-!| Z              |-->| ELEVATIONS OF POINTS, PER POINT
-!| XM             |<->| OFF-DIAGONAL TERMS
-!| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT02PP_STAR => MT02PP_STAR
 !

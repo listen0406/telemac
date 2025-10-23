@@ -1,30 +1,14 @@
-!                   *********************
-                    SUBROUTINE EROSION_FX
-!                   *********************
-!
+!> @brief COMPUTES EROSION FLUX
+!!
+!! @param[in,out] SEDERO EROSION FLUX
+!! @param[in]     TAUB   BED SHEAR STRESS
+!! @param[in]     SF     BED SEDIMENTS
+!! @param[in]     TAUR   CRITICAL STRESS OF RESUSPENSION
+!! @param[in]     ERO    EROSION RATE
+!! @param[in]     ZZERO  EPS UNDER WHICH VALUE IS CONSIDERED ZERO
+!! @param[in]     NPOIN  TOTAL NUMBER OF MESH NODES
+      SUBROUTINE EROSION_FX
      &(SEDERO,TAUB,SF,TAUR,ERO,ZZERO,NPOIN)
-!
-!***********************************************************************
-! WAQTEL   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES EROSION FLUX
-!
-!
-!history  R. ATA (LNHE)
-!+        02/09/2015
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ERO            |-->| EROSION RATE
-!| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
-!| SEDERO         |<--| EROSION FLUX
-!| SF             |-->| BED SEDIMENTS
-!| TAUB           |-->| BED SHEAR STRESS
-!| TAUR           |-->| CRITICAL STRESS OF RESUSPENSION
-!| ZZERO          |-->| EPS UNDER WHICH VALUE IS CONSIDERED ZERO
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

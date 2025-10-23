@@ -1,54 +1,15 @@
-!                   *****************
-                    SUBROUTINE SEGBOR
-!                   *****************
-!
+!> @brief DETERMINES THE NUMBER OF BOUNDARY SEGMENTS OF THE MESH
+!!        (INCLUDES INTERNAL BOUNDARIES IN PARALLEL MODE).
+!!        BASED UPON THE PRINCIPLE OF VOISIN,
+!!        WHICH WILL BE CALLED LATER.
+!!
+!! @param[out]    NSEGBOR NUMBER OF BOUNDARY SEGMENTS
+!! @param[in]     IKLES   LIKE CONNECTIVITY TABLE BUT IN SELAFIN FORMAT
+!!                        IKLES(3,NELEM) INSTEAD OF IKLE(NELEM,3)
+!! @param[in]     NELEM   NUMBER OF ELEMENTS
+!! @param[in]     NPOIN   NUMBER OF POINTS
+      SUBROUTINE SEGBOR
      &(NSEGBOR,IKLES,NELEM,NPOIN)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    DETERMINES THE NUMBER OF BOUNDARY SEGMENTS OF THE MESH
-!+               (INCLUDES INTERNAL BOUNDARIES IN PARALLEL MODE).
-!+
-!+            BASED UPON THE PRINCIPLE OF VOISIN,
-!+                WHICH WILL BE CALLED LATER.
-!
-!history  J-M HERVOUET (LNHE)
-!+        19/06/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        07/02/2013
-!+        V6P3
-!+   Removing argument NELMAX.
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLES          |-->| LIKE CONNECTIVITY TABLE BUT IN SELAFIN FORMAT
-!|                |   | IKLES(3,NELEM) INSTEAD OF IKLE(NELEM,3)
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEGBOR        |<--| NUMBER OF BOUNDARY SEGMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SEGBOR => SEGBOR
 !

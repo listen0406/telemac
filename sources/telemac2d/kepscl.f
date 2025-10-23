@@ -1,66 +1,34 @@
-!                   *****************
-                    SUBROUTINE KEPSCL
-!                   *****************
-!
+!> @brief COMPUTES KBOR, EBOR WHEN THE TURBULENCE
+!!        MODEL IS K-EPSILON.
+!!
+!! @param[in,out] KBOR   TURBULENTE KINETIC ENERGY ON BOUNDARIES
+!! @param[in,out] EBOR   TURBULENT ENERGY DISSIPATION AT BOUNDARY
+!! @param[in]     CF     ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     DISBOR DISTANCE TO BOUNDARY
+!! @param[in]     UN     X-COMPONENT OF VELOCITY AT TIME T(N)
+!! @param[in]     VN     Y-COMPONENT OF VELOCITY AT TIME T(N)
+!! @param[in]     HN     WATER DEPTH AT TIME T(N)
+!! @param[in]     LIMKEP BOUNDARY CONDITIONS ON K AND EPSILON
+!! @param[in]     LIUBOR TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     KARMAN VON KARMAN CONSTANT
+!! @param[in]     CMU    CONSTANT OF K-EPSILON MODEL
+!! @param[in]     C2     CONSTANT OF K-EPSILON MODEL
+!! @param[in]     ESTAR  CONSTANT OF K-EPSILON MODEL
+!! @param[in]     SCHMIT CONSTANT OF K-EPSILON MODEL
+!! @param[in]     EMIN   MINIMUM TURBULENT ENERGY DISSIPATION
+!! @param[in]     KDIR   CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KENT   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU  CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     KADH   CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG   CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     UETUTA FRICTION VELOCITY/TANGENTIAL VELOCITY
+      SUBROUTINE KEPSCL
      &(KBOR,EBOR,CF,DISBOR,
      & UN,VN,HN,LIMKEP,LIUBOR,NBOR,NPTFR,
      & KARMAN,CMU,C2,ESTAR,SCHMIT,EMIN,
      & KDIR,KENT,KENTU,KADH,KLOG,UETUTA)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES KBOR, EBOR WHEN THE TURBULENCE
-!+                MODEL IS K-EPSILON.
-!
-!history  J-M HERVOUET (LNH)
-!+        27/11/1992
-!+
-!+
-!
-!history  L. VAN HAREN (LNH)
-!+        26/04/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| ADIMENSIONAL FRICTION COEFFICIENT
-!| CMU            |-->| CONSTANT OF K-EPSILON MODEL
-!| C2             |-->| CONSTANT OF K-EPSILON MODEL
-!| DISBOR         |-->| DISTANCE TO BOUNDARY
-!| EBOR           |<--| TURBULENT ENERGY DISSIPATION AT BOUNDARY
-!| EMIN           |-->| MINIMUM TURBULENT ENERGY DISSIPATION
-!| ESTAR          |-->| CONSTANT OF K-EPSILON MODEL
-!| HN             |-->| WATER DEPTH AT TIME T(N)
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| KBOR           |<--| TURBULENTE KINETIC ENERGY ON BOUNDARIES
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| LIMKEP         |-->| BOUNDARY CONDITIONS ON K AND EPSILON
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| SCHMIT         |-->| CONSTANT OF K-EPSILON MODEL
-!| UETUTA         |-->| FRICTION VELOCITY/TANGENTIAL VELOCITY
-!| UN             |<->| X-COMPONENT OF VELOCITY AT TIME T(N)
-!| VN             |<->| Y-COMPONENT OF VELOCITY AT TIME T(N)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

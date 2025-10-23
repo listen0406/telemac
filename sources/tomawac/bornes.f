@@ -1,28 +1,14 @@
-!                   *****************
-                    SUBROUTINE BORNES
-!                   *****************
-!
+!> @brief COMPUTES THE INTEGRATION BOUNDS FOR THE INTEGRATION
+!!        OF  THE FUNCTION "FONCRO", USING GAUSS QUADRATURES.
+!!
+!! @param[in]     B  PARAMETER B OF THE FUNCTION TO INTGRATE
+!! @param[in]     N  EXPONENT N OF THE FUNCTION TO INTGRATE
+!! @param[in]     A  PARAMETER A OF THE FUNCTION TO INTGRATE
+!! @param[in]     XM PARAMETER XM OF THE FUNCTION TO INTGRATE
+!! @param[in,out] X0 LOWER BOUND OF THE INTERVAL
+!! @param[in,out] X1 UPPER BOUND OF THE INTERVAL
+      SUBROUTINE BORNES
      &( B     , N     , A     , XM    , X0    , X1    )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   08/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE INTEGRATION BOUNDS FOR THE INTEGRATION
-!+                OF  THE FUNCTION "FONCRO", USING GAUSS QUADRATURES.
-!
-!history  F. BECQ (EDF/DER/LNH)
-!+        26/03/96
-!+        V1P1
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| PARAMETER A OF THE FUNCTION TO INTGRATE
-!| B              |-->| PARAMETER B OF THE FUNCTION TO INTGRATE
-!| N              |-->| EXPONENT N OF THE FUNCTION TO INTGRATE
-!| X0             |<--| LOWER BOUND OF THE INTERVAL
-!| X1             |<--| UPPER BOUND OF THE INTERVAL
-!| XM             |-->| PARAMETER XM OF THE FUNCTION TO INTGRATE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_BORNES => BORNES

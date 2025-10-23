@@ -1,26 +1,17 @@
-!                   ********************
-                    SUBROUTINE INIT_TRAC
-!                   ********************
-!
+!> @brief INITIALISES TRACERS.
+!!
+!! @param[in,out] HT       TRACER*DEPTH
+!! @param[in,out] SMTR     SOURCE TERMS FOR TRACEUR
+!! @param[in,out] FLUXT    FLUX FOR TRACER AT TIME N
+!! @param[in,out] FLUHTEMP FLUX FOR TRACER
+!! @param[in,out] MASSOU   ADDED TRACER MASS BY SOURCE TERM
+!! @param[in,out] FLUTENT  FLUX TRACER INLET
+!! @param[in,out] FLUTSOR  FLUX TRACER OUTLET
+!! @param[in,out] FLBOR    BOUNDARY MASS FLUXES
+!! @param[in,out] MESH
+      SUBROUTINE INIT_TRAC
      &(HT,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,FLUTSOR,
      & FLBOR,MESH)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief    INITIALISES TRACERS.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  FLBOR         BOUNDARY MASS FLUXES
-!>@param  [in,out]  FLUXT         FLUX FOR TRACER AT TIME N
-!>@param  [in,out]  FLUHTEMP      FLUX FOR TRACER
-!>@param  [in,out]  FLUTENT       FLUX TRACER INLET
-!>@param  [in,out]  FLUTSOR       FLUX TRACER OUTLET
-!>@param  [in,out]  HT            TRACER*DEPTH
-!>@param  [in,out]  MASSOU        ADDED TRACER MASS BY SOURCE TERM
-!>@param  [in,out]  SMTR          SOURCE TERMS FOR TRACEUR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: FLUER_ADV,FLUDPT_ADV,NSUSP_TEL
@@ -28,7 +19,7 @@
      &                                  MARTIM,MARDAT,LAMBD0,TIMP,CF,
      &                                  T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
      &                                  T12,PHI0,NPOIN,NSEG,LT,
-     &                                  NTRAC,NREJET,ISCE,NREG,
+     &                                  NTRAC,NREJET,ISCE,NREG,MSKOBS,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
      &                                  AT,V2DPAR,T,TN,TBOR,NBUSE,
      &                                  ENTBUS,SORBUS,AK,EP,ITURB,DEBUG,
@@ -44,6 +35,7 @@
       USE INTERFACE_PARALLEL, ONLY : P_SUM
       USE INTERFACE_TELEMAC2D, EX_INIT_TRAC => INIT_TRAC
       USE INTERFACE_KHIONE
+      USE OBSTACLES, ONLY : GET_OBS_TRACRATE
 !
       IMPLICIT NONE
 !
@@ -99,6 +91,13 @@
 !         INIT SOURCE TERM FOR TRACER
           SMTR%ADR(ITRAC)%P%R(IS)=0.D0
         ENDDO
+      ENDDO
+!
+      IF(MSKOBS.AND.NTRAC.GT.0) THEN
+        CALL GET_OBS_TRACRATE(SMTR,NPOIN,DT,.FALSE.)
+      ENDIF
+!
+      DO ITRAC=1,NTRAC
 !
 !       INIT SOURCE TERM FOR TRACER
 !       ***************************
@@ -176,7 +175,7 @@
      & (NPOIN,NPOIN,TEXP,TIMP,TN,HN,U,V,CF,
      &  T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T1,T2,T3,T4,
      &  PATMOS,2,1,
-     &  LAMBD0,PHI0,AT,MARDAT,MARTIM,MESH%X,DT)
+     &  MESH%X%R,MESH%X%R,AT,MARDAT,MARTIM,MESH%X,DT)
 !
         IF(2*INT(WAQPROCESS/2).EQ.WAQPROCESS) THEN
           DO ITRAC=IND_O2,IND_NH4

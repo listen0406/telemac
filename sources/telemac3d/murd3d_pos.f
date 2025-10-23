@@ -1,7 +1,58 @@
-!                   *********************
-                    SUBROUTINE MURD3D_POS
-!                   *********************
-!
+!> @brief ADVECTION OF A TRACER WITH THE NERD SCHEME
+!!        SEE FLUX3D (HORIZONTAL FLUXES BASED ON FLUINT)
+!!        AND PRECON (VERTICAL FLUXES BASED ON WSCONV)
+!!
+!! @param[in,out] FC           VARIABLE AFTER CONVECTION
+!! @param[in]     FN           VARIABLE AT TIME N
+!! @param[in,out] VOLU         CONTROL VOLUME AT TIME N+1
+!! @param[in]     VOLUN        CONTROL VOLUME AT TIME N
+!! @param[in]     SVOLUN       STRUCTURE OF VOLUN
+!! @param[in,out] VOLU2        LIKE VOLU, BUT ASSEMBLED IN PARALLEL
+!! @param[in,out] SVOLU2       STRUCTURE OF VOLU2
+!! @param[in,out] RMASS        REMAINING MASSES
+!! @param[in,out] TRA01        WORK ARRAY OF DIMENSION NPOIN3 EQUIVALENT TO
+!!                             VOLU2 FOR CURRENT FINAL TIME
+!! @param[in,out] TRA02        WORK ARRAY OF DIMENSION NPOIN3
+!! @param[in,out] TRA03        WORK ARRAY OF DIMENSION NPOIN3
+!! @param[in,out] STRA01       STRUCTURE OF TRA01
+!! @param[in,out] STRA02       STRUCTURE OF TRA02
+!! @param[in,out] STRA03       STRUCTURE OF TRA03
+!! @param[in,out] MESH2        2D MESH
+!! @param[in,out] MESH3        3D MESH
+!! @param[in]     NPOIN3       NUMBER OF 3D POINTS
+!! @param[in]     DT           TIME STEP
+!! @param[in]     SCHCF        ADVECTION SCHEME FOR F
+!! @param[in]     INFOR        INFORMATIONS FOR SOLVERS
+!! @param[in]     CALFLU       INDICATE IF FLUX IS CALCULATED FOR BALANCE
+!! @param[in,out] FLUXB        FLUX FOR F FOR BALANCE
+!! @param[in,out] FLUX         GLOBAL FLUXES TO BE CHANGED
+!! @param[in]     FLUEXT       OUTPUT FLUX BY NODE
+!! @param[in]     FLUEXTPAR    OUTPUT FLUX BY NODE ASSEMBLED IN //
+!! @param[in,out] FBORL        DIRICHLET CONDITIONS ON F ON LATERAL BOUNDARIES
+!! @param[in]     NPTFR3       NUMBER OF LATERAL BOUNDARY POINTS
+!! @param[in]     NBOR3        GLOBAL ADDRESS OF LATERAL BOUNDARY NODES
+!! @param[in]     S0F          EXPLICIT SOURCE TERM
+!! @param[in]     NSCE         NUMBER OF GIVEN POINTS FOR SOURCES
+!! @param[in]     SOURCES      SOURCES
+!! @param[in]     FSCE         DIRICHLET BOUNDARY CONDITIONS OF F
+!! @param[in]     RAIN         IF YES, THERE IS RAIN OR EVAPORATION
+!! @param[in]     PLUIE        RAIN IN M/S MULTIPLIED BY VOLU2D
+!! @param[in]     TRAIN        VALUE OF TRACER IN RAIN
+!! @param[in]     NPOIN2       NUMBER OF POINTS IN 2D
+!! @param[in]     FLOPAR       FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
+!! @param[in]     GLOSEG       FIRST AND SECOND POINT OF SEGMENTS
+!! @param[in]     DIMGLO       FIRST DIMENSION OF ARRAY GLOSEG
+!! @param[in]     NSEG         NUMBER OF SEGMENTS
+!! @param[in]     NPLAN        NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in,out] T5           WORK ARRAY
+!! @param[in,out] FLUX_REMOVED TOTAL FLUX REMOVED OF EACH POINT
+!! @param[in,out] SAVED_VOLU2  VOLUME VOLU2 SAVED
+!! @param[in,out] SAVED_F      TRACER SAVED
+!! @param[in]     OPTION
+!! @param[in]     IELM3        TYPE OF ELEMENT (41: PRISM, ETC.)
+!! @param[in]     NITMAX       MAXIMUM NUMBER OF ITERATIONS
+!! @param[in]     OPTSOU
+      SUBROUTINE MURD3D_POS
      &(FC,FN,VOLU,VOLUN,SVOLUN,VOLU2,SVOLU2,RMASS,
      & TRA01,TRA02,TRA03,STRA01,STRA02,STRA03,MESH2,MESH3,
      & NPOIN3,DT,SCHCF,INFOR,CALFLU,FLUXB,FLUX,FLUEXT,
@@ -9,139 +60,6 @@
      & S0F,NSCE,SOURCES,FSCE,RAIN,PLUIE,TRAIN,NPOIN2,
      & FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,
      & T5,FLUX_REMOVED,SAVED_VOLU2,SAVED_F,OPTION,IELM3,NITMAX,OPTSOU)
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief    ADVECTION OF A TRACER WITH THE NERD SCHEME
-!
-!+
-!+        SEE FLUX3D (HORIZONTAL FLUXES BASED ON FLUINT)
-!+            AND PRECON (VERTICAL FLUXES BASED ON WSCONV)
-!
-!history  J-M HERVOUET (LNHE)
-!+        19/04/2010
-!+        V6P0
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/10/2011
-!+        V6P2
-!+   Updated for element 51 (prisms cut into tetrahedra). Better memory
-!+   allocation of INDIC_MURD3D_POS.
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/04/2012
-!+        V6P2
-!+   Values of tracers in rain taken into account. Option 1 removed.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/06/2015
-!+        V7P1
-!+   Sharing at interfaces done differently, one subdomain receives all.
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        28/08/2015
-!+        V7P1
-!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
-!+   not (OPTSOU=1).
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        15/09/2016
-!+        V7P2
-!+   Better treatment of evaporation, with a highest possible value.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/04/2017
-!+        V7P3
-!+   Stricter allowances, and more prints in TESTING mode. In 3D to
-!+   avoid mass losses, the NERD scheme should transmit all the fluxes.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        31/08/2017
-!+        V7P3
-!+   Divisions by 0 secured, due to the fact that some compilers handle
-!+   numbers smaller than TINY(1.D0).
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        04/09/2017
-!+        V7P3
-!+   Now two options, 1 as before, 2: final volumes changed to get an
-!+   exact mass-conservation of tracer. 2 should not be mixed with other
-!+   advection schemes (they would give mass errors).
-!+   The sum of the new volumes is equal to the sum of the old volumes,
-!+   so the mass balance of water is unchanged (and anyway is computed
-!+   with the depths which are unchanged).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
-!| DIMGLO         |-->| FIRST DIMENSION OF ARRAY GLOSEG
-!| DT             |-->| TIME STEP
-!| FBORL          |<->| DIRICHLET CONDITIONS ON F ON LATERAL BOUNDARIES
-!| FC             |<->| VARIABLE AFTER CONVECTION
-!| FLOPAR         |-->| FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
-!| FLUEXT         |-->| OUTPUT FLUX BY NODE
-!| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE ASSEMBLED IN //
-!| FLUX_REMOVED   |<->| TOTAL FLUX REMOVED OF EACH POINT
-!| FLUX           |<->| GLOBAL FLUXES TO BE CHANGED
-!| FLUXB          |<->| FLUX FOR F FOR BALANCE
-!| FN             |-->| VARIABLE AT TIME N
-!| FSCE           |-->| DIRICHLET BOUNDARY CONDITIONS OF F
-!| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| IELM3          |-->| TYPE OF ELEMENT (41: PRISM, ETC.)
-!| INFOR          |-->| INFORMATIONS FOR SOLVERS
-!| MESH2          |<->| 2D MESH
-!| MESH3          |<->| 3D MESH
-!| NBOR3          |-->| GLOBAL ADDRESS OF LATERAL BOUNDARY NODES
-!| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| NPTFR3         |-->| NUMBER OF LATERAL BOUNDARY POINTS
-!| NSCE           |-->| NUMBER OF GIVEN POINTS FOR SOURCES
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| PLUIE          |-->| RAIN IN M/S MULTIPLIED BY VOLU2D
-!| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
-!| RMASS          |<->| REMAINING MASSES
-!| S0F            |-->| EXPLICIT SOURCE TERM
-!| SAVED_F        |<->| TRACER SAVED
-!| SAVED_VOLU2    |<->| VOLUME VOLU2 SAVED
-!| SCHCF          |-->| ADVECTION SCHEME FOR F
-!| SOURCES        |-->| SOURCES
-!| STRA01         |<->| STRUCTURE OF TRA01
-!| STRA02         |<->| STRUCTURE OF TRA02
-!| STRA03         |<->| STRUCTURE OF TRA03
-!| SVOLU2         |<->| STRUCTURE OF VOLU2
-!| SVOLUN         |-->| STRUCTURE OF VOLUN
-!| T5             |<->| WORK ARRAY
-!| TRA01          |<->| WORK ARRAY OF DIMENSION NPOIN3 EQUIVALENT TO
-!|                |   | VOLU2 FOR CURRENT FINAL TIME
-!| TRA02          |<->| WORK ARRAY OF DIMENSION NPOIN3
-!| TRA03          |<->| WORK ARRAY OF DIMENSION NPOIN3
-!| TRAIN          |-->| VALUE OF TRACER IN RAIN
-!| VOLU           |-->| CONTROL VOLUME AT TIME N+1
-!| VOLU2          |<->| LIKE VOLU, BUT ASSEMBLED IN PARALLEL
-!| VOLUN          |-->| CONTROL VOLUME AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

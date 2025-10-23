@@ -1,47 +1,18 @@
-!                   ***********************
-                    INTEGER FUNCTION PREVAL
-!                   ***********************
-!
+!> @brief RETURNS THE COLUMN INDEX OF THE 1ST VALID CHARACTER CAR
+!!        IN THE LINE (I.E. NON-WHITE, NON-TABULATION AND NON-COMMENTED
+!!        STRING)
+!!
+!! @note IF CANNOT FIND IT, RETURNS LONGLI + 1
+!!
+!!       PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @param[in]     CAR1  CARACTERE RECHERCHE DANS LA LIGNE
+!! @param[in]     CAR2  CARACTERE RECHERCHE DANS LA LIGNE
+!! @param[in]     CAR3  CARACTERE RECHERCHE DANS LA LIGNE
+!! @param[in]     ICOL  POSITION COURANTE DU POINTEUR DANS LA LIGNE
+!! @param[in]     LIGNE LIGNE EN COURS DE DECODAGE
+      INTEGER FUNCTION PREVAL
      &( ICOL , LIGNE , CAR1 , CAR2 , CAR3 )
-!
-!***********************************************************************
-! DAMOCLES   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    RETURNS THE COLUMN INDEX OF THE 1ST VALID CHARACTER CAR
-!+             IN THE LINE (I.E. NON-WHITE, NON-TABULATION AND NON-COMMENTED
-!+             STRING)
-!+             IF CANNOT FIND IT, RETURNS LONGLI + 1
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!
-!history  O. QUIQUEMPOIX (LNH)
-!+        15/12/1993
-!+
-!+
-!
-!history  J.M. HERVOUET (LNH); A. YESSAYAN
-!+        16/08/1994
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CAR1,CAR2,CAR3 |-->| CARACTERES RECHERCHES DANS LA LIGNE
-!| ICOL           |-->| POSITION COURANTE DU POINTEUR DANS LA LIGNE
-!| LIGNE          |-->| LIGNE EN COURS DE DECODAGE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       IMPLICIT NONE

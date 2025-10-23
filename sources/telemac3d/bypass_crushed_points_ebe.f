@@ -1,73 +1,43 @@
-!                   ************************************
-                    SUBROUTINE BYPASS_CRUSHED_POINTS_EBE
-!                   ************************************
-!
+!> @brief BYPASSES FLUXES TO POINTS THAT WILL REMAIN WITH
+!!        A ZERO VOLUME.
+!!
+!! @details
+!! FLUX IS CONVEYED TO UPPER LAYER THROUGH A VERTICAL.
+!! THIS AVOIDS USELESS ITERATIONS.
+!!
+!! The algorithm for prisms consists of several steps:
+!! For every element in a vertical column, starting from bottom
+!! to top:
+!! 1. crossed fluxes going to or from a zero volume
+!!    are diverted through a vertical (up) + an upper horizontal
+!!    segment
+!! 2. horizontal fluxes going to or from a zero volume
+!!    are diverted through a vertical (up) + an upper horizontal
+!!    + a vertical (down) segment
+!! 3. vertical fluxes above zero volume should then be 0
+!!    they are cancelled (this seems useful, why ?)
+!! 4. upper horizontal fluxes are transferred to upper layer
+!!    they will be diverted if necessary in the upper layer
+!!    this transfer does not change the result after assembling
+!!    on segments.
+!!
+!! @warning HERE FLUXES ARE FROM POINT 2 TO POINT 1.
+!!          SEE FLUX3D (HORIZONTAL FLUXES BASED ON FLUINT)
+!!          AND PRECON (VERTICAL FLUXES BASED ON WSCONV)
+!!
+!! @param[in]     SVOLU  VOLUME AROUND POINTS AT TIME N+1
+!! @param[in]     SVOLUN VOLUME AROUND POINTS AT TIME N
+!! @param[in,out] FLUX   FLUXES TO BE CHANGED
+!! @param[in,out] TRA01  WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] MESH3  3D MESH
+!! @param[in]     NELEM2 NUMBER OF ELEMENTS IN 2D
+!! @param[in,out] NELEM3 NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+      SUBROUTINE BYPASS_CRUSHED_POINTS_EBE
      &(SVOLU,SVOLUN,FLUX,TRA01,MESH3,
      & NELEM2,NELEM3,NELMAX,NPLAN,IKLE)
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief    BYPASSES FLUXES TO POINTS THAT WILL REMAIN WITH
-!+                A ZERO VOLUME.
-!+
-!+            FLUX IS CONVEYED TO UPPER LAYER THROUGH A VERTICAL.
-!+            THIS AVOIDS USELESS ITERATIONS.
-!+
-!+        The algorithm for prisms consists of several steps:
-!+
-!+        For every element in a vertical column, starting from bottom
-!+        to top:
-!+
-!+        1) crossed fluxes going to or from a zero volume
-!+           are diverted through a vertical (up) + an upper horizontal
-!+           segment
-!+        2) horizontal fluxes going to or from a zero volume
-!+           are diverted through a vertical (up) + an upper horizontal
-!+           + a vertical (down) segment
-!+        3) vertical fluxes above zero volume should then be 0
-!+           they are cancelled (this seems useful, why ?)
-!+
-!+        4) upper horizontal fluxes are transferred to upper layer
-!+           they will be diverted if necessary in the upper layer
-!+           this transfer does not change the result after assembling
-!+           on segments.
-!
-!warning  HERE FLUXES ARE FROM POINT 2 TO POINT 1.
-!+            SEE FLUX3D (HORIZONTAL FLUXES BASED ON FLUINT)
-!+            AND PRECON (VERTICAL FLUXES BASED ON WSCONV)
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/04/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FLUX           |<->| FLUXES TO BE CHANGED
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| MESH3          |<->| 3D MESH
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| SVOLU          |-->| VOLUME AROUND POINTS AT TIME N+1
-!| SVOLUN         |-->| VOLUME AROUND POINTS AT TIME N
-!| TRA01          |<->| WORK BIEF_OBJ STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

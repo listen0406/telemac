@@ -1,22 +1,17 @@
-!                       *****************
-                        SUBROUTINE DYNAMI
-!                       *****************
-!
+!> @brief Writing the DYNAM file for TELEMAC
+!!        For all changes to the boundary conditions, see in the SPGM
+!!
+!! @param[in]     NPTFR  Number of boundary nodes
+!! @param[in]     NBOR   Array of boundary nodes
+!! @param[in,out] LIHBOR Type of boundary conditions on depth
+!! @param[in,out] LIUBOR Type of boundary conditions on u
+!! @param[in,out] LIVBOR Type of boundary conditions on v
+!! @param[in,out] LITBOR Type of boundary conditions on tracer
+!! @param[in]     NCOLFR Array of boundary node colours
+!! @param[in]     MAILLE Name of the mesh generator
+!! @param[in]     NLIM   Logicial unit of the boundary conditions file
+      SUBROUTINE DYNAMI
      &(NPTFR,NBOR,LIHBOR,LIUBOR,LIVBOR,LITBOR,NCOLFR,MAILLE,NLIM)
-!
-!***********************************************************************
-! STBTEL V6P0
-!***********************************************************************
-!
-!brief    Writing the DYNAM file for TELEMAC
-!+        For all changes to the boundary conditions, see in the SPGM
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPTFR     |-->| Number of boundary nodes
-!| NBOR      |-->| Array of boundary nodes
-!| NCOLFR    |-->| Array of boundary node colours
-!| MAILLE    |-->| Name of the mesh generator
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_HERMES

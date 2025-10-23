@@ -1,117 +1,15 @@
-!                   *****************
-                    SUBROUTINE PREADV
-!                   *****************
-!
+!> @brief PREPARES THE ADVECTION STEP BY COMPUTING THE
+!!        PARAMETERS COMMON TO ALL THE VARIABLES TO ADVECT.
+!!
+!! @param[in,out] W
+!! @param[in,out] WS     W VELOCITY IN TRANSFORMED MESH
+!! @param[in,out] ZPROP  TRANSFORMED ZPROP, TEMPORARILY PUT IN MESH3D%Z
+!! @param[in]     ISOUSI RANK OF CURRENT SUB-ITERATION
+!! @param[in]     LT     CURRENT TIME STEP NUMBER
+!! @param[in]     VOLU   VOLUMES (INTEGRAL OF BASES) AT NEW TIME STEP
+!! @param[in]     VOLUN  VOLUMES (INTEGRAL OF BASES) AT OLD TIME STEP
+      SUBROUTINE PREADV
      &(W,WS,ZPROP,ISOUSI,LT,VOLU,VOLUN)
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief    PREPARES THE ADVECTION STEP BY COMPUTING THE
-!+                PARAMETERS COMMON TO ALL THE VARIABLES TO ADVECT.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+   FORTRAN95 VERSION
-!
-!history  JMH
-!+        07/08/2008
-!+
-!+   CALLS CHARAC INSTEAD OF CARACT
-!
-!history  JMH
-!+        13/08/2008
-!+
-!+   IMMEDIATE INTERPOLATION IN CHARAC
-!
-!history  JMH
-!+        29/06/2009
-!+
-!+   POINT TO POINT FLUXES COMPUTED IN FLODEL
-!
-!history  JMH
-!+        18/08/2009
-!+
-!+   UCONVC AND VCONVC FOR ADVECTION FIELD
-!
-!history  JMH
-!+        16/02/2010
-!+
-!+   COMPUTES ZCHAR TO CALL CHARAC
-!
-!history  JM HERVOUET (LNHE)     ; JM JANIN (LNH)
-!+        26/04/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/01/2012
-!+        V6P2
-!+   Adaptations to tetrahedra. Building FLOPAR only done with ADV_LPO
-!+   advection schemes.
-!
-!history  J-M HERVOUET (LNHE)
-!+        06/04/2012
-!+        V6P2
-!+   Specific treatment for LT=0 suppressed.
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/05/2013
-!+        V6P3
-!+   Was named PRECON, renamed PREADV for Python scanning sake.
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/01/2015
-!+        V7P0
-!+   Changing the velocities to be advected with characteristics when
-!+   there are more than 2 sub-iterations.
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/01/2015
-!+        V7P0
-!+   Block of advected variables with characteristics changed in the
-!+   case of more than 2 subiterations.
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        28/08/2015
-!+        V7P1
-!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
-!+   not (OPTSOU=1).
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/06/2016
-!+        V7P2
-!+   Adding a banner when TRIDW3 is called, to understand where
-!+   information on a solver comes from.
-!
-!history  J-M HERVOUET (LNHE)
-!+        06/10/2017
-!+        V7P3
-!+   Formula for calling MAMURD matrix simplified, N and PSI are no
-!+   longer distinguished.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ISOUSI         |-->| RANK OF CURRENT SUB-ITERATION
-!| LT             |-->| CURRENT TIME STEP NUMBER
-!| VOLU           |-->| VOLUMES (INTEGRAL OF BASES) AT NEW TIME STEP
-!| VOLUN          |-->| VOLUMES (INTEGRAL OF BASES) AT OLD TIME STEP
-!| WS             |<->| W VELOCITY IN TRANSFORMED MESH
-!| ZPROP          |<->| TRANSFORMED ZPROP, TEMPORARILY PUT IN MESH3D%Z
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_PREADV => PREADV

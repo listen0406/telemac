@@ -1,22 +1,6 @@
-!                   ******************
-                    MODULE BND_SPECTRA
-!                   ******************
-!
-!
-!***********************************************************************
-!     TOMAWAC   V7P3                                   23/02/2017
-!***********************************************************************
-!
-!brief    MODULE TO IMPOSE SPECTRA ON OPEN BOUNDARIES FROM AN
-!         EXTERNAL MESH FILE
-!
-!     history  A. JOLY (EDF - LNHE)
-!     +        23/02/2017
-!     +        V7P3
-!     +   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief MODULE TO IMPOSE SPECTRA ON OPEN BOUNDARIES FROM AN
+!!        EXTERNAL MESH FILE
+      MODULE BND_SPECTRA
 !
       IMPLICIT NONE
 !
@@ -69,34 +53,19 @@
 !***********************************************************************
       CONTAINS
 !***********************************************************************
-
-!                   *****************************
-                    SUBROUTINE IMPOSE_BND_SPECTRA
-!                   *****************************
 !
+!> @brief READS SPECTRA SAVED IN A MESH FILE AND IMPOSES THEM ON
+!!        OPEN BOUNDARY POINTS
+!!
+!! @param[in]     IMP_FILE MESH FILE WITH THE IMPOSED SPECTRA
+!! @param[in]     LT       NUMBER OF THE TIME STEP CURRENTLY SOLVED
+!! @param[in]     AT       COMPUTATION TIME
+!! @param[in,out] FBOR     SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
+!! @param[in]     NPTFR    NUMBER OF BOUNDARY POINTS
+!! @param[in,out] NDIRE    NUMBER OF DIRECTIONS
+!! @param[in,out] NF       NUMBER OF FREQUENCIES
+      SUBROUTINE IMPOSE_BND_SPECTRA
      &     (IMP_FILE,LT,AT,FBOR,NPTFR,NDIRE,NF)
-!
-!***********************************************************************
-!     TOMAWAC   V7P3                                   23/02/2017
-!***********************************************************************
-!
-!     brief    READS SPECTRA SAVED IN A MESH FILE AND IMPOSES THEM ON
-!     +        OPEN BOUNDARY POINTS
-!
-!     history  A. JOLY (EDF - LNHE)
-!     +        23/02/2017
-!     +        V7P3
-!     +   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IMP_FILE       |-->| MESH FILE WITH THE IMPOSED SPECTRA
-!| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
-!| AT             |-->| COMPUTATION TIME
-!| FBOR           |<->| SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NF             |-->| NUMBER OF FREQUENCIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL

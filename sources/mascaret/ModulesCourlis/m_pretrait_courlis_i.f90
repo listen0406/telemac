@@ -228,10 +228,6 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 
   type(FICHIER_T), intent(inout) :: FichierDico
 
-!.. External Calls ..
-
-  external DAMOC
-
 !=========================================================================
 
 End Subroutine PRETRAIT_COURLIS

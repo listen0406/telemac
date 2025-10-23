@@ -13,6 +13,7 @@ from os import path, remove
 
 import numpy as np
 
+from config import update_config
 from utils.exceptions import TelemacException
 
 #
@@ -116,6 +117,7 @@ class HermesFile():
 
         try:
             self.logger.debug("Loading the HERMES extension module")
+            update_config()
             import _hermes
         except Exception as execpt:
             from importlib import machinery

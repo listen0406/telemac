@@ -1,0 +1,2 @@
+add_subdirectory(theory_guide)
+add_subdirectory(validation)

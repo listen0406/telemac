@@ -44,7 +44,7 @@ PHYSICAL PARAMETERS:
 #====================================================#
 NUMERICAL PARAMETERS:
 #====================================================#
-  ADVECTION SCHEME                                   : 2
+  ADVECTION SCHEME                                   : 1
   TIME SCHEME                                        : 1
   SPACE ORDER                                        : 1
 
@@ -83,9 +83,9 @@ TRACER PARAMETERS:
 #====================================================#
 SEDIMENT PARAMETERS:
 #====================================================#
-  BED POROSITY                                       : 0.
-  SEDIMENT DENSITY                                   : 2000.
-  SEDIMENT D50                                       : 1.E-2
+  BED POROSITY                                       : 0.25
+  SEDIMENT DENSITY                                   : 2650.
+  SEDIMENT D50                                       : 2.E-3
   ACTIVATE SUSPENSION                                : no
   ACTIVATE BEDLOAD                                   : yes
   LEFT BEDLOAD BOUNDARY CONDITION                    : 2
@@ -95,19 +95,21 @@ SEDIMENT PARAMETERS:
   BEDLOAD FORMULA                                    : 1
   GRASS AG                                           : 0.05
   GRASS MG                                           : 3.
-  MPM SKIN STRICKLER                                 : 85.
-  MPM CRITICAL SHIELDS                               : 0.047
+  CRITICAL SHIELDS                                   : 0.047
+  SLOPE DIFFUSION                                    : yes
+  SLOPE DIFFUSION COEFFICIENT                        : 1.E-4
+  SLOPE CRITICAL THRESHOLD                           : 1.
+  NON ERODIBLE BED DAMPING REGION DEPTH              : 0.1
 
 
 #====================================================#
 ADVANCED NUMERICAL PARAMETERS:
 #====================================================#
   UNLOCK ADVANCED PARAMETERS                         : yes
-  HYDROSTATIC RECONSTRUCTION                         : 1
+  HYDROSTATIC RECONSTRUCTION                         : 4
   BOTTOM FRICTION SCHEME                             : 3
   VARIABLE WIDTH SCHEME                              : 2
-  SVE WAVES APPROXIMATION                            : 2
+  SVE WAVES APPROXIMATION                            : 1
   BEDLOAD FLUX DERIVATIVES                           : 0
   NON ERODIBLE BED FLUX LIMITOR                      : 1
   NON ERODIBLE BED DAMPING REGION                    : 1
-  NON ERODIBLE BED DAMPING REGION DEPTH              : 0.1

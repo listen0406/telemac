@@ -1,33 +1,24 @@
-!                   *************************
-                    SUBROUTINE READ_BIN_FRLIQ
-!                   *************************
-!
+!> @brief READS AND INTERPOLATES VALUES FROM A BINARY BOUNDARY DATA
+!!        FILE, AS A 2D OR 3D SPECIAL BINARY FILE.
+!!        INTERPOLATION IS BOTH IN TIME AND IN THE VERTICAL
+!!        WHEN REQUIRED (EXCEPT WHEN NAME IS ELEVATION)
+!!        ASSUMES THAT IPOBO (BND) HAS THE GLOBAL NODE NUMBER WHETHER
+!!        SIMULATION IS IN SERIAL OR PARALLEL MODE
+!!
+!! @param[in,out] Q       VARIABLE READ AND INTERPOLATED
+!! @param[in]     VARNAME NAME OF THE VARIABLE Q
+!! @param[in]     AT      TIME IN SECONDS
+!! @param[in]     NFIC    LOGICAL UNIT OF FILE
+!! @param[in]     FFORMAT FORMAT OF THE FILE
+!! @param[out]    FOUND   IF FALSE: VARIABLE NOT FOUND
+      SUBROUTINE READ_BIN_FRLIQ
      &(Q,VARNAME,AT,NFIC,FFORMAT,FOUND)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2                                        02/09/2016
-!***********************************************************************
-!
-!brief    READS AND INTERPOLATES VALUES FROM A BINARY BOUNDARY DATA
-!+        FILE, AS A 2D OR 3D SPECIAL BINARY FILE.
-!+        INTERPOLATION IS BOTH IN TIME AND IN THE VERTICAL
-!+        WHEN REQUIRED (EXCEPT WHEN NAME IS ELEVATION)
-!+        ASSUMES THAT IPOBO (BND) HAS THE GLOBAL NODE NUMBER WHETHER
-!+        SIMULATION IS IN SERIAL OR PARALLEL MODE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| NFIC           |-->| LOGICAL UNIT OF FILE
-!| Q              |<--| VARIABLE READ AND INTERPOLATED
-!| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
-!| VARNAME        |-->| NAME OF THE VARIABLE Q
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY : NPOIN3,NPLAN,NPOIN2,MESH2D,
      &                                   NBOR2,NPTFR2,Z,NUMLIQ
       USE DECLARATIONS_SPECIAL
       USE BIEF
+      USE MOD_FIND_VARIABLE
       USE INTERFACE_HERMES
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

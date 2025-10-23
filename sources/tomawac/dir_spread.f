@@ -1,45 +1,13 @@
-!                   *********************
-                    SUBROUTINE DIR_SPREAD
-!                   *********************
-!
+!> @brief COMPUTES THE MEAN DIRECTIONAL SPREAD (=DIRECTIONAL
+!!        WIDTH) S IN DEGREES.
+!!
+!! @param[in,out] DIRSPR MEAN DIRECTIONAL SPREAD
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE DIR_SPREAD
      &( DIRSPR, F, NDIRE , NF, NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V7P2                                   05/06/2016
-!***********************************************************************
-!
-!brief    COMPUTES THE MEAN DIRECTIONAL SPREAD (=DIRECTIONAL
-!+                WIDTH) S IN DEGREES.
-!
-!history  M. BENOIT
-!+        28/12/95
-!+        V1P1
-!+   CREATED
-!
-!history  M. BENOIT
-!+        05/07/96
-!+        V1P2
-!+   MODIFIED
-!
-!history  S.E.BOURBAN (HRW)
-!+        05/06/2016
-!+        V7P2
-!+   Name of the subroutine changed from SPREAD (an intrinsic Fortran
-!+   routine) into DIR_SPREAD
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COSMOY         |<--| WORK TABLE
-!| DIRSPR         |<--| MEAN DIRECTIONAL SPREAD
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| SINMOY         |<--| WORK TABLE
-!| TAUXC          |<--| WORK TABLE
-!| TAUXE          |<--| WORK TABLE
-!| TAUXS          |<--| WORK TABLE
-!| VARIAN         |<--| WORK TABLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,RADDEG, FREQ, DFREQ, TAILF,
      &                                 COSTET, SINTET

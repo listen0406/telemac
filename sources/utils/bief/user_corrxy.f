@@ -1,28 +1,13 @@
-!                   **********************
-                    SUBROUTINE USER_CORRXY
-!                   **********************
-!
+!> @brief MODIFIES THE COORDINATES OF THE POINTS IN THE MESH.
+!!
+!! @warning DO NOT PERFORM ROTATIONS AS IT WILL CHANGE
+!!          THE NUMBERING OF THE LIQUID BOUNDARIES
+!!
+!! @param[in,out] X     ABSCISSAE OF POINTS IN THE MESH
+!! @param[in,out] Y     ORDINATES OF POINTS IN THE MESH
+!! @param[in]     NPOIN NUMBER OF POINTS IN THE MESH
+      SUBROUTINE USER_CORRXY
      & (X,Y,NPOIN)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief    MODIFIES THE COORDINATES OF THE POINTS IN THE MESH.
-!
-!warning  DO NOT PERFORM ROTATIONS AS IT WILL CHANGE
-!+            THE NUMBERING OF THE LIQUID BOUNDARIES
-!
-!history  EMILE RAZAFINDRAKOTO (LNHE)
-!+        17/10/05
-!+        V5P6
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| X              |<->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |<->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_USER_CORRXY => USER_CORRXY
 !

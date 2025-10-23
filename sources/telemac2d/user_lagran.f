@@ -1,24 +1,14 @@
-!                   **********************
-                    SUBROUTINE USER_LAGRAN
-!                   **********************
-!
+!> @brief INITIALISES FIRST AND FINAL TIMESTEPS FOR THE LAGRANGIAN DRIFTS.
+!!
+!! @warning TWO DRIFTS CANNOT COMPLETE IN THE SAME TIMESTEP (ONLY THE 1ST WILL BE WRITTEN TO FILE)
+!!
+!! @warning THE RESULTS MUST BE SAVED BETWEEN TWO DRIFT COMPUTATION ENDS
+!!
+!! @param[in]     NLAG   NUMBER OF LAGRANGIAN DRIFTS
+!! @param[in,out] DEBLAG TIME STEP AT THE BEGINNING
+!! @param[in,out] FINLAG TIME STEP AT THE END
+      SUBROUTINE USER_LAGRAN
      &(NLAG,DEBLAG,FINLAG)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    INITIALISES FIRST AND FINAL TIMESTEPS FOR THE LAGRANGIAN DRIFTS.
-!
-!warning  TWO DRIFTS CANNOT COMPLETE IN THE SAME TIMESTEP (ONLY THE 1ST WILL BE WRITTEN TO FILE)
-!warning  THE RESULTS MUST BE SAVED BETWEEN TWO DRIFT COMPUTATION ENDS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEBLAG         |<--| TIME STEP AT THE BEGINNING
-!| FINLAG         |<--| TIME STEP AT THE END
-!| NLAG           |-->| NUMBER OF LAGRANGIAN DRIFTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,64 +1,56 @@
-!                   *********************
-                    SUBROUTINE TVF_IMP_3D
-!                   *********************
-!
+!> @brief Equivalent of TVF_IMP (BIEF) but in 3D. Computes the solution of
+!!        the locally implicit distributive scheme.
+!!
+!! @param[in,out] F         VALUES OF F AT TIME N+1 OF SUB-ITERATION
+!! @param[in]     FC        VALUES OF F AT TIME N OF SUB-ITERATION
+!! @param[in]     FXMAT     FLUXES (NON ASSEMBLED IN PARALLEL)
+!! @param[in]     FXMATPAR  FLUXES (ASSEMBLED IN PARALLEL)
+!! @param[in]     DT        TIME-STEP
+!! @param[in]     VOLUNP1MT INTERMEDIATE VOLUME V(N+1-TETA)
+!! @param[in]     NSEG3     NUMBER OF SEGMENTS
+!! @param[in]     NPOIN3    NUMBER OF POINTS
+!! @param[in]     FLUEXT    FLUXES ON BOUNDARIES
+!! @param[in]     FLUEXTPAR FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
+!!                          AND ASSEMBLED IN PARALLEL)
+!! @param[in]     NPTFR3    NUMBER OF BOUNDARY POINTS
+!! @param[in]     NBOR3     GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     SIZGLO    FIRST DIMENSION OF GLOSEG
+!! @param[in]     GLOSEG    GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT
+!! @param[in]     TETAF     IMPLICITATION COEFFICIENT ON F
+!! @param[in]     PSIEXP
+!! @param[in]     FBOR      VALUES OF F AT THE PRESCRIBED BOUNDARIES
+!! @param[in,out] MESH3D    MESH STRUCTURE
+!! @param[in]     ICOR      CURRENT CORRECTION NUMBER
+!! @param[in]     NCOR      TOTAL NUMBER OF CORRECTIONS ASKED
+!! @param[in]     PREDICTOR IF YES, PREDICTOR STEP
+!! @param[in]     CORRECTOR IF YES, CORRECTOR STEP
+!! @param[in]     INFOGT    IF YES, PRINT INFORMATION ON SOLVER
+!! @param[in,out] SF        BIEF_OBJ STRUCTURE OF F
+!! @param[in,out] SM        BIEF_OBJ WORKING VARIABLE FOR SECOND MEMBER
+!! @param[in,out] AM2       WORKING MATRIX FOR LHS
+!! @param[in,out] SLVPSI    SOLVER CONFIGURATION FOR PSI
+!! @param[in,out] BB
+!! @param[in]     RAIN
+!! @param[in]     TRAIN
+!! @param[in]     PLUIE
+!! @param[in]     NPOIN2
+!! @param[in]     OPTSOU
+!! @param[in]     NSCE
+!! @param[in]     ISCE
+!! @param[in]     KSCE
+!! @param[in]     FSCE
+!! @param[in]     SOURCES
+      SUBROUTINE TVF_IMP_3D
      &(F,FC,FXMAT,FXMATPAR,DT,VOLUNP1MT,NSEG3,NPOIN3,FLUEXT,FLUEXTPAR,
      & NPTFR3,NBOR3,SIZGLO,GLOSEG,
      & TETAF,PSIEXP,FBOR,MESH3D,ICOR,NCOR,PREDICTOR,CORRECTOR,
      & INFOGT,SF,SM,AM2,SLVPSI,BB,RAIN,TRAIN,
      & PLUIE,NPOIN2,OPTSOU,NSCE,ISCE,KSCE,FSCE,SOURCES)
 !
-!***********************************************************************
-! TELEMAC3D   V7P2
-!***********************************************************************
-!
-!brief Equivalent of TVF_IMP (bief) but in 3D. Computes the solution of
-!      the locally implicit distributive scheme.
-!
-!history S. PAVAN (LHSV) & J-M HERVOUET (EDF LAB, LNHE)
-!+     01/09/2016
-!+     V7P2
-!+  First version
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+     15/09/2016
-!+     V7P2
-!+  Imposing a highest maximum value in case of evaporation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AM2            |<->| WORKING MATRIX FOR LHS
-!| DT             |-->| TIME-STEP
-!| F              |<--| VALUES OF F AT TIME N+1 OF SUB-ITERATION
-!| FBOR           |-->| VALUES OF F AT THE PRESCRIBED BOUNDARIES
-!| FC             |-->| VALUES OF F AT TIME N OF SUB-ITERATION
-!| FLUEXT         |-->| FLUXES ON BOUNDARIES
-!| FLUEXTPAR      |-->| FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
-!|                |   | AND ASSEMBLED IN PARALLEL)
-!| FXMAT          |-->| FLUXES (NON ASSEMBLED IN PARALLEL)
-!| FXMATPAR       |-->| FLUXES (ASSEMBLED IN PARALLEL)
-!| GLOSEG         |-->| GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT.
-!| ICOR           |-->| CURRENT CORRECTION NUMBER
-!| IELM3          |-->| TYPE OF ELEMENT (41:PRISM, ETC.)
-!| INFOGT         |-->| IF YES, PRINT INFORMATION ON SOLVER
-!| MESH3D         |-->| MESH STRUCTURE
-!| NBOR3          |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NCOR           |-->| TOTAL NUMBER OF CORRECTIONS ASKED
-!| NPOIN3         |-->| NUMBER OF POINTS
-!| NPTFR3         |-->| NUMBER OF BOUNDARY POINTS
-!| NSEG3          |-->| NUMBER OF SEGMENTS
-!| PREDICTOR      |-->| IF YES, PREDICTOR STEP
-!| CORRECTOR      |-->| IF YES, CORRECTOR STEP
-!| SF             |<->| BIEF_OBJ STRUCTURE OF F
-!| SLVPSI         |<->| SOLVER CONFIGURATION FOR PSI
-!| SM             |<->| BIEF_OBJ WORKING VARIABLE FOR SECOND MEMBER
-!| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| TETAF          |-->| IMPLICITATION COEFFICIENT ON F
-!| VOLUNP1MT      |-->| INTERMEDIATE VOLUME V(N+1-TETA)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
+      USE DECLARATIONS_TELEMAC3D, ONLY: II01,II02,XTMP01
 !
       IMPLICIT NONE
 !
@@ -86,7 +78,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,N,I1,I2,IP,IIS,IS
+      INTEGER I,N,I1,I2,IP,IIS,IS,NTMP
       DOUBLE PRECISION NORMR,NORMB,FMIN,FMAX
 !
       TYPE(BIEF_OBJ), POINTER :: SURDIAG,BB1,R
@@ -212,20 +204,43 @@
         ENDDO
       ELSE
 !       NO SIMPLIFICATION, REAL MATRIX
-        DO I=1,NSEG3
-          I1=GLOSEG(I,1)
-          I2=GLOSEG(I,2)
-          IF(FXMATPAR(I).LT.0.D0) THEN
-            AM2%D%R(I1) = AM2%D%R(I1) - DT*TETAF(I1)*FXMAT(I)
-            AM2%X%R(I)=DT*TETAF(I2)*FXMAT(I)
-            AM2%X%R(I+NSEG3)=0.D0
-          ELSE
-            AM2%D%R(I2) = AM2%D%R(I2) + DT*TETAF(I2)*FXMAT(I)
-            AM2%X%R(I)=0.D0
-            AM2%X%R(I+NSEG3)=-DT*TETAF(I1)*FXMAT(I)
-          ENDIF
-        ENDDO
-!
+        IF(SLVPSI%SLV.EQ.7.OR.SLVPSI%SLV.EQ.8) THEN
+          DO I=1,NSEG3
+            I1=GLOSEG(I,1)
+            I2=GLOSEG(I,2)
+            IF(FXMATPAR(I).LT.0.D0) THEN
+              AM2%D%R(I1) = AM2%D%R(I1) - DT*TETAF(I1)*FXMAT(I)
+              AM2%X%R(I)=DT*TETAF(I2)*FXMAT(I)
+              AM2%X%R(I+NSEG3)=0.D0
+            ELSE
+              AM2%D%R(I2) = AM2%D%R(I2) + DT*TETAF(I2)*FXMAT(I)
+              AM2%X%R(I)=0.D0
+              AM2%X%R(I+NSEG3)=-DT*TETAF(I1)*FXMAT(I)
+            ENDIF
+          ENDDO
+!       REDUCED STORAGE FOR JACOBI SOLVER
+!       ONLY NON ZERO TERMS IN CASE TETAF>0
+        ELSE
+          NTMP=0
+          DO I=1,NSEG3
+            I1=GLOSEG(I,1)
+            I2=GLOSEG(I,2)
+            IF(TETAF(I1).GT.0.D0.OR.TETAF(I2).GT.0.D0) THEN
+              NTMP=NTMP+1
+              IF(FXMATPAR(I).LT.0.D0) THEN
+                AM2%D%R(I1) = AM2%D%R(I1) - DT*TETAF(I1)*FXMAT(I)
+                II01%I(NTMP)=I1
+                II02%I(NTMP)=I2
+                XTMP01%R(NTMP)=DT*TETAF(I2)*FXMAT(I)
+              ELSE
+                AM2%D%R(I2) = AM2%D%R(I2) + DT*TETAF(I2)*FXMAT(I)
+                II01%I(NTMP)=I2
+                II02%I(NTMP)=I1
+                XTMP01%R(NTMP)=-DT*TETAF(I1)*FXMAT(I)
+              ENDIF
+            ENDIF
+          ENDDO
+        ENDIF
       ENDIF
 !
 !     TERMES BII * CIN ET BIJ * CJN
@@ -377,48 +392,45 @@
           ENDIF
           CALL OS('X=1/Y   ',X=SURDIAG,Y=SURDIAG)
           NORMB=SQRT(P_DOTS(BB1,BB1,MESH3D))
-100       CONTINUE
-          N=N+1
-!         ONE ITERATION OF JACOBI
-          CALL OS('X=Y     ',X=BB1,Y=SM)
-          DO I=1,NSEG3
-            I1=GLOSEG(I,1)
-            I2=GLOSEG(I,2)
-            IF(FXMATPAR(I).LT.0.D0) THEN
-              BB1%R(I1)=BB1%R(I1)-AM2%X%R(I      )*F(I2)
-            ELSE
-              BB1%R(I2)=BB1%R(I2)-AM2%X%R(I+NSEG3)*F(I1)
-            ENDIF
-          ENDDO
-          IF(NCSIZE.GT.1) CALL PARCOM(BB1,2,MESH3D)
-!         NEW SOLUTION IN BB1
+          !calculate first residual
           DO I=1,NPOIN3
-            BB1%R(I)=BB1%R(I)*SURDIAG%R(I)
+            R%R(I) = SM%R(I)-AM2%D%R(I)*F(I)
           ENDDO
-!         END OF ONE ITERATION, COMPUTING THE RESIDUAL
-!         AX-B = (A%D+A%X)X-B = A%X*(NEW F - OLD F)
-          CALL OS('X=0     ',X=R)
-          DO I=1,NSEG3
-            I1=GLOSEG(I,1)
-            I2=GLOSEG(I,2)
-            IF(FXMATPAR(I).LT.0.D0) THEN
-              R%R(I1)=R%R(I1)-AM2%X%R(I)*(F(I2)-BB1%R(I2))
-            ELSE
-              R%R(I2)=R%R(I2)-AM2%X%R(I+NSEG3)*(F(I1)-BB1%R(I1))
-            ENDIF
+          DO I=1,NTMP
+            I1=II01%I(I)
+            I2=II02%I(I)
+            R%R(I1)=R%R(I1)-XTMP01%R(I)*F(I2)
           ENDDO
           IF(NCSIZE.GT.1) CALL PARCOM(R,2,MESH3D)
-          NORMR=SQRT(P_DOTS(R,R,MESH3D))
-!         COPY OF NEW SOLUTION ON F
-          DO I=1,NPOIN3
-!           COPY OF NEW SOLUTION ON F, WITH CLIPPING WITH GLOBAL EXTREMA
-!           TO COPE WITH TRUNCATION ERRORS. IF CLIPPING TRUE ERRORS IT
-!           WILL DO MASS ERRORS
-            F(I)=MAX(MIN(BB1%R(I),FMAX),FMIN)
+          DO
+            N=N+1
+!           ONE ITERATION OF JACOBI
+!           NEW SOLUTION IN BB1
+            DO I=1,NPOIN3
+              BB1%R(I) = F(I)+SURDIAG%R(I)*R%R(I)
+            ENDDO
+!           END OF ONE ITERATION, UPDATE THE RESIDUAL
+            DO I=1,NPOIN3
+              R%R(I) = SM%R(I)-AM2%D%R(I)*BB1%R(I)
+            ENDDO
+            DO I=1,NTMP
+              I1=II01%I(I)
+              I2=II02%I(I)
+              R%R(I1)=R%R(I1)-XTMP01%R(I)*BB1%R(I2)
+            ENDDO
+            IF(NCSIZE.GT.1) CALL PARCOM(R,2,MESH3D)
+            NORMR=SQRT(P_DOTS(R,R,MESH3D))
+!           COPY OF NEW SOLUTION ON F
+            DO I=1,NPOIN3
+!             COPY OF NEW SOLUTION ON F, WITH CLIPPING WITH GLOBAL EXTREMA
+!             TO COPE WITH TRUNCATION ERRORS. IF CLIPPING TRUE ERRORS IT
+!             WILL DO MASS ERRORS
+              F(I)=MAX(MIN(BB1%R(I),FMAX),FMIN)
+            ENDDO
+            IF(N.GE.SLVPSI%NITMAX.OR.NORMR.LE.SLVPSI%EPS*NORMB) THEN
+              EXIT
+            ENDIF
           ENDDO
-          IF(N.LT.SLVPSI%NITMAX.AND.NORMR.GT.SLVPSI%EPS*NORMB) THEN
-            GO TO 100
-          ENDIF
 !         DONE !
           IF(INFOGT) THEN
             IF(NORMR.GT.SLVPSI%EPS*NORMB) THEN

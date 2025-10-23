@@ -1,102 +1,44 @@
-!                   *****************
-                    SUBROUTINE TRIDW2
-!                   *****************
-!
+!> @brief COMPUTES AN AVERAGED VALUE OF H * WSTAR IN A WAY
+!!        COMPATIBLE WITH THE PSI SCHEME.
+!!
+!! @verbatim
+!!      IN WSCONV WE FIRST PUT (LOOP 1) :
+!!      STARTING FROM THE FIRST PLANE (BOTTOM) :
+!!      (H WSTAR) LEVEL 3/2 - (H WSTAR) LEVEL 1/2     (THE LATTER=0)
+!!      (H WSTAR) LEVEL 5/2 - (H WSTAR) LEVEL 3/2
+!!      ......
+!!      (H WSTAR) LEVEL NPLAN - 1/2   -  (H WSTAR) LEVEL NPLAN - 3/2
+!!      THE FOLLOWING IS NOT SOLVED
+!!      (WOULD ONLY GIVE (H WSTAR) LEVEL NPLAN + 1/2 = 0
+!!      (H WSTAR) LEVEL NPLAN + 1/2   -  (H WSTAR) LEVEL NPLAN - 1/2
+!!      THEN BY SUCCESSIVE SUMS WE GET IN WSCONV (LOOP 2):
+!!      (H WSTAR) LEVEL 3/2
+!!      (H WSTAR) LEVEL 5/2
+!!      ......
+!!      (H WSTAR) LEVEL NPLAN - 1/2
+!! @endverbatim
+!!
+!! @par Reference
+!! PHD OF J-M HERVOUET, EQUATION 5.58
+!!
+!! @param[in,out] WSCONV  VERTICAL VELOCITY COMPONENT WSTAR
+!!                        IN TRANSFORMED MESH AT TIME N+1
+!! @param[in]     VOLU    VOLUMES (INTEGRAL OF BASES) AT NEW TIME STEP
+!! @param[in]     VOLUN   VOLUMES (INTEGRAL OF BASES) AT OLD TIME STEP
+!! @param[in,out] SEM2D   RIGHT-HAND SIDE OF 2D EQUATION
+!! @param[in]     FLUINT  INTERNAL FLUXES
+!! @param[in]     FLUEXT  EXTERNAL FLUXES
+!! @param[in]     SOURCES FLUXES FROM SOURCES
+!! @param[in]     NSCE    NUMBER OF SOURCES
+!! @param[in]     NETAGE  NPLAN-1
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in]     DT      TIME STEP
+!! @param[in]     UNSV2D  INVERSE OF 2D VOLUMES = 1/(INTEGRAL OF BASES)
+!! @param[in,out] MESH2D  2D MESH STRUCTURE
+!! @param[in]     OPTSOU
+      SUBROUTINE TRIDW2
      &(WSCONV,VOLU,VOLUN,SEM2D,FLUINT,FLUEXT,SOURCES,NSCE,NETAGE,NPOIN2,
      & DT,UNSV2D,MESH2D,OPTSOU)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES AN AVERAGED VALUE OF H * WSTAR IN A WAY
-!+                COMPATIBLE WITH THE PSI SCHEME.
-!code
-!+      IN WSCONV WE FIRST PUT (LOOP 1) :
-!+
-!+      STARTING FROM THE FIRST PLANE (BOTTOM) :
-!+
-!+      (H WSTAR) LEVEL 3/2 - (H WSTAR) LEVEL 1/2     (THE LATTER=0)
-!+      (H WSTAR) LEVEL 5/2 - (H WSTAR) LEVEL 3/2
-!+      ......
-!+
-!+      (H WSTAR) LEVEL NPLAN - 1/2   -  (H WSTAR) LEVEL NPLAN - 3/2
-!+
-!+      THE FOLLOWING IS NOT SOLVED
-!+      (WOULD ONLY GIVE (H WSTAR) LEVEL NPLAN + 1/2 = 0
-!+
-!+      (H WSTAR) LEVEL NPLAN + 1/2   -  (H WSTAR) LEVEL NPLAN - 1/2
-!+
-!+
-!+      THEN BY SUCCESSIVE SUMS WE GET IN WSCONV (LOOP 2):
-!+
-!+      (H WSTAR) LEVEL 3/2
-!+      (H WSTAR) LEVEL 5/2
-!+      ......
-!+
-!+      (H WSTAR) LEVEL NPLAN - 1/2
-!
-!reference  PHD OF J-M HERVOUET, EQUATION 5.58
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history
-!+        25/10/2004
-!+
-!+   DONE WITH MASS-LUMPING, SEE ALSO MT14PP FOR COMPATIBILITY
-!
-!history  JMH
-!+        14/11/2008
-!+
-!+   CALLS TO OV REPLACED BY LOOPS
-!
-!history  J-M HERVOUET  (LNHE)
-!+        04/12/09
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        28/08/2015
-!+        V7P1
-!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
-!+   not (OPTSOU=1).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP
-!| FLUINT         |-->| INTERNAL FLUXES
-!| FLUEXT         |-->| EXTERNAL FLUXES
-!| MESH2D         |-->| 2D MESH STRUCTURE
-!| NETAGE         |-->| NPLAN-1
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NSCE           |-->| NUMBER OF SOURCES
-!| SEM2D          |<->| RIGHT-HAND SIDE OF 2D EQUATION
-!| SOURCES        |-->| FLUXES FROM SOURCES
-!| UNSV2D         |-->| INVERSE OF 2D VOLUMES = 1/(INTEGRAL OF BASES)
-!| VOLU           |-->| VOLUMES (INTEGRAL OF BASES) AT NEW TIME STEP
-!| VOLUN          |-->| VOLUMES (INTEGRAL OF BASES) AT OLD TIME STEP
-!| WSCONV         |<->| VERTICAL VELOCITY COMPONENT WSTAR
-!|                |   | IN TRANSFORMED MESH AT TIME N+1
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

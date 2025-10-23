@@ -1,42 +1,33 @@
-!                   *******************
-                    SUBROUTINE STOSEG31
-!                   *******************
-!
+!> @brief BUILDS THE DATA STRUCTURE FOR EDGE-BASED STORAGE.
+!!
+!! @param[in]     NPOIN     NUMBER OF POINTS
+!! @param[in]     NELEM     NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NELEB
+!! @param[in]     NELMAX    MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     IELM      31: TETRAHEDRON
+!! @param[in]     MXELVS    MAXIMUM NUMBER OF NEIGHBOURING ELEMENTS
+!! @param[in]     IKLE      CONNECTIVITY TABLE
+!! @param[in]     IKLBOR
+!! @param[in]     NBOR      GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in]     NPTFR     NUMBER OF BOUNDARY POINTS
+!! @param[in,out] GLOSEG    GLOBAL NUMBERS OF POINTS OF SEGMENTS
+!! @param[in]     MAXSEG    MAXIMUM NUMBER OF SEGMENTS (INTERNALS + EXTERNALS)
+!! @param[in,out] GLOSEGBOR
+!! @param[in]     MAXSEGBOR MAXIMUM NUMBER OF SEGMENTS (EXTERNALS)
+!! @param[in,out] NSEG      NUMBER OF SEGMENTS OF THE MESH
+!! @param[in,out] NSEGBOR   NUMBER OF BORDER SEGMENTS OF THE MESH
+!! @param[in,out] ELTSEG    SEGMENTS OF EVERY TRIANGLE
+!! @param[in,out] ELTSEGBOR
+!! @param[in,out] ORISEG    ORIENTATION OF SEGMENTS OF EVERY TRIANGLE
+!! @param[in,out] ORISEGBOR
+!! @param[in]     KNOLG     GLOBAL NUMBER OF A LOCAL POINT IN PARALLEL
+!! @param[in,out] NDS
+      SUBROUTINE STOSEG31
      &(NPOIN,NELEM,NELEB,NELMAX,IELM,MXELVS,IKLE,IKLBOR,
      & NBOR,NPTFR,
      & GLOSEG,MAXSEG,GLOSEGBOR,MAXSEGBOR,NSEG,NSEGBOR,
      & ELTSEG,ELTSEGBOR,ORISEG,ORISEGBOR,
      & KNOLG,NDS)
-!
-!***********************************************************************
-! BIEF   V6P3                                   01/01/2013
-!***********************************************************************
-!
-!brief    BUILDS THE DATA STRUCTURE FOR EDGE-BASED STORAGE.
-!
-!history  F. DECUNG (LNHE)
-!+        01/01/13
-!+        V6P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |<--| SEGMENTS OF EVERY TRIANGLE
-!| GLOSEG         |<--| GLOBAL NUMBERS OF POINTS OF SEGMENTS
-!| IELM           |-->| 31: TETRAHEDRON
-!| MXELVS         |-->| MAXIMUM NUMBER OF NEIGHBOURING ELEMENTS
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| KNOLG          |-->| GLOBAL NUMBER OF A LOCAL POINT IN PARALLEL
-!| MAXSEG         |<--| MAXIMUM NUMBER OF SEGMENTS (INTERNALS + EXTERNALS)
-!| MAXSEGBOR      |<--| MAXIMUM NUMBER OF SEGMENTS (EXTERNALS)
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NSEG           |<--| NUMBER OF SEGMENTS OF THE MESH
-!| NSEGBOR        |<--| NUMBER OF BORDER SEGMENTS OF THE MESH
-!| ORISEG         |<--| ORIENTATION OF SEGMENTS OF EVERY TRIANGLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_STOSEG31 => STOSEG31
       USE DECLARATIONS_TELEMAC, ONLY : ISEGT

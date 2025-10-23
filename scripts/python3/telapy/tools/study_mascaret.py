@@ -20,6 +20,8 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as tick
 import numpy as np
 
+from config import CFGS, update_config
+
 # logging.basicConfig(level=logging.DEBUG)
 logging.basicConfig(level=logging.INFO)
 
@@ -104,9 +106,7 @@ class MascaretApi(object):
         7. Initializes the model with :meth:`MascaretApi.init_model`
         """
         self.logger.info('Using MascaretApi')
-        # Load the library libmascaret.so
-        libmascaret = 'libmascaret.so'
-        self.load_mascaret(libmascaret)
+        self.load_mascaret()
         self.libmascaret = None
         self.dt = None
         self.t0 = None
@@ -148,28 +148,23 @@ class MascaretApi(object):
         # Get Model.CrossSection
         _, _ = self.cross_section
 
-    def load_mascaret(self, libmascaret):
-        """Load Mascaret library.
-
-        :param str libmascaret: path to the library
-        """
-        ld_library = os.environ['LD_LIBRARY_PATH']
-        self.logger.debug('LD_LIBRARY_PATH: {}'.format(ld_library))
-        self.logger.info('Loading {}...'.format(libmascaret))
-        if sys.platform.startswith('linux') or \
-           sys.platform.startswith('darwin'):
-            try:
-                self.libmascaret = ctypes.CDLL(libmascaret)
-            except Exception as excpt:
-                self.logger.exception("Unable to load: mascaret.so. Check the "
-                                      "environment variable LIBMASCARET: {}"
-                                      .format(excpt))
-                raise SystemExit
-            else:
-                self.logger.info('Library loaded.')
+    def load_mascaret(self):
+        """Load the MASCARET library"""
+        update_config()
+        if sys.platform.startswith("win"):
+            library = os.path.join(CFGS.get_build(), "bin", "libmascaret.dll")
         else:
-            self.logger.error('Unsupported OS. Only macOS or Unix!')
+            library = os.path.join(CFGS.get_build(), "lib", "libmascaret.so")
+        self.logger.info(f"Loading {library}...")
+        try:
+            self.libmascaret = ctypes.CDLL(library)
+        except OSError:
             raise SystemExit
+        except Exception as tbe:
+            self.logger.exception(f"Unable to load {library}: {tbe}")
+            raise SystemExit
+        else:
+            self.logger.info("Library loaded.")
 
     @property
     def model_size(self):

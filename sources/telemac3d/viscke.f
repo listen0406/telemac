@@ -1,61 +1,24 @@
-!                   *****************
-                    SUBROUTINE VISCKE
-!                   *****************
-!
+!> @brief COMPUTES THE TURBULENT VISCOSITY
+!!        AND TURBULENT THERMAL DIFFUSIVITY
+!!        ACCORDING TO K AND EPSILON.
+!!
+!! @param[in,out] VISCVI  TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
+!! @param[in,out] VISCTA  TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
+!! @param[in]     AK      TURBULENT ENERGY
+!! @param[in]     EP      TURBULENT DISSIPATION
+!! @param[in]     NTRAC   NUMBER OF TRACERS
+!! @param[in]     CMU     CONSTANT FOR K-EPSILON MODEL
+!! @param[in]     DNUVIH  COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUVIV  COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUTAH  COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
+!! @param[in]     DNUTAV  COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
+!! @param[in]     EMIN    MINIMUM VALUE OF EPSILON FOR CLIPPING
+!! @param[in]     ITURBH  HORIZONTAL TURBULENCE MODEL (3= K-EPSILON)
+!! @param[in]     ITURBV  VERTICAL TURBULENCE MODEL (3= K-EPSILON)
+!! @param[in]     PRANDTL PRANDTL CONSTANT
+      SUBROUTINE VISCKE
      &(VISCVI,VISCTA,AK,EP,NTRAC,CMU,
      & DNUVIH,DNUVIV,DNUTAH,DNUTAV,EMIN,ITURBH,ITURBV,PRANDTL)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2
-!***********************************************************************
-!
-!brief    COMPUTES THE TURBULENT VISCOSITY
-!+                AND TURBULENT THERMAL DIFFUSIVITY
-!+                ACCORDING TO K AND EPSILON.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/06/2015
-!+        V7P1
-!+   DNUTAH and DNUTAV are now arrays.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/05/2016
-!+        V7P2
-!+   ITURBH and ITURBV may now be independent.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |-->| TURBULENT ENERGY
-!| CMU            |-->| CONSTANT FOR K-EPSILON MODEL
-!| DNUTAH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
-!| DNUTAV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
-!| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
-!| EMIN           |-->| MINIMUM VALUE OF EPSILON FOR CLIPPING
-!| EP             |-->| TURBULENT DISSIPATION
-!| ITURBH         |-->| HORIZONTAL TURBULENCE MODEL (3= K-EPSILON)
-!| ITURBV         |-->| VERTICAL TURBULENCE MODEL (3= K-EPSILON)
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| PRANDTL        |-->| PRANDTL CONSTANT
-!| VISCTA         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
-!| VISCVI         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

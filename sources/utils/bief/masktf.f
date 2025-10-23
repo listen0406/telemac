@@ -1,48 +1,22 @@
-!                   *****************
-                    SUBROUTINE MASKTF
-!                   *****************
-!
+!> @brief MASKS DRY ELEMENTS (MASKS TIDAL FLATS).
+!!
+!! @verbatim
+!!    SIMPLE ALGORITHM: AN ELEMENT IS DRY IF ONE OF ITS DEPTHS IS
+!!                      LESS THAN HMIN
+!!    USED BY GAIA (IN THIS CASE THE DEPTH IS GIVEN BY TELEMAC, SO
+!!    A SOPHISTICATED ALGORITHM TO PRESERVE THE DYNAMICS OF FLOODING
+!!    IS NOT NEEDED)
+!! @endverbatim
+!!
+!! @param[in,out] MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     HN     WATER DEPTH AT TIME N
+!! @param[in]     HMIN   MINIMUM VALUE OF DEPTH
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+      SUBROUTINE MASKTF
      &(MASKEL,HN,HMIN,IKLE,NELEM,NPOIN)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    MASKS DRY ELEMENTS (MASKS TIDAL FLATS).
-!code
-!+    SIMPLE ALGORITHM: AN ELEMENT IS DRY IF ONE OF ITS DEPTHS IS
-!+                      LESS THAN HMIN
-!+
-!+    USED BY GAIA (IN THIS CASE THE DEPTH IS GIVEN BY TELEMAC, SO
-!+    A SOPHISTICATED ALGORITHM TO PRESERVE THE DYNAMICS OF FLOODING
-!+    IS NOT NEEDED)
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/10/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HMIN           |-->| MINIMUM VALUE OF DEPTH
-!| HN             |-->| WATER DEPTH AT TIME N
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| MASKEL         |<--| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

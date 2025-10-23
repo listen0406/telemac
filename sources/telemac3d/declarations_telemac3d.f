@@ -1,43 +1,5 @@
-!                   *****************************
-                    MODULE DECLARATIONS_TELEMAC3D
-!                   *****************************
-!
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G. ANTOINE (EDF LAB, LNHE)
-!+        19/09/2014
-!+        V7P0
-!+   Adding variables for mixed sediment
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/03/2016
-!+        V7P2
-!+   New keywords for distributive schemes. Adding Z at time t(n), as ZN
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
+      MODULE DECLARATIONS_TELEMAC3D
 !
       USE BIEF_DEF
 !
@@ -810,6 +772,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: ROTAN
 !
+!     WORK ARRAYS FOR LIPS ADVECTION SCHEME
+!
+      TYPE(BIEF_OBJ), TARGET :: II01,II02,XTMP01
+!
 !-----------------------------------------------------------------------
 ! (2) MATRICES
 !-----------------------------------------------------------------------
@@ -1203,7 +1169,7 @@
 !
 !     SCHEME FOR DIFFUSION OF TRACERS
 !
-      INTEGER SCHDTA
+      INTEGER, ALLOCATABLE :: SCHDTA(:)
 !
 !     SCHEME FOR DIFFUSION OF K-EPSILON
 !
@@ -1559,6 +1525,26 @@
 !
       INTEGER T3DBB1,T3DBB2
 !
+!     FILE OF SETTINGS FOR THE OBSTACLES
+!
+      INTEGER :: T3DOBS = 0
+!
+!     RESULT FILE FOR THE OBSTACLES
+!
+      INTEGER T3DOUT
+!
+!     FILE OF GEOMETRIES FOR THE OBSTACLES
+!
+      INTEGER :: T3DOGE = 0
+!
+!     TEMPORAL CONTROL FILE FOR THE OBSTACLES
+!
+      INTEGER T3DOTS
+!
+!     FILE OF VARIABLE LEVEL-DRIVEN SETTINGS FOR THE OBSTACLES
+!
+      INTEGER T3DOHY
+!
 !     ASCII AND BINARY DROGUES FILE
 !
       INTEGER T3DFLO,T3DBLO
@@ -1606,6 +1592,10 @@
 !     OPTION FOR SOFT BOUNDARIES
 !
       INTEGER, ALLOCATABLE :: OPT_SOFT(:)
+!
+!     OPTION FOR LIQUID BOUNDARIES FILE
+!
+      INTEGER LIQTYP
 !
 !     TIDAL TYPE OF BOUNDARY CONDITIONS
 !
@@ -1737,13 +1727,22 @@
 !
       INTEGER NZSTAR
 !
+!     RECIRCULATION DATA FILE NUMBER
+!
+      INTEGER T3DREC
+!
+!     CHOICE OF FORMULA TO COMPUTE COEFFICIENT OF WIND INFLUENCE
+!
+      INTEGER FAIROPT
+!
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------
 !
-!     WILL BE USED BY FUNCTIONS Q3, SL3, TR3 AND VIT3
+!     WILL BE USED BY FUNCTIONS Q3, SL3, TR3, U3_NODE, V3_NODE AND VIT3
 !
       LOGICAL, ALLOCATABLE :: OKQ3(:),OKSL3(:),OKTR3(:,:),OKVIT3(:)
+      LOGICAL, ALLOCATABLE :: OKU3(:),OKV3(:)
       LOGICAL, ALLOCATABLE :: OKDEBSCE(:),OKTRSCE(:,:)
 !
 !     LOGICAL STEERING PARAMETERS
@@ -1813,6 +1812,16 @@
 !     IF YES, ELEMENTS MASKED BY USER
 !
       LOGICAL MSKUSE
+!
+!     IF YES, OBSTACLES ARE PRESENT AND ELEMENTS ARE TO BE MASKED
+!     THIS IS TO MAKE A DISTINCTION WITH MSKUSE
+!
+      LOGICAL :: MSKOBS = .FALSE.
+!
+!     TRACKS BOTH OPTSOU = 1 OR 2
+!     AS WELL AS THE ADVECTION SCHEME FOR EACH TRACER
+!
+      INTEGER, DIMENSION(:), ALLOCATABLE :: OPTOBS
 !
 !     DIF(I) WILL SAY IF DIFFUSION SOLVER I IS USED FOR AT LEAST ONE OF THE VARIABLES
 !
@@ -2020,6 +2029,10 @@
 !
       LOGICAL MAX_PREV
 !
+!     IF YES, RECIRCULATION BETWEEN SINKS AND SOURCES ENABLED
+!
+      LOGICAL RECIRC
+!
 !-----------------------------------------------------------------------
 ! (6) REALS
 !-----------------------------------------------------------------------
@@ -2048,11 +2061,6 @@
 !
       DOUBLE PRECISION FAIR
 !
-!     IF YES, THE DRAG COEFFICIENT OF WIND IS COMPUTED
-!     WITH THE WIND VELOCITY
-!
-      LOGICAL FAIRACCU
-!
 !     WIND VELOCITY ALONG X, AND Y REPLACED BY CST_WINDX,CST_WINDY
 !     IN METEO_TELEMAC MODULE
 !
@@ -2077,6 +2085,10 @@
 !     MINIMAL VALUE FOR DEPTH
 !
       DOUBLE PRECISION HMIN
+!
+!     MINIMAL VALUE FOR DEPTH FOR VERTICAL DIFFUSION
+!
+      DOUBLE PRECISION HMIN_VDIF
 !
 !     MEAN DEPTH FOR LINEARIZATION
 !
@@ -2377,6 +2389,10 @@
 !     TEMPORARY STORAGE FOR READING Z LAYERS FROM THE STEERING FILE
 !
       DOUBLE PRECISION, ALLOCATABLE :: ZPLANE_TMP(:)
+!
+!     MINIMUM DEPTH FOR STOKES VELOCITIES
+!
+      DOUBLE PRECISION HMIN_STOKES
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS
@@ -2832,7 +2848,7 @@
 !
 !     MAXIMUM NUMBER OF FILES
 !
-      INTEGER, PARAMETER :: MAXLU_T3D = 64
+      INTEGER, PARAMETER :: MAXLU_T3D = 69
 !
 !     DATA STRUCTURE WITH DATA ON FILES
 !

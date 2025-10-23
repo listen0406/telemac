@@ -1,66 +1,36 @@
-!                   *****************
-                    SUBROUTINE MASKTO
-!                   *****************
-!
+!> @brief CALLED AFTER MASKEL HAS BEEN FILLED IN.
+!!        - FILLS IN MASKPT (A POINT IS MASKED IF SURROUNDED BY
+!!          MASKED ELEMENTS).
+!!        - FILLS IN IFAMAS (SIMILAR ARRAY TO IFABOR, BUT
+!!          CONSIDERS ANY FACE SEPARATING A MASKED FROM A
+!!          NON-MASKED ELEMENT SUCH AS A SOLID BOUNDARY).
+!!        - COMPUTES THE NEW COMPATIBLE NORMALS XNEBOR AND
+!!          YNEBOR FOR PRISMS.
+!!
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in,out] MASKPT MASKING PER POINT
+!!                       =1. : NORMAL   =0. : MASKED
+!! @param[in,out] IFAMAS LIKE IFABOR BUT WITH MASK
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     IFABOR ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                       IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
+!!                       BOUNDARY
+!! @param[in]     ELTSEG SEGMENTS GIVEN PER ELEMENT
+!! @param[in]     NSEG   NUMBER OF SEGMENTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     IELM   TYPE OF ELEMENT
+!! @param[in,out] MESH   MESH STRUCTURE
+      SUBROUTINE MASKTO
      &(MASKEL,MASKPT,IFAMAS,IKLE,IFABOR,ELTSEG,NSEG,
      & NELEM,IELM,MESH)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CALLED AFTER MASKEL HAS BEEN FILLED IN.
-!+
-!+          - FILLS IN MASKPT (A POINT IS MASKED IF SURROUNDED BY
-!+                MASKED ELEMENTS).
-!+
-!+          - FILLS IN IFAMAS (SIMILAR ARRAY TO IFABOR, BUT
-!+                CONSIDERS ANY FACE SEPARATING A MASKED FROM A
-!+                NON-MASKED ELEMENT SUCH AS A SOLID BOUNDARY).
-!+
-!+          - COMPUTES THE NEW COMPATIBLE NORMALS XNEBOR AND
-!+                YNEBOR FOR PRISMS.
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/10/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |-->| SEGMENTS GIVEN PER ELEMENT
-!| IELM           |-->| TYPE OF ELEMENT.
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
-!|                |   | BOUNDARY
-!| IFAMAS         |<--| LIKE IFABOR BUT WITH MASK
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MESH           |-->| MESH STRUCTURE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MASKTO => MASKTO
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER, INTENT(IN)    :: NELEM,IELM,NSEG
       INTEGER, INTENT(IN)    :: IKLE(NELEM,3),IFABOR(NELEM,3)
@@ -71,7 +41,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MASKPT
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER IELEM,N,I1,I2,I3
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: WSEG

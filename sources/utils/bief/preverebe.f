@@ -1,54 +1,27 @@
-!                   ********************
-                    SUBROUTINE PREVEREBE
-!                   ********************
-!
+!> @brief BUILDS TRIDIAGONAL SYSTEMS FOR EVERY VERTICAL,
+!!        BY LUMPING A MATRIX DEFINED ON PRISMS.
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] XAUX     TRIDIAGONAL MATRIX
+!! @param[in]     AX       MATRIX OFF-DIAGONAL TERMS
+!! @param[in]     TYPDIA   TYPE OF DIAGONAL:
+!!                         TYPDIA = 'Q' : ANY VALUE
+!!                         TYPDIA = 'I' : IDENTITY
+!!                         TYPDIA = '0' : ZERO
+!! @param[in]     TYPEXT   TYPE OF OFF-DIAGONAL TERMS
+!!                         TYPEXT = 'Q' : ANY VALUE
+!!                         TYPEXT = 'S' : SYMMETRIC
+!!                         TYPEXT = '0' : ZERO
+!! @param[in]     IKLE     CONNECTIVITY TABLE
+!! @param[in]     NPOIN    NUMBER OF POINTS
+!! @param[in]     NELEM    NUMBER OF ELEMENTS
+!! @param[in]     NELMAX   MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] MESH     MESH STRUCTURE
+!! @param[in]     TYPEMESH TYPE OF MESH (40: PRISMS, 50: PRISMS CUT INTO
+!!                         TETRAHEDRONS)
+      SUBROUTINE PREVEREBE
      &(XAUX,AX,TYPDIA,TYPEXT,IKLE,NPOIN,NELEM,NELMAX,MESH,TYPEMESH)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS TRIDIAGONAL SYSTEMS FOR EVERY VERTICAL,
-!+                BY LUMPING A MATRIX DEFINED ON PRISMS.
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/06/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AX             |-->| MATRIX OFF-DIAGONAL TERMS
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| MESH           |-->| MESH STRUCTURE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| TYPDIA         |-->| TYPE OF DIAGONAL:
-!|                |   | TYPDIA = 'Q' : ANY VALUE
-!|                |   | TYPDIA = 'I' : IDENTITY
-!|                |   | TYPDIA = '0' : ZERO
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!|                |   | TYPEXT = 'Q' : ANY VALUE
-!|                |   | TYPEXT = 'S' : SYMMETRIC
-!|                |   | TYPEXT = '0' : ZERO
-!| TYPEMESH       |-->| TYPE OF MESH (40: PRISMS, 50: PRISMS CUT INTO
-!|                |   | TETRAHEDRONS)
-!| XAUX           |<--| TRIDIAGONAL MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PREVEREBE => PREVEREBE
 !

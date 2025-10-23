@@ -1,46 +1,12 @@
-!                   *****************
-                    SUBROUTINE CORRSL
-!                   *****************
-!
+!> @brief CORRECTS THE FREE SURFACE COMPUTATION BY ELEMENTS
+!!        TO TAKE ACCOUNT OF THE TIDAL FLATS.
+!!
+!! @param[in,out] NEWSL MODIFIED FREE SURFACE, GIVEN PER ELEMENT
+!! @param[in]     OLDSL ORIGINAL FREE SURFACE
+!! @param[in]     ZF    BATHYMETRY
+!! @param[in]     MESH  MESH STRUCTURE
+      SUBROUTINE CORRSL
      &(NEWSL,OLDSL,ZF,MESH)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    CORRECTS THE FREE SURFACE COMPUTATION BY ELEMENTS
-!+                TO TAKE ACCOUNT OF THE TIDAL FLATS.
-!
-!history  J-M JANIN (LNH)    ; J-M HERVOUET (LNH)
-!+        27/11/92
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/05/2014
-!+        V7P0
-!+   Discontinuous elements better treated: new types 15, 16 and 17 for
-!+   discontinuous linear, quasi-bubble, and quadratic, rather than
-!+   using component DIMDISC=11, 12 or 13.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| MESH STRUCTURE
-!| NEWSL          |<->| MODIFIED FREE SURFACE, GIVEN PER ELEMENT
-!| OLDSL          |-->| ORIGINAL FREE SURFACE
-!| ZF             |-->| BATHYMETRY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CORRSL => CORRSL
 !

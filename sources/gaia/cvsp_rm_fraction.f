@@ -1,40 +1,11 @@
-!                   ***************************
-                    SUBROUTINE CVSP_RM_FRACTION
-!                   ***************************
-!
+!> @brief REMOVES (PARTS) OF A FRACTION AFTER EROSION
+!!        FROM THE VERTICAL SORTING PROFILE;
+!!
+!! @param[in]     J     Index of a point in mesh
+!! @param[in]     I     Index of a fraction
+!! @param[in]     DZFCL Value of a fraction in cm !
+      SUBROUTINE CVSP_RM_FRACTION
      &(J,I,DZFCL)
-!
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief   REMOVES (PARTS) OF A FRACTION AFTER EROSION
-!!       FROM THE VERTICAL SORTING PROFILE;
-!
-!>@history UWE MERKEL
-!!        02/02/2012
-!!        V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!
-!>@history  U. MERKEL (UHM), R. KOPMANN (BAW)
-!!        12/06/2016 / 2017
-!!        V6P3 / V7P2
-!!   Update
-!
-!>@history  R. KOPMANN (BAW)
-!!        25/02/2019 
-!!        V7P2
-!!   Removing 1/NSICLA
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J Index of a point in mesh
-!>@param[in] I Index of a fraction
-!>@param[in] DZFCL Value of a fraction in cm !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA_BEDLOAD, EX => CVSP_RM_FRACTION
       USE DECLARATIONS_GAIA

@@ -1,92 +1,40 @@
-!                       *****************
-                        SUBROUTINE PENTCO
-!                       *****************
+!> @brief CALCULATE SECOND ORDER BOTTOM EFFECTS (GRADIENT&CURVATURE)
+!!        FOR EXTENDED MILD-SLOPE EQUATION
+!!
+!! @verbatim
+!!        OUTPUT :
+!!        1 + F = 1 + E1(KH)*grad(H)**2 + E2(KH)/K0*LAPLACIEN(H)
+!!      WE CAN CHOOSE TO ONTEGRATE ONLY GRADIANT EFFECTS              : II=1
+!!      WE CAN CHOOSE TO ONTEGRATE ONLY CURVATURE EFFECTS             : II=2
+!!      WE CAN CHOOSE TO INTEGRATE BOTH GRADIANT & CURVATURE EFFECTS  : II=3
+!!      DEFAULT VALUE  : IPENTCO=0, ARTEMIS SOLVE CLASSICAL MILD-SLOPE EQUATION
+!!     EXPRESSIONS FOR E1 and  E2 USED HERE ARE (Chamberlain & Porter 1995) :
+!!     (given X = 2 KH)
+!!          ( X**4 + 4 X**3 SH(X) - 9 SH(X)SH(2X) + 3 X (X+2SH(X))*(CH(X)**2-2CH(X)+3) )
+!! E1(KH) = -----------------------------------------------------------------------------
+!!                                  3 ( X+SH(X) )**4
+!!                         (TH(X)-X)* CH(X)
+!!    E2(KH)/K0 = 2 H * ------------------------
+!!                         X ( SH(X) + X )**2
+!!      K0 IS THE WAVE NUMBER FOR INFINITE DEPTH : K0 = K TH(KH)
+!!      H IS THE WATER DEPTH
+!!  USING SUBROUTINE BERKHO NOTATIONS,
+!!  AFTER VARIATIONAL FORMULATION :
+!!           /
+!! AM1 =    / C*CG * GRAD(PSII)*GRAD(PSIJ) DS
+!!         /S
+!!           /
+!!       -  / OMEGA**2 * CG/C * (1+F) * PSII*PSIJ  DS
+!!         /S
+!!           /
+!!       -  /  BPHIRB * PSII*PSIJ  DB
+!!         /B
+!! THE SECOND MEMBER (DIFFUSION) IS MODIFIED
+!! @endverbatim
+!!
+!! @param[in]     II OPTION FOR GRADIENT AND CURVATURE EFFECTS
+      SUBROUTINE PENTCO
      &(II)
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!
-!brief FUNCTION:   CALCULATE SECOND ORDER BOTTOM EFFECTS (GRADIENT&CURVATURE)
-!+                  FOR EXTENDED MILD-SLOPE EQUATION
-!
-!code
-!+        OUTPUT :
-!+        1 + F = 1 + E1(KH)*grad(H)**2 + E2(KH)/K0*LAPLACIEN(H)
-!+
-!+      WE CAN CHOOSE TO ONTEGRATE ONLY GRADIANT EFFECTS              : II=1
-!+      WE CAN CHOOSE TO ONTEGRATE ONLY CURVATURE EFFECTS             : II=2
-!+      WE CAN CHOOSE TO INTEGRATE BOTH GRADIANT & CURVATURE EFFECTS  : II=3
-!+      DEFAULT VALUE  : IPENTCO=0, ARTEMIS SOLVE CLASSICAL MILD-SLOPE EQUATION
-!+
-!+
-!+     EXPRESSIONS FOR E1 and  E2 USED HERE ARE (Chamberlain & Porter 1995) :
-!+
-!+     (given X = 2 KH)
-!+
-!+          ( X**4 + 4 X**3 SH(X) - 9 SH(X)SH(2X) + 3 X (X+2SH(X))*(CH(X)**2-2CH(X)+3) )
-!+ E1(KH) = -----------------------------------------------------------------------------
-!+                                  3 ( X+SH(X) )**4
-!+
-!+
-!+
-!+
-!+                         (TH(X)-X)* CH(X)
-!+    E2(KH)/K0 = 2 H * ------------------------
-!+                         X ( SH(X) + X )**2
-!+
-!+      K0 IS THE WAVE NUMBER FOR INFINITE DEPTH : K0 = K TH(KH)
-!+      H IS THE WATER DEPTH
-!+                                           ------
-!+
-!+  USING SUBROUTINE BERKHO NOTATIONS,
-!+  AFTER VARIATIONAL FORMULATION :
-!+           /
-!+ AM1 =    / C*CG * GRAD(PSII)*GRAD(PSIJ) DS
-!+         /S
-!+
-!+           /
-!+       -  / OMEGA**2 * CG/C * (1+F) * PSII*PSIJ  DS
-!+         /S
-!+
-!+           /
-!+       -  /  BPHIRB * PSII*PSIJ  DB
-!+         /B
-!+
-!+
-!+ THE SECOND MEMEBER (DIFFUSION) IS MODIFIED
-!
-!history C.PEYRARD & E.RAZAFINDRAKOTO
-!+        31/05/11
-!+        V6P1
-!+
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   Removed unnecessary references to PI, DEGRAD and RADDEG
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|    II          |-->|  OPTION FOR GRADIENT AND CURVATURE EFFECTS
-!|    T2          |---|  WORK TABLE
-!|    T4          |---|  WORK TABLE
-!|    T5          |---|  WORK TABLE
-!|    T6          |---|  WORK TABLE
-!|    T7          |---|  WORK TABLE
-!|    T9          |---|  WORK TABLE
-!|    T8          |---|  WORK TABLE
-!|    T11         |---|  WORK TABLE
-!|    T12         |---|  WORK TABLE
-!|    T3          |<--|  OUTPUT WORK TABLE WITH CORRECTION TERMS FOR
-!|                |   |  GRADIENT AND CURVATURE EFFECTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-! APPELE PAR                   :  BERKHO
-! SOUS-PROGRAMMES APPELES      :  FCTE1 et FCTE2
-! TABLEAUX DE TRAVAIL UTILISES :  T2 T3 T4 T5 T6 T7 T9 T8 T11 T12
-!
-!-----------------------------------------------------------------------
 !
       USE BIEF
       USE INTERFACE_ARTEMIS,ONLY: FCTE1,FCTE2

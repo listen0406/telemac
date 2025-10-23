@@ -1,52 +1,21 @@
-!                     **********************************
-                      SUBROUTINE CONV_MERCATOR_TO_DEGDEC
-!                     **********************************
-!
+!> @brief CONVERSION OF COORDINATES METRIC MERCATOR
+!!        INTO LATITUDES, LONGITUDES (DECIMAL DEGREES)
+!!
+!! @param[in]     NTAB      NUMBER OF COORDINATES
+!! @param[in]     XTAB      METRIC COORDINATES (WGS84 UTM)
+!! @param[in]     YTAB      METRIC COORDINATES (WGS84 UTM)
+!! @param[out]    LAMBDATAB LONGITUDE (DECIMAL DEGREES)
+!! @param[out]    PHITAB    LATITUDE (DECIMAL DEGREES)
+!! @param[in]     GEOSYST   TYPE OF GEOGRAPHIC SYSTEM
+!!                          2: UTM NORTH     3: UTM SOUTH
+!!                          5: MERCATOR FOR TELEMAC
+!! @param[in]     NUMZONE   NUMBER OF UTM ZONE
+!! @param[in]     LONG0     LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!!                          BEWARE!!! IN TELEMAC LAMBD0 IS LATITUDE!!!
+!! @param[in]     LAT0      LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!!                          BEWARE!!! IN TELEMAC PHI0 IS LONGITUDE!!!
+      SUBROUTINE CONV_MERCATOR_TO_DEGDEC
      &(NTAB,XTAB,YTAB,LAMBDATAB,PHITAB,GEOSYST,NUMZONE,LONG0,LAT0)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   22/04/2011
-!***********************************************************************
-!
-!brief    CONVERSION OF COORDINATES METRIC MERCATOR
-!+        INTO LATITUDES, LONGITUDES (DECIMAL DEGREES)
-!
-!history  C-T PHAM (LNHE)
-!+        22/04/2011
-!+        V6P1
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        16/05/2012
-!+        V6P2
-!+        ADD MERCATOR FOR TELEMAC
-!
-!history  U.H.Merkel
-!+        18/07/2012
-!+        V6P2
-!+        NAG doesn't like EPSILON -> renamed to CHOUIA
-!
-!history  S.E.BOURBAN (HRW) and M.S.TURNBULL (HRW)
-!+        28/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GEOSYST        |-->| TYPE OF GEOGRAPHIC SYSTEM
-!|                |   | 2: UTM NORTH     3: UTM SOUTH
-!|                |   | 5: MERCATOR FOR TELEMAC
-!| LAMBDATAB      |<--| LONGITUDE (DECIMAL DEGREES)
-!| LAT0           |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!|                |   | BEWARE!!! IN TELEMAC PHI0 IS LONGITUDE!!!
-!| LONG0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!|                |   | BEWARE!!! IN TELEMAC LAMBD0 IS LATITUDE!!!
-!| NTAB           |-->| NUMBER OF COORDINATES
-!| NUMZONE        |-->| NUMBER OF UTM ZONE
-!| PHITAB         |<--| LATITUDE (DECIMAL DEGREES)
-!| XTAB           |-->| METRIC COORDINATES (WGS84 UTM)
-!| YTAB           |-->| METRIC COORDINATES (WGS84 UTM)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_CONV_MERCATOR_TO_DEGDEC
      &                         => CONV_MERCATOR_TO_DEGDEC

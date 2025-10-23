@@ -1,77 +1,42 @@
-!                   ******************
-                    SUBROUTINE VC11AA2
-!                   ******************
-!
+!> @brief COMPUTES THE FOLLOWING TERMS:
+!!
+!! @verbatim
+!!   (EXAMPLE OF THE X COMPONENT, WHICH CORRESPONDS TO ICOORD=1)
+!!                       /                  DF
+!!    VEC(I)  =  XMUL   /  ( G . H .  P  *( --  )) D(OMEGA)
+!!                     /OMEGA          I    DX
+!!    P   IS A LINEAR BASE
+!!     I
+!!    F IS A VECTOR OF TYPE P1
+!!    G IS A VECTOR OF TYPE DISCONTINUOUS P1
+!!    H IS A VECTOR OF TYPE P0
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     SG     BIEF_OBJ STRUCTURE OF G
+!! @param[in]     SH     BIEF_OBJ STRUCTURE OF H
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     G      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     H      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     IKLE1  FIRST POINT OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINT OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINT OF TRIANGLES
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in]     ICOORD 1: DERIVATIVE ALONG X, 2: ALONG Y
+      SUBROUTINE VC11AA2
      &(XMUL,SF,SG,SH,F,G,H,XEL,YEL,
      & IKLE1,IKLE2,IKLE3,NELEM,NELMAX,W1,W2,W3,ICOORD)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING TERMS:
-!code
-!+   (EXAMPLE OF THE X COMPONENT, WHICH CORRESPONDS TO ICOORD=1)
-!+
-!+                       /                  DF
-!+    VEC(I)  =  XMUL   /  ( G . H .  P  *( --  )) D(OMEGA)
-!+                     /OMEGA          I    DX
-!+
-!+    P   IS A LINEAR BASE
-!+     I
-!+
-!+    F IS A VECTOR OF TYPE P1
-!+    G IS A VECTOR OF TYPE DISCONTINUOUS P1
-!+    H IS A VECTOR OF TYPE P0
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        09/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/05/2014
-!+        V7P0
-!+   Discontinuous elements better treated: new types 15, 16 and 17 for
-!+   discontinuous linear, quasi-bubble, and quadratic, rather than
-!+   using component DIMDISC=11, 12 or 13.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| G              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| H              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| ICOORD         |-->| 1: DERIVATIVE ALONG X, 2: ALONG Y
-!| IKLE1          |-->| FIRST POINT OF TRIANGLES
-!| IKLE2          |-->| SECOND POINT OF TRIANGLES
-!| IKLE3          |-->| THIRD POINT OF TRIANGLES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SG             |-->| BIEF_OBJ STRUCTURE OF G
-!| SH             |-->| BIEF_OBJ STRUCTURE OF H
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC11AA2 => VC11AA2
 !

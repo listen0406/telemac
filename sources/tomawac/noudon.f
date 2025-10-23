@@ -1,61 +1,40 @@
-!                   *****************
-                    SUBROUTINE NOUDON
-!                   *****************
-!
+!> @brief READS THE CURRENT AND WATER DEPTH
+!!        FOR THE CURRENT TIME STEP
+!!
+!! @param[in,out] F1       FIRST VARIABLE TO READ
+!! @param[in]     NAME1    NAME OF FIRST VARIABLE
+!! @param[in]     MODE1    MODE: 0= DO NOT READ
+!!                         1= READ IF PRESENT
+!! @param[in,out] F2       SECOND VARIABLE TO READ
+!! @param[in]     NAME2    NAME OF SECOND VARIABLE
+!! @param[in]     MODE2    LIKE MODE1 FOR SECOND VARIABLE
+!! @param[in,out] F3       THIRD VARIABLE TO READ
+!! @param[in]     NAME3    NAME OF THIRD VARIABLE
+!! @param[in]     MODE3    LIKE MODE1 FOR THIRD VARIABLE
+!! @param[in]     NPOIN    NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NDON     LOGICAL UNIT NUMBER OF THA DATA FILE
+!! @param[in]     FFORMAT  DATA FILE FORMAT
+!! @param[in]     AT       COMPUTATION TIME
+!! @param[in,out] TV1      TIME T1 IN THE DATA FILE
+!! @param[in,out] TV2      TIME T2 IN THE DATA FILE
+!! @param[in,out] F11      DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F1
+!! @param[in,out] F12      DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F1
+!! @param[in,out] F21      DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F2
+!! @param[in,out] F22      DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F2
+!! @param[in,out] F31      DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F3
+!! @param[in,out] F32      DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F3
+!! @param[in]     INDIC    FILE FORMAT
+!! @param[in]     CHDON    NAME OF THE VARIABLE READ FROM THE DATA FILE
+!! @param[in,out] NVAR     NUMBER OF VARIABLES TO BE READ
+!! @param[in]     TEXTE    NAMES OF VARIABLES IN SERAFIN FILE
+!! @param[in,out] TROUVE   3 LOGICAL, WILL SAY IF VARIABLES HAVE BEEN FOUND
+!! @param[in]     UNITIME  UNIT OF TIME IN FILE
+!! @param[in]     PHASTIME TIME SHIFT IN FILE
+      SUBROUTINE NOUDON
      &     (F1,NAME1,MODE1, F2,NAME2,MODE2,F3,NAME3,MODE3,
      &     NPOIN,NDON,FFORMAT,AT,TV1,TV2,
      &     F11,F12,F21,F22,F31,F32,INDIC,CHDON,NVAR,TEXTE,
      &     TROUVE,UNITIME,PHASTIME)
-!
-!***********************************************************************
-!     TOMAWAC   V9P0
-!***********************************************************************
-!
-!     brief    READS THE CURRENT AND WATER DEPTH 
-!     +                FOR THE CURRENT TIME STEP
-!     +
-!     history  J-M HERVOUET (EDF - LNHE)
-!     +        16/11/2012
-!     +        V6P3
-!     +   Only SELAFIN format with same mesh kept. Arguments removed.
-!
-!     history  E. GAGNAIRE-RENOU & J-M HERVOUET (EDF - LNHE)
-!     +        16/05/2013
-!     +        V6P3
-!     +   In the case where a new record is not read, array TROUVE must be
-!     +   however built.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     | AT         |-->| COMPUTATION TIME
-!     | FFORMAT    |-->| DATA FILE FORMAT
-!     | CHDON      |-->| NAME OF THE VARIABLE READ FROM THE DATA FILE
-!     | F1         |<--| FIRST VARIABLE TO READ
-!     | F2         |<--| SECOND VARIABLE TO READ
-!     | F3         |<--| THIRD VARIABLE TO READ
-!     | F11        |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F1
-!     | F12        |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F1
-!     | F21        |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F2
-!     | F22        |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F2
-!     | F31        |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F3
-!     | F32        |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F3
-!     | INDIC      |-->| FILE FORMAT
-!     | MODE1      |-->| MODE: 0= DO NOT READ
-!     |            |   |       1= READ IF PRESENT
-!     | MODE2      |-->| LIKE MODE1 FOR SECOND VARIABLE
-!     | MODE3      |-->| LIKE MODE1 FOR THIRD VARIABLE
-!     | NAME1      |-->| NAME OF FIRST VARIABLE
-!     | NAME2      |-->| NAME OF SECOND VARIABLE
-!     | NAME3      |-->| NAME OF THIRD VARIABLE
-!     | NDON       |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
-!     | NPOIN      |-->| NUMBER OF POINTS IN 2D MESH
-!     | NVAR       |-->| NUMBER OF VARIABLES TO BE READ
-!     | PHASTIME   |-->| TIME SHIFT IN FILE
-!     | TEXTE      |<->| NAMES OF VARIABLES IN SERAFIN FILE
-!     | TROUVE     |<->| 3 LOGICAL, WILL SAY IF VARIABLES HAVE BEEN FOUND
-!     | TV1        |<->| TIME T1 IN THE DATA FILE
-!     | TV2        |<->| TIME T2 IN THE DATA FILE
-!     | UNITIME    |-->| UNIT OF TIME IN FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC,ONLY: DEBUG, RECORD_TIDE1, RECORD_TIDE2

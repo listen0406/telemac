@@ -1,54 +1,28 @@
-!                   *****************
-                    SUBROUTINE PHSTAT
-!                   *****************
-!
+!> @brief COMPUTES THE HYDROSTATIC PRESSURE FIELD PH [PA]
+!!        THROUGH INTEGRATION BASED ON TRAPEZIUM RULE IN VERTICAL.
+!!        THIS IS NEEDED FOR APPLICATIONS WHERE THE GLOBAL
+!!        PRESSURE OUTPUT IS REQUIRED.
+!!
+!! @verbatim
+!!                                               S
+!! PH(Z) = G * RHO0 * (S-Z) + G * RHO0 * INTEGRAL  DELTAR DZ
+!!                                               Z
+!! WHERE: DELTAR = (RHO-RHO0)/RHO0
+!! @endverbatim
+!!
+!! @param[in,out] PH     HYDROSTATIC PRESSURE
+!! @param[in]     DELTAR RELATIVE DENSITY DELTAR = (RHO-RHO0)/RHO0
+!! @param[in]     Z      Z-COORDINATES OF NODES
+!! @param[in,out] TRA01  WORK FIELDS
+!! @param[in,out] TRA02  WORK FIELDS
+!! @param[in]     RHO0   WATER DENSITY AT REFERENCE CONCENTRATION
+!! @param[in]     GRAV   GRAVITY ACCELERATION
+!! @param[in]     NPOIN3 NUMBER OF 3D-POINTS
+!! @param[in]     NPOIN2 NUMBER OF 2D-POINTS
+!! @param[in]     NPLAN  NUMBER OF MESH PLANES
+      SUBROUTINE PHSTAT
      &   (PH, DELTAR, Z, TRA01, TRA02, RHO0, GRAV,
      &    NPOIN3, NPOIN2, NPLAN )
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE HYDROSTATIC PRESSURE FIELD PH [PA]
-!+                THROUGH INTEGRATION BASED ON TRAPEZIUM RULE IN VERTICAL.
-!+
-!+            THIS IS NEEDED FOR APPLICATIONS WHERE THE GLOBAL
-!+                PRESSURE OUTPUT IS REQUIRED.
-!code
-!+                                               S
-!+ PH(Z) = G * RHO0 * (S-Z) + G * RHO0 * INTEGRAL  DELTAR DZ
-!+                                               Z
-!+ WHERE: DELTAR = (RHO-RHO0)/RHO0
-!
-!history  JACEK A. JANKOWSKI - UNIVERSITAET HANNOVER
-!+        **/04/99
-!+        V5P1
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DELTAR         |-->| RELATIVE DENSITY DELTAR = (RHO-RHO0)/RHO0
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| NPLAN          |-->| NUMBER OF MESH PLANES
-!| NPOIN2         |-->| NUMBER OF 2D-POINTS
-!| NPOIN3         |-->| NUMBER OF 3D-POINTS
-!| PH             |<->| HYDROSTATIC PRESSURE
-!| RHO0           |-->| WATER DENSITY AT REFERENCE CONCENTRATION
-!| TRA01          |<->| WORK FIELDS
-!| TRA02          |<->| WORK FIELDS
-!| Z              |-->| Z-COORDINATES OF NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       IMPLICIT NONE

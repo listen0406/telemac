@@ -13,17 +13,15 @@ class Dambreak_4(Study):
         self.cases = []
 
         tf = 1.
-        nx = 50
         adv = 2
 
         # HLL - Euler
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'Euler'
         case_inputs['TIME PARAMETERS']['DURATION'] = tf
-        case_inputs['MESH PARAMETERS']['NUMBER OF NODES'] = nx
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
         case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 1
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 1
         self.cases.append(case_inputs)
 
@@ -31,34 +29,31 @@ class Dambreak_4(Study):
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'Heun'
         case_inputs['TIME PARAMETERS']['DURATION'] = tf
-        case_inputs['MESH PARAMETERS']['NUMBER OF NODES'] = nx
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
         case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 2
         self.cases.append(case_inputs)
         
-#        # HLL - RK2
-#        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
-#        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'RK2'
-#        case_inputs['TIME PARAMETERS']['DURATION'] = tf
-#        case_inputs['MESH PARAMETERS']['NUMBER OF NODES'] = nx
-#        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
-#        case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
-#        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
-#        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 3
-#        self.cases.append(case_inputs)
-#        
-#        # HLL - RK3
-#        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
-#        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'RK3'
-#        case_inputs['TIME PARAMETERS']['DURATION'] = tf
-#        case_inputs['MESH PARAMETERS']['NUMBER OF NODES'] = nx
-#        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
-#        case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
-#        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
-#        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 4
-#        self.cases.append(case_inputs)
+        # HLL - RK2
+        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'RK2'
+        case_inputs['TIME PARAMETERS']['DURATION'] = tf
+        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
+        case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 3
+        self.cases.append(case_inputs)
+        
+        # HLL - RK3
+        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'RK3'
+        case_inputs['TIME PARAMETERS']['DURATION'] = tf
+        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
+        case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 4
+        self.cases.append(case_inputs)
 
     def post(self, show=True):
         """
@@ -138,6 +133,7 @@ if __name__ == '__main__':
     parser.add_argument('-p', '--post', default=False, action="store_true", help='post processing')
     parser.add_argument('-c', '--check', default=False, action="store_true", help='check results')
     parser.add_argument('--reset-ref', default=False, action="store_true", help='WARNING: only use in extreme necessity')
+    parser.add_argument('-nc', '--ncsize', type=int, default=4, help='number of OpenMP threads (default: 4)')
     args = parser.parse_args()
 
     # execute study

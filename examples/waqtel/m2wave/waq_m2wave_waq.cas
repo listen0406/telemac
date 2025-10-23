@@ -1,0 +1,28 @@
+/-------------------------------------------------------------------/
+/   WAQTEL -  VALIDATION TEST CASE                                  /
+/                        M2 TIDE COMPONENT                          /
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+
+WAQ CASE TITLE                : 'WAQ THERMIC: GOTM COUPLING CASE'
+
+BOUNDARY CONDITIONS FILE      : geo_m2wave.cli
+GEOMETRY FILE                 : geo_m2wave.slf
+
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+
+WATER DENSITY                 : 1025.
+KINEMATIC WATER VISCOSITY     : 1.E-6
+
+SECCHI DEPTH                  : 20.
+
+ATMOSPHERE-WATER EXCHANGE MODEL : 2
+COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL : 0.0035
+COEFFICIENTS FOR CALIBRATING SURFACE WATER RADIATION : 0.92
+
+LIGHTNESS OF THE SKY          : 2

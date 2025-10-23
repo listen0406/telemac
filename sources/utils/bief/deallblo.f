@@ -1,28 +1,8 @@
-!                   *****************
-                    SUBROUTINE DEALLBLO
-!                   *****************
-!
+!> @brief DEALLOCATES MEMORY FOR A BLOCK STRUCTURE.
+!!
+!! @param[in,out] BLO THE BLOCK TO BE DEALLOCATED
+      SUBROUTINE DEALLBLO
      &( BLO )
-!
-!***********************************************************************
-! BIEF   V6P3
-!***********************************************************************
-!
-!brief    DEALLOCATES MEMORY FOR A BLOCK STRUCTURE.
-!
-!history  Y AUDOUIN (LNHE)
-!+        25/05/2015
-!+        V7P0
-!+
-!
-!history  S.E.BOURBAN (HRW)
-!+        20/01/2017
-!+        V7P4
-!+        DEALLOCATION of a pointer switched to a NULLIFY statement
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BLO            |-->| THE BLOCK TO BE DEALLOCATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

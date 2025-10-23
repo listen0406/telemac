@@ -1,14 +1,7 @@
-!                   *******************************
-                    SUBROUTINE T2D_WAC_CPL_UPDATE(PART)
-!                   *******************************
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Update data exhanged with tomawac
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Update data exhanged with tomawac
+!!
+!! @param[in]     PART
+      SUBROUTINE T2D_WAC_CPL_UPDATE(PART)
 !
         USE DECLARATIONS_TOMAWAC, ONLY : CPL_WAC_DATA
         USE DECLARATIONS_TELEMAC2D, ONLY : NIT, PERCOU_WAC, U, V, H,

@@ -1,16 +1,7 @@
-!                     ******************************
-                      MODULE DECLARATIONS_POSTEL3D
-!                     ******************************
+!> @brief Declaration of the global data structure in POSTEL-3D
+      MODULE DECLARATIONS_POSTEL3D
 !
-!***********************************************************************
-!  POSTEL3D VERSION 6.0
-!***********************************************************************
 !=======================================================================
-! Telemac-3D best version number
-! fortran95 version         march 1999        Jacek A. Jankowski pinxit
-!=======================================================================
-!
-!  declaration of the global data structure in Telemac-3D
 !
       USE BIEF_DEF
 !

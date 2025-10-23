@@ -1,124 +1,95 @@
-!                   *****************
-                    SUBROUTINE CGSQUA
-!                   *****************
-!
+!> @brief SOLVES THE LINEAR SYSTEM A X = B
+!!        USING THE SQUARED CONJUGATE GRADIENT METHOD.
+!!
+!! @verbatim
+!!     ALGORITHM:
+!!        |
+!!        |   INITIALISATION
+!!        |   ---------------
+!!        |
+!!        |    0            N
+!!        |   X  VECTOR IN R , APPROXIMATION OF THE SOLUTION
+!!        |
+!!        |      0      0
+!!        |     G  = A X  - B
+!!        |
+!!        |     K0 = P0 = G0
+!!        |
+!!        |
+!!        |   ITERATIONS
+!!        |   ----------
+!!        |
+!!        |              M     0
+!!        |       M   ( K  ,  G  )
+!!        |     RO =  ------------
+!!        |               M    0
+!!        |           (A P ,  G  )
+!!        |
+!!        |      M     M    M     M
+!!        |     H   = K - RO * A P
+!!        |
+!!        |      M+1   M    M       M    M
+!!        |     G   = G - RO * A ( H  + K  )
+!!        |
+!!        |      M+1   M      M     M    M
+!!        |     X   = X   - RO * ( H  + K  )
+!!        |
+!!        |                 0     M+1
+!!        |              ( G  , G   )
+!!        |     BETA =   ------------
+!!        |                 0   M
+!!        |              ( G , G    )
+!!        |
+!!        |      M+1   M+1        M    M     M       M
+!!        |     P  =  G   + 2*BETA  * H + BETA**2 * P
+!!        |
+!!        |      M+1   M+1        M    M
+!!        |     K  =  G   +   BETA  * H
+!!        |
+!! @endverbatim
+!!
+!! @verbatim
+!!                        PRECONDITIONING
+!!                        (ALSO SEE SOLV01)
+!!    PRECON VALUE     I                  MEANING
+!!        0            I  NO PRECONDITIONING
+!!        2            I  DIAGONAL PRECONDITIONING WITH THE MATRIX
+!!                     I  DIAGONAL
+!!        3            I  DIAGONAL PRECONDITIONING WITH THE CONDENSED
+!!                     I  MATRIX
+!!        5            I  OTHER
+!! @endverbatim
+!!
+!! @verbatim
+!!  MEANING OF IELM :
+!!  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
+!!  11 : P1 TRIANGLE            3                       YES
+!!  12 : P2 TRIANGLE            6                       YES
+!!  13 : P1-ISO P1 TRIANGLE     6                       YES
+!!  14 : P2 TRIANGLE            7
+!!  21 : Q1 QUADRILATERAL       4                       YES
+!!  22 : Q2 QUADRILATERAL       8
+!!  24 : Q2 QUADRILATERAL       9
+!!  31 : P1 TETRAHEDRON         4                       YES
+!!  32 : P2 TETRAHEDRON        10
+!!  41 : MITHRIDATE PRISMS      6                       YES
+!! @endverbatim
+!!
+!! @param[in,out] X      INITIAL VALUE, THEN SOLUTION
+!! @param[in]     A      MATRIX OF THE SYSTEM
+!! @param[in]     B      RIGHT-HAND SIDE OF SYSTEM
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] G      GRADIENT.
+!! @param[in,out] G0     INITIAL GRADIENT
+!! @param[in,out] P      WORK STRUCTURE
+!! @param[in,out] K      WORK STRUCTURE
+!! @param[in,out] H      WORK STRUCTURE
+!! @param[in,out] AHPK   WORK STRUCTURE
+!! @param[in,out] CFG    CFG(1): STORAGE OF MATRIX
+!!                       CFG(2): MATRIX VECTOR PRODUCT
+!! @param[in]     INFOGR IF YES, INFORMATION PRINTED
+      SUBROUTINE CGSQUA
      &(X,A,B,MESH, G,G0,P,K,H,AHPK,CFG,INFOGR)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    SOLVES THE LINEAR SYSTEM A X = B
-!+                USING THE SQUARED CONJUGATE GRADIENT METHOD.
-!code
-!+     ALGORITHM:
-!+
-!+        |
-!+        |   INITIALISATION
-!+        |   ---------------
-!+        |
-!+        |    0            N
-!+        |   X  VECTOR IN R , APPROXIMATION OF THE SOLUTION
-!+        |
-!+        |      0      0
-!+        |     G  = A X  - B
-!+        |
-!+        |     K0 = P0 = G0
-!+        |
-!+        |
-!+        |   ITERATIONS
-!+        |   ----------
-!+        |
-!+        |              M     0
-!+        |       M   ( K  ,  G  )
-!+        |     RO =  ------------
-!+        |               M    0
-!+        |           (A P ,  G  )
-!+        |
-!+        |      M     M    M     M
-!+        |     H   = K - RO * A P
-!+        |
-!+        |      M+1   M    M       M    M
-!+        |     G   = G - RO * A ( H  + K  )
-!+        |
-!+        |      M+1   M      M     M    M
-!+        |     X   = X   - RO * ( H  + K  )
-!+        |
-!+        |                 0     M+1
-!+        |              ( G  , G   )
-!+        |     BETA =   ------------
-!+        |                 0   M
-!+        |              ( G , G    )
-!+        |
-!+        |      M+1   M+1        M    M     M       M
-!+        |     P  =  G   + 2*BETA  * H + BETA**2 * P
-!+        |
-!+        |      M+1   M+1        M    M
-!+        |     K  =  G   +   BETA  * H
-!+        |
-!
-!code
-!+-----------------------------------------------------------------------
-!+                        PRECONDITIONING
-!+                        (ALSO SEE SOLV01)
-!+-----------------------------------------------------------------------
-!+    PRECON VALUE     I                  MEANING
-!+-----------------------------------------------------------------------
-!+        0            I  NO PRECONDITIONING
-!+        2            I  DIAGONAL PRECONDITIONING WITH THE MATRIX
-!+                     I  DIAGONAL
-!+        3            I  DIAGONAL PRECONDITIONING WITH THE CONDENSED
-!+                     I  MATRIX
-!+        5            I  OTHER
-!+-----------------------------------------------------------------------
-!code
-!+  MEANING OF IELM :
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
-!+
-!+  11 : P1 TRIANGLE            3                       YES
-!+  12 : P2 TRIANGLE            6                       YES
-!+  13 : P1-ISO P1 TRIANGLE     6                       YES
-!+  14 : P2 TRIANGLE            7
-!+  21 : Q1 QUADRILATERAL       4                       YES
-!+  22 : Q2 QUADRILATERAL       8
-!+  24 : Q2 QUADRILATERAL       9
-!+  31 : P1 TETRAHEDRON         4                       YES
-!+  32 : P2 TETRAHEDRON        10
-!+  41 : MITHRIDATE PRISMS      6                       YES
-!
-!history  J-M HERVOUET (LNH)    ; F  LEPEINTRE (LNH)
-!+        24/04/97
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX OF THE SYSTEM
-!| AHPK           |<->| WORK STRUCTURE
-!| B              |-->| RIGHT-HAND SIDE OF SYSTEM
-!| CFG            |-->| CFG(1): STORAGE OF MATRIX
-!|                |   | CFG(2): MATRIX VECTOR PRODUCT
-!| G              |<->| GRADIENT.
-!| G0             |<->| INITIAL GRADIENT
-!| H              |<->| WORK STRUCTURE
-!| INFOGR         |-->| IF YES, INFORMATION PRINTED
-!| K              |<->| WORK STRUCTURE
-!| MESH           |-->| MESH STRUCTURE
-!| P              |<->| WORK STRUCTURE
-!| X              |<--| INITIAL VALUE, THEN SOLUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CGSQUA => CGSQUA
 !

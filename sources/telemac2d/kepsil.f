@@ -1,7 +1,67 @@
-!                   *****************
-                    SUBROUTINE KEPSIL
-!                   *****************
-!
+!> @brief DIFFUSION STEP FOR SOURCE TERMS (K-EPSILON MODEL).
+!!
+!! @param[in,out] AK          TURBULENT KINETIC ENERGY K AT TIME T(N+1)
+!! @param[in,out] EP          TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
+!! @param[in,out] AKTILD      TURBULENT KINETIC ENERGY AFTER ADVECTION
+!! @param[in,out] EPTILD      TURBULENT ENERGY DISSIPATION AFTER ADVECTION
+!! @param[in]     AKN         TURBULENT KINETIC ENERGY K AT TIME T(N)
+!! @param[in]     EPN         TURBULENT ENERGY DISSIPATION AT TIME T(N)
+!! @param[in]     VISC        TURBULENT DIFFUSION
+!! @param[in]     CF          ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     U
+!! @param[in]     V
+!! @param[in]     HN          WATER DEPTH AT TIME T(N)
+!! @param[in]     UCONV       X-COMPONENT OF ADVECTION VELOCITY FIELD
+!! @param[in]     VCONV       Y-COMPONENT OF ADVECTION VELOCITY FIELD
+!! @param[in,out] KBOR        TURBULENT KINETIC ENERGY ON BOUNDARIES
+!! @param[in,out] EBOR        TURBULENT ENERGY DISSIPATION AT BOUNDARY
+!! @param[in,out] LIMKEP      BOUNDARY CONDITIONS ON K AND EPSILON
+!! @param[in]     IELMK       TYPE OF ELEMENT FOR EPSILON
+!! @param[in]     IELME       TYPE OF ELEMENT FOR K
+!! @param[in,out] SMK         RIGHT-HAND SIDE OF K EQUATION
+!! @param[in,out] SME         RIGHT-HAND SIDE OF EPSILON EQUATION
+!! @param[in,out] TM1         DIFFUSION MATRIX
+!! @param[in,out] MAK         MATRIX FOR K EQUATION
+!! @param[in,out] MAE         MATRIX FOR EPSILON EQUATION
+!! @param[in,out] CM2         MATRIX
+!! @param[in,out] TE1         WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
+!! @param[in,out] TE2         WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
+!! @param[in]     NPTFR       NUMBER OF BOUNDARY POINTS
+!! @param[in]     DT          TIME STEP
+!! @param[in]     MESH        MESH STRUCTURE
+!! @param[in,out] T1          WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2          WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T3          WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] TB          BLOCK OF WORK ARRAYS
+!! @param[in]     CMU         CONSTANT OF K-EPSILON MODEL
+!! @param[in]     C1          CONSTANT OF K-EPSILON MODEL
+!! @param[in]     C2          CONSTANT OF K-EPSILON MODEL
+!! @param[in]     SIGMAK      CONSTANT OF K-EPSILON MODEL
+!! @param[in]     SIGMAE      CONSTANT OF K-EPSILON MODEL
+!! @param[in]     ESTAR       CONSTANT OF K-EPSILON MODEL
+!! @param[in]     SCHMIT      CONSTANT OF K-EPSILON MODEL
+!! @param[in]     KMIN        MINIMUM K IF CLIPPING
+!! @param[in]     KMAX        K MINIMUM ET MAXIMUM EN CAS DE CLIPPING
+!! @param[in]     EMIN        MINIMUM EPSILON IF CLIPPING
+!! @param[in]     EMAX        MAXIMUM EPSILON IF CLIPPING
+!! @param[in]     INFOKE      IF YES, INFORMATION ON LINEAR SYSTEMS
+!! @param[in]     MSK         IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL      MASKING OF ELEMENTS
+!!                            =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     MASKPT      MASKING PER POINT
+!!                            =1. : NORMAL   =0. : MASKED
+!! @param[in]     S           VOID STRUCTURE
+!! @param[in,out] SLVK        STRUCTURE WITH SOLVER OPTIONS FOR K
+!! @param[in,out] SLVEP       STRUCTURE WITH SOLVER OPTIONS FOR E
+!! @param[in]     ICONV       TYPE OF ADVECTION ON K AND EPSILON
+!!                            1 : CHARACTERISTICS
+!!                            2 : SUPG, ...
+!! @param[in]     YASMH
+!! @param[in]     YAFLULIM
+!! @param[in]     FLULIM
+!! @param[in]     YAFLULIMEBE
+!! @param[in]     FLULIMEBE
+      SUBROUTINE KEPSIL
      &(AK,EP,AKTILD,EPTILD,AKN,EPN,VISC,CF,U,V,HN,UCONV,VCONV,
      & KBOR,EBOR,LIMKEP,IELMK,IELME,
      & SMK,SME,TM1,MAK,MAE,CM2,TE1,TE2,NPTFR,DT,
@@ -10,102 +70,12 @@
      & INFOKE,MSK,MASKEL,MASKPT,S,SLVK,SLVEP,ICONV,YASMH,
      & YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE)
 !
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!brief    DIFFUSION STEP FOR SOURCE TERMS (K-EPSILON MODEL).
-!
-!history  J-M HERVOUET (LNH)
-!+        27/11/1992
-!+        V5P5
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        12/04/2013
-!+        V6P3
-!+   Now conditional call to DIRICH (for bound checking in parallelism)
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        07/09/2016
-!+        V7P2
-!+   All advection solvers now supported for k and epsilon.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |<--| TURBULENT KINETIC ENERGY K AT TIME T(N+1)
-!| AKN            |-->| TURBULENT KINETIC ENERGY K AT TIME T(N)
-!| AKTILD         |-->| TURBULENT KINETIC ENERGY AFTER ADVECTION
-!| C1             |-->| CONSTANT OF K-EPSILON MODEL
-!| C2             |-->| CONSTANT OF K-EPSILON MODEL
-!| CF             |-->| ADIMENSIONAL FRICTION COEFFICIENT
-!| CM2            |<->| MATRIX
-!| CMU            |-->| CONSTANT OF K-EPSILON MODEL
-!| DT             |-->| TIME STEP
-!| EBOR           |<--| TURBULENT ENERGY DISSIPATION AT BOUNDARY
-!| EMIN           |-->| MINIMUM EPSILON IF CLIPPING
-!| EMAX           |-->| MAXIMUM EPSILON IF CLIPPING
-!| EP             |<--| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
-!| EPN            |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N)
-!| EPTILD         |-->| TURBULENT ENERGY DISSIPATION AFTER ADVECTION
-!| ESTAR          |-->| CONSTANT OF K-EPSILON MODEL
-!| HN             |-->| WATER DEPTH AT TIME T(N)
-!| ICONV          |-->| TYPE OF ADVECTION ON K AND EPSILON
-!|                |   | 1 : CHARACTERISTICS
-!|                |   | 2 : SUPG, ...
-!| IELME          |-->| TYPE OF ELEMENT FOR K
-!| IELMK          |-->| TYPE OF ELEMENT FOR EPSILON
-!| INFOKE         |-->| IF YES, INFORMATION ON LINEAR SYSTEMS
-!| KBOR           |<--| TURBULENT KINETIC ENERGY ON BOUNDARIES
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| KMIN           |-->| MINIMUM K IF CLIPPING
-!| KMAX           |-->| K MINIMUM ET MAXIMUM EN CAS DE CLIPPING
-!| LIMKEP         |-->| BOUNDARY CONDITIONS ON K AND EPSILON
-!| MAE            |<->| MATRIX FOR EPSILON EQUATION
-!| MAK            |<->| MATRIX FOR K EQUATION
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| S              |-->| VOID STRUCTURE
-!| SCHMIT         |-->| CONSTANT OF K-EPSILON MODEL
-!| SIGMAE         |-->| CONSTANT OF K-EPSILON MODEL
-!| SIGMAK         |-->| CONSTANT OF K-EPSILON MODEL
-!| SLVEP          |-->| STRUCTURE WITH SOLVER OPTIONS FOR E
-!| SLVK           |-->| STRUCTURE WITH SOLVER OPTIONS FOR K
-!| SME            |<--| RIGHT-HAND SIDE OF EPSILON EQUATION
-!| SMK            |<--| RIGHT-HAND SIDE OF K EQUATION
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| T3             |<->| WORK BIEF_OBJ STRUCTURE
-!| TB             |<->| BLOCK OF WORK ARRAYS
-!| TE1            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| TE2            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| TM1            |<->| DIFFUSION MATRIX
-!| UCONV          |-->| X-COMPONENT OF ADVECTION VELOCITY FIELD
-!| VCONV          |-->| Y-COMPONENT OF ADVECTION VELOCITY FIELD
-!| VISC           |-->| TURBULENT DIFFUSION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D, ONLY : AM2,H,MAXADV,
      & HPROP,ZCONV,SOLSYS,MASKTR,NCO_DIST,NSP_DIST,OPTADV_KE,
-     & SMH,UNSV2D,V2DPAR,VOLU2D,TB2,DM1,OPTSOU,FLBOR,FLBORTRA
+     & SMH,UNSV2D,V2DPAR,VOLU2D,TB2,DM1,OPTSOU,FLBOR,FLBORTRA,
+     & II01,II02,XTMP01
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -305,7 +275,7 @@
      &              .FALSE.,  S ,  0.D0 ,OPTADV_KE,TB,12,AM2,TB2,
      &              NCO_DIST,NSP_DIST,
      &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
-     &              FLULIMEBE%R,SLVK)
+     &              FLULIMEBE%R,SLVK,II01,II02,XTMP01)
         CALL CVTRVF(EPTILD,EPN,SME  ,H,HN,HPROP,
      &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
 !                                SMI YASMI
@@ -319,7 +289,7 @@
      &              .FALSE.,  S ,  0.D0 ,OPTADV_KE,TB,12,AM2,TB2,
      &              NCO_DIST,NSP_DIST,
      &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
-     &              FLULIMEBE%R,SLVEP)
+     &              FLULIMEBE%R,SLVEP,II01,II02,XTMP01)
         CALL MATVEC('X=AY    ',SMK,MAK,AKTILD,C,MESH)
         CALL MATVEC('X=AY    ',SME,MAE,EPTILD,C,MESH)
 !

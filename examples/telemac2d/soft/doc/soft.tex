@@ -26,13 +26,30 @@ The model mesh is shown in Figure \ref{t2d:soft:fig:mesh}.
 \end{figure}
 
 The model is run with a soft boundary applied at the left elevation boundary.
-Option 1 is used with a coefficient of 0.1.
 
-The keywords are given below:
+The results for Option 1 and Option 3 are presented here. Option 3 is used with a liquid
+boundaries file and modifies the level, taking the supplied boundary velocity into account.
+\\
+
+The keywords for the Option 1 case are:
 
 \telkey{OPTION FOR SOFT BOUNDARIES} : 0; 1
 
 \telkey{COEFFICIENT FOR SOFT BOUNDARIES} = 0.; 0.1
+\\
+
+The keywords for the Option 3 case are:
+
+\telkey{LIQUID BOUNDARIES FILE} : liq\_soft.txt
+
+\telkey{OPTION FOR SOFT BOUNDARIES} : 0; 3
+
+\telkey{COEFFICIENT FOR SOFT BOUNDARIES} = 0.; 0.5
+
+\telkey{OPTION FOR LIQUID BOUNDARIES FILE} = 2
+
+\telkey{MAXIMUM NUMBER OF BOUNDARIES} = 400
+\\
 
 The model is also run with default values for these keywords, so that no soft
 boundary is applied.
@@ -42,12 +59,13 @@ boundary is applied.
 Figure \ref{t2d:def:fig:inflow} shows the flow into the model for the end of the
 run, for the case with no soft boundary.
 Figure \ref{t2d:soft:fig:inflow} shows the same figure for the case with the
-soft boundary.
+soft boundary with Option 1.
+Figure \ref{t2d:soft_opt3:fig:inflow} shows the figure for the case with the
+soft boundary with Option 3.
 
 It can be seen that the flow at the boundary is very uneven with flow into and
 out of the channel.
-The case with the soft boundary has much more uniform flow.
-
+The cases with the soft boundary have much more uniform flow.
 
 \begin{figure}[H]
 \centering
@@ -59,8 +77,15 @@ The case with the soft boundary has much more uniform flow.
 \begin{figure}[H]
 \centering
 \includegraphicsmaybe{[width=0.9\textwidth]}{../img/Inflow-Soft.png}
-\caption{Flow into model. Soft boundary.}
+\caption{Flow into model. Soft boundary. Option 1.}
 \label{t2d:soft:fig:inflow}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[width=0.9\textwidth]}{../img/Inflow-Soft-Opt3.png}
+\caption{Flow into model. Soft boundary. Option 3.}
+\label{t2d:soft_opt3:fig:inflow}
 \end{figure}
 
 \section{Conclusions}

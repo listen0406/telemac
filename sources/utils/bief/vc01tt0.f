@@ -1,60 +1,33 @@
-!                   ******************
-                    SUBROUTINE VC01TT0
-!                   ******************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!                    /
+!!    VEC(I) = XMUL  /    PSI(I) * F  D(OMEGA)
+!!                  /OMEGA
+!!    PSI(I) IS A BASE OF TYPE P1 TETRAHEDRON
+!!    F IS A VECTOR OF TYPE IELMF
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     Z      ELEVATIONS OF POINTS IN THE MESH
+!! @param[in]     IKLE1  FIRST POINT OF TETRAHEDRA
+!! @param[in]     IKLE2  SECOND POINT OF TETRAHEDRA
+!! @param[in]     IKLE3  THIRD POINT OF TETRAHEDRA
+!! @param[in]     IKLE4  FOURTH POINT OF TETRAHEDRA
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W      RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE VC01TT0
      &( XMUL,SF,F,X,Y,Z,
      &  IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NELMAX,W)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+                    /
-!+    VEC(I) = XMUL  /    PSI(I) * F  D(OMEGA)
-!+                  /OMEGA
-!+
-!+    PSI(I) IS A BASE OF TYPE P1 TETRAHEDRON
-!+
-!+    F IS A VECTOR OF TYPE IELMF
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
-!
-!history  J-M HERVOUET (LNH)
-!+        22/03/02
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| IKLE1          |-->| FIRST POINT OF TETRAHEDRA
-!| IKLE2          |-->| SECOND POINT OF TETRAHEDRA
-!| IKLE3          |-->| THIRD POINT OF TETRAHEDRA
-!| IKLE4          |-->| FOURTH POINT OF TETRAHEDRA
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| W              |<--| RESULT IN NON ASSEMBLED FORM
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC01TT0 => VC01TT0
 !

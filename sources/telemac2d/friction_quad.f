@@ -1,55 +1,17 @@
-!                   ************************
-                    SUBROUTINE FRICTION_QUAD
-!                   ************************
-!
+!> @brief COMPUTES THE FRICTION VECTOR FOR THE QUADRATIC ELEMENT.
+!!
+!! @param[in]     IKLE       CONNECTIVITY TABLE
+!! @param[in]     NELEM      NUMBER OF ELEMENTS
+!! @param[in]     NELMAX     MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     VEGETATION IF YES, THERE IS VEGETATION FRICTION
+!! @param[in,out] NKFROT     LAW OF BOTTOM FRICTION FOR EVERY POINT
+!! @param[in,out] CHESTR     FRICTION COEFFICIENTS
+!! @param[in,out] NDEFMA     DEFAULT MANNING COEFFICIENT
+!! @param[in,out] VCOEFF     COEFFICIENTS FOR VEGETATION LAW, UP TO 15
+!! @param[in,out] VEGLAW     VEGETATION LAW
+      SUBROUTINE FRICTION_QUAD
      &(IKLE, NELEM, NELMAX, VEGETATION, NKFROT, CHESTR, NDEFMA, VCOEFF,
      & VEGLAW)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES THE FRICTION VECTOR FOR THE QUADRATIC ELEMENT.
-!
-!history  F. HUVELIN
-!+        22/12/2004
-!+
-!+
-!
-!history  JACEK JANKOWSKI (BAW)
-!+
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R. KOPMANN (BAW)
-!+        19/11/2019
-!+        V8P2
-!+   Adaption to multiple vegetation laws
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHESTR         |<->| FRICTION COEFFICIENTS
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NDEFMA         |<->| DEFAULT MANNING COEFFICIENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NKFROT         |<->| LAW OF BOTTOM FRICTION FOR EVERY POINT
-!| NPOIN          |-->| NUMBER OF POINTS
-!| VCOEFF         |<->| COEFFICIENTS FOR VEGETATION LAW, UP TO 15
-!| VEGETATION     |-->| IF YES, THERE IS VEGETATION FRICTION
-!| VEGLAW         |<->| VEGETATION LAW
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

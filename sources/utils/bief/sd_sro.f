@@ -1,64 +1,38 @@
-!                   *****************
-                    SUBROUTINE SD_SRO
-!                   *****************
-!
+!> @brief SYMMETRIC REORDERING OF SPARSE SYMMETRIC MATRIX.
+!!
+!! @verbatim
+!!    THE NONZERO ENTRIES OF THE MATRIX M ARE ASSUMED TO BE STORED
+!!    SYMMETRICALLY IN (IA,JA,A) FORMAT (I.E., NOT BOTH M(I,J) AND M(J,I)
+!!    ARE STORED IF I NE J).
+!!    SRO DOES NOT REARRANGE THE ORDER OF THE ROWS, BUT DOES MOVE
+!!    NONZEROES FROM ONE ROW TO ANOTHER TO ENSURE THAT IF M(I,J) WILL BE
+!!    IN THE UPPER TRIANGLE OF M WITH RESPECT TO THE NEW ORDERING, THEN
+!!    M(I,J) IS STORED IN ROW I (AND THUS M(J,I) IS NOT STORED);  WHEREAS
+!!    IF M(I,J) WILL BE IN THE STRICT LOWER TRIANGLE OF M, THEN M(J,I) IS
+!!    STORED IN ROW J (AND THUS M(I,J) IS NOT STORED).
+!! @endverbatim
+!!
+!! @note IMPORTANT: INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
+!!
+!! @param[in]     N     DIMENSION = NUMBER OF
+!!                      NONZERO ENTRIES IN THE UPPER TRIANGLE OF M
+!! @param[in]     IP    INTEGER ONE-DIMENSIONAL ARRAY USED TO RETURN
+!!                      THE INVERSE OF THE PERMUTATION RETURNED IN IP;
+!!                      DIMENSION = N
+!! @param[in,out] IA    INTEGER ONE-DIMENSIONAL ARRAY CONTAINING
+!!                      POINTERS TO DELIMIT ROWS IN JA AND A;
+!!                      DIMENSION = N+1
+!! @param[in,out] JA    INTEGER ONE-DIMENSIONAL ARRAY CONTAINING THE
+!!                      COLUMN INDICES CORRESPONDING TO THE ELEMENTS
+!!                      OF A;
+!! @param[in,out] A     NONZERO ELEMENT OF MATRIX
+!! @param[in,out] Q     INTEGER ONE-DIMENSIONAL WORK ARRAY
+!! @param[in,out] R     INTEGER ONE-DIMENSIONAL WORK ARRAY
+!! @param[in]     DFLAG LOGICAL VARIABLE;  IF DFLAG = .TRUE., THEN
+!!                      STORE NONZERO DIAGONAL ELEMENTS AT THE
+!!                      BEGINNING OF THE ROW
+      SUBROUTINE SD_SRO
      &(N,IP,IA,JA,A,Q,R,DFLAG)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/07/2011
-!***********************************************************************
-!
-!brief    SYMMETRIC REORDERING OF SPARSE SYMMETRIC MATRIX.
-!code
-!+    THE NONZERO ENTRIES OF THE MATRIX M ARE ASSUMED TO BE STORED
-!+    SYMMETRICALLY IN (IA,JA,A) FORMAT (I.E., NOT BOTH M(I,J) AND M(J,I)
-!+    ARE STORED IF I NE J).
-!+
-!+    SRO DOES NOT REARRANGE THE ORDER OF THE ROWS, BUT DOES MOVE
-!+    NONZEROES FROM ONE ROW TO ANOTHER TO ENSURE THAT IF M(I,J) WILL BE
-!+    IN THE UPPER TRIANGLE OF M WITH RESPECT TO THE NEW ORDERING, THEN
-!+    M(I,J) IS STORED IN ROW I (AND THUS M(J,I) IS NOT STORED);  WHEREAS
-!+    IF M(I,J) WILL BE IN THE STRICT LOWER TRIANGLE OF M, THEN M(J,I) IS
-!+    STORED IN ROW J (AND THUS M(I,J) IS NOT STORED).
-!
-!note     IMPORTANT: INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
-!
-!history  E. RAZAFINDRAKOTO (LNH)
-!+        20/11/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |---| NONZERO ELEMENT OF MATRIX
-!| DFLAG          |-->| LOGICAL VARIABLE;  IF DFLAG = .TRUE., THEN
-!|                |   | STORE NONZERO DIAGONAL ELEMENTS AT THE
-!|                |   | BEGINNING OF THE ROW
-!| IA             |---| INTEGER ONE-DIMENSIONAL ARRAY CONTAINING
-!|                |   | POINTERS TO DELIMIT ROWS IN JA AND A;
-!|                |   | DIMENSION = N+1
-!! IP             |-->| INTEGER ONE-DIMENSIONAL ARRAY USED TO RETURN
-!|                |   | THE INVERSE OF THE PERMUTATION RETURNED IN IP;
-!|                |   | DIMENSION = N
-!| JA             |---| INTEGER ONE-DIMENSIONAL ARRAY CONTAINING THE
-!|                |   | COLUMN INDICES CORRESPONDING TO THE ELEMENTS
-!|                |   | OF A;
-!| N              |-->| DIMENSION = NUMBER OF
-!|                |   | NONZERO ENTRIES IN THE UPPER TRIANGLE OF M
-!| Q              |<--| INTEGER ONE-DIMENSIONAL WORK ARRAY
-!| R              |<--| INTEGER ONE-DIMENSIONAL WORK ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SD_SRO => SD_SRO
 !

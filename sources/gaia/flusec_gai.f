@@ -1,42 +1,34 @@
-!                   *********************
-                    SUBROUTINE FLUSEC_GAI
-!                   *********************
-!
+!> @brief Computes fluxes over lines (fluxlines/control sections) via
+!!        flodel/flulim
+!!
+!! @details
+!! The fluxes of the segments are already computed in the positive
+!! depths routine (bief)
+!!
+!! In a first step we search and save all necessary segments
+!! (one node is on the left side , the other on the right side of the
+!! fluxline.
+!!
+!! During later calls we summ up the fluxes for each segment and use
+!! fluxpr_telemac2d to write out the fluxes
+!!
+!! @param[in]     GLOSEG Global numbers of apices of segments
+!! @param[in]     DIMGLO First dimension of gloseg
+!! @param[in]     NSEG
+!! @param[in]     NPOIN
+!! @param[in]     DT     Time_flusec2 step
+!! @param[in]     MESH   Mesh structure
+!! @param[in]     UNSV2D Inverse of integral of basis functions
+!! @param[in]     FLODEL Fluxes between points (per segment)
+!! @param[in]     FLULIM Limitation of fluxes
+!! @param[in]     HZ     New available layer of sediment
+!! @param[in]     ICLA   Sediment class
+!!                       If negative or zero, the edge is a liquid
+!!                       boundary
+!! @param[in]     DOPLOT
+      SUBROUTINE FLUSEC_GAI
      &(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,FLODEL,FLULIM,HZ,
      & ICLA,DOPLOT)
-!
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!>@brief  Computes fluxes over lines (fluxlines/control sections) via
-!!      flodel/flulim
-!
-!>@details The fluxes of the segments are allready computed in the positive
-!!      depths routine (bief)
-!!
-!!      In a first step we search and save all necessary segments
-!!      (one node is on the left side , the other on the right side of the
-!!      fluxline.
-!!
-!!      During later calls we summ up the fluxes for each segment and use
-!!      fluxpr_telemac2d to write out the fluxes
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DT     Time_flusec2 step
-!>@param[in]     DIMGLO First dimension of gloseg
-!>@param[in]     FLODEL Fluxes between points (per segment)
-!>@param[in]     FLULIM Limitation of fluxes
-!>@param[in]     GLOSEG Global numbers of apices of segments
-!>@param[in]     ICLA   Sediment class
-!!                      If negative or zero, the edge is a liquid
-!!                      boundary
-!>@param[in]     HZ     New available layer of sediment
-!>@param[in]     MESH   Mesh structure
-!>@param[in]     UNSV2D Inverse of integral of basis functions
-!>@param[in]     X      Abscissae of points in the mesh
-!>@param[in]     Y      Ordinates of points in the mesh
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -59,6 +51,7 @@
       TYPE(BIEF_MESH) :: MESH
       TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL,UNSV2D, HZ
       DOUBLE PRECISION, INTENT(IN) :: FLULIM(NSEG)
+      LOGICAL, INTENT(IN) :: DOPLOT
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -68,7 +61,6 @@
       INTEGER, PARAMETER :: MAXEDGES=500
 !
       INTEGER IERR
-      LOGICAL DOPLOT
 !
       INTEGER I,INP
       INTEGER ISEC
@@ -251,7 +243,7 @@
 !
 !     ADD THE FLUXES (FLODEL FROM POSITIVE DEPTHS) FOR SEGMENTS
 !
-!>    @todo WE SHOULD THINK ABOUT HOW WE CAN HANDLE THIS IN THE PARALLEL
+!     todo WE SHOULD THINK ABOUT HOW WE CAN HANDLE THIS IN THE PARALLEL
 !          CASE! IF A SEGMENT IS SHARED WE NEED THE HALF FLUX_FLUSEC2?
 !
 !----------------------------------------------------------------------

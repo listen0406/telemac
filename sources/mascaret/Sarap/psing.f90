@@ -298,7 +298,7 @@ subroutine PSING ( &
          charge_aval   = DMAX1( 0._DOUBLE , ZAV - Singularite%CoteCrete )
 
          ! ESTIMATION INITIALE
-         charge_amont = ( QAM / (Singularite%CoeffDebit * largeur_seuil * RDG) )**W23
+         charge_amont = ( QAM / (Singularite%CoeffDebit(1) * largeur_seuil * RDG) )**W23
          ZAm          = Singularite%CoteCrete + charge_amont
          DCH          = ( ( QAM / (largeur_seuil * (ZAm - ZREF)) )**2 ) / ( RDG**2 )
          DCH          = 0._DOUBLE
@@ -319,7 +319,7 @@ subroutine PSING ( &
             cote_crete = (Singularite%PtY(ipoint + 1) + Singularite%PtY(ipoint)) / 2._DOUBLE
             charge = MAX(0._DOUBLE, ZAm - cote_crete)
             if( charge > 0._DOUBLE ) then
-               QAMONT = QAMONT + Singularite%CoeffDebit * DX * RDG * ( charge + DCH )**W32
+               QAMONT = QAMONT + Singularite%CoeffDebit(1) * DX * RDG * ( charge + DCH )**W32
             end if
          end do
 
@@ -394,7 +394,7 @@ subroutine PSING ( &
          charge_aval = DMAX1( 0._DOUBLE , ZAV - Singularite%CoteCrete )
 
          ! ESTIMATION INITIALE
-         charge_amont = ( QAM / ( Singularite%CoeffDebit * largeur_seuil * RDG ) )**W23
+         charge_amont = ( QAM / ( Singularite%CoeffDebit(1) * largeur_seuil * RDG ) )**W23
          ZAm          = Singularite%CoteCrete + charge_amont
          DCH          = ( ( QAM / ( largeur_seuil * ( ZAm - ZREF ) ) )**2 ) / ( RDG**2 )
          DCH          = 0._DOUBLE
@@ -411,7 +411,7 @@ subroutine PSING ( &
 
          charge = DMAX1( 0._DOUBLE , ZAm - Singularite%CoteCrete )
          if( charge > 0._DOUBLE ) then
-            QAMONT = Singularite%CoeffDebit *largeur_seuil *RDG * (charge + DCH)**W32
+            QAMONT = Singularite%CoeffDebit(1) *largeur_seuil *RDG * (charge + DCH)**W32
          end if
 
          RH = charge_aval / ( ZAm - Singularite%CoteCrete )

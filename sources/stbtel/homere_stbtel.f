@@ -1,21 +1,9 @@
-!                       *********************
-                        PROGRAM HOMERE_STBTEL
-!                       *********************
+!> @brief
+!!        1. Loading all data necessary to allocate pointers:
+!!           CAS file and GEO file
+!!        2. Call STBTEL
+      PROGRAM HOMERE_STBTEL
 !
-!***********************************************************************
-!  STBTEL V7P0
-!***********************************************************************
-!
-!brief
-!+      1) Loading all data necessary to allocate pointers:
-!+         CAS file and GEO file
-!+
-!+      2) Call STBTEL
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_STBTEL
       USE DECLARATIONS_SPECIAL

@@ -1,139 +1,74 @@
-!                   *****************
-                    SUBROUTINE VECTOS
-!                   *****************
-!
+!> @brief COMPUTES VECTORS.
+!!        THE VECTOR IS IDENTIFIED BY THE FORMULATION IN
+!!        THE CHARACTER STRING 'FORMUL'.
+!!
+!! @verbatim
+!!  MEANING OF IELM1
+!!  TYPE OF ELEMENT      NUMBER OF POINTS
+!!  10 : P0 TRIANGLE            1
+!!  11 : P1 TRIANGLE            3
+!!  12 : QUASI-BUBBLE TRIANGLE  4
+!!  13 : P2 TRIANGLE            6
+!!  20 : Q0 QUADRILATERAL       1
+!!  21 : Q1 QUADRILATERAL       4
+!!  40 : TELEMAC-3D P0 PRISMS   1
+!!  41 : TELEMAC-3D P1 PRISMS   6
+!! @endverbatim
+!!
+!! @param[in,out] SVEC
+!! @param[in,out] VEC    RESULTING VECTOR
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in]     FORMUL STRING WITH THE FORMULA DESCRIBING THE VECTOR
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     G      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     H      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     U      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     V      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     W      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     SG     BIEF_OBJ STRUCTURE OF G
+!! @param[in]     SH     BIEF_OBJ STRUCTURE OF H
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     SW     BIEF_OBJ STRUCTURE OF W
+!! @param[in,out] T      WORK ARRAY WITH THE NON ASSEMBLED VECTOR
+!! @param[in]     LEGO   IF YES : THE VECTOR WILL BE ASSEMBLED
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     XPT
+!! @param[in]     YPT
+!! @param[in]     ZPT
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     LGSEG  LENGTH OF BOUNDARY SEGMENTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     IKLBOR CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     XNOR   X-COMPONENT OF NORMAL VECTOR
+!! @param[in]     YNOR   Y-COMPONENT OF NORMAL VECTOR
+!! @param[in]     NPT    NUMBER OF POINTS OF VECTOR
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELEB  NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NELEBX MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     IELM1  TYPE OF ELEMENT
+!! @param[in]     LV     VECTOR LENGTH OF THE MACHINE
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     DIM1T  FIRST DIMENSION OF T (NELMAX OR NELEBX)
+!! @param[in]     NELBOR ADJACENT ELEMENT NUMBER
+!! @param[in]     NULONE LOCAL NUMBERING OF BOUNDARY ELEMENT IN ADJACENT
+!!                       ELEMENT.
+!! @param[in]     ASSPAR
+      SUBROUTINE VECTOS
      &(SVEC,VEC,OP,FORMUL,
      & XMUL,F,G,H,U,V,W,SF,SG,SH,SU,SV,SW,
      & T,LEGO,
      & XEL,YEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,
      & XNOR,YNOR,NPT,NELEM,NELEB,NELMAX,NELEBX,
      & IELM1,LV,MSK,MASKEL,MESH,DIM1T,NELBOR,NULONE,ASSPAR)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES VECTORS.
-!+
-!+            THE VECTOR IS IDENTIFIED BY THE FORMULATION IN
-!+                THE CHARACTER STRING 'FORMUL'.
-!code
-!+  MEANING OF IELM1
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS
-!+
-!+  10 : P0 TRIANGLE            1
-!+  11 : P1 TRIANGLE            3
-!+  12 : QUASI-BUBBLE TRIANGLE  4
-!+  13 : P2 TRIANGLE            6
-!+
-!+  20 : Q0 QUADRILATERAL       1
-!+  21 : Q1 QUADRILATERAL       4
-!+
-!+  40 : TELEMAC-3D P0 PRISMS   1
-!+  41 : TELEMAC-3D P1 PRISMS   6
-!
-!history  JM HERVOUET (LNHE)
-!+        16/07/07
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        06/12/2011
-!+        V6P2
-!+   Call of VC13TT modified.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        07/01/2013
-!+        V6P3
-!+   Arguments XPT, YPT and ZPT added, various XEL, YEL and ZEL changed
-!+   into XPT, etc. in the calls to 3D vectors.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   Adaptation to assembly with I8 integers.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/05/2014
-!+        V7P0
-!+   Discontinuous elements better treated: new types 15, 16 and 17 for
-!+   discontinuous linear, quasi-bubble, and quadratic, rather than
-!+   using component DIMDISC=11, 12 or 13.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Adding vc05aa.
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+        ADD MODASS 3
-!
-!history  A. BOURGOIN (EDF LAB, LNHE)
-!+        01/08/2016
-!+        V7P
-!+   Adding vc17aa et vc18aa for spalart allmalas.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM1T          |-->| FIRST DIMENSION OF T (NELMAX OR NELEBX)
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| FORMUL         |-->| STRING WITH THE FORMULA DESCRIBING THE VECTOR
-!| G              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| H              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| IELM1          |-->| TYPE OF ELEMENT
-!| IKLBOR         |-->| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS.
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| LEGO           |-->| IF YES : THE VECTOR WILL BE ASSEMBLED
-!| LGSEG          |-->| LENGTH OF BOUNDARY SEGMENTS
-!| LV             |-->| VECTOR LENGTH OF THE MACHINE
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELBOR         |-->| ADJACENT ELEMENT NUMBER
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELEM_AS       |-->| NUMBER OF ELEMENTS FOR THE CALL TO ASSVEC
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NELMAX_AS      |-->| MAXIMUM NUMBER OF ELEMENTS FOR THE CALL TO ASSVEC
-!| NPT            |-->| NUMBER OF POINTS OF VECTOR.
-!| NULONE         |-->| LOCAL NUMBERING OF BOUNDARY ELEMENT IN ADJACENT
-!|                |   | ELEMENT.
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SG             |-->| BIEF_OBJ STRUCTURE OF G
-!| SH             |-->| BIEF_OBJ STRUCTURE OF H
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| SW             |-->| BIEF_OBJ STRUCTURE OF W
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| T              |-->| WORK ARRAY WITH THE NON ASSEMBLED VECTOR
-!| U              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| V              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| VEC            |<->| RESULTING VECTOR
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| XNOR           |-->| X-COMPONENT OF NORMAL VECTOR
-!| YNOR           |-->| Y-COMPONENT OF NORMAL VECTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VECTOS => VECTOS
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

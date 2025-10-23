@@ -1,47 +1,21 @@
-!                       *******************
-                        SUBROUTINE FLUX_WAF
-!                       *******************
+!> @brief COMPUTES WAF FLUX: THREE HYDRODYNAMICAL COMPONENTS
+!!
+!! @param[in]     H1     RECONSTRUCTED WATER DEPTH ON LEFT CELL
+!! @param[in]     H2     RECONSTRUCTED WATER DEPTH ON RIGHT CELL
+!! @param[in]     U1     VELOCITY U ON THE LEFT CELL
+!! @param[in]     U2     VELOCITY U ON THE RIGHT CELL
+!! @param[in]     V1     VELOCITY V ON THE LEFT CELL
+!! @param[in]     V2     VELOCITY V ON THE RIGHT CELL
+!! @param[in]     HL_UP  WATER DEPTH OF LEFT NEIGHBOR
+!! @param[in]     HR_UP  WATER DEPTH OF RIGHT NEIGHBOR
+!! @param[in]     VL_UP  VELOCITY OF LEFT NEIGHBOR
+!! @param[in]     VR_UP  VELOCITY OF RIGHT NEIGHBOR
+!! @param[in]     XNN    X COMPONENT OF THE INTERFACE NORMAL
+!! @param[in]     YNN    Y COMPONENT OF THE INTERFACE NORMAL
+!! @param[in]     DX     SPACE STEP
+!! @param[in,out] WAFFLX FLUX AT THE INTERFACE
+      SUBROUTINE FLUX_WAF
      &(H1,H2,U1,U2,V1,V2,HL_UP,HR_UP,VL_UP,VR_UP,XNN,YNN,DX,WAFFLX)
-!
-!***********************************************************************
-! TELEMAC 2D
-!***********************************************************************
-!
-!>@brief  FUNCTION  : SUBROUTINE COMPUTES WAF FLUX: THREE HYDRODYNAMICAL
-!                 COMPENENTS
-!
-!>@history  RIADH ATA (EDF R&D-LNHE)
-!!        07/15/2012
-!!        V6P2
-!
-!>@history  RIADH ATA (EDF R&D-LNHE)
-!!        03/20/2013
-!!        V6P3
-!!  OPTIMIZATION OF THE CODE
-!!  AVOID DIVISION BY 0
-!
-!>@history  RIADH ATA (EDF R&D-LNHE)
-!!        12/11/2013
-!!        V6P3
-!!  BUG FIXED IN COMPUTING U*, THANKS TO L. STADLER (BAW)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      DT         TIME STEP
-!>@param  [in]      DX         SPACE STEP
-!>@param  [in]      H1         RECONSTRUCTED WATER DEPTH ON LEFT CELL
-!>@param  [in]      H2         RECONSTRUCTED WATER DEPTH ON RIGHT CELL
-!>@param  [in]      HL_UP      WATER DEPTH OF LEFT NEIGHBOR
-!>@param  [in]      HR_UP      WATER DEPTH OF RIGHT NEIGHBOR
-!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
-!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
-!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
-!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      VL_UP      VELOCITY OF LEFT NEIGHBOR
-!>@param  [in]      VR_UP      VELOCITY OF RIGHT NEIGHBOR
-!>@param  [in,out]  WAFFLX     FLUX AT THE INTERFACE
-!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_FLUX_WAF => FLUX_WAF

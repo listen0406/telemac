@@ -1,33 +1,18 @@
-!                   **************************
-                    SUBROUTINE FRICTION_HYBRID
-!                   **************************
-!
+!> @brief COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
+!!        VEGETATION USING A HYBRID MODEL BETWEEN BAPTIST (2007) APPROACH
+!!        FOR FREE LAYER AND JAERVELA (2004) APPROACH FOR VEGETATION LAYER
+!!
+!! @param[in]     VA     VELOCITY
+!! @param[in]     HA     WATER DEPTH
+!! @param[in]     CDX    SPECIES SPECIFIC DRAG COEFFICIENT
+!! @param[in]     LAI    LAI VEGETATION PARAMETER
+!! @param[in]     UREF   REFERENCE VELOCITY
+!! @param[in]     VOGEL  VOGEL COEFFICIENT FOR FLEXIBILITY
+!! @param[in]     HVEG   HEIGHT OF VEGETATION
+!! @param[in]     KARMAN VON KARMAN CONSTANT
+!! @param[out]    CP     VEGETATION FRICTION COEFFICIENT
+      SUBROUTINE FRICTION_HYBRID
      &(VA,HA,CDX,LAI,UREF,VOGEL,HVEG,KARMAN,CP)
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
-!         VEGETATION USING A HYBRID MODEL BETWEEN BAPTIST (2007) APPROACH
-!         FOR FREE LAYER AND JAERVELA (2004) APPROACH FOR VEGETATION LAYER
-!
-!history  MOHAMAD ATTIEH
-!+        **/02/2019
-!+
-!+   The algorithm was developed by Baptist
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CDX            |-->| SPECIES SPECIFIC DRAG COEFFICIENT
-!| CP             |<--| VEGETATION FRICTION COEFFICIENT
-!| HA             |-->| WATER DEPTH
-!| HVEG           |-->| HEIGHT OF VEGETATION
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| LAI            |-->| LAI VEGETATION PARAMETER
-!| UREF           |-->| REFERENCE VELOCITY
-!| VA             |-->| VELOCITY
-!| VOGEL          |-->| VOGEL COEFFICIENT FOR FLEXIBILITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FRICTION_HYBRID => FRICTION_HYBRID
       IMPLICIT NONE

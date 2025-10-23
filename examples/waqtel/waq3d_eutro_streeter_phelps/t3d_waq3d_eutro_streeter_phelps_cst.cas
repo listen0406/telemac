@@ -83,6 +83,7 @@ WATER QUALITY PROCESS = 5
 SCHEME FOR ADVECTION OF TRACERS = 
 /0;0;
 0;0;0;0;0;0;5;5
-SCHEME FOR DIFFUSION OF TRACERS  = 
+SCHEME FOR DIFFUSION OF TRACERS = 0
+/this never worked. new settings taken to backward compatibility
 /0;0;
-0;0;0;0;0;0;1;1
+/0;0;0;0;0;0;1;1

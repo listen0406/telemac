@@ -111,8 +111,10 @@ The time step is 10~s for a simulated period of 20,000~s (5~h 33~min 20~s).
 
 \bigskip
 This case is computed with the non-hydrostatic pressure hypothesis.
-To solve advection, the LIPS scheme is used for the velocities
+To solve advection, the PSI scheme is used for the velocities
 and Diagonal preconditioning is used for propagation (default option).
+Differences between sequential and parallel runs are smaller with PSI than with
+LIPS.
 
 The resolution accuracy is $10^{-8}$ for the diffusivity velocity (default
 value), so is for PPE whereas it is set to $10^{-15}$ for the propagation

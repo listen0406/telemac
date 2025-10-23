@@ -1,39 +1,24 @@
-!                   ******************
-                    SUBROUTINE IFAB3DT
-!                   ******************
-!
+!> @brief Fills IFABOR of MESH3D for prisms cut into tetrahedra. After
+!!        to VOISIN31, all boundaries are quoted solid (-1), here we
+!!        treat liquid boundaries with the help of IFABOR2D
+!!
+!! @warning Does not allow liquid and solid on the same vertical...
+!!
+!! @param[in,out] IFABOR  THE ELEMENT BEHIND A FACE OF AN ELEMENT (IN 3D)
+!! @param[in]     LIUBOF  TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
+!! @param[in]     LIUBOS  TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
+!! @param[in]     IKLE2   GLOBAL NUMBERS OF POINTS IN 2D ELEMENTS
+!! @param[in]     IKLE    GLOBAL NUMBERS OF POINTS IN 3D ELEMENTS
+!! @param[in]     NELEM2  NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in]     NETAGE  NUMBER OF PLANES - 1
+!! @param[in]     KLOG    CONVENTION FOR SOLID BOUNDARY
+      SUBROUTINE IFAB3DT
      &(IFABOR,LIUBOF,LIUBOS,
      & IKLE2,IKLE,NELEM2,NELMAX2,NELMAX,
      & NPOIN2,NETAGE,KLOG)
-!
-!***********************************************************************
-! TELEMAC3D   V6P3                                   10/09/2012
-!***********************************************************************
-!
-!brief    Fills IFABOR of MESH3D for prisms cut into tetrahedra. After
-!+        to VOISIN31, all boundaries are quoted solid (-1), here we
-!+        treat liquid boundaries with the help of IFABOR2D
-!
-!warning  Does not allow liquid and solid on the same vertical...
-!
-!history  J-M HERVOUET (LNHE)
-!+        10/097/2012
-!+        V6P3
-!+      First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFABOR         |<->| THE ELEMENT BEHIND A FACE OF AN ELEMENT (IN 3D)
-!| IKLE           |-->| GLOBAL NUMBERS OF POINTS IN 3D ELEMENTS
-!| IKLE2          |-->| GLOBAL NUMBERS OF POINTS IN 2D ELEMENTS
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| LIUBOF         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
-!| LIUBOS         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

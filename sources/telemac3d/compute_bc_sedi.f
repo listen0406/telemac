@@ -1,19 +1,5 @@
-!                   **************************
-                    SUBROUTINE COMPUTE_BC_SEDI
-!                   **************************
-!
-!***********************************************************************
-! TELEMAC3D   V8P0                                  02/08/2018
-!***********************************************************************
-!
-!brief    COMPUTES THE BOUNDARY CONDITIONS FOR SUSPENDED SEDIMENTS
-!
-!history  R.WALTHER & S.PAVAN
-!+        02/08/2018
-!+        V8P0
-!+   Creation of the subroutine
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES THE BOUNDARY CONDITIONS FOR SUSPENDED SEDIMENTS
+      SUBROUTINE COMPUTE_BC_SEDI
 !
       USE BIEF
 !

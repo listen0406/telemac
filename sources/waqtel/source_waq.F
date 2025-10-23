@@ -1,64 +1,47 @@
-!                 **********************
-                  SUBROUTINE SOURCE_WAQ
-!                 **********************
-!
+!> @brief GIVES CONTRIBUTION OF WAQ PROCESSES TO SOURCE TERMS
+!!        FOR THE TRACER.
+!!
+!! @param[in]     NPOIN3 NUMBER OF POINTS IN 3D MESH
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TEXP   EXPLICIT SOURCE TERM
+!! @param[in,out] TIMP   IMPLICIT SOURCE TERM
+!! @param[in]     TN     TRACERS AT TIME N
+!! @param[in]     HPROP  PROPAGATION DEPTH (2D)
+!! @param[in]     U      U COMPONENT OF THE VELOCITY
+!! @param[in]     V      V COMPONENT OF THE VELOCITY
+!! @param[in]     CF     FRICTION COEFFICIENT
+!! @param[in,out] T1     WORKING STRUCTURE
+!! @param[in,out] T2     WORKING STRUCTURE
+!! @param[in,out] T3     WORKING STRUCTURE
+!! @param[in,out] T4     WORKING STRUCTURE
+!! @param[in,out] T5     WORKING STRUCTURE
+!! @param[in,out] T6     WORKING STRUCTURE
+!! @param[in,out] T7     WORKING STRUCTURE
+!! @param[in,out] T8     WORKING STRUCTURE
+!! @param[in,out] T9     WORKING STRUCTURE
+!! @param[in,out] T10    WORKING STRUCTURE
+!! @param[in,out] T11    WORKING STRUCTURE
+!! @param[in,out] T12    WORKING STRUCTURE
+!! @param[in,out] T2_1   2D WORKING STRUCTURE
+!! @param[in,out] T2_2   2D WORKING STRUCTURE
+!! @param[in,out] T2_3   2D WORKING STRUCTURE
+!! @param[in,out] T2_4   2D WORKING STRUCTURE
+!! @param[in]     PATMOS ATMOSPHERIC PRESSURE
+!! @param[in]     DIMM   2D OR 3D
+!! @param[in]     NPLAN  NUMBER OF VERTICAL PLANES
+!! @param[in]     LATIT  LATITUDE OF ORIGIN POINT
+!! @param[in]     LONGIT LONGITUTE OF ORIGIN POINT
+!! @param[in]     AT     TIME IN SECONDS
+!! @param[in]     MARDAT DATE (YEAR,MONTH,DAY)
+!! @param[in]     MARTIM TIME (HOUR, MINUTE,SECOND)
+!! @param[in]     ZPROP  Z COORDINATES FOR 3D NODES
+!! @param[in]     DT     TIME STEP
+!! @param[in]     RHO    WATER
+      SUBROUTINE SOURCE_WAQ
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
      & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T2_1,T2_2,T2_3,T2_4,
      & PATMOS,DIMM,NPLAN,
      & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,DT,RHO)
-!
-!***********************************************************************
-! WAQTEL      V8P5
-!***********************************************************************
-!
-!brief    GIVES CONTRIBUTION OF WAQ PROCESSES TO SOURCE TERMS
-!+                FOR THE TRACER.
-!
-!history  R. ATA
-!+        21/09/2014
-!+        V7P0
-!+   CREATION
-!
-!history  M. JODEAU (LNHE)
-!+        18/05/2016
-!+        V7P3
-!+   + AED2 source terms
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/09/2017
-!+        V7P3
-!+        WAQPROCESS is now a prime number, so that multiple processes
-!+        can be called by multiplication of the prime numbers.
-!
-!history  C.-T. PHAM (LNHE)
-!+        31/07/2019
-!+        V8P1
-!+        Density RHO computed in drsurr in TELEMAC-3D and given to
-!+        WAQTEL as optional (none in 2D) rather than computed again
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| DIMM           |-->| 2D OR 3D
-!| HPROP          |-->| PROPAGATION DEPTH (2D)
-!| LONGIT         |-->| LONGITUTE OF ORIGIN POINT
-!| LATIT          |-->| LATITUDE OF ORIGIN POINT
-!| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
-!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
-!| NPLAN          |-->| NUMBER OF VERTICAL PLANES
-!| RHO            |-->| WATER DENSITY
-!| T1,..,T12      |<->| WORKING STRUCTURES
-!| T2_1,T2_2      |<->| 2D WORKING STRUCTURES
-!| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
-!| TEXP           |-->| EXPLICIT SOURCE TERM.
-!| TIMP           |-->| IMPLICIT SOURCE TERM.
-!| TN             |-->| TRACERS AT TIME N
-!| TSCE           |-->| PRESCRIBED VALUES OF TRACERS AT POINT SOURCES
-!| TSCEXP         |<--| EXPLICIT SOURCE TERM OF POINT SOURCES
-!|                |   | IN TRACER EQUATION, EQUAL TO:
-!|                |   | TSCE - ( 1 - TETAT ) TN
-!| YASMI          |<--| IF YES, THERE ARE IMPLICIT SOURCE TERMS
-!| ZPROP          |-->| Z COORDINATES FOR 3D NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -72,7 +55,8 @@
       INTEGER       , INTENT(IN)    :: NPOIN3,DIMM
       INTEGER       , INTENT(IN)    :: NPLAN,NPOIN2
       INTEGER       , INTENT(IN)    :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION,INTENT(IN)   :: LATIT,LONGIT,AT,DT
+      DOUBLE PRECISION,INTENT(IN)   :: LATIT(NPOIN2),LONGIT(NPOIN2)
+      DOUBLE PRECISION,INTENT(IN)   :: AT,DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: TN,HPROP,CF,U,V
       TYPE(BIEF_OBJ), INTENT(IN)    :: PATMOS,ZPROP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP

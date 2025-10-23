@@ -1,69 +1,36 @@
-!                   *****************
-                    SUBROUTINE ELEB3D
-!                   *****************
-!
+!> @brief BUILDS THE 3D MESH.
+!!
+!! @details
+!! INPUT: 3D MESH ARRAYS FILLED BY A PRELIMINARY CALL
+!! TO ELEBD.  
+!! OUTPUT: ARRAYS COMPLETE IN 3D.
+!!
+!! @param[in,out] IKLE3  CONNECTIVITY TABLE IN 3D
+!! @param[in,out] NBOR   GLOBAL NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in,out] NELBOR FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
+!!                       ELEMENT.
+!! @param[in,out] IKLBOR CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
+!! @param[in,out] NELEB  NUMBER OF BOUNDARY ELEMENTS
+!!                       AT THE BEGINNING : IN 2D, AT THE EXIT, IN 3D
+!!                       NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELEBX MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+!!                       USED AS FIRST DIMENSION OF IKLBOR
+!! @param[in,out] NULONE GOES WITH ARRAY NELBOR. NELBOR GIVES THE
+!!                       ADJACENT ELEMENT, NULONE GIVES THE LOCAL
+!!                       NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
+!!                       I.E. 1, 2 OR 3 FOR TRIANGLES.
+!!                       !!!!!  HERE IN 3D !!!!!!
+!!                       WITH PRISMS, A CONDITION IS THAT THE FIRST
+!!                       NPTFR VALUES OF MESH3D%NULONE ARE EQUAL
+!!                       TO MESH2D%NULONE (SEE CALL TO STOSEG41 IN INBIEF)
+!! @param[in]     NELEM2 NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES
+!! @param[in,out] NETAGE NUMBER OF PLANES - 1
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+      SUBROUTINE ELEB3D
      &(IKLE3,NBOR,NELBOR,IKLBOR,NELEB,NELEBX,NULONE,
      & NELEM2,NPOIN2,NPLAN,NETAGE,NPTFR)
-!
-!***********************************************************************
-! BIEF   V7P0                                   19/03/2014
-!***********************************************************************
-!
-!brief    BUILDS THE 3D MESH.
-!+
-!+            INPUT: 3D MESH ARRAYS FILLED BY A PRELIMINARY CALL
-!+                       TO ELEBD.
-!+
-!+            OUTPUT: ARRAYS COMPLETE IN 3D.
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/06/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Boundary segments have now their own numbering, independent of
-!+   boundary points numbering.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLBOR         |-->| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
-!| IKLE3          |<--| CONNECTIVITY TABLE IN 3D
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS IN 2D
-!| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
-!|                |   | ELEMENT.
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!|                |   | AT THE BEGINNING : IN 2D, AT THE EXIT, IN 3D
-!|                |   | NUMBER OF BOUNDARY ELEMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!|                |   | USED AS FIRST DIMENSION OF IKLBOR
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NULONE         |-->| GOES WITH ARRAY NELBOR. NELBOR GIVES THE
-!|                |   | ADJACENT ELEMENT, NULONE GIVES THE LOCAL
-!|                |   | NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
-!|                |   | I.E. 1, 2 OR 3 FOR TRIANGLES.
-!|                |   | !!!!!  HERE IN 3D !!!!!!
-!|                |   | WITH PRISMS, A CONDITION IS THAT THE FIRST
-!|                |   | NPTFR VALUES OF MESH3D%NULONE ARE EQUAL
-!|                |   | TO MESH2D%NULONE (SEE CALL TO STOSEG41 IN INBIEF)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_ELEB3D => ELEB3D
 !

@@ -1,36 +1,26 @@
-!                       *******************
-                        SUBROUTINE FILL_LIM
-!                       *******************
-!
+!> @brief Fills in the boundary conditions arrays based on the
+!!        information from the coarsest mesh
+!!
+!! @param[in]     NPTFR    Number of boundary points of the original mesh
+!! @param[in]     NPTFRX   Maximum number of boundary points
+!! @param[in]     NTRAC    Number of tracers
+!! @param[in,out] LIHBOR   Type of boundary conditions on depth
+!! @param[in,out] LIUBOR   Type of boundary conditions on u
+!! @param[in,out] LIVBOR   Type of boundary conditions on v
+!! @param[in,out] LITBOR   Type of boundary conditions on tracer
+!! @param[in,out] HBOR     Prescribed boundary condition on depth
+!! @param[in,out] UBOR     Prescribed boundary condition on velocity u
+!! @param[in,out] VBOR     Prescribed boundary condition on velocity v
+!! @param[in,out] CHBORD   Friction coefficient at boundary
+!! @param[in,out] TBOR     Prescribed boundary condition on velocity tracer
+!! @param[in,out] ATBOR    Boundary condition coefficient for tracer flux
+!! @param[in,out] BTBOR    Boundary condition coefficient for tracer flux
+!! @param[in]     NBOR     Boundary numbering of the refined mesh
+!! @param[in]     OLD_NBOR Boundary numbering of the original mesh
+!! @param[in]     KP1BOR   Points following and preceding a boundary point
+      SUBROUTINE FILL_LIM
      & (NPTFR,NPTFRX,NTRAC,LIHBOR,LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,
      &  CHBORD,TBOR,ATBOR,BTBOR,NBOR,OLD_NBOR,KP1BOR)
-!
-!***********************************************************************
-! STBTEL
-!***********************************************************************
-!
-!brief    Fills in the boundary conditions arrays based on the
-!+        information from the coarsest mesh
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPTFR          |-->| Number of boundary points of the original mesh
-!| NPTFRX         |-->| Maximum number of boundary points
-!| NTRAC          |-->| Number of tracers
-!| LIHBOR         |<->| Type of boundary conditions on depth
-!| LIUBOR         |<->| Type of boundary conditions on u
-!| LIVBOR         |<->| Type of boundary conditions on v
-!| LITBOR         |<->| Type of boundary conditions on tracer
-!| HBOR           |<->| Prescribed boundary condition on depth
-!| UBOR           |<->| Prescribed boundary condition on velocity u
-!| VBOR           |<->| Prescribed boundary condition on velocity v
-!| CHBORD         |<->| Friction coefficient at boundary
-!| TBOR           |<->| Prescribed boundary condition on velocity tracer
-!| ATBOR          |<->| Boundary condition coefficient for tracer flux
-!| BTBOR          |<->| Boundary condition coefficient for tracer flux
-!| NBOR           |-->| Boundary numbering of the refined mesh
-!| OLD_NBOR       |-->| Boundary numbering of the original mesh
-!| KP1BOR         |-->| Points following and preceding a boundary point
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

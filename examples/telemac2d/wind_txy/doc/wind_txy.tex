@@ -6,16 +6,22 @@ This test case presents the hydrodynamics study resulting from wind set-up in a
 closed rectangular basin or channel.
 Contrary to the wind example, here the wind depends on time and space
 (\telkey{OPTION FOR WIND} = 3).
-3 examples are given:
+4 examples are given:
 \begin{itemize}
 \item the first one uses an atmospheric data file written in ASCII,
 \item the second one uses an atmospheric data file written in binary
 with recommended method (generic + time-optimised),
 \item the third one uses an atmospheric data file written in binary
-which used to be the former method.
+which used to be the former method,
+\item the fourth one uses an atmospheric data file written in binary
+and spatially interpolated in time by means of a new functionality in the
+subroutine \telfile{FIND\_VARIABLE}.
+This functionality reduces the IO substantially compared to the default version
+of \telfile{FIND\_VARIABLE}, which in some cases may reduce the computation time.
 \end{itemize}
 These are examples on how to manage wind or meteo data if depending on time
-and space and not standardly done by \telemac{2D} (for 1st and 3rd methods).
+and space and not standardly done by \telemac{2D} (for the 1st, 3rd and 4th
+methods).
 
 \section{Description}
 
@@ -95,22 +101,27 @@ The implicitation coefficients for depth and velocities are equal to 0.5.
 
 \section{Results}
 
-The results for the 2 methods handling \telkey{BINARY ATMOSPHERIC DATA FILE}
-are exactly the same.
+The results for the methods handling \telkey{BINARY ATMOSPHERIC DATA FILE}
+(2nd, 3rd and 4th examples) are exactly the same.
 Figures and comments are only done once.
+\\
 
 Figures \ref{t2d:windtxy:fig:FreeSurf0}, \ref{t2d:windtxy:fig:FreeSurf50s},
 \ref{t2d:windtxy:fig:FreeSurftf} show the free surface field at initial time,
 after 50~s and at final time (= 100~s) for the ASCII format.
+
 Figures \ref{t2d:windtxy:fig:Velo0}, \ref{t2d:windtxy:fig:Velo50s},
 \ref{t2d:windtxy:fig:Velotf} show the velocity field and streamlines
 at initial time, after 50~s and at final time (= 100~s) for the ASCII format.
+
 Figures \ref{t2d:windtxy:fig:FreeSurfbin0}, \ref{t2d:windtxy:fig:FreeSurfbin50s},
 \ref{t2d:windtxy:fig:FreeSurfbintf} show the free surface field at initial time,
 after 50~s and at final time (= 100~s) for the binary format.
+
 Figures \ref{t2d:windtxy:fig:Velobin0}, \ref{t2d:windtxy:fig:Velobin50s},
 \ref{t2d:windtxy:fig:Velobintf} show the velocity field and streamlines at
 initial time, after 50~s and at final time (= 100~s) for the binary format.
+
 
 \begin{figure}[H]
  \centering

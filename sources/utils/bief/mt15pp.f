@@ -1,35 +1,20 @@
-!                   *****************
-                    SUBROUTINE MT15PP
-!                   *****************
-!
+!> @brief Builds a matrix corresponding to the advection with a settling
+!!        velocity. This vertical velocity WC is stored in F and
+!!        is positive when going downwards.
+!!
+!! @warning Element linear prism : 41
+!!
+!! @param[in,out] T      WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
+!! @param[in,out] XM     OFF-DIAGONAL TERMS
+!! @param[in]     XMUL   COEFFICIENT FOR MULTIPLICATION
+!! @param[in]     F      FUNCTION USED IN THE FORMULA
+!! @param[in]     ZPT    Z COORDINATES
+!! @param[in]     SURFAC AREA OF 2D ELEMENTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE MT15PP
      &(T,XM,XMUL,F,ZPT,SURFAC,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V7P0                                  03/06/2014
-!***********************************************************************
-!
-!brief    Builds a matrix corresponding to the advection with a settling
-!+        velocity. This vertical velocity WC is stored in F and
-!+        is positive when going downwards.
-!
-!warning  Element linear prism : 41
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        03/06/2014
-!+        V7P0
-!+   First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SURFAC         |-->| AREA OF 2D ELEMENTS
-!| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| XM             |<->| OFF-DIAGONAL TERMS
-!| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
-!| ZPT            |-->| Z COORDINATES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT15PP => MT15PP
 !

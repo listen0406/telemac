@@ -1,26 +1,13 @@
-!                   ************************
-                    SUBROUTINE LECDON_WAQTEL
-!                   ************************
-!
+!> @brief READS THE STEERING FILE THROUGH A DAMOCLES CALL.
+!!
+!! @param[in,out] FILE_DESC STORES THE FILES 'SUBMIT' ATTRIBUTES
+!!                          IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
+!! @param[in]     PATH      NAME OF CURRENT DIRECTORY
+!! @param[in]     NCAR      LENGTH OF PATH
+!! @param[in]     CAS_FILE
+!! @param[in]     DICO_FILE
+      SUBROUTINE LECDON_WAQTEL
      & (FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
-!
-!***********************************************************************
-! WAQTEL   V8P4
-!***********************************************************************
-!
-!brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
-!
-!history  RIADH ATA (EDF R&D LNHE)
-!+        07/21/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
-!|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
-!| NCAR           |-->| LENGTH OF PATH
-!| PATH           |-->| NAME OF CURRENT DIRECTORY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -185,6 +172,8 @@
       RO0    = MOTREA( ADRESS(2,  2) )
 !      GRAV   = MOTREA( ADRESS(2,  5) )
       VCE    = MOTREA( ADRESS(2,  8) )
+      LAT_SOL = MOTREA( ADRESS(2,  9) )
+      LON_SOL = MOTREA( ADRESS(2, 10) )
       LDISP  = MOTREA( ADRESS(2, 11) )
       TDISP  = MOTREA( ADRESS(2, 12) )
       K120   = MOTREA( ADRESS(2, 21) )

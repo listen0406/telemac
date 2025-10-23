@@ -1387,9 +1387,15 @@ err_386c = '("At least one boundary condition with a graph is necessary")'
 character (*), parameter ::                                                &
 err_387  = '("Abscissa does not match any reach.",/,      &
            & "Item ",A)'
-
 character (*), parameter ::                                                &
 err_387c = '("Abscissa does not match any reach")'
+!-------------------------------------------------------------------------
+character (*), parameter ::                                                &
+err_388  = '("Error with the parameters file.",/,      &
+           & "Singularities.",/,                             &
+           & "The fixed gate coefficients for singularity # ",i3," are undefined.")'
+character (*), parameter ::                                                &
+err_388c = '("Fixed gate coefficients for singularity # ",i3," undefined.")'
 !-------------------------------------------------------------------------
 character (*), parameter ::                                              &
 err_500  = '("Error with the parameters file.",/,    &

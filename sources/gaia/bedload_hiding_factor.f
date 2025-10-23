@@ -1,24 +1,14 @@
-!               ********************************
-                SUBROUTINE BEDLOAD_HIDING_FACTOR
-!               ********************************
-!
+!> @brief Hiding factor for each node, sediment class and time step.
+!!
+!! @param[in]     ACLADM Mean diameter of active layer
+!! @param[in]     HIDFAC Hiding factor formulas
+!! @param[in]     NPOIN  Number of points
+!! @param[in]     HIDI   Hiding factor for particular size class (hidfac =0)
+!! @param[in]     DCLA   Sediment grain diameter
+!! @param[in]     K_H_Y  Karim, holly & yang constant
+!! @param[in,out] HIDING Hiding factor correction
+      SUBROUTINE BEDLOAD_HIDING_FACTOR
      &(ACLADM, HIDFAC, NPOIN, HIDI, DCLA, K_H_Y, HIDING)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Hiding factor for each node, sediment class and time step.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     ACLADM Mean diameter of active layer
-!>@param[in]     DCLA    Sediment grain diameter
-!>@param[in]     HIDFAC Hiding factor formulas
-!>@param[in]     HIDI   Hiding factor for particular size class (hidfac =0)
-!>@param[in,out] HIDING Hiding factor correction
-!>@param[in]     K_H_Y  Karim, holly & yang constant
-!>@param[in]     NPOIN  Number of points
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,
      &    EX_BEDLOAD_HIDING_FACTOR => BEDLOAD_HIDING_FACTOR

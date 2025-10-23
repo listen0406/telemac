@@ -1,27 +1,13 @@
-!                   ***************
-                    FUNCTION FONCRO
-!                   ***************
-!
+!> @brief COMPUTES THE VALUE OF THE FUNCTION TO BE INTEGRATED
+!!        FOR WAVE BREAKING (ROELVINK, 1993).
+!!
+!! @param[in]     X  VALUE AT WHICH THE FUNCTION IS EVALUATED
+!! @param[in]     B  PARAMETER B OF THE FUNCTION TO BE INTEGRATED
+!! @param[in]     N  EXPONENT N OF THE FUNCTION TO BE INTEGRATED
+!! @param[in]     A  PARAMETER A OF THE FUNCTION TO BE INTEGRATED
+!! @param[in]     XM PARAMETER M OF THE FUNCTION TO BE INTEGRATED
+      FUNCTION FONCRO
      &( X     , B     , N     , A     , XM    )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   14/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE VALUE OF THE FUNCTION TO BE INTEGRATED
-!+                FOR WAVE BREAKING (ROELVINK, 1993).
-!
-!history  F. BECQ (EDF/DER/LNH)
-!+        26/03/96
-!+        V1P1
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| PARAMETER A OF THE FUNCTION TO BE INTEGRATED
-!| B              |-->| PARAMETER B OF THE FUNCTION TO BE INTEGRATED
-!| N              |-->| EXPONENT N OF THE FUNCTION TO BE INTEGRATED
-!| X              |-->| VALUE AT WHICH THE FUNCTION IS EVALUATED
-!| XM             |-->| PARAMETER M OF THE FUNCTION TO BE INTEGRATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_FONCRO => FONCRO
       IMPLICIT NONE

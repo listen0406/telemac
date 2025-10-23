@@ -1,144 +1,77 @@
-!                   *****************
-                    SUBROUTINE MATRIY
-!                   *****************
-!
+!> @brief OPERATIONS BETWEEN MATRICES.
+!!        THE MATRIX IS IDENTIFIED BY THE FORMULATION IN
+!!        CHARACTER STRING FORMUL.
+!!
+!! @warning Coordinates per element (XEL, YEL, ZEL) or coordinates per
+!!          points (XPT,YPT, ZPT) may be used, depending on element and
+!!          formula. ZEL is not built in 3D (as the mesh may be moving).
+!!
+!! @verbatim
+!!  MEANING OF IELM AND IELM2
+!!  TYPE OF ELEMENT      NUMBER OF POINTS
+!!  A OR 11 : P1 TRIANGLE            3
+!!  B OR 12 : QUASI-BUBBLE TRIANGLE  4
+!!  C OR 13 : P1-ISO P1 TRIANGLE     6
+!!  D OR 14 : P2 TRIANGLE            7
+!!  E       : NOTHING FOR NOW
+!!  F OR 21 : Q1 QUADRILATERAL       4
+!!  G OR 22 : Q2 QUADRILATERAL       8
+!!  H OR 24 : Q2 QUADRILATERAL       9
+!!  T OR 31 : P1 TETRAHEDRON         4
+!!  P OR 41 : TELEMAC-3D PRISMS      6
+!! @endverbatim
+!!
+!! @param[in]     FORMUL  FORMULA DESCRIBING THE RESULTING MATRIX
+!! @param[in,out] XM      OFF-DIAGONAL TERMS
+!! @param[in,out] TYPDIA  TYPE OF DIAGONAL
+!! @param[in,out] TYPEXT  TYPE OF OFF-DIAGONAL TERMS
+!! @param[in]     XMUL    COEFFICIENT FOR MULTIPLICATION
+!! @param[in]     SF      STRUCTURE OF FUNCTIONS F
+!! @param[in]     SG      STRUCTURE OF FUNCTIONS G
+!! @param[in]     SH      STRUCTURE OF FUNCTIONS H
+!! @param[in]     SU      STRUCTURE OF FUNCTIONS U
+!! @param[in]     SV      STRUCTURE OF FUNCTIONS V
+!! @param[in]     SW      STRUCTURE OF FUNCTIONS W
+!! @param[in]     F       FUNCTION USED IN THE FORMULA
+!! @param[in]     G       FUNCTION USED IN THE FORMULA
+!! @param[in]     H       FUNCTION USED IN THE FORMULA
+!! @param[in]     U       FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
+!! @param[in]     V       FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
+!! @param[in]     W       FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
+!! @param[in,out] T       WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
+!! @param[in,out] LEGO    IF YES: ASSEMBLE THE DIAGONAL
+!! @param[in]     XEL     ABSCISSAE OF POINTS, PER ELEMENT
+!! @param[in]     YEL     ORDINATES OF POINTS, PER ELEMENT
+!! @param[in]     ZEL     ELEVATIONS OF POINTS, PER ELEMENT
+!! @param[in]     XPT
+!! @param[in]     YPT
+!! @param[in]     ZPT
+!! @param[in]     SURFAC  AREA OF 2D ELEMENTS
+!! @param[in]     LGSEG   LENGTH OF SEGMENTS ON 2D BOUNDARIES
+!! @param[in]     IKLE    CONNECTIVITY TABLE
+!! @param[in]     IKLBOR  BOUNDARY ELEMENTS CONNECTIVITY TABLE
+!! @param[in]     NBOR    GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NELBOR  ADJACENT ELEMENT NUMBER
+!! @param[in]     NULONE  LOCAL NUMBERING OF BOUNDARY ELEMENT IN ADJACENT
+!!                        ELEMENT.
+!! @param[in]     NELEM   NUMBER OF ELEMENTS
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NELEB   NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELEBX  MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     IELM1   TYPE OF ELEMENT FOR LINES
+!! @param[in]     IELM2   TYPE OF ELEMENT FOR COLUMNS
+!! @param[in]     S       TYPE OF MATRIX STORAGE
+!! @param[in]     NPLAN
+!! @param[in,out] MESH
+!! @param[in]     SIZEXMT
+!! @param[in,out] STOX    STORAGE OPTION OF OFF-DIAGONAL TERMS
+!!                        1=(NELMAX,NDP)   2=(NDP,NELMAX)
+      SUBROUTINE MATRIY
      &(FORMUL,XM,TYPDIA,TYPEXT,
      & XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,T,LEGO,
      & XEL,YEL,ZEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,NELBOR,
      & NULONE,NELEM,NELMAX,NELEB,NELEBX,IELM1,IELM2,S,NPLAN,MESH,
      & SIZEXMT,STOX)
-!
-!***********************************************************************
-! BIEF   V7P2
-!***********************************************************************
-!
-!brief    OPERATIONS BETWEEN MATRICES.
-!+
-!+            THE MATRIX IS IDENTIFIED BY THE FORMULATION IN
-!+                CHARACTER STRING FORMUL.
-!
-!warning  Coordinates per element (XEL, YEL, ZEL) or coordinates per
-!+        points (XPT,YPT, ZPT) may be used, depending on element and
-!+        formula. ZEL is not built in 3D (as the mesh may be moving).
-!
-!code
-!+-----------------------------------------------------------------------
-!+
-!+  MEANING OF IELM AND IELM2
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS
-!+
-!+  A OR 11 : P1 TRIANGLE            3
-!+  B OR 12 : QUASI-BUBBLE TRIANGLE  4
-!+  C OR 13 : P1-ISO P1 TRIANGLE     6
-!+  D OR 14 : P2 TRIANGLE            7
-!+  E       : NOTHING FOR NOW
-!+
-!+  F OR 21 : Q1 QUADRILATERAL       4
-!+  G OR 22 : Q2 QUADRILATERAL       8
-!+  H OR 24 : Q2 QUADRILATERAL       9
-!+
-!+  T OR 31 : P1 TETRAHEDRON         4
-!+
-!+  P OR 41 : TELEMAC-3D PRISMS      6
-!+
-!+-----------------------------------------------------------------------
-!
-!history
-!+        16/09/2005
-!+
-!+   MT04PP NOW IN 2 OPTIONS, AND WITHOUT VERTICAL UPWIND
-!
-!history  JM HERVOUET (LNHE)
-!+        21/07/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/10/2011
-!+        V6P2
-!+   Argument MESH added, call to MT14TT.
-!+
-!history  J-M HERVOUET (LNHE)
-!+        15/06/2012
-!+        V6P2
-!+   Call to MT12AA modified.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        11/01/2013
-!+        V6P3
-!+   Arguments XPT, YPT and ZPT added, various XEL, YEL and ZEL changed
-!+   into XPT, etc. in the calls to 3D matrices. Arguments NELEBD,
-!+   NELEBX,IKLBOR,NELBOR,NULONE.
-!
-!history  J.M. HERVOUET (EDF LAB, LNHE)
-!+        03/06/2014
-!+        V7P0
-!+   Call to mt15pp (settling velocity matrix) added.
-!
-!history  J.M. HERVOUET (EDF LAB, LNHE)
-!+        22/03/2016
-!+        V7P2
-!+   Adding STOX, storage option of off-diagonal terms.
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| FORMUL         |-->| FORMULA DESCRIBING THE RESULTING MATRIX
-!| G              |-->| FUNCTION USED IN THE FORMULA
-!| H              |-->| FUNCTION USED IN THE FORMULA
-!| IELM1          |-->| TYPE OF ELEMENT FOR LINES
-!| IELM2          |-->| TYPE OF ELEMENT FOR COLUMNS
-!| IKLBOR         |-->| BOUNDARY ELEMENTS CONNECTIVITY TABLE.
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| LEGO           |-->| IF YES: ASSEMBLE THE DIAGONAL
-!| LGSEG          |-->| LENGTH OF SEGMENTS ON 2D BOUNDARIES
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELBOR         |-->| ADJACENT ELEMENT NUMBER
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NULONE         |-->| LOCAL NUMBERING OF BOUNDARY ELEMENT IN ADJACENT
-!|                |   | ELEMENT.
-!| S              |-->| TYPE OF MATRIX STORAGE
-!| SF             |-->| STRUCTURE OF FUNCTIONS F
-!| SG             |-->| STRUCTURE OF FUNCTIONS G
-!| SH             |-->| STRUCTURE OF FUNCTIONS H
-!| SU             |-->| STRUCTURE OF FUNCTIONS U
-!| SV             |-->| STRUCTURE OF FUNCTIONS V
-!| SW             |-->| STRUCTURE OF FUNCTIONS W
-!| STOX           |<--| STORAGE OPTION OF OFF-DIAGONAL TERMS
-!|                |   | 1=(NELMAX,NDP)   2=(NDP,NELMAX)
-!| SURFAC         |-->| AREA OF 2D ELEMENTS
-!| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| TYPDIA         |<--| TYPE OF DIAGONAL
-!| TYPEXT         |<--| TYPE OF OFF-DIAGONAL TERMS
-!| U              |-->| FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
-!| V              |-->| FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
-!| W              |-->| FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
-!| XEL            |-->| ABSCISSAE OF POINTS, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS, PER ELEMENT
-!| ZEL            |-->| ELEVATIONS OF POINTS, PER ELEMENT
-!| XM             |<->| OFF-DIAGONAL TERMS
-!| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MATRIY => MATRIY
 !

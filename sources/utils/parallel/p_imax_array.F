@@ -1,21 +1,11 @@
-!                   ***********************
-                    SUBROUTINE P_IMAX_ARRAY
-!                   ***********************
-!
+!> @brief Max values from all processes and distributes the result back
+!!        to all processes
+!!
+!! @param[in]     MYPART SEND BUFFER
+!! @param[in]     N      SIZE OF BUFFER
+!! @param[out]    VALUES RECEIVED BUFFER
+      SUBROUTINE P_IMAX_ARRAY
      &(MYPART, N, VALUES)
-!
-!***********************************************************************
-! PARALLEL   V9P0
-!***********************************************************************
-!
-!brief    Max values from all processes and distributes the result back
-!+        to all processes
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MYPART         |-->| SEND BUFFER
-!| N              |-->| SIZE OF BUFFER
-!| VALUES         |-->| RECEIVED BUFFER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

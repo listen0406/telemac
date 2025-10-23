@@ -1,40 +1,11 @@
-!                   ********************************
-                    SUBROUTINE CVSP_COMPRESS_BRUT(J)
-!                   ********************************
-!
-!
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief    COMPRESSES A VERTICAL SORTING PROFILE IN POINT J TO PREVENT
+!> @brief COMPRESSES A VERTICAL SORTING PROFILE IN POINT J TO PREVENT
 !!        EXTENSIV GROTH OF SECTION / NODE NUMBERS
 !!        BRUTAL VERSION
 !!        IN CASE OF EMERGENCY, IF NO OTHER ALGORITHM IS ALLOWED TO COMPRESS,
 !!        TO PREVENT PRO_MAX_MAX OVERFLOW
-!
-!>@history UWE MERKEL
-!!        23/12/2011
-!!        V6P2
-!
-!>@history PABLO TASSI PAT (EDF-LNHE)
-!!        12/02/2013
-!!        V6P3
-!! PREPARING FOR THE USE OF A HIGHER NSICLM VALUE
-!! (BY REBEKKA KOPMANN)
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!>@history  R. KOPMANN (BAW)
-!!        25/02/2019
-!!        V7P2
-!!   Removing 1/NSICLA
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J Index of a point in mesh
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     J Index of a point in mesh
+      SUBROUTINE CVSP_COMPRESS_BRUT(J)
 !
       USE INTERFACE_GAIA_BEDLOAD, EX =>
      & CVSP_COMPRESS_BRUT

@@ -1,53 +1,21 @@
-!                     ********************
-                      SUBROUTINE FLUX_HLLC
-!                     ********************
-     &(H1,H2,U1,U2,V1,V2,XNN,YNN,HLLCFLX,ROT)
-!
-!***********************************************************************
-! TELEMAC 2D
-!***********************************************************************
-!
-!>@brief  FUNCTION  : SUBROUTINE COMPUTES HLLC FLUX: THREE HYDRODYNAMICAL
-!!                 COMPENENTS
-!!            SEE TORO: SHOCK CAPTURING METHODS FOR FREE
-!!            SURFACE FLOWS (WILEY 2005)
-!
-!>@history  RIADH ATA (EDF R&D-LNHE)
-!!        07/15/2012
-!!        V6P2
+!> @brief SUBROUTINE COMPUTES HLLC FLUX: THREE HYDRODYNAMICAL
+!!        COMPONENTS
 !!
-!
-!>@history  RIADH ATA (EDF R&D-LNHE)
-!!        03/20/2013
-!!        V6P3
-!!  OPTIMIZATION OF THE CODE
-!!  AVOID DIVISION BY 0
-!
-!>@history  RIADH ATA (EDF R&D-LNHE)
-!!        10/6/2013
-!!        V6P3
-!!  BUG FIXED IN COMPUTING U*
-!!  THANKS TO L. STADLER (BAW)
-!
-!>@history  RIADH ATA & S. PAVAN (EDF R&D-LNHE)
-!!        10/04/2014
-!!        V7P0
-!!  IMPROVEMENT OF S* COMPUTATION FOR DRY CASES (GOTO ADDED)
-!!  USE OF ANALYTICAL FORMULA FOR THESE CASES
-!!  ADD TEST TO CHECK DIVISION BY ZERO
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  HLLCFLX    FLUX AT THE INTERFACE
-!>@param  [in]      H1         RECONSTRUCTED WATER DEPTH ON LEFT CELL
-!>@param  [in]      H2         RECONSTRUCTED WATER DEPTH ON RIGHT CELL
-!>@param  [in]      ROT        ROTATION
-!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
-!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
-!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
-!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!! @par Reference
+!! TORO: SHOCK CAPTURING METHODS FOR FREE SURFACE FLOWS (WILEY 2005)
+!!
+!! @param[in]     H1      RECONSTRUCTED WATER DEPTH ON LEFT CELL
+!! @param[in]     H2      RECONSTRUCTED WATER DEPTH ON RIGHT CELL
+!! @param[in]     U1      VELOCITY U ON THE LEFT CELL
+!! @param[in]     U2      VELOCITY U ON THE RIGHT CELL
+!! @param[in]     V1      VELOCITY V ON THE LEFT CELL
+!! @param[in]     V2      VELOCITY V ON THE RIGHT CELL
+!! @param[in]     XNN     X COMPONENT OF THE INTERFACE NORMAL
+!! @param[in]     YNN     Y COMPONENT OF THE INTERFACE NORMAL
+!! @param[in,out] HLLCFLX FLUX AT THE INTERFACE
+!! @param[in]     ROT     ROTATION
+      SUBROUTINE FLUX_HLLC
+     &(H1,H2,U1,U2,V1,V2,XNN,YNN,HLLCFLX,ROT)
 !
       USE BIEF
 !

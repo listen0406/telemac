@@ -17,7 +17,6 @@ class VNV_channel_constriction_10():
         Ks = 40.
         rhos = 2650.
         d50 = 2.e-3
-        mpm_skin_Ks = Ks
         mpm_tausc = 0.053
 
         # analogy with MPM to get Ag
@@ -39,23 +38,22 @@ class VNV_channel_constriction_10():
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 4
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 5
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['NON ERODIBLE BED DAMPING REGION DEPTH'] = 0.01
+        case_inputs['SEDIMENT PARAMETERS']['NON ERODIBLE BED DAMPING REGION DEPTH'] = 0.01
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 9
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
-        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['CRITICAL SHIELDS'] = mpm_tausc
         self.cases.append(case_inputs)
 
 
-    def vnv_run(self):
+    def vnv_run(self, omp_num_threads):
         """
         Run 
         """
         rep = os.path.join(ROOT_DIR, "RESU")
         os.system("rm {}/*.dat".format(rep))
         for case in self.cases:
-            run_arrakis(case)
+            run_arrakis(case, omp_num_threads=omp_num_threads)
 
     def vnv_check(self):
         """
@@ -185,6 +183,7 @@ if __name__ == '__main__':
     parser.add_argument('-p', '--post', default=False, action="store_true", help='post processing')
     parser.add_argument('-c', '--check', default=False, action="store_true", help='check results')
     parser.add_argument('--reset-ref', default=False, action="store_true", help='WARNING: only use in extreme necessity')
+    parser.add_argument('-nc', '--ncsize', type=int, default=4, help='number of OpenMP threads (default: 4)')
     args = parser.parse_args()
     if args.run==False and args.post==False and args.check==False and args.reset_ref==False:
         no_args = True
@@ -197,7 +196,7 @@ if __name__ == '__main__':
 
     # Default run
     if no_args:
-        vnv_case.vnv_run()
+        vnv_case.vnv_run(args.ncsize)
         vnv_case.vnv_check()
         vnv_case.vnv_post(snapshot=1)
         vnv_case.vnv_post(snapshot=2)
@@ -207,7 +206,7 @@ if __name__ == '__main__':
     # Custom run
     else:
         if args.run:
-            vnv_case.vnv_run()
+            vnv_case.vnv_run(args.ncsize)
         if args.check:
             vnv_case.vnv_check()
         if args.post:

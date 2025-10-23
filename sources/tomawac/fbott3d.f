@@ -1,22 +1,18 @@
-!#######################################################################
-                        SUBROUTINE FBOTT3D
+!> @brief WAVE DISSIPATION DUE TO BOTTOM FRICTION
+!!
+!! @param[in,out] FBX    WAVE DISSIPATION ALONG X
+!! @param[in,out] FBY    WAVE DISSIPATION ALONG Y
+!! @param[in]     FS     VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE FBOTT3D
      &  (FBX, FBY, FS, NPOIN2, XK, NDIRE, NF)
 !
-!     WAVE DISSIPATION DUE TO BOTTOM FRICTION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FBX            |<--| WAVE DISSIPATION ALONG X
-!| FBY            |<--| WAVE DISSIPATION ALONG Y 
-!| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, CFROT1, GRAVIT, COSTET,
-     &  DFREQ, FREQ, SINTET, DEPTH
+     &  DFREQ, FREQ, SINTET, DEPTH, LIMSINH
       USE INTERFACE_TOMAWAC, EX_FBOTT3D => FBOTT3D
     
       IMPLICIT NONE
@@ -50,8 +46,12 @@
         AUX1=DFREQ(JF)*DTETAR        
         DO JP=1,NDIRE
           DO IP=1,NPOIN2
-            DEUKD = MIN(2.D0*DEPTH(IP)*XK(IP,JF),7.D2)
-            BETAMJ = COEF*XK(IP,JF)/SINH(DEUKD)
+            DEUKD = 2.D0*DEPTH(IP)*XK(IP,JF)
+            IF(DEUKD.GT.LIMSINH) THEN
+              BETAMJ = 0.D0
+            ELSE
+              BETAMJ = COEF*XK(IP,JF)/SINH(DEUKD)
+            ENDIF
             FBX(IP)=FBX(IP)+((XK(IP,JF)/SIGMA)*SINTET(JP)
      &            *BETAMJ*FS(IP,JP,JF))*AUX1
             FBY(IP)=FBY(IP)+((XK(IP,JF)/SIGMA)*COSTET(JP)

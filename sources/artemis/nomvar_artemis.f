@@ -1,42 +1,14 @@
-!                   *************************
-                    SUBROUTINE NOMVAR_ARTEMIS
-!                   *************************
-!
+!> @brief GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
+!!        FILES (TEXT) AND FOR THE PREVIOUS COMPUTATION
+!!        RESULTS FILE (TEXTPR).
+!!        TEXT AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
+!!        PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
+!!
+!! @param[in,out] TEXTE  NAME OF VARIABLES
+!! @param[in,out] TEXTPR VARIABLES NAME OF PREVIOUS CALCULATION
+!! @param[in,out] MNEMO  ALIASES FOR VARIALBLES
+      SUBROUTINE NOMVAR_ARTEMIS
      &(TEXTE,TEXTPR,MNEMO)
-!
-!***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
-!+                FILES (TEXT) AND FOR THE PREVIOUS COMPUTATION
-!+                RESULTS FILE (TEXTPR).
-!+
-!+                TEXT AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
-!+                PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
-!
-!history  D. AELBRECHT (LNH)
-!+        13/01/1998
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MNEMO          |---| ALIASES FOR VARIALBLES
-!| TEXTE          |<--| NAME OF VARIABLES
-!| TEXTPR         |<--| VARIABLES NAME OF PREVIOUS CALCULATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_ARTEMIS, EX_NOMVAR_ARTEMIS => NOMVAR_ARTEMIS
       USE DECLARATIONS_ARTEMIS, ONLY : MAXVAR,NVAR_ART

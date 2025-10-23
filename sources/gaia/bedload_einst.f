@@ -1,25 +1,15 @@
-!                 ************************
-                  SUBROUTINE BEDLOAD_EINST
-!                 ************************
-!
+!> @brief Einstein-Brown bedload transport formulation.
+!!
+!! @param[in]     TETAP Adimensional skin friction
+!! @param[in]     NPOIN Number of points
+!! @param[in]     DENS  Relative density of sediment
+!! @param[in]     GRAV  Acceleration of gravity
+!! @param[in]     DCLA  Sediment grain diameter
+!! @param[in]     DSTAR Non-dimensional diameter
+!! @param[in,out] QSC   Bed load transport rate
+!! @param[in]     XMVS  Sediment density
+      SUBROUTINE BEDLOAD_EINST
      &(TETAP, NPOIN, DENS, GRAV, DCLA, DSTAR, QSC,XMVS)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Einstein-Brown bedload transport formulation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DENS  Relative density of sediment
-!>@param[in]     DCLA   Sediment grain diameter
-!>@param[in]     DSTAR Non-dimensional diameter
-!>@param[in]     GRAV  Acceleration of gravity
-!>@param[in]     NPOIN Number of points
-!>@param[in,out] QSC   Bed load transport rate
-!>@param[in]     TETAP Adimensional skin friction
-!>@param[in]     XMVS  Sediment density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_BEDLOAD_EINST => BEDLOAD_EINST
       USE BIEF

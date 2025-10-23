@@ -1,71 +1,34 @@
-!                   *****************
-                    SUBROUTINE WCTURB
-!                   *****************
-!
+!> @brief MODELS THE INFLUENCE OF TURBULENCE ON THE
+!!        SETTLING VELOCITY:
+!!
+!! @verbatim
+!!                         (1+A*G)
+!!                  WC= WC*________
+!!                         (1+B*G*G)
+!! @endverbatim
+!!
+!! @param[in,out] WC     SEDIMENT SETTLING VELOCITY
+!! @param[in]     WCHU0  CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
+!! @param[in]     U      COMPONENT OF VELOCITY
+!! @param[in]     V      COMPONENT OF VELOCITY
+!! @param[in,out] TRAV1  WORK ARRAY
+!! @param[in,out] TRAV2  WORK ARRAY
+!! @param[in,out] TRAV3  WORK ARRAY
+!! @param[in]     S      VOID STRUCTURE
+!! @param[in,out] MESH3  3D MESH
+!! @param[in]     IELM3  TYPE OF ELEMENT
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF HORIZONTAL PLANES
+!! @param[in]     TURBA  FLOCULATION COEFFICIENT
+!! @param[in]     TURBB  COEFFICIENT RELATIVE TO FLOC DESTRUCTION
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     UETCAR USTAR**2 FOR BOTTOM
+      SUBROUTINE WCTURB
      &(WC, WCHU0, U, V, TRAV1, TRAV2, TRAV3,
      & S, MESH3, IELM3, NPOIN2, NPLAN, TURBA, TURBB, MSK, MASKEL,
      & UETCAR)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    MODELS THE INFLUENCE OF TURBULENCE ON THE
-!+                SETTLING VELOCITY:
-!code
-!+                         (1+A*G)
-!+                  WC= WC*________
-!+                         (1+B*G*G)
-!
-!history  C LE NORMANT
-!+        01/08/97
-!+        V5P4
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R. KOMANN (BAW), C. SEEGERS, upload by P. TASSI
-!+        15/12/2015
-!+        V7P1
-!+   Correction of parallel issue: call to PARCOM missed
-!+   (needed also for GRADF)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM3          |-->| TYPE OF ELEMENT
-!| LISRUF         |-->| TURBULENCE MODEL FOR BOTTOM
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3          |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| S              |-->| VOID STRUCTURE
-!| TRAV1          |<->| WORK ARRAY
-!| TRAV2          |<->| WORK ARRAY
-!| TRAV3          |<->| WORK ARRAY
-!| TURBA          |-->| FLOCULATION COEFFICIENT
-!| TURBB          |-->| COEFFICIENT RELATIVE TO FLOC DESTRUCTION
-!| U              |-->| COMPONENT OF VELOCITY
-!| UETCAR         |-->| USTAR**2 FOR BOTTOM
-!| V              |-->| COMPONENT OF VELOCITY
-!| WC             |<->| SEDIMENT SETTLING VELOCITY
-!| WCHU0          |-->| CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_WCTURB => WCTURB

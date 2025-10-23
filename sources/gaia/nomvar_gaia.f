@@ -1,15 +1,6 @@
-!                   **********************
-                    SUBROUTINE NOMVAR_GAIA
-!                   **********************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Defines the variable names for the results and
-!!       geometry files, and in the steering file.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Defines the variable names for the results and
+!!        geometry files, and in the steering file.
+      SUBROUTINE NOMVAR_GAIA
 !
       USE DECLARATIONS_GAIA
 !
@@ -29,12 +20,16 @@
       CHARACTER(LEN=32) TEXTE_MTRANS(NLAYMAX)
       CHARACTER(LEN=32) TEXTE_TOCEMUD(NLAYMAX)
       CHARACTER(LEN=32) TEXTE_PARTHE(NLAYMAX)
+      CHARACTER(LEN=32) TEXTE_ROUSE(NSICLM)
+      CHARACTER(LEN=32) TEXTE_SHIELDS(NSICLM)
       CHARACTER(LEN=8)  MNEMO_ES(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_QSC(NSICLM)
       CHARACTER(LEN=8)  MNEMO_CONC(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_MTRANS(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_TOCEMUD(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_PARTHE(NLAYMAX)
+      CHARACTER(LEN=8)  MNEMO_ROUSE(NSICLM)
+      CHARACTER(LEN=8)  MNEMO_SHIELDS(NSICLM)
       CHARACTER(LEN=2)  CLA,LAY,NP
 !
       CHARACTER(LEN=2) CHAR2
@@ -137,6 +132,12 @@
 !       Bedload transport rate (QSCL_C) for the class number CLA
         TEXTE_QSC(J) = TRIM('QS BEDLOAD CL'//CLA)
         MNEMO_QSC(J) = TRIM('QSBL'//CLA)
+!       Rouse number (RO) for the class number CLA
+        TEXTE_ROUSE(J) = TRIM('ROUSE'//CLA)
+        MNEMO_ROUSE(J) = TRIM('RO'//CLA)
+!       Shields number (SH) for the class number CLA
+        TEXTE_SHIELDS(J) = TRIM('SHIELDS'//CLA)
+        MNEMO_SHIELDS(J) = TRIM('SH'//CLA)
       ENDDO
 !
       NVAR_QSCL=NVAR
@@ -158,6 +159,20 @@
         TEXTE(NVAR+I) = TEXTE_QSC(I)
         MNEMO(NVAR+I) = MNEMO_QSC(I)
       ENDDO
+      NVAR=NVAR+NSICLA
+!
+      DO I=1,NSICLA
+        TEXTE(NVAR+I) = TEXTE_ROUSE(I)
+        MNEMO(NVAR+I) = MNEMO_ROUSE(I)
+      ENDDO
+      NVAR_ROUSE=NVAR
+      NVAR=NVAR+NSICLA
+!
+      DO I=1,NSICLA
+        TEXTE(NVAR+I) = TEXTE_SHIELDS(I)
+        MNEMO(NVAR+I) = MNEMO_SHIELDS(I)
+      ENDDO
+      NVAR_SHIELDS=NVAR
       NVAR=NVAR+NSICLA
 !
 !     Set the variables' names in the result file (TEXTE) and in
@@ -189,17 +204,17 @@
         MNEMO_CONC(K) = TRIM(LAY)//'CONC   '
         ! Mass transfer of the layer LAY (MTRANSFER)
         TEXTE_MTRANS(K)(1:16)  = 'LAYER'//LAY//' MTRANS  '
-        TEXTE_MTRANS(K)(17:32) = 'KG              '
-        MNEMO_MTRANS(K) = TRIM(LAY)//'MTRANS '
+        TEXTE_MTRANS(K)(17:32) = 'S-1             '
+        MNEMO_MTRANS(K) = TRIM(LAY)//'MT '
         ! Critical erosion shear stress of the mud of the layer LAY
         ! (TOCEMUD)
         TEXTE_TOCEMUD(K)(1:16)  = 'LAYER'//LAY//' TOCEMU  '
-        TEXTE_TOCEMUD(K)(17:32) = 'KG-1 S-2 M-1    '
-        MNEMO_TOCEMUD(K) = TRIM(LAY)//'TOCEMU '
+        TEXTE_TOCEMUD(K)(17:32) = 'N M-2           '
+        MNEMO_TOCEMUD(K) = TRIM(LAY)//'TOCE '
         ! Partheniades erosion coefficient of the layer LAY (PARTHE)
         TEXTE_PARTHE(K)(1:16)  = 'LAYER'//LAY//' PARTHE  '
         TEXTE_PARTHE(K)(17:32) = 'KG M-2 S-1      '
-        MNEMO_PARTHE(K) = TRIM(LAY)//'PARTHE '
+        MNEMO_PARTHE(K) = TRIM(LAY)//'PA '
       ENDDO
 !
       DO I=1,NOMBLAY

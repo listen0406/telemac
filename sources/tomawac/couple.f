@@ -1,28 +1,24 @@
-!                       ***************
-                        FUNCTION COUPLE
-!                       ***************
-!
+!> @brief FUNCTION CALLED BY PRENL3
+!!        IT COMPUTES THE COUPLING COEFFICIENT FOR THE NON-LINEAR
+!!        INTERACTION TERM.
+!!
+!! @param[in]     XK1 COUPLING COEFFICIENT IN X DIRECTION FOR QNL4
+!!                    (GQM METHOD)
+!! @param[in]     YK1 COUPLING COEFFICIENT IN Y DIRECTION FOR QNL4
+!!                    (GQM METHOD)
+!! @param[in]     XK2 COUPLING COEFFICIENT IN X DIRECTION FOR QNL4
+!!                    (GQM METHOD)
+!! @param[in]     YK2 COUPLING COEFFICIENT IN Y DIRECTION FOR QNL4
+!!                    (GQM METHOD)
+!! @param[in]     XK3 COUPLING COEFFICIENT IN X DIRECTION FOR QNL4
+!!                    (GQM METHOD)
+!! @param[in]     YK3 COUPLING COEFFICIENT IN Y DIRECTION FOR QNL4
+!!                    (GQM METHOD)
+!! @param[in]     XK4 COUPLING COEFFICIENT IN X DIRECTION FOR QNL4
+!!                    (GQM METHOD)
+!! @param[in]     YK4
+      FUNCTION COUPLE
      &( XK1   , YK1   , XK2   , YK2   , XK3   , YK3   , XK4   , YK4   )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                 14/06/2011
-!***********************************************************************
-!
-!brief   FUNCTION CALLED BY PRENL3
-!+         IT COMPUTES THE COUPLING COEFFICIENT FOR THE NON-LINEAR
-!+         INTERACTION TERM.
-!
-!history  E. GAGNAIRE-RENOU
-!+        04/2011
-!+        V6P1
-!+   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| XK1, YK1       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)
-!| XK2, YK2       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)
-!| XK3, YK3       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)
-!| XK4, YK4       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_COUPLE => COUPLE
       USE DECLARATIONS_TOMAWAC, ONLY : PI, GRAVIT                   

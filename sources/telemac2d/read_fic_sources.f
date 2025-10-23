@@ -1,73 +1,24 @@
-!                   ***************************
-                    SUBROUTINE READ_FIC_SOURCES
-!                   ***************************
-!
+!> @brief READS AND INTERPOLATES VALUES IN THE SOURCE FILE.
+!!
+!! @note THIS SUBROUTINE IS A COPY OF
+!!       SUBROUTINE READ_FIC_FRLIQ BECAUSE IT USES THE SAME
+!!       FILE FORMAT (LISTING MESSAGES ONLY ARE CHANGED).
+!!       THE ONLY DIFFERENCE IS THAT
+!!       THE ALLOCATABLE ARRAYS TIME_RFS AND INFIC_RFS WILL HERE
+!!       STORE DIFFERENT DATA.
+!!
+!! @note THE PROBLEM IS: WHERE TO STORE THESE DATA BECAUSE
+!!       THESE ROUTINES MAY BE CALLED BY TELEMAC-2D OR 3D
+!!       A SPECIFIC MODULE COULD BE DONE
+!!
+!! @param[in,out] Q      VARIABLE READ AND INTERPOLATED
+!! @param[in]     WHAT   VARIABLE TO LOOK FOR IN 9 CHARACTERS
+!! @param[in]     AT     TIME_RFS IN SECONDS
+!! @param[in]     NFIC   LOGICAL UNIT OF FILE
+!! @param[in]     LISTIN IF YES, PRINTS INFORMATION
+!! @param[out]    FOUND  IF FALSE: VARIABLE NOT FOUND
+      SUBROUTINE READ_FIC_SOURCES
      &( Q , WHAT , AT , NFIC , LISTIN , FOUND)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   07/10/2011
-!***********************************************************************
-!
-!brief    READS AND INTERPOLATES VALUES IN THE SOURCE FILE.
-!
-!note     IMPORTANT: THIS SUBROUTINE IS A COPY OF
-!+            SUBROUTINE READ_FIC_FRLIQ BECAUSE IT USES THE SAME
-!+            FILE FORMAT (LISTING MESSAGES ONLY ARE CHANGED).
-!+            THE ONLY DIFFERENCE IS THAT
-!+            THE ALLOCATABLE ARRAYS TIME_RFS AND INFIC_RFS WILL HERE
-!+            STORE DIFFERENT DATA.
-!+
-!note     THE PROBLEM IS : WHERE TO STORE THESE DATA BECAUSE
-!+            THESE ROUTINES MAY BE CALLED BY TELEMAC-2D OR 3D
-!+            A SPECIFIC MODULE COULD BE DONE
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/03/2004
-!+        V5P9
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/06/2010
-!+        V6P0
-!+   SIZE OF LINE PARAMETERIZED (SEE SIZELIGN)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        07/10/2011
-!+        V6P2
-!+   Modification size WHAT and CHOIX_RFS due to modification of TRACER
-!+    numbering TRACER is now identified by 2 values (Isource, Itracer)
-!+   So MAXVAL is now equal to MAXSCE+MAXSCE*MAXTRA
-!
-!history  U.H.Merkel
-!+        17/07/2012
-!+        V6P2
-!+   NAG: MAXVAL intrinsic! -> MAXVALUE_RFS
-!
-!history  J-M HERVOUET (LNHE)
-!+        13/12/2012
-!+        V6P3
-!+   Now works with tabs as well as spaces as delimiters
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME_RFS IN SECONDS
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
-!| NFIC           |-->| LOGICAL UNIT OF FILE
-!| Q              |<--| VARIABLE READ AND INTERPOLATED
-!| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
-!| WHAT           |-->| VARIABLE TO LOOK FOR IN 9 CHARACTERS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : DEJA_RFS,INFIC_RFS,TIME_RFS,
      &                                   CHOIX_RFS,IL1_RFS,IL2_RFS,

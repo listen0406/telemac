@@ -1,28 +1,18 @@
-!                   ***************************
-                    SUBROUTINE BEDLOAD_INTERACT
-!                   ***************************
-!
+!> @brief Computes the friction coefficient under
+!!        wave and current combined action.
+!!
+!! @param[in]     UCMOY  Mean current
+!! @param[in]     TOBW   Wave induced shear stress
+!! @param[in]     TOB    Bed shear stress (total friction)
+!! @param[in]     ALPHAW Difference of angle between waves and current
+!! @param[in]     FW     Quadratic friction coefficient (wave)
+!! @param[in]     CF     Quadratic friction coefficient
+!! @param[in]     UW     Orbital wave velocity
+!! @param[in]     NPOIN  Number of points
+!! @param[in]     XMVE   Fluid density
+!! @param[in,out] FCW    Wave-current friction factor
+      SUBROUTINE BEDLOAD_INTERACT
      &(UCMOY,TOBW,TOB,ALPHAW,FW,CF,UW,NPOIN,XMVE,FCW)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the friction coefficient under
-!!       wave and current combined action.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     ALPHAW Difference of angle between waves and current
-!>@param[in]     CF     Quadratic friction coefficient
-!>@param[in,out] FCW    Wave-current friction factor
-!>@param[in]     FW     Quadratic friction coefficient (wave)
-!>@param[in]     NPOIN  Number of points
-!>@param[in,out] TOB    Bed shear stress (total friction)
-!>@param[in]     TOBW   Wave induced shear stress
-!>@param[in]     UCMOY  Mean current
-!>@param[in]     UW     Orbital wave velocity
-!>@param[in]     XMVE   Fluid density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_INTERACT => BEDLOAD_INTERACT
       USE BIEF

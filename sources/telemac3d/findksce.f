@@ -1,48 +1,16 @@
-!                   *******************
-                    SUBROUTINE FINDKSCE
-!                   *******************
-!
+!> @brief FINDS THE CLOSEST GRID POINTS AMONGST THE PLANES
+!!        OF THE 3D GRID.
+!!
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     Z      Z COORDINATES
+!! @param[in]     NSCE   NUMBER OF GIVEN POINTS FOR SOURCES
+!! @param[in]     ISCE   NODE ADRESSES IN 2D MESH FOR SOURCES
+!! @param[in]     ZSCE   COORDINATES OF GIVEN POINTS
+!! @param[in,out] KSCE   NUMBER OF PLANE FOR SOURCES
+!! @param[in]     INFO   IF YES, LISTING PRINTOUT
+      SUBROUTINE FINDKSCE
      &(NPOIN2,NPLAN,Z,NSCE,ISCE,ZSCE,KSCE,INFO)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FINDS THE CLOSEST GRID POINTS AMONGST THE PLANES
-!+                OF THE 3D GRID.
-!
-!history  C. GUILBAUD
-!+        13/10/2000
-!+
-!+   ORIGINAL
-!
-!history  J-M HERVOOUET (LNHE)
-!+        01/08/2006
-!+        V5P7
-!+   CORRECTED FOR PARALLELISM
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| INFO           |-->| IF YES, LISTING PRINTOUT
-!| ISCE           |-->| NODE ADRESSES IN 2D MESH FOR SOURCES
-!| KSCE           |<->| NUMBER OF PLANE FOR SOURCES
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NSCE           |-->| NUMBER OF GIVEN POINTS FOR SOURCES
-!| Z              |-->| Z COORDINATES
-!| ZSCE           |-->| COORDINATES OF GIVEN POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

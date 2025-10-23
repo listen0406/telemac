@@ -1,68 +1,24 @@
-!                     ***********************
-                      SUBROUTINE CALCS3D_AED2
-!                     ***********************
+!> @brief COMPUTES SOURCE TERMS WHEN COUPLING WITH AED2 FOR 3D CASE
+!!        INCLUDES WAQ THERMIC PROCESS
+!!
+!! @param[in]     NPOIN3   NUMBER OF NODES IN THE 3D MESH
+!! @param[in]     NPOIN2   NUMBER OF NODES IN THE 2D MESH
+!! @param[in,out] NPLAN    NUMBER OF VERTICAL PLANES
+!! @param[in]     Z        Z COORDINATES FOR NODES
+!! @param[in]     RHO      WATER DENSITY
+!! @param[in]     TA
+!! @param[in,out] TEXP     EXPLICIT SOURCE TERM
+!! @param[in,out] TIMP     IMLICIT SOURCE TERM
+!! @param[in]     LONGIT   LONGITUTE TO COMPUTE SOLAR RADIATION
+!! @param[in]     LATIT    LATITUDE TO COMPUTE SOLAR RADIATION
+!! @param[in]     AT       TIME IN SECONDS
+!! @param[in]     MARDAT   DATE (YEAR,MONTH,DAY)
+!! @param[in]     MARTIM   TIME (HOUR,MINUTE,SECOND)
+!! @param[in,out] EXTCAED2 EXTINCTION COEFFICIENT CALCULATED BY AED2
+!! @param[in,out] RAYAED2  SOLAR RADIATION FOR AED2 COUPLING
+      SUBROUTINE CALCS3D_AED2
      &(NPOIN3,NPOIN2,NPLAN,Z,RHO,TA,TEXP,TIMP,LONGIT,
      & LATIT,AT,MARDAT,MARTIM,EXTCAED2,RAYAED2)
-!
-!***********************************************************************
-! WAQTEL      V8P2
-!***********************************************************************
-!
-!brief    COMPUTES SOURCE TERMS WHEN COUPLING WITH AED2 FOR 3D CASE
-!         INCLUDES WAQ THERMIC PROCESS
-!
-!history  M JODEAU
-!+        18/05/2016
-!+        V7P3
-!+       Creation
-!
-!history  M.-J. JODEAU
-!+        20/09/2017
-!+        V7P3
-!+  Taking into account the extinction coefficient
-!+  when coupling with T3D for the temperature
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/09/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
-!
-!history  C.-T. PHAM (LNHE)
-!+        15/11/2018
-!+        V8P0
-!+   Solar radiation is stored for the T3D-AED2 coupling
-!
-!history  C.-T. PHAM (LNHE)
-!+        31/07/2019
-!+        V8P1
-!+        Density RHO computed in drsurr in TELEMAC-3D and given to
-!+        WAQTEL as optional (none in 2D) rather than computed again
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT            |-->| TIME IN SECONDS
-!| EXTCAED2      |<--| EXTINCTION COEFFICIENT CALCULATED BY AED2
-!| FLUXAED2      |<--| EXPLICIT SOURCE TERM CALCULATED BY AED2
-!| LATIT         |-->| LATITUDE OF ORIGIN POINT
-!| LONGIT        |-->| LONGITUTE OF ORIGIN POINT
-!| MARDAT        |-->| DATE (YEAR,MONTH,DAY)
-!| MARTIM        |-->| TIME (HOUR,MINUTE,SECOND)
-!| NPLAN         |-->| NUMBER OF VERTICAL PLANES
-!| NPOIN2        |-->| NUMBER OF NODES IN THE 2D MESH
-!| NPOIN3        |-->| NUMBER OF NODES IN THE 3D MESH
-!| RAYAED2       |<->| SOLAR RADIATION FOR AED2 COUPLING
-!| RHO           |-->| WATER DENSITY
-!| TEXP          |<--| EXPLICIT SOURCE TERM.
-!| TIMP          |<--| IMLICIT SOURCE TERM
-!| Z             |-->| Z COORDINATES FOR NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -80,8 +36,8 @@
 !
       INTEGER       , INTENT(IN)    :: NPOIN3,NPOIN2,NPLAN
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
-      DOUBLE PRECISION, INTENT(IN)  :: RHO(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),RHO(NPOIN3),AT
+      DOUBLE PRECISION, INTENT(IN)  :: LATIT(NPOIN2),LONGIT(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,RAYAED2,TIMP
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
       DOUBLE PRECISION, INTENT(INOUT) :: EXTCAED2(NPOIN2,NPLAN)
@@ -165,8 +121,8 @@
 !      SAL = 0.D0
       DO I=1,NPOIN2
         IF(.NOT.SOLRADMETEO) THEN
-          CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT,
-     &                LONGIT)
+          CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT(I),
+     &                LONGIT(I))
           RAYAED2%R(I) = RAY3%R(I)
         ENDIF
         DO IPLAN=1,NPLAN

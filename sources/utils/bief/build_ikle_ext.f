@@ -1,28 +1,14 @@
-!                   *************************
-                    SUBROUTINE BUILD_IKLE_EXT
-!                   *************************
-!
+!> @brief Copy of IKLE2 into a larger array with a larger number of
+!!        elements. Values of 1 put in extended area.
+!!
+!! @note This is used in post_interp (module streamline)
+!!
+!! @param[in,out] IKLE_EXT EXTENDED IKLE
+!! @param[in]     NELMAX   FIRST DIMENSION OF EXTENDED IKLE
+!! @param[in]     IKLE     ORIGINAL IKLE
+!! @param[in]     NELEM    FIRST DIMENSION OF ORIGINAL IKLE
+      SUBROUTINE BUILD_IKLE_EXT
      &(IKLE_EXT,NELMAX,IKLE,NELEM)
-!
-!***********************************************************************
-! BIEF   V6P3                                   05/10/2012
-!***********************************************************************
-!
-!brief    Copy of IKLE2 into a larger array with a larger number of
-!+        elements. Values of 1 put in extended area.
-!         This is used in post_interp (module streamline)
-!
-!history  J-M HERVOUET (EDF-LNHE)
-!+        05/10/2012
-!+        V6P3
-!+   First version
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE_EXT       |<->| EXTENDED IKLE
-!| NELMAX         |-->| FIRST DIMENSION OF EXTENDED IKLE
-!| IKLE           |-->| ORIGINAL IKLE
-!| NELEM          |-->| FIRST DIMENSION OF ORIGINAL IKLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

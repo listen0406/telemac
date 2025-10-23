@@ -1,32 +1,12 @@
-!                       *****************
-                        SUBROUTINE F1F1F1
-!                       *****************
-!
+!> @brief SUBROUTINE CALLED BY PRENL3
+!!        COMPUTES VALUES OF RATIO F1/F AS FUNCTION OF THE IQ_OM1
+!!        INDICATOR
+!!
+!! @param[in,out] F1SF
+!! @param[in,out] NF1
+!! @param[in]     IQ_OM1 SETTING FOR INTEGRATION ON OMEGA1
+      SUBROUTINE F1F1F1
      &(F1SF,NF1,IQ_OM1)
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   15/06/2011
-!***********************************************************************
-!
-!brief   SUBROUTINE CALLED BY PRENL3
-!+         COMPUTES VALUES OF RATIO F1/F AS FUNCTION OF THE IQ_OM1
-!+         INDICATOR
-!
-!history  E. GAGNAIRE-RENOU
-!+        04/2011
-!+        V6P1
-!+   CREATED
-!
-!history  E. GAGNAIRE-RENOU
-!+        12/03/2013
-!+        V6P3
-!+   Better formatted: WRITE(LU,*), etc.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F1SF           |-->|
-!| IQ_OM1         |-->| SETTING FOR INTEGRATION ON OMEGA1
-!| NF1            |-->|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_F1F1F1 => F1F1F1

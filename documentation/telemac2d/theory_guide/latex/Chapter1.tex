@@ -1,0 +1,2553 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Geometry of the fluid domain and general notations}
+
+The domain of study $\Omega_{3D} \subset \mathbb{R}^3$ in the frame $R=(O,x,y,z)$ ($Oz$ along the
+vertical) is limited by the bed described by the equation
+$z=z_b(x,y,t)$, or in most situations only $z=z_b(x,y)$ (if no bed evolution), and by the
+free surface described by the equation $z=\eta(x,y,t)$, where
+$t$ (s) is the time, and
+$x$, $y$, $z$ (m) the space coordinates.
+The projection of $\Omega_{3D}$ on the horizontal plane $(O,x,y)$, 
+is the computational two-dimensional domain, denoted by $\Omega \subset \mathbb{R}^2$ (see the figure \ref{fig:sketch_fluid_domain_3D}) which boundary is denoted $\partial \Omega$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=7.5cm]{graphics/Sketch_domain_3D.png}
+    \caption{Sketch of the 3D fluid domain and its 2D projection.}
+    \label{fig:sketch_fluid_domain_3D}
+\end{figure}
+
+%Throughout the document, vectors with the subscript ${3D}$
+%correspond to the 3D vector of $x$, $y$, $z$ components: let $\vec{U}_{3D}=U \vec{e}_x+V \vec{e}_y+W\vec{e}_z$ be the 3D velocity, then $\vec{U}= U \vec{e}_x+V \vec{e}_y$.
+
+\
+
+The 3D domain is delimited by four types of boundaries: the bed, the free surface, liquid lateral boundary and solid lateral boundary. We introduce the partition of the lateral boundary $\partial \Omega = \{ \Gamma_{l}, \Gamma_{s}\}$ --- we denote $\Gamma_{l}$ the ``liquid boundary'' and $\Gamma_{s}$ the ``solid boundary''.
+Let $\vec{n}$ be the normal to a boundary, oriented outwards the domain.
+We denote by $\vec{n}_b$, $\vec{n}_s$, $\vec{n}_l$ and $\vec{n}_w$, the outward normal to the bed,
+the free-surface, the liquid lateral boundaries and the solid lateral boundaries (walls, dikes) respectively.
+The free surface is a univalued function of coordinates $x$ and $y$, which
+excludes explicit calculation of breaking waves, and varies with time.
+Its equation is in the form of $z=\eta(x,y,t)$. It can also be written as
+$\Phi(x,y,z,t)=0$ with:%
+\begin{equation}
+  \Phi(x,y,z,t)=z-\eta(x,y,t).
+\end{equation}
+The normal to the free surface, directed towards increasing $z$ (hence
+external in relation to the volume containing water), is then the vector (not normalised):%
+\begin{equation}
+\vec{n}_s\,= \nabla \Phi.
+\end{equation}
+This vector has the following components:
+\begin{equation}
+  \vec{n}_s =\left(  -\dfrac{\partial \eta}{\partial x},-\dfrac{\partial \eta%
+    }{\partial y},1\right).
+\end{equation}
+The normal to the bed would be expressed in the same way but by replacing
+$\eta$ by $z_b$, and with a minus sign to make it external to the volume of
+water. That is:%
+\begin{equation}
+  \vec{n}_{b}=\left(  \dfrac{\partial z_b}{\partial x},\dfrac{\partial z_b%
+    }{\partial y},-1\right).
+\end{equation}
+Note that $\vec{n}_{s}$ and $\vec{n}_{b}$ are not defined as unit vectors.
+In \telemac{2D}, the bed elevation $z_b$ is a univocal function of coordinates $x$, $y$ and times $t$. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The Navier-Stokes equations for free surface flows}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{The Navier-Stokes equations}
+\label{sec:NS_equations}
+
+The Navier–Stokes equations \citep{navier1823memoire, stokes2007theories} for incompressible flows consist of two equations: the continuity (conservation of mass)
+and the momentum equations which read
+\begin{equation}\label{eq:ns}
+  \left\{
+    \begin{array}{l}
+      \nabla \cdot \vec{U} = 0, \\
+      \dfrac{\partial \vec{U} }{\partial t} + (\vec{U} \cdot \nabla) \vec{U} = \dfrac{1}{\rho} \nabla \cdot \tenb{\Sigma} + \vec{g} + \vec{F}_e,
+    \end{array}
+  \right.
+\end{equation}
+where 
+$\rho$ is the fluid density,
+$\vec{g}$ the gravitational acceleration,
+$\vec{U}=U \vec{e}_x+V \vec{e}_y+W\vec{e}_z$ the fluid velocity,
+$\tenb{\Sigma}$ the Cauchy stress tensor, and
+$\vec{F}_e$ are external forces other than the gravity (\textit{e.g.} the Coriolis force).
+Equations \eqref{eq:ns} require a fluid behaviour model to close the system.
+For an incompressible Newtonian fluid, a behaviour model (Stokes model) can be established as:
+\begin{equation}\label{eq:newtonian_fluid}
+\tenb{\Sigma} = -p \ten{I} +  2\mu\ten{S},
+\end{equation}
+where 
+$\ten{S}$ is the strain-rate tensor, 
+$\ten{I}$ the identity tensor in dimension 3,
+$p$ is the pressure field, 
+$\mu$ is the dynamic molecular viscosity.
+The tensor $\ten{S}$ is defined as:
+\begin{equation}\label{eq:strain-rate}
+  \ten{S} = \dfrac{1}{2}\left( \nabla\vec{U} + \nabla \vec{U}^T\right),
+\end{equation}
+where $~^T$ denotes the transpose of a vector or tensor.
+%Neglecting the term $\vec{\nabla} \cdot \left(\mu \nabla \vec{U}^T\right)$,
+%Denoting $\ten{\tau}$ the deviator of the stress tensor, i.e. $\ten{\tau} = 2 \mu \ten{S}$, also called diffusion tensor, 
+The Navier-Stokes equations for incompressible Newtonian flows read
+\begin{equation}\label{eq:ns_newtonian}
+  \left\{
+    \begin{array}{l}
+      \nabla \cdot  \vec{U} = 0, \\
+      \dfrac{\partial \vec{U} }{\partial t} + (\vec{U} \cdot \nabla) \vec{U} = 
+      - \dfrac{1}{\rho} \nabla p 
+      + \dfrac{1}{\rho} \vec{\nabla} \cdot \left( \mu \left( \nabla\vec{U} + \nabla \vec{U}^T \right) \right)
+      + \vec{g} 
+      + \vec{F}_e.\\
+    \end{array}
+  \right.
+\end{equation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{The Reynolds-Averaged Navier-Stokes equations}
+\label{sec:RANS_equations}
+
+For large Reynolds numbers, \textit{i.e.} for a majority of applications,
+regular or laminar solutions, are no longer stable and are replaced by chaotic
+solutions highly variable in space and time, at different time and space scales.
+A field denoted $A$, can be decomposed into a mean field $\overline A$ and a fluctuating field $A'$ which is different between two instances of the flow.
+This decomposition, known as Reynolds' decomposition, reads $A=\overline{A} + A'$, where the 
+Reynolds average $\overline A$ is defined as:
+\begin{equation}
+  \overline A = \lim_{N \to \infty}\dfrac{1}{N}\sum_{i=1}^NA^i,
+\end{equation}
+for a large number $N$ of the flow instances.
+%
+
+One method for modelling turbulent flows involves simulating the mean fields while disregarding the fluctuations, as the average values are typically the primary concern in most industrial or environmental applications
+within the scope of \telemac{2D}.
+Applying the Reynolds average operator to the Navier–Stokes equations \eqref{eq:ns} yields the Reynolds-Averaged Navier–Stokes (RANS) equations for incompressible flows:
+\begin{equation}\label{eq:ns_rans}
+  \left\{
+    \begin{array}{l}
+      \nabla \cdot \overline{\vec{U}} = 0, \\
+      \dfrac{\partial \overline{\vec{U}} }{\partial t} + (\overline{\vec{U}} \cdot \nabla) \overline{\vec{U}} = \dfrac{1}{\rho} \nabla \cdot  \left( \overline{\tenb{\Sigma}} - \rho \ten{R} \right) + \vec{g} + \vec{F}_e,
+    \end{array}
+  \right.
+\end{equation}
+where 
+$\overline{\tenb{\Sigma}} = -\overline{p} \ten{I} +  2\mu \overline{\ten{S}}$ is the mean stress tensor,
+$\overline{\vec{U}}$ the mean fluid velocity with $\vec{U}= \overline{\vec{U}} + \vec{U}',$
+and where $\ten{R}$ is the Reynolds stress tensor defined as
+\begin{equation}
+\ten{R} = \overline{\vec{U}' \otimes \vec{U}'}.
+\end{equation}
+A first-order closure of the system consists in writing a closure law that expresses $\vec{R}$ as a function of $\overline{\vec{U}}$.
+Such a behavior law was proposed by Boussinesq through a model similar to the Stokes model \eqref{eq:newtonian_fluid} 
+for the Cauchy stress, 
+which aims at representing the diffusion and dissipation effects of the turbulent eddies through an eddy viscosity field, 
+as well as the additional pressure they induce in the flow. The Boussinesq model reads:
+\begin{equation}\label{eq:Boussinesq}
+\rho \ten{R} = \dfrac{2}{3} \rho k\ten{I} - 2 \mu_t \overline{\ten S},
+\end{equation}
+where $\overline{\ten S}$ is the mean strain rate tensor:
+\begin{equation}\label{eq:meanS}
+\overline{\ten S} = \dfrac{1}{2}\left(\vec\nabla \overline{\vec{U}} + 
+\vec \nabla \overline{\vec{U}} ^T\right),
+\end{equation}
+$k$ is the kinetic energy of the fluctuating velocity field per unit mass (called turbulent kinetic energy field):
+\begin{equation}
+  k=\dfrac{1}{2} tr \ten R = \dfrac{1}{2}\overline{|\vec{U}'|^2},
+\end{equation}
+and $\nu_t = \mu_t / \rho$ is the fluid kinematic eddy viscosity.
+Similarly to the Navier-Stokes momentum equation, we introduce the mean diffusion tensor as
+$\overline{\ten{\tau}}= 2 \mu \overline{\ten S}$ and the total diffusion tensor as
+$\ten{\tau}=\overline{\ten{\tau}}- \rho \ten{R}$.
+The RANS equations can be written as follows:
+\begin{equation}\label{eq:ns_t2d}
+\boxed{
+  \left\{
+    \begin{array}{l}
+      \nabla \cdot  \overline{\vec{U}} = 0, \\
+      \dfrac{\partial \overline{\vec{U}} }{\partial t} + (\overline{\vec{U}} \cdot \nabla) \overline{\vec{U}} =
+     -\dfrac{1}{\rho} \nabla  \overline{p} + \dfrac{1}{\rho} \vec{\nabla} \cdot  \ten{\tau} + \vec{g} + \vec{F}_e .\\
+    \end{array}
+  \right.
+  }
+\end{equation}
+%%
+%\begin{equation}
+%\left\{
+%\begin{split}
+%&  \dfrac{\partial \overline{U}}{\partial x} 
+%+ \dfrac{\partial \overline{V}}{\partial y} 
+%+ \dfrac{\partial \overline{W}}{\partial z} = 0,
+%\\ &
+%\displaystyle \frac{\partial \overline{U}}{\partial t}
+%+ \overline{U} \dfrac{\partial \overline{U}}{\partial x}
+%+ \overline{V} \dfrac{\partial \overline{U}}{\partial y}
+%+ \overline{W} \dfrac{\partial \overline{U}}{\partial z}  = 
+%- \dfrac{1}{\rho} \dfrac{\partial \overline{p}}{\partial x} 
+%+ \dfrac{\partial \tau_{xx}}{\partial x} 
+%+ \dfrac{\partial \tau_{xy}}{\partial y}
+%+ \dfrac{\partial \tau_{xz}}{\partial z}
+%+ F_u ,
+%\\ &
+%\displaystyle \frac{\partial \overline{V}}{\partial t}
+%+ \overline{U} \dfrac{\partial \overline{V}}{\partial x}
+%+ \overline{V} \dfrac{\partial \overline{V}}{\partial y}
+%+ \overline{W} \dfrac{\partial \overline{V}}{\partial z}  = 
+%- \dfrac{1}{\rho} \dfrac{\partial \overline{p}}{\partial y} 
+%+ \dfrac{\partial \tau_{yx}}{\partial x}
+%+ \dfrac{\partial \tau_{yy}}{\partial y}
+%+ \dfrac{\partial \tau_{yz}}{\partial z}
+%+ F_v ,
+%\\ &
+%\displaystyle \frac{\partial \overline{W}}{\partial t}
+%+ \overline{U} \dfrac{\partial \overline{W}}{\partial x}
+%+ \overline{V} \dfrac{\partial \overline{W}}{\partial y}
+%+ \overline{W} \dfrac{\partial \overline{W}}{\partial z}  = 
+%- \dfrac{1}{\rho} \dfrac{\partial \overline{p}}{\partial z} 
+%+ \dfrac{\partial \tau_{zx}}{\partial x}
+%+ \dfrac{\partial \tau_{zy}}{\partial y}
+%+ \dfrac{\partial \tau_{zz}}{\partial z}
+%-g + F_w ,
+%\end{split}
+%\right.
+%\end{equation}
+%%
+Developing the diffusion term, we have
+\begin{equation}
+\vec{\nabla} \cdot \ten{\tau} =
+\vec{\nabla} \cdot \left( \overline{\ten{\tau}} - \rho \ten{R} \right)=
+-\dfrac{2}{3} \rho \vec{\nabla} k +
+\vec{\nabla} \cdot \left( 2(\mu + \mu_t) \overline{\ten S} \right).
+\end{equation}
+
+\begin{CommentBlock}{Note:}
+The remaining task is then to build a model for the eddy viscosity computation. The available closure relations for eddy viscosity in \telemac{2D} are described in section \ref{sec:turbulence}.
+\end{CommentBlock}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Bed and free surface boundary conditions}
+\label{sec:bed_free_surface_bc}
+
+It is assumed that every fluid particle located at the free surface always remains attached to the water surface, so that $d\Phi/dt = 0$. 
+It follows
+$\overline{W}_s- \partial_t \eta - \overline{U}_s \partial_x \eta -\overline{V}_s \partial_y \eta=0$,
+where $\overline{\vec{U}}_s=\overline{\vec{U}}(x,y,\eta,t)$,
+which yields the following kinematic condition
+\begin{equation}
+\dfrac{\partial \eta}{\partial t}-\overline{\vec{U}}_s\cdot\mathbf{n}_s=0.
+\label{eq:bc_surface}
+\end{equation}
+Similarly for the bottom we obtain the following kinematic condition
+\begin{equation}
+\dfrac{\partial z_b}{\partial t}+\overline{\vec{U}}_b\cdot\mathbf{n}_b=0,
+\label{eq:bc_bottom}
+\end{equation}
+where $\overline{\vec{U}}_b=\overline{\vec{U}}(x,y,z_b,t)$.
+Assuming a constant bottom, i.e. $\partial_t z_b=0$, we have:
+\begin{equation}
+\overline{\vec{U}}_b\cdot\mathbf{n}_b=0.
+\label{eq:bc_bottom_2}
+\end{equation}
+The boundary conditions \eqref{eq:bc_surface} and \eqref{eq:bc_bottom_2} are also known as an impermeability conditions.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Generalities about lateral boundary conditions}
+\label{sec:lateral_bc_gen}
+
+Recall that two lateral boundary conditions are considered,
+liquid boundary ($\Gamma_{\rm l}$) and and solid boundary ($\Gamma_{\rm s}$).
+For liquid boundary conditions, two different types of condition are generally used: the Dirichlet or Neumann boundary conditions.
+The Dirichlet condition consists of imposing the value of the fields, for example a given velocity $\overline{\vec{U}}_{BOR}$ such that
+\begin{equation}
+\overline{\vec{U}}|_{\Gamma_{\rm l}}=\overline{\vec{U}}_{BOR}.
+\end{equation}
+The Neumann boundary condition consists of imposing the gradient of the field. 
+For a null gradient (homogeneous Neumann) the condition reads:
+\begin{equation}
+(\nabla \overline{\vec{U}} \cdot \mathbf{n} )|_{\Gamma_{\rm l}} = 0.
+\end{equation}
+On solid boundaries, also called wall boundaries, an imperviousness condition is imposed, which consists of imposing a null normal component for the velocity, reading:
+\begin{equation}
+(\overline{\vec{U}}\cdot\mathbf{n})|_{\Gamma_{\rm s}} = 0.
+\end{equation}
+Additionally, a friction condition can be added to model the decrease in the fluid velocity in the near wall boundary layer,
+which generally consist of a condition on $\ten{\tau}\cdot\mathbf{n}|_{\Gamma_{\rm s}} $.
+These boundary conditions will be described in more details hereafter.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The viscous Saint-Venant equations}
+
+In this section we introduce the viscous 2-dimensional Saint-Venant equations which 
+are the main equations solved by \telemac{2D}. 
+These equations are named after Adhémar Barré de Saint-Venant who first derived these equations in 1871 \citep{de1871theorie}.
+These equations can be obtained in different ways and are derived in this section
+from the RANS equations \eqref{eq:ns_t2d} introduced previously.
+The Saint-Venant equations are obtained through three main steps:
+\begin{itemize}
+\item the hydrostatic pressure assumption, which consists of neglecting fluid vertical acceleration,
+\item the depth-average of the RANS equations,
+\item the prescription of adequate closure relations for source terms and dispersion-diffusion tensor.
+\end{itemize}
+In this section, we present the two first steps. 
+Closure relations for the source terms are discussed in section \ref{sec:sources}
+while closure relations for the dispersion-diffusion are discussed in section \ref{sec:turbulence}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Hydrostatic pressure}
+
+The hydrostatic pressure assumption is used in fluid mechanics to simplify the equations of fluid motion when the vertical dimension of the flow is much smaller than the horizontal dimensions. This assumption is known as the shallow water assumption, which can be expressed as $h/L_{xy} \ll 1$, where $h$ is the water depth in the domain and $L_{xy}$ the horizontal length scale of the waves.
+This assumption consists of considering that the vertical velocity is small compared to the horizontal velocity.
+Consequently, assuming a null vertical component of $\vec{F}_e$, the projection on the vertical axis of the moment equation \eqref{eq:ns_t2d} yields
+$$-\dfrac{1}{\rho}\dfrac{\partial \overline{p}}{\partial z}-g=0\Longleftrightarrow \overline{p}(x,y,z,t)=-\rho g z+cst .$$
+Introducing the atmospheric pressure at the free surface level, denoted $p^a(x,y,t)$, the pressure in the water column is thus given by
+\begin{equation}
+\overline{p}(x,y,z,t)= p^a(x,y,t) + \rho g(\eta-z).
+\label{eq:hydrostatic_pressure}
+\end{equation}
+
+\begin{CommentBlock}{Note:}
+In situations where the condition $h/L_{xy} \ll 1$ is no longer verified, 3-dimensional models solving the Navier-Stokes equations \eqref{eq:ns_t2d} should be considered (like \telemac{3D} for instance) instead of \telemac{2D}.
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Depth-averaged quantities and notations}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=12cm]{graphics/Sketch_fluid_domain.pdf}
+    \caption{Sketch of the fluid domain in (x,z) plane and main notations.}
+    \label{fig:sketch_fluid_domain_notations}
+\end{figure}
+%
+
+We denote by $h(x,y,t) = \eta(x,y,t) - z_b(x,y)$ the water depth within the domain $\Omega$ (see Figure \ref{fig:sketch_fluid_domain_notations}).
+We introduce the depth-average of a field $F$, denoted $f=\langle F \rangle$ (see Figure \ref{fig:sketch_depth_average}) and defined on the domain $\Omega$ as follows
+\begin{equation}
+f(x,y,t) = \langle F \rangle (x,y,t) =  \dfrac{1}{h} \int_{z_b}^{\eta} F(x,y,z,t) dz.
+\label{eq:depth_average}
+\end{equation}
+We define the depth averaged velocity field $\mathbf{u} = (u, v)$, as
+$$u = \langle \overline{U} \rangle = \dfrac{1}{h}\int_{z_b}^{\eta}\overline{U} d z,$$
+$$v = \langle \overline{V} \rangle = \dfrac{1}{h}\int_{z_b}^{\eta}\overline{V} d z.$$
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=5cm]{graphics/Sketch_depth_average.pdf}
+    \caption{Sketch of the depth averaged scalar field $f$.}
+    \label{fig:sketch_depth_average}
+\end{figure}
+%
+For a scalar field $F$, the Leibniz rule implies
+\begin{equation}
+\dfrac{\partial }{\partial x}\int_{z_b}^{\eta}F d z=\int_{z_b}^{\eta}\dfrac{\partial F}{\partial x}d z+F_s\dfrac{\partial \eta}{\partial x}-F_b\dfrac{\partial z_b}{\partial x}.
+\label{eq:leibniz}
+\end{equation}
+where $F_{s} = F(x,y,\eta,t)$ and $F_{b} = F(x,y,z_b,t)$.
+Using definition \eqref{eq:depth_average} and \eqref{eq:leibniz}, we obtain the averaging rule for the gradient:
+\begin{equation}
+\langle \nabla F \rangle = \dfrac{1}{h} \nabla \left( h \langle F \rangle \right) 
++ \dfrac{1}{h} \left( F_s \mathbf{n}_s + F_b \mathbf{n}_b  \right),
+\label{eq:grad_averaged}
+\end{equation}
+Similarly, for a vector field $\vec{F}$, the following averaging rule is obtained for the divergence:
+\begin{equation}
+\langle \nabla \cdot \mathbf{F} \rangle = \dfrac{1}{h} \nabla \cdot \left( h \langle \mathbf{F} \rangle \right) 
++ \dfrac{1}{h} \left( \mathbf{F}_s \cdot \mathbf{n}_s + \mathbf{F}_b \cdot \mathbf{n}_b  \right).
+\label{eq:div_averaged}
+\end{equation}
+Time derivatives can also be developed with Leibniz rule using equations \eqref{eq:depth_average} and \eqref{eq:leibniz} which leads to:
+\begin{equation}
+\biggl< \dfrac{\partial F}{\partial t} \biggr> =  \dfrac{1}{h} \dfrac{ \partial h \langle F \rangle }{\partial t}
+- \dfrac{1}{h} \left( F_s \overline{\vec{U}}_s\cdot\mathbf{n}_s + F_b \overline{\vec{U}}_b\cdot\mathbf{n}_b \right).
+\label{eq:time_derivative_averaged}
+\end{equation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Derivation of the Saint-Venant continuity equation}
+
+Integrating the continuity equation of the RANS equations \eqref{eq:ns_t2d} along $z$, and using
+equation \eqref{eq:div_averaged} we obtain:
+\begin{equation}
+\langle \nabla \cdot \overline{\vec{U}} \rangle = 
+\dfrac{1}{h} \nabla \cdot \left( h \langle \overline{\vec{U}} \rangle \right) 
++ \dfrac{1}{h} \left( \overline{\vec{U}}_s \cdot \mathbf{n}_s + \overline{\vec{U}}_b \cdot \mathbf{n}_b  \right) = 0.
+\end{equation}
+Using kinematic boundary conditions at the bottom \eqref{eq:bc_bottom} and free surface \eqref{eq:bc_surface}, we have
+\begin{equation}
+\nabla \cdot \left( h \langle \overline{\vec{U}} \rangle \right) 
++ \dfrac{\partial \eta}{\partial t} - \dfrac{\partial z_b}{\partial t} = 0.
+\end{equation}
+Using the definition of the water depth and the depth average velocity, we obtain the Saint-Venant continuity equation, which reads
+\begin{equation}
+\frac{\partial h}{\partial t} + \nabla \cdot (h\mathbf{u}) = 0.
+\label{eq:sv_continuity}
+\end{equation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Derivation of the Saint-Venant moment equation}
+\label{sv_moment_derivation}
+
+In this section, we derive the Saint-Venant moment equations by a depth-average of the moment equations along $x$ and $y$ of the RANS system \eqref{eq:ns_t2d}. 
+
+\paragraph{Time derivative:}
+using equation \eqref{eq:time_derivative_averaged}, averaging the time derivative of the velocity leads to
+\begin{equation}
+\biggl< \dfrac{\partial \overline{\vec{U}}}{\partial t} \biggr> =
+ \dfrac{1}{h} \left( 
+\dfrac{ \partial h \vec{u} }{\partial t}
+- \overline{\vec{U}}_s \dfrac{\partial \eta}{\partial t} 
++ \overline{\vec{U}}_b \dfrac{\partial z_b}{\partial t} 
+\right).
+\label{sec:avrg_mt_time}
+\end{equation}
+
+\paragraph{Pressure gradient term:}
+averaging the pressure gradient and using equation \eqref{eq:hydrostatic_pressure} leads to
+\begin{equation}
+-\dfrac{1}{\rho} \langle \nabla  \overline{p} \rangle = -\dfrac{1}{\rho} \nabla p^a - g \nabla \eta.
+\label{sec:avrg_mt_pressure}
+\end{equation}
+The resulting terms are illustrated in Figure \ref{fig:sketch_pressure_terms}.
+Hereafter, we denote by $\vec{F}_a$ the force resulting from the atmospheric pressure gradient i.e. $\vec{F}_a=-\dfrac{1}{\rho} \nabla p^a$.
+%
+\begin{figure}[htbp]
+    \centering
+    (a)\includegraphics[width=5cm]{graphics/Sketch_pressure.pdf}
+    (b)\includegraphics[width=5cm]{graphics/Sketch_pressure_2.pdf}
+    \caption{Illustration of the atmospheric pressure term (a) and the free surface gradient term (b).}
+    \label{fig:sketch_pressure_terms}
+\end{figure}
+
+\paragraph{Diffusion term:}
+The depth-average of the diffusion term $\nabla \cdot \ten{\tau}$ of equation \eqref{eq:ns_t2d} yields
+\begin{equation}
+\dfrac{1}{\rho} \langle \nabla \cdot \ten{\tau} \rangle = 
+ \dfrac{1}{\rho h} \left(
+\nabla \cdot \left( h \langle \ten{\tau}\rangle \right) 
++ \ten{\tau}_s \cdot \mathbf{n}_s + \ten{\tau}_b \cdot \mathbf{n}_b 
+\right).
+\label{sec:avrg_mt_diff}
+\end{equation}
+where the two stress vectors 
+$\vec{T}_s = \ten{\tau}_s \cdot \mathbf{n}_s$ and
+$\vec{T}_b = \ten{\tau}_b \cdot \mathbf{n}_b $ require proper closures, 
+which are detailed in sections \ref{sec:friction}
+and \ref{sec:wind} respectively.
+For simpler notation we introduce the wind and bottom friction momentum sources, $\vec{F}_w$ and $\vec{F}_f$ such that:
+\begin{equation}
+\begin{split}
+\vec{F}_w = \dfrac{\vec{T}_s}{\rho h} = \dfrac{1}{\rho h} \left( \ten{\tau}_s \cdot \mathbf{n}_s \right), \\
+\vec{F}_f = \dfrac{\vec{T}_b}{\rho h} = \dfrac{1}{\rho h} \left( \ten{\tau}_b \cdot \mathbf{n}_b \right). 
+\end{split}
+\end{equation}
+These terms are illustrated in Figure \ref{fig:sketch_friction_terms}.
+%
+%$$\int_{z_b}^{\eta}\boldsymbol{\tau}dz=\int_{z_b}^{z_b}\nu\begin{pmatrix}
+%   \displaystyle \nabla U\\
+%   \displaystyle \nabla V
+%   \end{pmatrix}\approx\nu h \begin{pmatrix}\displaystyle \nabla u\\
+%   \displaystyle \nabla v
+%   \end{pmatrix}
+%   $$
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=5cm]{graphics/Sketch_friction.pdf}
+    \caption{Illustration of friction induced momentum source terms at the bottom and the free surface.}
+    \label{fig:sketch_friction_terms}
+\end{figure}
+
+\paragraph{Source term:} assuming the additional source terms defined by $\vec{F}_e$ in equations \eqref{eq:ns_t2d} do not vary along the $z$ axis, we have $\langle \vec{F}_e \rangle=\vec{F}_e$.
+
+\paragraph{Advection term:}
+now we consider the depth-average of the advection terms 
+$(\overline{\vec{U}} \cdot \nabla) \overline{\vec{U}}$.
+The mean velocity being divergence free (i.e. $\nabla \cdot \overline{\vec{U}}=0$), we have 
+\begin{equation}
+ (\overline{\vec{U}} \cdot \nabla) \overline{\vec{U}} = 
+\nabla \cdot ( \overline{\vec{U}} \otimes \overline{\vec{U}}) = 
+\nabla \cdot
+\left(
+\begin{matrix}
+\overline{U}^2 & \overline{U}\ \overline{V}  & \overline{U}\ \overline{W} \\
+\overline{V}\ \overline{U}  & \overline{V}^2 & \overline{V}\ \overline{W} \\
+\overline{W}\ \overline{U}  & \overline{W}\ \overline{V}  & \overline{W}^2 \\
+\end{matrix}
+\right)
+=
+\left(
+\begin{matrix}
+\partial_x \overline{U}^2 + \partial_y \overline{U}\ \overline{V} + \partial_z \overline{U}\ \overline{W} \\
+\partial_x \overline{V}\ \overline{U}  + \partial_y \overline{V}^2 + \partial_z \overline{V}\ \overline{W} \\
+\partial_x \overline{W}\ \overline{U}  + \partial_y \overline{W}\ \overline{V}  + \partial_z \overline{W}^2 \\
+\end{matrix}
+\right).
+\end{equation}
+For the sake of example we only develop the depth-average of the first line. Using the Leibniz rule, we have
+\begin{equation}
+h \biggl< \dfrac{\partial \overline{U}^2}{\partial x} \biggr> = 
+\dfrac{\partial }{\partial x}\int_{z_b}^{\eta} \overline{U}^2 dz 
+- \overline{U}_s^2\dfrac{\partial \eta}{\partial x} 
++ \overline{U}_b^2 \dfrac{\partial z_b}{\partial x},
+\label{eq:avrg_conv1}
+\end{equation}
+\begin{equation}
+h \biggl< \dfrac{\partial \overline{U}\ \overline{V}}{\partial y} \biggr> = 
+\dfrac{\partial}{\partial y}\int_{z_b}^{\eta}\overline{U}\overline{V} dz 
+- \overline{U}_s \overline{V}_s \dfrac{\partial \eta}{\partial y}
++ \overline{U}_b \overline{V}_b \dfrac{\partial z_b}{\partial y},
+\label{eq:avrg_conv2}
+\end{equation}
+and
+\begin{equation}
+h \biggl< \dfrac{\partial \overline{U}\ \overline{W}}{\partial z} \biggr> = 
+\overline{U}_s \overline{W}_s - \overline{U}_b \overline{W}_b.
+\end{equation}
+We now need to define integrals on the right hand side.
+Similarly to the Reynolds decomposition of the fluid velocity in a mean field and a fluctuating field, 
+we introduce the fluctuation $\vec{\varepsilon} = (\varepsilon_u, \varepsilon_v)^T$ (coming from the non-homogeneity of the fluid velocity along the vertical axis, illustrated in Figure \ref{fig:sketch_mean_vel}) 
+which reads
+\begin{equation}
+\vec{\varepsilon} = \overline{\vec{U}} - \vec{u}.
+\end{equation}
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=5cm]{graphics/Sketch_profile.pdf}
+    \caption{Illustration of depth averaged velocity and fluctuation.}
+    \label{fig:sketch_mean_vel}
+\end{figure}
+
+%It follows
+%\begin{equation}
+%\begin{split}
+%U^2 &= (u+\varepsilon_u)^2 = u^2 + 2u \varepsilon_u + \varepsilon_u^2, \\
+%UV  &= (u+\varepsilon_u)(v+\varepsilon_v)=uv+u\varepsilon_v+v\varepsilon_u+\varepsilon_u\varepsilon_v.
+%\end{split}
+%\end{equation}
+The right hand side integrals in equations \eqref{eq:avrg_conv2} can be expressed as follows
+\begin{equation}
+\dfrac{\partial}{\partial y}\int_{z_b}^{\eta} \overline{U}\ \overline{V} dz = 
+\dfrac{\partial}{\partial y}\int_{z_b}^{\eta} uv dz 
++ \dfrac{\partial}{\partial y} \left(\int_{z_b}^{\eta}u\varepsilon_v+v\varepsilon_u \right)dz 
++ \dfrac{\partial }{\partial y} \left(\int_{z_b}^{\eta}\varepsilon_u\varepsilon_v \right)dz,
+\end{equation}
+and we have
+\begin{equation*}
+\left\{\begin{array}{l}
+\displaystyle\int_{z_b}^{\eta}uv\ dz=h uv,
+    \\[10pt]
+\displaystyle \int_{z_b}^{\eta}u\varepsilon_vdz=u\int_{z_b}^{\eta}\varepsilon_vdz=0,
+    \\[10pt]
+\displaystyle\int_{z_b}^{\eta}v\varepsilon_udz=v\int_{z_b}^{\eta}\varepsilon_udz=0,
+\end{array}\right.
+\end{equation*}
+leading to 
+\begin{equation}
+h \biggl< \dfrac{\partial \overline{U}\ \overline{V}}{\partial y} \biggr> = 
+\dfrac{\partial}{\partial y}(huv) 
++ \dfrac{\partial }{\partial y} \left( h \langle \varepsilon_u\varepsilon_v \rangle \right)
+- \overline{U}_s \overline{V}_s \dfrac{\partial \eta}{\partial y} 
++ \overline{U}_b \overline{V}_b \dfrac{\partial z_b}{\partial y},
+\end{equation}
+and similarly for \eqref{eq:avrg_conv1} we get
+\begin{equation}
+h \biggl< \dfrac{\partial \overline{U}^2}{\partial x} \biggr> =
+\dfrac{\partial}{\partial x}(hu^2) 
++ \dfrac{\partial}{\partial x} \left( h \langle \varepsilon_u^2 \rangle \right)
+- \overline{U}_s^2 \dfrac{\partial \eta}{\partial x}
++ \overline{U}_b^2 \dfrac{\partial z_b}{\partial x}.
+\end{equation}
+As we have shown, averaging the advection term leads to non vanishing mean fluctuation terms, i.e. 
+$\langle \varepsilon_u^2 \rangle \neq 0$,
+$\langle \varepsilon_v^2 \rangle \neq 0$ and
+$\langle \varepsilon_u \varepsilon_v \rangle \neq 0$.
+Therefore, we introduce the dispersion tensor $\tenb{\Sigma}$ defined as
+\begin{equation}
+\tenb{\Sigma} = \langle \vec{\varepsilon} \otimes \vec{\varepsilon} \rangle.
+\end{equation}
+Note that the dispersion tensor plays the same role for the depth-average as the Reynolds stress tensor do for the Reynolds-average.
+Finally averaging the convection term, we obtain
+\begin{equation}
+\langle \nabla \cdot ( \overline{\vec{U}} \otimes \overline{\vec{U}}) \rangle =
+\dfrac{1}{h} \left[
+  \nabla \cdot ( h \vec{u} \otimes \vec{u} ) 
++ \nabla \cdot (h\tenb{\Sigma}) 
++ \overline{\vec{U}}_s \left( \overline{\vec{U}}_s. \vec{n}_s \right)
++ \overline{\vec{U}}_b \left( \overline{\vec{U}}_b. \vec{n}_b \right)
+\right].
+\label{sec:avrg_mt_conv}
+\end{equation}
+
+\paragraph{Depth average of the full momentum equation:}
+we now consider the depth-average of the momentum equations along $x$ and $y$ of the RANS sytem \eqref{eq:ns_t2d}.
+Using the kinematic boundary condition at bottom and free surface, we can see that the boundary terms resulting from the depth-average of the time derivative (see equation \eqref{sec:avrg_mt_time})
+and the ones from the depth-average of the advection term (see equation \eqref{sec:avrg_mt_conv}) cancel each other out.
+Summing equations
+\eqref{sec:avrg_mt_time},
+\eqref{sec:avrg_mt_pressure},
+\eqref{sec:avrg_mt_diff} and
+\eqref{sec:avrg_mt_conv}, multiplying by $h$ and using \eqref{eq:sv_continuity} it follows
+\begin{equation}
+\dfrac{ \partial h \vec{u} }{\partial t} + \nabla \cdot ( h \vec{u} \otimes \vec{u} ) =
+- gh \nabla \eta
++ \nabla \cdot \left( \dfrac{h}{\rho} \langle \ten{\tau} \rangle - h\tenb{\Sigma} \right) 
++ h \vec{F},
+\label{eq:sv_avgr}
+\end{equation}
+where total force $\vec{F}$ is the sum of bottom and surface friction terms ($\vec{F}_b$ and $\vec{F}_s$), atmospheric pressure gradient effect ($\vec{F}_a$), Coriolis force ($\vec{F}_c$) and other external force ($\vec{F}_e$). 
+%i.e. $\vec{F}= \vec{F}_a + \vec{F}_w + \vec{F}_b + \vec{F}_e$. 
+To simplify the dispersion-diffusion term, we introduce the dispersion-diffusion tensor $\ten{D}$ as
+\begin{equation}
+\ten{D} = \dfrac{1}{\rho} \langle \ten{\tau} \rangle -  \tenb{\Sigma}
+        = \langle \dfrac{1}{\rho} \overline{\ten{\tau}} - \ten{R} \rangle -  \tenb{\Sigma}.
+\label{eq:dispersion-diffusion_tensor}
+\end{equation}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{The viscous Saint-Venant equations}
+\label{sec:sv_equations}
+
+The 2-dimensional viscous Saint-Venant equations solved in \telemac{2D}, reads:
+%\begin{equation}
+%\boxed{
+%\left\{
+%\begin{array}{l}
+%\displaystyle \frac{\partial h}{\partial t} + \nabla \cdot (h\mathbf{u}) = S_h,\\
+%\\
+%\displaystyle \frac{\partial ( h \mathbf{u})}{\partial t} + \nabla \cdot (h\mathbf{u}\otimes\mathbf{u} ) = 
+%-g h\nabla \eta 
+%+ \nabla \cdot \left( h \ten{D} \right)
+%+ h\vec{F}
+%\end{array}
+%\right.
+%}
+%\label{eq:shallow_water_conservative}
+%\end{equation}
+%%%
+%
+%%% ITECH
+%\begin{equation}
+%\boxed{
+%\left\{
+%\begin{array}{l}
+%\displaystyle \frac{\partial h}{\partial t} + \nabla \cdot (h\mathbf{u}) = S_h,\\
+%\\
+%\displaystyle \frac{\partial ( h \mathbf{u})}{\partial t} + \nabla \cdot (h\mathbf{u}\otimes\mathbf{u} ) = 
+%-g h\nabla \eta 
+%+ \nabla \cdot \left( h \ten{D} \right)
+%+ h\vec{F}_f
+%+ h\vec{F}_w
+%- \dfrac{1}{\rho}\nabla p^a 
+%+ h\vec{F}_e
+%\end{array}
+%\right.
+%}
+%\label{eq:shallow_water_conservative}
+%\end{equation}
+%
+\begin{equation}
+\boxed{
+\left\{
+\begin{array}{l}
+\displaystyle \frac{\partial h}{\partial t} + \nabla \cdot (h\mathbf{u}) = S_h,\\
+\\
+\displaystyle \frac{\partial ( h \mathbf{u})}{\partial t} + \nabla \cdot (h\mathbf{u}\otimes\mathbf{u} ) = 
+-g h\nabla \eta 
++ \nabla \cdot \left( h \ten{D} \right)
++ h\vec{F}.
+\end{array}
+\right.
+}
+\label{eq:shallow_water_conservative}
+\end{equation}
+%
+where
+$h$ (m) is the water depth,
+$u,v$ (m/s) the depth-averaged velocity components,
+$\eta$ (m) the free surface elevation,
+$g$ (m/s$^2$) the gravity acceleration,
+$S_h$ (m/s) a mass source term (which can be used to describe the local variation of water depth due to rainfall, infiltration, external water injection, etc.), 
+$\ten{D}$ the dispersion-diffusion tensor, defined by equation \eqref{eq:dispersion-diffusion_tensor},
+and $\vec{F}=(F_u, F_v)^T$ (m/s$^2$) gathers the source terms for the momentum equation, which include:
+\begin{itemize}
+\item bottom friction: $\vec{F}_f= \vec{T}_b / \rho h $,
+\item wind forcing: $\vec{F}_w= \vec{T}_s / \rho h$,
+\item atmospheric pressure: $\mathbf{F}_a = - \nabla p^a/ \rho$,
+\item Coriolis force: $\mathbf{F}_c$, which is described hereafter,
+\item momentum resulting from the mass source: $\vec{F}_h = \vec{u}_{S_h} S_h  /h$, with $\vec{u}_{S_h}$ the velocity of the injection,
+\item drag forces or any other additional (user defined) momentum source terms: $\mathbf{F}_e$.
+\end{itemize}
+
+\
+
+The Saint-Venant equations \eqref{eq:shallow_water_conservative} are incomplete and require additional
+relations for the dispersion-diffusion and the source terms.
+The different modelling choices available in \telemac{2D} to close the system are described in sections \ref{sec:sources} and \ref{sec:turbulence}.
+
+\begin{CommentBlock}{Note:}
+The equations are given above in Cartesian coordinates but
+can also be processed using spherical coordinates in \telemac{2D} \citep{hervouet}.
+\end{CommentBlock}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Forms and properties of the Saint-Venant equations}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Conservative form}
+
+The viscous Saint-Venant equations in conservative form have been introduced in equations \eqref{eq:shallow_water_conservative}.
+Since the free surface elevation $\eta=z_b+h$, the conservative form can also be written as:
+\begin{equation}
+\boxed{
+\left\{
+\begin{array}{l}
+\displaystyle \frac{\partial h}{\partial t} + \nabla \cdot (h\mathbf{u}) = S_h,\\
+\\
+\displaystyle \frac{\partial ( h \mathbf{u})}{\partial t} + \nabla \cdot \left(h\mathbf{u}\otimes\mathbf{u} + g\dfrac{h^2}{2} \ten{I} \right) = 
+-g h\nabla z_b 
++ \nabla \cdot \left( h \ten{D} \right)
++ h\vec{F} ,
+\end{array}
+\right.
+}
+\label{eq:shallow_water_conservative_2}
+\end{equation}
+%\begin{equation}
+%\left\{
+%\begin{array}{l}
+%\displaystyle \frac{\partial h}{\partial t} 
+%+  \frac{\partial hu}{\partial x} + \frac{\partial hv}{\partial y} = S_h, \\
+%\\
+%\displaystyle \frac{\partial hu}{\partial t} + 
+%\frac{\partial}{\partial x} \left(hu^2 + \dfrac{gh^2}{2} \right) +
+%\frac{\partial huv}{\partial y} = 
+%-g h  \frac{\partial z_b}{\partial x} 
+%+ \dfrac{\partial }{\partial x} \left(hD_{xx}\right)
+%+ \dfrac{\partial }{\partial y} \left(hD_{xy}\right)
+%+ h F_u , \\
+%\\
+%\displaystyle \frac{\partial hv}{\partial t} + 
+%\frac{\partial huv}{\partial x} +
+%\frac{\partial}{\partial y} \left(hv^2 + \dfrac{gh^2}{2} \right) = 
+%-g h  \frac{\partial z_b}{\partial y} 
+%+ \dfrac{\partial }{\partial x} \left(hD_{yx}\right)
+%+ \dfrac{\partial }{\partial y} \left(hD_{yy}\right)
+%+ h F_v ,
+%\end{array}
+%\right.
+%\label{eq:shallow_water_conservative_3}
+%\end{equation}
+which can be written in a more compact manner as:
+\begin{equation}
+\dfrac{\partial \vec{W}}{\partial t} 
++ \dfrac{\partial \vec{F}(\vec{W})}{\partial x} 
++ \dfrac{\partial \vec{G}(\vec{W})}{\partial y} = 
+\vec{S}_b(\vec{W}) + \vec{S}_D(\vec{W}) + \vec{S}(\vec{W}),
+\label{eq:shallow_water_conservative_4}
+\end{equation}
+where $\vec{W}$ is the vector of primitive variables,
+$\vec{F}(\vec{W})$ and $\vec{G}(\vec{W})$ the physical fluxes, defined as
+%%%%%%%%%%%%%%%%%
+\begin{equation}
+\vec{W} = \left( \begin{matrix}
+h \\
+hu \\
+hv \\
+\end{matrix} \right) =
+\left( \begin{matrix}
+h \\
+q_x \\
+q_y \\
+\end{matrix} \right), \quad
+\vec{F}(\vec{W}) = \left( \begin{matrix}
+q_x \\
+q_x^2 / h +  gh^2/2 \\
+q_x q_y / h \\
+\end{matrix} \right),  \quad
+\vec{G}(\vec{W}) = \left( \begin{matrix}
+q_y \\
+q_x q_y / h \\
+q_y^2 / h + gh^2/2 \\
+\end{matrix} \right).
+\end{equation}
+The source terms $\vec{S}_b$, $\vec{S}_D$ and $\vec{S}$ are defined as
+\begin{equation}
+\vec{S}_b(\vec{W}) = \left( \begin{matrix}
+0 \\
+-gh \partial_x z_b \\
+-gh \partial_y z_b \\
+\end{matrix} \right), \quad
+\vec{S}_D(\vec{W}) = \left( \begin{matrix}
+0 \\
+  \partial_x \left(hD_{xx}\right)
++ \partial_y \left(hD_{xy}\right) \\
+  \partial_x \left(hD_{yx}\right)
++ \partial_y \left(hD_{yy}\right) \\
+\end{matrix} \right),  \quad
+\vec{S}(\vec{W}) = \left( \begin{matrix}
+S_{h} \\
+hF_{u} \\
+hF_{v} \\
+\end{matrix} \right),
+\end{equation}
+where $D_{xx}$, $D_{xy}$, $D_{yx}$ and $D_{yy}$ are the components of the dispersion-diffusion tensor $\ten{D}$.
+
+\begin{CommentBlock}{Note:}
+The finite volume (FV) kernel of \telemac{2D} uses equations in
+the conservative form \eqref{eq:shallow_water_conservative_2} (see chapter \ref{Chapter3}). To activate the FV kernel, one should select 
+\texttt{EQUATIONS = 'SAINT-VENANT FV'} (see the user guide for more info).
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Non-conservative form}
+
+In theory, only a strict processing of conservation equations \eqref{eq:shallow_water_conservative_2} 
+(with for example the finite volume method) allows one to accurately capture discontinuities, 
+which can appear in the solutions of the Saint-Venant equations (such as hydraulic jumps). 
+For historic reason, some methods in \telemac{2D} such as the finite elements method
+use a different formulation, called the non-conservative Saint-Venant equations.
+This formulation is also called the depth-velocity formulation.
+%
+%$\frac{\partial h\mathbf{u}}{\partial t}+\nabla\cdot(h\mathbf{u}\otimes\mathbf{u}) \neq h(\frac{\partial \mathbf{u}}{\partial t}+ (\mathbf{u}\cdot\nabla)\mathbf{u})$.
+%$\nabla \cdot ( \vec{u} \otimes \vec{u}) \neq (\vec{u} \cdot nabla) \vec{u} $. 
+Since a mass source term $S_h$ is added to the continuity equation, expanding the left hand side of the momentum equation of \eqref{eq:shallow_water_conservative} and using the 
+continuity equation, we can write for smooth solutions 
+\begin{equation}
+\frac{\partial ( h \vec{u})}{\partial t} + \nabla \cdot (h\vec{u}\otimes\vec{u} ) = 
+h \left( \frac{ \partial \vec{u} }{\partial t} + (\vec{u} \cdot \nabla) \vec{u} \right) + \vec{u} S_h, 
+\label{eq:conv_term_dev}
+\end{equation}
+Using equation \eqref{eq:conv_term_dev} and expanding the divergence term in the continuity equation,
+the system \eqref{eq:shallow_water_conservative} can be reformulated for smooth solutions (continuously differentiable $h$, $u$ and $v$),
+in the non-conservative form:
+\begin{equation}
+\boxed{
+\left\{
+\begin{array}{l}
+\displaystyle \frac{\partial h}{\partial t} + h\nabla \cdot \mathbf{u}+\mathbf{u}\cdot \nabla h = S_h,\\
+\\
+\displaystyle
+ \frac{\partial \mathbf{u}}{\partial t}
++ \mathbf{u} \cdot \nabla \mathbf{u} = - g \nabla \eta + \dfrac{1}{h} \nabla \cdot (h \ten{D} ) + \vec{F},
+\end{array}
+\right. 
+}
+\label{eq:shallow_water_non_conservative}
+\end{equation}
+where the source term $\vec{F}$ is defined as in section \ref{sec:sv_equations} except for 
+$\vec{F}_h$ which becomes
+$\vec{F}_h = (\vec{u}_{S_h}-\vec{u}) S_h/h$.
+%
+
+\begin{CommentBlock}{Note:}
+The finite elements (FE) kernel of \telemac{2D} uses primarily equations in
+the non-conservative form \eqref{eq:shallow_water_non_conservative} (see chapter \ref{Chapter4}). To activate the FE kernel, one should select 
+\texttt{EQUATIONS = 'SAINT-VENANT FE'} (see the user guide for more info).
+An additional simplification can also be considered using the Finite Element kernel of \telemac{2D} to ease the treatment of dry cells, which is 
+\begin{equation}
+ \dfrac{1}{h}\nabla \cdot (h \ten{D} ) \approx \nabla \cdot \ten{D},
+\label{eq:dispersion_simplification_nonconservative_eq}
+\end{equation}
+which corresponds to \texttt{OPTION FOR THE DIFFUSION OF VELOCITIES = 1}.
+\end{CommentBlock}
+
+\begin{WarningBlock}{Warning:}
+The assumption defined in equation \eqref{eq:dispersion_simplification_nonconservative_eq} 
+can have an important impact in strongly varying $h$ flows. Inconsistencies between the finite volume and finite elements
+kernels of \telemac{2D} can arise from the difference in the treatment of this term.
+\end{WarningBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Celerity-velocity formulation}
+
+We present in this section another form of the Saint-Venant equations, obtained from the non-conservative form.
+We introduce the celerity of long waves $c=\sqrt{gh}$ and replace $h$ by
+$c^2/g$ in equations \eqref{eq:shallow_water_non_conservative}.
+After some manipulations, we obtain the celerity-velocity formulation, which reads:
+\begin{equation}
+\left\{
+\begin{array}{l}
+\dfrac{\partial c}{\partial t} 
++ \dfrac{c}{2} \nabla \cdot \mathbf{u} 
++\mathbf{u} \cdot \nabla c = \left( \dfrac{g}{2c} \right) S_h,\\
+\\
+\displaystyle
+ \frac{\partial \mathbf{u}}{\partial t}
++ \mathbf{u} \cdot \nabla \mathbf{u} + 2 c \nabla c = - g \nabla z_b +  \dfrac{1}{h} \nabla \cdot (h \ten{D} ) + \vec{F}.
+\end{array}
+\right.
+\label{eq:shallow_water_cform}
+\end{equation}
+
+\begin{CommentBlock}{Note:}
+This formulation comes very handy to introduce characteristic curves. 
+Indeed, its quasi-linear form being symmetric, one can easily diagonalize the system by simple addition and subtraction (see section \eqref{sec:sv_eq_as_hyperbolic}).
+From this form of the Saint-Venant equations, one can also draw direct comparison with the Euler equations \citep{hervouet}.
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Properties of the Saint-Venant equations}
+\label{sec:sv_eq_as_hyperbolic}
+
+Hyperbolic PDEs such as the Saint-Venant equations are known to
+develop discontinuities, such as shock waves (hydraulic jumps),
+even from smooth initial data.
+In this section, we investigate the mathematical structure of the hyperbolic system \ref{eq:shallow_water_conservative_4}.
+We first introduce the quasi-linear form, then the characteristic curves and finally illustrate some properties of the equations in simplified situations.
+These basics are useful for the understanding of the non-linear 
+nature of the Saint-Venant equations but also for the introduction of boundary conditions and numerical approximations (such as the method of characteristics and the finite volume method).
+For more details on the analysis of hyperbolic problems, interested readers can refer to the comprehensive books of \cite{godlewski1991hyperbolic} and \cite{leveque2002finite}.
+
+\subsubsection{Rotational invariance:}
+
+A commonly used property for the definition of boundary conditions as well as finite volume methods is the rotational invariance property \citep{toro2013riemann, toro2001shock}.
+It states that the hyperbolic system \eqref{eq:shallow_water_conservative_4} can be transformed in an equivalent problem in any referential $\tilde R=(O,\tilde x, \tilde y,z)$
+obtained by rotation of the referential $R=(O,x,y,z)$. We introduce $\vec{n}=(n_x, n_y)|_R = (1,0)|_{\tilde{R}}$ the unit vector of the $\tilde x$ axis. 
+Equations \eqref{eq:shallow_water_conservative_4} can be written in the referential $\tilde R$ as
+\begin{equation}
+\dfrac{\partial \tilde{ \vec{W}} }{\partial t} 
++ \dfrac{\partial \vec{F}(\tilde{ \vec{W}})}{\partial \tilde x} 
++ \dfrac{\partial \vec{G}(\tilde{ \vec{W}})}{\partial \tilde y} = 
+\vec{S}_b(\tilde{\vec{W}}) + 
+\vec{S}_D(\tilde{\vec{W}}) + 
+\vec{S}(\tilde{\vec{W}}),
+\label{eq:shallow_water_conservative_4rot}
+\end{equation}
+where 
+%$\vec{\tilde W} = (\tilde{h}, \tilde{q}_x, \tilde{q}_y)^T$ with 
+%$\tilde{q}_x = q_x n_x + q_y n_y$ and
+%$\tilde{q}_y =-q_x n_y + q_y n_x$.
+\begin{equation}
+\vec{\tilde W}  = \left( \begin{matrix}
+h \\
+\tilde{q}_x \\
+\tilde{q}_y \\
+\end{matrix} \right) 
+= \vec{T} \vec{ W}
+= \left( \begin{matrix}
+1 & 0 & 0 \\
+0 & n_x & n_y \\
+0 & -n_y & n_x \\
+\end{matrix} \right)
+\left( \begin{matrix}
+h \\
+q_x \\
+q_y \\
+\end{matrix} \right),
+\end{equation}
+where $\vec{T}$ is a rotation matrix.
+Note that for an angle of rotation $\theta$, we have $n_x=cos(\theta)$ and $n_y=sin(\theta)$.
+%
+In the following we drop the tilde notation for simplicity's sake and consider the system in any direction $\vec{n}$, be it the normal to a boundary $\Gamma$ or a internal interface.
+
+\subsubsection{Quasi-linear form:}
+
+The quasi-linear form is useful to study the hyperbolic nature of the system 
+and identify the characteristic curves and study wave propagation.
+It is also particularly useful for the development of numerical methods, such as the method of characteristics, or the finite volume method.
+We introduce the Jacobian matrices
+$\vec{A}( \vec{W})$
+and
+$\vec{B}( \vec{W})$.
+%
+Equation \eqref{eq:shallow_water_conservative_4rot} can be written 
+as a quasi-linear system as follows:
+\begin{equation}
+\dfrac{\partial \vec{W} }{\partial t} 
++ \vec{A}( \vec{W}) \dfrac{\partial \vec{W} }{\partial x} 
++ \vec{B}( \vec{W}) \dfrac{\partial \vec{W} }{\partial y} 
+= 
+\vec{S}_b(\vec{W}) + 
+\vec{S}_D(\vec{W}) + 
+\vec{S}(\vec{W}),
+\label{eq:shallow_water_eq1d_quasilinear}
+\end{equation}
+with
+\begin{equation}
+\vec{A}( \vec{W})= 
+\dfrac{\partial \vec{F}(\vec{W})}{ \partial \vec{W} }
+=
+\left( \begin{matrix}
+0                   & 1       & 0 \\
+- q_x^2/h^2 + gh & 2 q_x/h & 0 \\
+- q_x q_y /h^2      & q_y/h   & q_x/h \\
+\end{matrix} \right)
+=
+\left( \begin{matrix}
+0         & 1    & 0 \\
+- u^2+ gh & 2 u  & 0 \\
+- u v     & v    & u \\
+\end{matrix} \right),
+\end{equation}
+and
+\begin{equation}
+\vec{B}(  \vec{W})=
+\dfrac{\partial \vec{G}( \vec{W})}{ \partial \vec{W}} 
+= \left( \begin{matrix}
+0                   & 0     & 1 \\
+- q_x q_y /h^2      & q_y/h & q_x/h \\
+- q_y^2/h^2 + gh & 0     & 2 q_y/h \\
+\end{matrix} \right)
+=
+\left( \begin{matrix}
+0         & 0    & 1 \\
+- u v     & v    & u \\
+- v^2+ gh & 0    & 2 v \\
+\end{matrix} \right).
+\end{equation}
+
+\begin{CommentBlock}{Note:}
+This system is called "quasi" linear since the matrices $\vec{A}$ and $\vec{B}$
+depend on $\vec{W}$ but not on its derivatives.
+\end{CommentBlock}
+
+\subsubsection{Pseudo 1-dimensional Saint-Venant equations:}
+\label{sec:pseudo1d_sv}
+
+For the study of propagation in the direction $\vec{n}$, 
+we neglect the transverse derivative. Neglecting the source terms as well,
+ the problem \eqref{eq:shallow_water_conservative_4rot} 
+is reduced to the following equivalent pseudo 1-dimensional problem:
+\begin{equation}
+\dfrac{\partial \vec{W} }{\partial t} 
++ \dfrac{\partial \vec{F}( \vec{W})}{\partial x} 
+= 0.
+\label{eq:shallow_water_eq1d}
+\end{equation}
+and the corresponding quasi-linear form is:
+\begin{equation}
+\dfrac{\partial \vec{W} }{\partial t} 
++ \vec{A}( \vec{W}) \dfrac{\partial \vec{W} }{\partial x} 
+= 0.
+\label{eq:shallow_water_eq1d_quasilinear}
+\end{equation}
+The matrix $\vec{A}( \vec{W})$ is diagonalizable and
+the eigenvalues and eigenvectors are as follows:
+\begin{equation}
+\begin{matrix}
+\lambda_1 = u - c, & \lambda_2 = u, & \lambda_3 = u + c, \\
+r_1 = \left( \begin{matrix}
+1 \\ u - c \\  v 
+\end{matrix} \right),
+& 
+r_2 = \left( \begin{matrix}
+0 \\ 0 \\ 1
+\end{matrix} \right),
+& 
+r_3 = \left( \begin{matrix}
+1 \\ u + c \\ v 
+\end{matrix} \right).
+\\
+\end{matrix}
+\end{equation}
+(recall $c = \sqrt{gh}$ is the celerity of long waves).
+For $h>0$, this system is strictly hyperbolic 
+since all eigenvalues are real and distinct.
+Fields $1$ and $3$ are genuinely nonlinear
+\footnote{A characteristic field is said to be genuinely nonlinear if the corresponding eigenvalue of the flux Jacobian changes along its own eigenvector direction ($\nabla \lambda_i(\vec{W})) \cdot r_i(\vec{W}) \neq 0, \text{for all } \vec{W}$). This condition leads to the formation of shocks or rarefaction waves i.e. the wave steepens or spreads out over time.}
+while field $2$ is linearly degenerate
+\footnote{A field is linearly degenerate if the eigenvalue is constant along its own eigenvector direction
+($\nabla \lambda_i(\vec{W})) \cdot r_i(\vec{W}) = 0, \text{for all } \vec{W}$).
+No shock or rarefaction forms and the solution propagates as a contact discontinuity or a simple wave with constant speed.}.
+The tangential velocity $v$ is therefore decoupled from the non linear system, 
+and continuous across waves $1$ and $3$ (which are the same as the 1-dimensional Saint-Venant equations in a prismatic channel of rectangular section);
+$r_1$ and $r_3$ involve $v$ because the jump in $h$ leads to a jump in the conserved quantity $hv$. 
+%
+The transfer matrix $\vec{P}=(r_1 |r_2|r_3)$ composed by collecting eigenvectors is non-singular and
+thus has an inverse $\vec{P}^{-1}$. 
+%$\vec{P}$ and $\vec{P}^{-1}$ are defined as follows
+%\begin{equation}
+%\vec{P}= \left( \begin{matrix}
+% 1   & 0 & 1 \\
+% u-c & 0 & u+c \\
+% v   & 1 & v \\
+%\end{matrix} \right),
+%\vec{P}^{-1}= \left( \begin{matrix}
+%(c+ u) / 2c   & -1/2c & 0 \\
+%- v           & 0     & 1 \\
+%(c-  u) / 2c  & 1/2c  & 0 \\
+%\end{matrix} \right).
+%\end{equation} 
+The system \eqref{eq:shallow_water_eq1d_quasilinear} can now be reformulated as 
+a set of independent advection equations:
+\begin{align*}
+& \vec{P}^{-1} \dfrac{\partial \vec{W} }{\partial t} 
++ \vec{P}^{-1}\vec{A}\vec{P}\vec{P}^{-1} \dfrac{\partial \vec{W} }{\partial x} = 0, 
+\\
+\Leftrightarrow \quad
+& \vec{P}^{-1} \dfrac{\partial \vec{W} }{\partial t} 
++ \Lambda \vec{P}^{-1} \dfrac{\partial \vec{W} }{\partial x} = 0,
+\end{align*}
+where $\Lambda = diag( \lambda_1, \lambda_2, \lambda_3)$ is the diagonal matrix of eigenvalues.
+Introducing 
+$ \vec{Y} = \frac{1}{2}\int \vec{P}^{-1} \partial \vec{W}$,
+we obtain a set of independent 1-dimensional quasi-linear advection equations:
+\begin{equation}
+\dfrac{\partial \vec{Y} }{\partial t} 
++ \Lambda \dfrac{\partial \vec{Y} }{\partial x} = 0.
+\label{eq:diagonal_riemann_system}
+\end{equation}
+%
+Note that this diagonal system can also easily obtained by simple manipulations of the celerity-velocity formulation \eqref{eq:shallow_water_cform}.
+However, the more theoretical derivation above reveals the structure behind.
+%
+%Neglecting the source terms and
+%substracting the first moment equation (i.e. equation of $u$) in the continuity equation (i.e. equation of $2c$) one can 
+%write
+%\begin{equation}
+%\dfrac{\partial (u-2c)}{\partial t} = (u-c) \dfrac{\partial (u-2c)}{\partial x}
+%\end{equation}
+%Similarly, additioning the first moment equation with the continuity equation, one obtains
+%\begin{equation}
+%\dfrac{\partial (u+2c)}{\partial t} = (u+c) \dfrac{\partial (u+2c)}{\partial x}
+%\end{equation}
+%Finally, the diagonal system \eqref{eq:diagonal_riemann_system} can be written as follows:
+%\begin{equation}
+%\dfrac{\partial }{\partial t}
+%\left( \begin{matrix}
+%u-2c \\
+%v \\
+%u+2c
+%\end{matrix} \right) +
+%\left( \begin{matrix}
+%u-c & 0 & 0   \\
+%0   & u & 0   \\
+%0   & 0 & u+c \\
+%\end{matrix} \right) 
+%\dfrac{\partial }{\partial x}
+%\left( \begin{matrix}
+%u-2c \\
+%v \\
+%u+2c
+%\end{matrix} \right)  = 0 
+%\Leftrightarrow 
+%\dfrac{\partial \vec{Y} }{\partial t} 
+%+ \vec{\Lambda} \dfrac{\partial \vec{Y} }{\partial x} = 0.
+%\label{eq:diagonal_riemann_system_final}
+%\end{equation}
+
+\subsubsection{One-dimensional Saint-Venant equations:}
+
+We can simplify the problem even more by considering the 1-dimensional Saint-Venant equations, which reads
+\begin{equation}
+\dfrac{\partial \vec{w} }{\partial t} 
++ \dfrac{\partial \vec{f}( \vec{w})}{\partial x} 
+= 0,
+\label{eq:shallow_water_eq1d}
+\end{equation}
+with
+\begin{equation}
+\vec{w} = \left( \begin{matrix}
+h \\
+hu \\
+\end{matrix} \right) \quad \text{and} \quad
+\vec{f}(\vec{w}) = \left( \begin{matrix}
+q \\
+q^2 / h +  gh^2/2 \\
+
+\end{matrix} \right).
+\end{equation}
+%
+The matrix $\vec{f}'(\vec{w})$ is diagonalizable and
+the eigenvalues and eigenvectors are as follows:
+\begin{equation}
+\begin{matrix}
+\lambda_- = u - c, & \lambda_+ = u + c, \\
+r_- = \left( \begin{matrix}
+1 \\ u - c 
+\end{matrix} \right),
+& 
+r_+ = \left( \begin{matrix}
+1 \\ u + c
+\end{matrix} \right).
+\\
+\end{matrix}
+\end{equation}
+Fields $+$ and $-$ are genuinely nonlinear and are similar to the pseudo 1-dimensional system presented before.
+%
+A diagonal system is easily obtained by simple manipulations of the celerity-velocity formulation \eqref{eq:shallow_water_cform} which reads in 1D:
+\begin{equation} 
+\left\lbrace
+\begin{split}
+& \dfrac{\partial 2c}{\partial t} + u \dfrac{\partial 2c}{\partial x} + c \dfrac{\partial u}{\partial x} = 0, \\
+& \dfrac{\partial u}{\partial t} + u \dfrac{\partial u}{\partial x} + c \dfrac{\partial 2c}{\partial x} = 0.
+\end{split}
+\right.
+\end{equation}
+%
+This system being symmetric, by adding or subtracting the two equations, we obtain the following diagonal system:
+\begin{equation}
+\left\lbrace
+\begin{matrix}
+& \dfrac{\partial (u-2c)}{\partial t} = (u-c) \dfrac{\partial (u-2c)}{\partial x}, \\
+& \dfrac{\partial (u+2c)}{\partial t} = (u+c) \dfrac{\partial (u+2c)}{\partial x},
+\end{matrix}
+\right. 
+\end{equation}
+which can be written as:
+\begin{equation}
+\dfrac{\partial \vec{y} }{\partial t} +
+\left( \begin{matrix}
+\lambda_- & 0 \\
+0 & \lambda_+ \\
+\end{matrix} \right)
+\dfrac{\partial \vec{y} }{\partial x} = 0 \quad
+\text{with} \quad
+\vec{y} = \left( \begin{matrix}
+\mathcal R_{-}= u - 2c \\
+\mathcal R_{+}= u + 2c 
+\end{matrix} \right).
+\end{equation}
+The components of the vector $\vec{y}$, denoted $\mathcal R_{\pm}$ and named Riemann invariants, are transported at the wave speeds $\lambda_{\pm}$.
+
+\begin{CommentBlock}{Note:}
+In the pseudo 1-dimensional Saint-Venant equations,
+the wave speeds $\lambda_1$ and $\lambda_3$ and their associated Riemann invariants $\mathcal{R}_1$ and $\mathcal{R}_3$ 
+are equal to their 1-dimensional counterparts $\lambda_{\pm} = u \pm c$ and $\mathcal R_{\pm}= u \pm 2c$.
+The only difference between the two systems being the presence of a contact discontinuity (in the pseudo 1D case) that expresses
+the propagation of the transverse velocity discontinuity in the direction $\vec{n}$.
+This similarity facilitates the development of numerical schemes such as approximate Riemann solvers (see HLL and HLLC schemes in \ref{sec:fv:HLLC}).
+\end{CommentBlock}
+
+\subsubsection{Characteristic curves and Froude number:}
+
+The characteristic curves $\mathcal{C}_{\pm}$ in the plane $(x,t)$, 
+are defined such that $dx(t)/dt = \lambda_{\pm}$.
+Examples of characteristic curves are shown in the plane $(x, t)$ in Figure \ref{fig:sketch_charac_curves}.
+In sub-critical flows ($u<c$), long perturbations propagate in both direction since $\lambda_-<0$ and $\lambda_+>0$ (if $u>0$) while 
+in critical flows ($u>c$), they both propagate downstream since $\lambda_- > 0$ and $\lambda_+ > 0$.
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=7cm]{graphics/characteristic_curves_fluvial.pdf}
+    \includegraphics[width=7cm]{graphics/characteristic_curves_torrential.pdf}
+    \caption{Characteristic curves, denoted $C_{\pm}$ in the plane $(x,t)$. Sub-critical case (a) and critical case (b). For a point $P(x_p, t_p)$ the region of influence and dependence are highlighted in gray color.}
+    \label{fig:sketch_charac_curves}
+\end{figure}
+
+\
+
+We introduce the local Froude number, defined as:
+\begin{equation}
+Fr = \dfrac{u}{c}.
+\end{equation}
+We have the following situations depending on the Froude number:
+\begin{itemize}
+\item if $Fr < 1$, the flow is \textbf{sub-critical} meaning the waves are faster than the current,
+\item if $Fr = 1$, i.e. $u=c$, the flow is \textbf{critical} and
+waves travel at the same velocity as the flow,
+\item if $Fr > 1$, and \textbf{super-critical} meaning 
+the waves are slower than the current.
+\end{itemize}
+
+\subsubsection{Non-linearity and discontinuities:}
+
+Since information propagates at different speeds 
+it is possible that curves of the same family $k$ get closer to each other and intersect.
+It means that at the intersection points, we would have inconsistent information. 
+In fact, when the two characteristic curves of the same family $k$ intersect, the solution is discontinuous.
+%
+This is a consequence non-linearity of the governing equations, another one being the fact that curves move away from each other, which is called a rarefaction wave.
+Physically, the discontinuity caused by crossing characteristic curves are shock waves,
+also called hydraulic jumps in hydraulics. Note that the discontinuity is only a model (see Figure \ref{fig:hydraulic_jump}).
+%
+\begin{figure}[htbp]
+    \centering
+    (a)\includegraphics[width=12cm]{graphics/Jump.pdf}
+    (b)\includegraphics[width=12cm]{graphics/hydraulic_jump_real3.png}
+    \caption{Illustration of an hydraulic jump with the Saint-Venant equations (a), photo of a real hydraulic jump from \cite{viti2018numerical}.}
+    \label{fig:hydraulic_jump}
+\end{figure}
+
+
+It can be shown that the speed of the discontinuity is not arbitrary, but it is imposed by the structure of the equations.
+A discontinuity located at $x = s(t)$
+propagates at the speed $\dot{s}$ given by the Rankine–Hugoniot condition:
+\begin{equation}
+\dot{s} \left[ \vec{W}_R - \vec{W}_L \right] =
+\left[ \vec{F}(\vec{W}_R) - \vec{F}(\vec{W}_L) \right],
+\label{eq:rankine_hugoniot}
+\end{equation}
+where $\vec{W}_L$ and $\vec{W}_R$ are states on the left and right sides of the jump, respectively.
+These relations are the consequences of the local conservation of mass and momentum: they can be derived by integrating the weak forms of Saint-Venant equations on a domain containing the jump, or by integrating the 3D RANS equations on the latter domain (see \cite{bouchut2004nonlinear}).
+%
+For the Saint-Venant equations, the Rankine–Hugoniot jump relations \eqref{eq:rankine_hugoniot} are as follows:
+\begin{equation}
+\begin{split}
+& \dot{s} \left( h_R - h_L \right) =
+\left( h_R u_R  - h_L u_L \right), \\
+& \dot{s} \left( h_R u_R  - h_L u_L \right) =
+h_R u_R^2  - h_L u_L^2 
++ \dfrac{g}{2}  \left( h_R^2  -h_L^2 \right).
+\end{split}
+\end{equation}
+The first equation gives us the jump velocity as a function of the left and right states:
+\begin{equation}
+\dot{s} = \dfrac{h_R u_R  - h_L u_L}{h_R - h_L},
+\end{equation}
+Putting it back into the second equation, one obtains the following equation:
+\begin{equation}
+\dfrac{(h_R u_R - h_L u_L)^2}{h_R-h_L} = 
+h_R u_R^2  - h_L u_L^2 
++ \dfrac{g}{2}  \left( h_R^2  -h_L^2 \right).
+\end{equation}
+Knowing the left state $\vec{W}_L=(h_L, u_L)$, from any given water depth $h_R$ one can deduce the velocity $u_R$ and another form of the jump velocity as
+\begin{equation}
+u_R  = u_L \mp (h_R - h_L) \sqrt{ \dfrac{g(h_L+h_R)}{2 h_L h_R}}, \quad
+ \dot{s} = u_L \mp \sqrt{ \dfrac{g h_R(h_L + h_R)}{2 h_L}   }.
+\end{equation}
+If the jump is stationary, i.e. $\dot{s}=0$, the state
+$(h_R, u_R)$ can be obtained from any state $(h_L, u_L)$.
+
+\begin{WarningBlock}{Warning:}
+Hydraulic jumps in reality involve non negligeable vertical acceleration and non-hydrostatic effects which are not modeled by the Saint-Venant equations.
+Discontinuities that appear in the latter are just simplified views of 
+the abrupt changes in flow characteristics that occur in real life.
+\end{WarningBlock}
+
+
+\subsubsection{Solving the 1-dimensional Saint-Venant equations:}
+
+A classical problem for hyperbolic PDEs (partial differential equations) is the Cauchy problem for which the initial condition is piecewise constant, also called the Riemann problem.
+%
+Solving Riemann problems in 1D can help to define analytical solutions to validate a code (see the Ritter and Stoker solutions in the validation guide of \telemac{2D}) but is also very important to understand the basics of
+shock capturing numerical methods such as the finite volume method.
+%
+For the 1-dimensional Saint-Venant equations without source terms, the Riemann problem is defined as follows:
+\begin{equation}
+\left\lbrace 
+\begin{split}
+& \dfrac{\partial \vec{W}}{\partial t} 
++ \dfrac{\partial \vec{F}(\vec{W})}{\partial x} 
+= 0. \quad x \in \mathbb{R}, t > 0, \\
+& \vec{W} (x,0) = \left\lbrace 
+\begin{split}
+& \vec{W}_L, \quad x < 0,\\
+& \vec{W}_R, \quad x > 0.
+\end{split}
+\right. 
+\end{split}
+\right.
+\label{eq:fv:riemann_problem}
+\end{equation}
+
+Finding a weak solution, denoted $\vec{W}(\frac{x}{t}, \vec{W}_L, \vec{W}_R)$
+\footnote{The solution of a Riemann problem can be expressed as a function of $x/t$ (i.e., it is self-similar)
+as there is no characteristic length or time scale in the problem.} to the problem \eqref{eq:fv:riemann_problem} consists of finding an intermediate state $\vec{W}^*$ which comes from the
+state $\vec{W}_L$ via a rarefaction or shock wave and leads to the state $\vec{W}_R$ via a rarefaction or shock wave as well.
+Additionally, the solution must satisfy an "entropy" condition to ensure it is physically admissible (in the case of the Saint-Venant equation is it actually a condition on the mechanical energy).
+The problem is illustrated in $(x,t)$ plane in Figures \ref{fig:riemann_solutions} and \ref{fig:riemann_solutions_cases}.
+%
+%https://www.clawpack.org/riemann_book/html/Shallow_water.html
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=11cm]{graphics/Riemann_problem.pdf}
+    \caption{Illustration of the Riemann problem in $(x,t)$ plane for the 1D Saint-Venant equations (or for any equivalent system).}
+    \label{fig:riemann_solutions}
+\end{figure}
+%
+Since it shares many similarities with the 1D Euler equations, solving the Riemann problem for the 1D
+Saint-Venant equations is a classical problem. Interested readers can refer to
+the comprehensive step by step resolution of \cite{ketcheson2020riemann}.
+%
+
+%The analysis leads to the following conditions:
+%\begin{itemize}
+%\item $\vec{W}^*$ is connected to $\vec{W}_L$ by a 1-wave (shock or rarefaction) which leads to
+%\begin{equation}
+%u^* = \left\lbrace
+%\begin{split}
+%& u_L - 2 (\sqrt{gh^*} -\sqrt{gh_L}) & \quad \text{if} \quad h^* \leq h_L \quad \text{(rarefaction)}
+%\\
+%& u_L - (h^* -h_L) \sqrt{\dfrac{g(h^*+h_L)}{2h^* h_L}} 
+%& \quad  \text{if} \quad h^* > h_L \quad \text{(shock)}
+%\end{split}
+%\right.
+%\end{equation}
+%
+%\item $\vec{W}^*$ is connected to $\vec{W}_R$ by a 2-wave (shock or rarefaction) which leads to 
+%\begin{equation}
+%u^* = \left\lbrace
+%\begin{split}
+%& u_R + 2 (\sqrt{gh^*} -\sqrt{gh_R}) & \quad  \text{if} \quad h^* \leq h_R \quad \text{(rarefaction)}
+%\\
+%& u_R + (h^* -h_R) \sqrt{\dfrac{g(h^*+h_R)}{2h^* h_R}} 
+%& \quad  \text{if} \quad h^* > h_R \quad \text{(shock)}
+%\end{split}
+%\right.
+%\end{equation}
+%\end{itemize}
+%
+\begin{figure}[htbp]
+    \centering
+    (a)\includegraphics[width=6.5cm]{graphics/Riemann_problem_a.pdf}
+    (b)\includegraphics[width=6.5cm]{graphics/Riemann_problem_b.pdf}
+    (c)\includegraphics[width=6.5cm]{graphics/Riemann_problem_c.pdf}
+    (d)\includegraphics[width=6.5cm]{graphics/Riemann_problem_d.pdf}
+    \caption{Illustration of the various solutions to the Riemann problem in $(x,t)$ plane for the 1D Saint-Venant equations.}
+    \label{fig:riemann_solutions_cases}
+\end{figure}
+
+
+\subsubsection{Linearization and wave equation:}
+
+In this section, we propose to linearize the Saint-Venant equations, and study the propagation of small wave perturbation $\tilde{h} \ll h$.
+We consider the following expansion:
+\begin{equation}
+\left\lbrace
+\begin{matrix}
+h = h_0 + \varepsilon \tilde{h} + O(\epsilon^2), \\
+u = u_0 + \varepsilon \tilde{u} + O(\epsilon^2).
+\end{matrix}
+\right.
+\label{eq:linear_expansion}
+\end{equation}
+Injecting equation \eqref{eq:linear_expansion} in the 1-dimensional Saint-Venant equations,
+and neglecting all terms in $\varepsilon^2$,
+we obtain the linearized 1-dimensional Saint-Venant equations:
+\begin{equation}
+\left\lbrace
+\begin{split}
+\dfrac{\partial \tilde{h}}{\partial t} + 
+u_0 \dfrac{\partial \tilde{h}}{\partial x} +
+h_0 \dfrac{\partial \tilde{u}}{\partial x}  
+= 0 ,
+\\
+\dfrac{\partial \tilde{u}}{\partial t} + 
+u_0 \dfrac{\partial \tilde{u}}{\partial x} +
+g \dfrac{\partial \tilde{h}}{\partial x}  
+= 0.
+\end{split}
+\right.
+\label{eq:linear_1d_sv}
+\end{equation}
+%
+The solutions to these equations are planar waves 
+which travel at the celerity $u_0 \pm c_0$, with $c_0=\sqrt{gh_0}$,
+and the characteristic curves are linear.
+In Figure \ref{fig:sketch_surface_waves_1} and \ref{fig:sketch_surface_waves} 
+the propagation is illustrated in one and two dimensions.
+
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=7.cm]{graphics/Wave_equ_charac.pdf}
+    \includegraphics[width=7.cm]{graphics/Wave_equ_charac_b.pdf}
+    \caption{Illustration of wave propagation in 1D for the linearized Saint-Venant equations at different Froude number.}
+    \label{fig:sketch_surface_waves_1}
+\end{figure}
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=13cm]{graphics/characteristic_2d.pdf}
+    \caption{Illustration of wave propagation in 2D for the linearized Saint-Venant equations at different Froude number.}
+    \label{fig:sketch_surface_waves}
+\end{figure}
+
+We can further simply the equations \eqref{eq:linear_1d_sv} and we obtain the wave equations:
+\begin{equation}
+\left\lbrace
+\begin{split}
+\dfrac{\partial^2 \tilde{h}}{\partial t^2}
+-c_0^2 \dfrac{\partial^2 \tilde{h}}{\partial x^2} = 0 ,
+\\
+\dfrac{\partial^2 \tilde{u}}{\partial t^2} 
+-c_0^2 \dfrac{\partial^2 \tilde{u}}{\partial x^2} = 0 .
+\end{split}
+\right.
+\label{eq:wave_equations_1d}
+\end{equation}
+
+
+\begin{WarningBlock}{Warning:}
+The Saint-Venant equations are valid for long waves i.e. the wave length must be greater than the water depth ($L \gg h$) and so are the linearized Saint-Venant equations, with the additional small perturbation assumption ($\tilde h \ll h$).
+In reality, surface waves travel at different speeds depending on their wave length, and the relation between the two is called the dispersion relation.
+The Saint-Venant equations are therefore valid in the limit of long waves that are not frequency-dispersive.
+Attempts to bring dispersive models to \telemac{2D} have been made (like the Boussinesq-Peregrine model) but are not documented nor validated.
+\end{WarningBlock}
+
+% Dans le cas sv linearisé, il n'y a qu'une vitesse d'onde longue c0, 
+% il y a donc un angle de sillage different pour chaque Fr.
+
+% Mais alors comment se fait-il que l'angle de sillage des bateau est constant et egal a 39°? -> car c'est une superposition d'onde courte et longues, qui du fait de la dispersion, ne se propage pas a la même vitesse. Cette superposition donne un angle constant.
+
+% dans l'air la vitesse du son est constante, l'angle supersonic est donc variable en fonction de la vitesse de l'avion, pas comme l'angle de sillage d'un bateau.
+
+% ici c0 correspond aux ondes longues.
+
+% Voir minute physics: Why do Boats Make this shape?
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Imposing lateral boundary conditions}
+\label{sec:boundary_conditions}
+
+The physical boundary conditions which can be applied on lateral boundaries $\Gamma$ of the domain $\Omega$
+are described in this section.
+Two main types of boundary are considered, liquid (open) boundaries and solid (closed) boundaries.
+
+\subsection{Solid boundary conditions}
+
+Solid boundaries correspond to closed walls on which no flow should cross. 
+This corresponds to a null normal component for the velocity on the wall,
+and no condition is required on the water depth.
+For the tangential component of the velocity, 
+a slip condition is considered by default, which corresponds to wall without friction.
+Another possibility is to add a friction coefficient on the wall and impose a friction condition which takes the following implicit form
+$\nu \partial_n u_t = \alpha u_t$ where $u_t$ is the 
+a priori unknown tangential velocity component and $\alpha$ a coefficient.
+
+\subsection{Liquid boundary conditions}
+
+Due to the hyperbolic nature of the Saint-Venant equations (see section \ref{sec:sv_eq_as_hyperbolic})
+imposing correct boundary conditions on open boundaries is not trivial and requires to take
+into account the nature of the flow (super-critical or sub-critical) and 
+the flow sign relative to the boundary (inlet or outlet).
+By convention in \telemac{2D}, inlet and outlet are differentiated by the sign of the dot product
+of the velocity vector and the normal pointing outwards from the wall 
+(inlet: negative product, outlet: positive product).
+For the users, this means applying positive values of velocity (or discharge) for an inlet 
+and negative values for an outlet.
+Four types of liquid boundaries can be distinguished:
+\begin{itemize}
+\item \textbf{Inlet with super-critical flow},
+\item \textbf{Inlet with sub-critical flow},
+\item \textbf{Outlet with super-critical flow},
+\item \textbf{Outlet with sub-critical flow}.
+\end{itemize}
+
+\
+
+For a liquid boundary condition, ideally we want to impose both
+the water depth $h$ and the velocity $\vec{u}$.
+With the Saint-Venant equations, 
+we have seen in section \ref{sec:sv_eq_as_hyperbolic} that the Riemann invariants 
+are conserved along the characteristic curves.
+Therefore depending on the type of flow, the conservation the Riemann invariants across
+the boundary implies supplementary constraints.
+As a consequence, the following boundary conditions are considered in \telemac{2D}:
+\begin{itemize}
+\item \textbf{Sub-critical inlet}: imposed velocity and free water depth
+\item \textbf{Sub-critical outlet}: free velocity and imposed water depth
+\item \textbf{Super-critical inlet}: imposed velocity and imposed water depth
+\item \textbf{Super-critical outlet}: free velocity and free water depth
+\end{itemize}
+
+\
+
+A classical way of imposing boundary conditions in fluvial models is to prescribe a water discharge upstream and a water depth downstream.
+The water depth is most of the time unknown, and in that case a possibility is to use a stage-discharge curve that translate the computed local fluid discharge into a corresponding water level.
+For coastal models, imposing boundary conditions in open sea usually consists of imposing velocity on the transverse portion and water depth on the longitudinal portion. Open sea boundary conditions are discussed in section \ref{sec:tidal_bnd}.
+These typical boundary conditions are illustrated in Figure \ref{fig:example_bc}.
+
+\begin{figure}[htbp]
+    \centering
+    (a)\includegraphics[width=3.3cm]{graphics/boundary_conditions_1.pdf}
+    (b)\includegraphics[width=3.3cm]{graphics/boundary_conditions_2.pdf}
+    (c)\includegraphics[width=6.cm]{graphics/boundary_conditions_4.pdf}
+    \caption{Classical way of imposing boundary conditions for: a river with an upstream discharge and downstream water depth (a), a river with a stage-discharge curve downstream (b) and a coastal a model with discharges upstream and tidal boundaries (c).}
+    \label{fig:example_bc}
+\end{figure}
+
+\begin{CommentBlock}{Note:}
+\begin{itemize}
+\item Boundary condition types are set via integers in the boundary condition
+file in \telemac{2D} (see \texttt{LIHBOR}, \texttt{LIUBOR}, \texttt{LIVBOR} and \texttt{LITBOR} in the user guide). 
+\item Imposing boundary values of $h$ and $\vec{u}$ can be done in several ways, via keywords, via boundary conditions files or via the user fortran functionality. Note that
+user imposed value for the velocity can be changed to discharge.
+\item The velocity profile along the boundary can be provided by the user 
+to follow a constant or logarithmic profile. 
+In this case the precise values of the velocity on each node of the boundary are
+obtained via a proportion rule to retrieve the real total discharge imposed by the user (see the \texttt{VELOCITY PROFILES} keyword).
+\item There is also the possibility to use stage-discharge curves 
+to impose a water elevation as a function of the local discharge
+(see the \texttt{STAGE-DISCHARGE CURVES} keyword).
+\end{itemize}
+\end{CommentBlock}
+
+
+\subsection{Tidal liquid boundary conditions}
+\label{sec:tidal_bnd}
+
+The theory used to model tides in \telemac{2D} can be read in \cite{jmj} and
+\cite{schureman71}. It is partly described here. When modelling tides, open
+boundary conditions for water depth and/or horizontal components of velocity
+can vary spatially and temporally and can be calculated at each time step for
+every boundary node as a sum of harmonic constituents.
+%
+For each harmonic constituent, the water depth $h$ and horizontal components
+of velocity $u$ and $v$ are calculated as below, at point $\vec{x}$ and time $t$:
+\begin{equation}
+f(\vec{x},t) = \sum_{i} f_{i}(\vec{x},t),
+\end{equation}
+with:
+\begin{equation}
+f_{i}(\vec{x},t) = a_{i}(t) A_{i}(\vec{x}) \cos\left(  2\pi\dfrac{t}{T_{i}} -
+\phi_{i}(\vec{x}) + \phi_{i}^{0} + b_{i}(t)\right),
+\end{equation}
+where $f$ is the water depth $h$ or one of the horizontal components of
+velocity $u$ or $v$, $i$ refers to the considered constituent, $T_{i}$ is the
+period of the constituent, $A_{i}$ is the amplitude of the water depth or
+one of the horizontal components of velocity of the constituent, $\phi_{i}$
+is the phase, $a_{i}(t)$ and $b_{i}(t)$ are the nodal factors
+and $\phi_{i}^{0}$ is the phase at the original time of the simulation.
+%
+The water depth and velocities of each constituent are then summed to obtain water
+depths and velocities to prescribe at open boundary conditions:
+\begin{equation}
+h = C_h \sum_{i} h_{i} + z_{mean}- z_b ,
+\end{equation}
+\begin{equation}
+u = C_{\vec{u}} \sum_{i} u_{i},
+\end{equation}
+\begin{equation}
+v = C_{\vec{u}} \sum_{i} v_{i},
+\end{equation}
+where $z_{mean}$ is the level used to
+calibrate the sea levels, and where
+$C_h$, $C_{\vec{u}}$ are calibration coefficients for the amplitude of water depth and velocity.
+The coefficients $A_{i}$ and $\phi_{i}$ are
+constant in time and only depend on the location. This information is highly
+sought after in the modelling of tides and some databases do exist for
+different areas.
+
+\begin{CommentBlock}{Note:}
+The calibration parameters available for adjusting the results when
+computing tidal open boundary conditions are defined with the following keywords:
+\begin{itemize}
+\item $C_h$: \texttt{COEFFICIENT TO CALIBRATE TIDAL RANGE},
+\item $C_{\vec{u}}$:  \texttt{COEFFICIENT TO CALIBRATE TIDAL VELOCITIES},
+\item $z_{mean}$:  \texttt{COEFFICIENT TO CALIBRATE SEA LEVEL}.
+\end{itemize}
+\end{CommentBlock}
+
+Among the different databases of harmonic constants available, several
+can be used with the openTELEMAC system to force the open boundary conditions,
+such as:
+
+\begin{itemize}
+\item JMJ: Jean-Marc Janin and Xavier Blanchard's model of the English
+Channel and the near Atlantic Ocean including the Continental Shelf (4
+harmonic constituents) \citep{jmj},
+
+\item TPXO global tidal solution and regional/local tidal solutions from OSU
+(Oregon State University) \citep{osu}, such as the Atlantic Ocean and the
+European Shelf (around 11 harmonic constituents depending on the area) or
+areas all over the world,
+
+\item LEGOS atlases such as the regional NEA (North East Atlantic) atlas
+processed by NOVELTIS/LEGOS in the frame of the COMAPI project funded by CNES
+\citep{pairaud1, pairaud2, legos} which covers an area from
+Mauritania to the south of Norway (15 or 47 harmonic constituents if the
+solution is assimilated with satellite observations or not - the pure
+hydrodynamic solution has been modelled with T-UGOm finite element software)
+or the global atlas FES,
+
+\item PREVIMER atlases with 7 embedded atlases covering the North East
+Atlantic (3 different resolutions) with 17 or 38 harmonic constituents,
+
+\item HAMTIDE \citep{taguchi2014inferring} distributed in netCDF format by the Integrated Climate Data Center (ICDC), CEN, University of Hamburg, Hamburg, Germany.
+
+\end{itemize}
+%
+The different databases provide amplitudes and phases for the tidal elevation
+and for the two horizontal components of the current. 
+
+\
+
+The nodal factors ($a_{i}(t)$, $b_{i}(t))$ and the phase at the original time
+of the simulation ($\phi_{i}^{0}$) are to be taken into account to correct the
+slow variations induced by the tilting of the moon orbit on the Equator.
+For solar waves such as S2, there is no correction ($a_{i}(t)$ = 1 and
+$b_{i}(t) = \phi_{i}^{0}$ = 0 every time). On the contrary, for lunar waves or
+combined waves with at least one lunar wave, these factors have to be
+calculated, for example with the formulae coming from \cite{schureman71} or \cite{pugh}. These formulae need the computation of
+some previous parameters (mean longitude of moon, mean longitude of sun,
+longitude of the lunar perigee, longitude of lunar ascending node).
+
+\begin{CommentBlock}{Note:}
+Imposing correct boundary conditions for 
+artificial boundaries in the calculation domains such as open sea is challenging.
+A new type of boundary condition was implemented in finite elements kernel of \telemac{2D} 
+for this specific case:
+the Thompson formulation (or radiative open boundary conditions).
+This technique is not discussed in the present guide but is 
+explained in details in the \telemac{3D} theory guide.
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Modelling source terms}
+\label{sec:sources}
+
+In this section, closure relations for the different source terms 
+of the Saint-Venant equations \eqref{eq:shallow_water_conservative_2}
+are described. We recall the different source terms:
+\begin{itemize}
+\item bottom friction: $\vec{F}_f$,
+\item wind forcing: $\vec{F}_w$,
+\item atmospheric pressure: $\mathbf{F}_a$,
+\item Coriolis force: $\mathbf{F}_c$,
+\item drag or other external momentum source terms: $\mathbf{F}_e$,
+\item mass source $S_h$ and its corresponding momentum source $\vec{F}_h$.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Bottom friction}
+\label{sec:friction}
+
+The Saint-Venant equations require the prescription of  a proper friction model to relate 
+$\mathbf{F}_f$ to the unknown variables $h, \mathbf{u}$. 
+\telemac{2D} includes several friction models which are detailed in this section.
+We have seen in the section \ref{sv_moment_derivation} that the friction source term 
+in the 2-dimensional Saint-Venant equations is defined as follows
+\begin{equation}
+\rho h \vec{F}_f = \ten{\tau}_b \cdot \mathbf{n}_b = \vec{T}_b.
+\end{equation}
+The bottom shear stress $\vec{T}_b$ can be expressed as a function of the horizontal depth average velocity (from dimensional analysis), as:
+\begin{equation}
+\dfrac{\vec{T}_b}{ |\mathbf{n}_b| }
+= - \dfrac{1}{2} \rho C_f \vec{u} |\vec{u}|
+= - \dfrac{1}{2} \rho C_f \sqrt{u^2 + v^2} \left( \begin{matrix}
+u  \\
+v 
+\end{matrix} \right),
+\end{equation}
+where $C_f$ is a dimensionless friction coefficient, and 
+$|\mathbf{n}_b|= \sqrt{(\partial_x z_b)^2+ (\partial_y z_b)^2 + 1}$ is the norm of the vector $\mathbf{n}_b$, which is not a unit vector.
+This leads to the following source term for the friction:
+\begin{equation}
+\boxed{
+ \vec{F}_f = - \dfrac{C_f}{2 h \cos(\alpha)}  \vec{u} |\vec{u}|,
+}
+ \label{eq:friction_source}
+\end{equation}
+where $|\mathbf{n}_b| = 1/\cos(\alpha)$ with $\alpha$ the angle of the steepest slope.
+In case of low slopes, we can simplify this expression by approximating $\cos(\alpha) \simeq 1$.
+Note that the bottom shear stress norm is often denoted $\tau_b$ and the friction velocity $u_*$ is defined such that $\tau_b = \rho u_*^2$.
+It should be noted that the Darcy(-Weisbach) friction coefficient (or pressure loss) is also often used: the Darcy friction factor is equal to $4C_f$.
+
+\
+
+In \telemac{2D} several models are implemented for the friction coefficient $C_f$, which are
+
+\begin{itemize}
+    \item \textbf{Chézy's law}: 
+	\begin{equation}
+	C_f=\dfrac{2g}{C_c^2},
+	\end{equation}    
+    where $C_c$ is the Chézy coefficient, provided by the user.
+    This formula was established for uniform steady flows.
+    However, it was observed that for general flows the Chézy coefficient is not constant 
+    and varies with the water depth, which makes it impossible to properly calibrate. 
+    Therefore, this closure should not be used for 
+    unsteady non-uniform flows.\\
+    
+    \item \textbf{Strickler's law} \citep{gauckler1867etudes, strickler1981contributions}: 
+	\begin{equation}
+	C_f=\dfrac{2g}{K_s^2 h^{1/3}},
+	\end{equation}
+    where $K_s$ (m$^{1/3}$.s$^{-1}$) is the Strickler coefficient, provided by the user ($C_c=K_sh^{1/6}$). 
+    Contrary to the Chézy coefficient, the Strickler coefficient 
+    varies little with $h$ in a certain range of the roughness/water height ratio.
+    In practice, the Strickler coefficient can be adjusted by using table of correspondence
+    between soil property and friction coefficient (e.g. \cite{fisher2003reducing}). 
+    In Europe, the CORINE Land Cover dataset (CLC)
+    is generally used to determine appropriate friction coefficients in flood plains.
+    The Strickler coefficient can be linked to the bed roughness height, 
+    denoted $k_s$ (m) by the formula of \cite{laboratoire1981guide}:
+	\begin{equation}
+	K_s= 8.3 \dfrac{\sqrt{g}}{k_s^{1/6}},
+	\end{equation}
+	which leads to the following dependency with respect to the relative roughness:
+	\begin{equation}
+	f \propto \left( \dfrac{k_s}{h}\right)^{1/3}.
+	\end{equation}
+	The main drawback of the Strikler formula is that it underestimates the dissipation at high $k_s/h$. 
+	While Strickler’s law gives correct results for large rivers, it is
+    much less precise for small rivers (e.g. torrential rivers)
+    or when morphological structures are responsible for a high dissipation of
+    energy. Strickler's law then tends to 
+    significantly underestimate the water height and to overestimate the velocities.
+	\\
+	    
+    \item \textbf{Manning's law} \citep{manning1891flow}: 
+	\begin{equation}
+	C_f=n^2 \dfrac{2g }{h^{1/3}},
+	\end{equation}    
+    where $n$ is the Manning coefficient, provided by the user. 
+    This is the same formula as the Strickler formula,
+    with $n= 1/ K_s$.
+	The Strickler’s coefficient is mainly used in Anglo-Saxon
+	countries, whereas the Manning coefficient is used in the rest of the world. \\
+    
+  	\item \textbf{Colebrooke-White law} \citep{colebrook1939correspondence}:  		 
+	\begin{equation}
+	C_f = 
+	\left[ -2 C_1 \log \left(
+	\dfrac{C_2}{Re} \dfrac{1}{2\sqrt{C_f}} + \dfrac{k_s}{C_3 h}
+	\right) \right]^{-2},
+	\end{equation} 
+	where 
+	$Re = 4hu / \nu$ is the hydraulic Reynolds number, 
+	$C_1=2.$, $C_2=2.51$ and $C_3=12.$ are three constants,
+	$k_s$ (m) the roughness height, provided by the user.
+	Note that $k_s = 2,84 d$ for sand particles of diameter $d_{90} = d$.
+	The Colebrooke-White formula is obtained through a depth average of the developed velocity profile.
+	Note that the formula is implicit and is solved with fixed point 
+	iterative method (with an initial guess obtained with the Haaland formula, explained hereafter, and a precision set at $10^{-8}$). 
+	There are many variants of the Colebrooke-White law adapted for open channel hydraulics e.g. \citep{yen2002open},
+	so the three constant $C_{1,2,3}$ can be adjusted to adapt the formula to the desired case.
+	\\
+  	
+	\item \textbf{Haaland’s law} \citep{haaland1983simple}: 
+	\begin{equation}
+	C_f = 
+	\left[ -3.6 \log \left(
+	\dfrac{6.9}{Re}   + \left( \dfrac{k_s}{12 h} \right)^{1.11}
+	\right) \right]^{-2},
+	\end{equation}
+	where 
+	$Re = 4hu / \nu$ is the hydraulic Reynolds number, and
+	$k_s$ (m) the roughness height as above.
+	Haaland's formula is an explicit approximation of the Colebrooke-White law which is simpler
+	to solve and does not require iterative methods. 
+	It replicates Colebrook-White's law with a 1$\%$ maximum error.
+	\\
+
+	\item \textbf{Nikuradse law} \citep{nikuradse1950laws}: 	
+	\begin{equation}
+	C_f = 2 \kappa^2 \left[ \ln \left( \dfrac{11.036 h }{ k_s } \right) \right]^{-2},
+	\end{equation} 
+	where 
+	$\kappa$ is the Von Kàrmàn constant set at $0.4$ and
+	$k_s$ (m) the roughness height, provided by the user.
+	Like the Colebrook-White formula, this formula is obtained through a depth average of the developed velocity 		profile, but additionally assumes a rough flow regime i.e. $Re_* = k_s u_* / \nu > 1000$.
+	To avoid unrealistic values of the friction coefficient due to the approximate logarithmic law,
+	the following clipping is used inside the log: $\max(1.001, 11.036 h/ k_s)$.
+	
+\end{itemize}
+
+\
+
+The friction term is can be found written in different ways in the Saint-Venant equations, and the $C_f$ coefficient is not always used.
+Another common convention is to write the friction term as a friction slope denoted $\vec{J}=(J_x, J_y)^T$ 
+which has the same dimension as $\nabla z_b$ and is defined such that
+$h \vec{F}_f = -gh\vec{J}$. 
+
+\
+
+\begin{WarningBlock}{Warning:}
+Friction coefficient is a major unknown in environmental studies
+and the friction laws themselves are mostly empirical and calibrated on steady flows. 
+This is why adjusting the friction coefficient has become over the years a standard way of calibrating  hydrodynamical models. As a consequence, in most real cases, the calibrated friction coefficient generally do not corresponds to the real roughness height of the bottom. This often due to the lack of precision of the model (poor refinement of the mesh) but also due to the many sources of uncertainties in the model that are encompassed in this unique coefficient (obstacles not modeled, vegetation, macro-forms such as hydraulic structures, bridge piers or debris, dispersion-diffusion not being taken into account, etc.). 
+To model the dissipation caused by vegetation, specific friction laws are available in \telemac{2D} and have been compared by \cite{folke2019comparison}. 
+Note also that there is a seasonal variation of friction, which is accentuated the presence of aquatic vegetation, particularly in rivers.
+\end{WarningBlock}
+
+\begin{CommentBlock}{Note:}
+The friction law can be selected with the keyword \texttt{LAW OF BOTTOM FRICTION}.
+The friction parameter, which depends on the law (Chézy coefficient, Manning-Strickler coefficient or roughness height) must be provided by the user via the keyword \texttt{FRICTION COEFFICIENT}.
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Wind forcing}
+\label{sec:wind}
+
+Wind induces a friction at the free surface denoted $\mathbf{F}_w$, which is defined by 
+\begin{equation}
+\rho h \vec{F}_w = \ten{\tau}_s \cdot \mathbf{n}_s = \vec{T}_s .
+\end{equation}
+By analogy with bottom friction, we define the following closure relation
+\begin{equation}
+\vec{T}_{s} = \rho_{a} a_w  \vec{u}_w |\vec{u}_w|,
+\end{equation}
+where
+$\rho_{a}$ is the air density set at $1.2$kg/m$^3$,
+$a_w$ is a wind friction coefficient (which plays a similar role as $C_f$ for bottom friction),
+and 
+$\vec{u}_w $ is the wind surface velocity (measured by convention at $10$ m above free surface).
+The friction source term at the free surface can therefore be written as follows
+\begin{equation}
+\boxed{
+\vec{F}_w = \dfrac{\rho_{a} a_w}{\rho h} \vec{u}_w |\vec{u}_w|.
+}
+\end{equation}
+
+There are three possibilities in \telemac{2D} for the wind friction coefficient:
+\begin{itemize}
+\item defined as a constant, in which case, users have to provide the value of $\rho_{a} a_w/\rho$,
+\item defined as a function of the wind velocity in which case the coefficient
+dimensionless $a_{w}$ is computed by \cite{FLATHER1979385}, as
+\begin{equation}
+  \left\{
+    \begin{tabular}
+      [c]{ll}%
+      $a_{w}=0.565\;10^{-3}\quad$ & if$\quad\left\Vert \vec{u}_w\right\Vert \leq 5\;$m/s, \\
+      $a_{w}=\left(-0.12+0.137\left\Vert \vec{u}_w\right\Vert\right)\;10^{-3}\quad$ & if $\quad5\,\,$
+      m/s$\leq\left\Vert \vec{u}_w\right\Vert \leq19.22\;$m/s ,\\
+      $a_{w}=2.513\;10^{-3}\quad$ & if$\quad\left\Vert \vec{u}_w\right\Vert\geq19.22\;$m/s,
+    \end{tabular}
+  \right.
+\end{equation}
+\item defined as a function of the wind velocity in which case the coefficient
+dimensionless $a_{w}$ is computed by \cite{Wu1982}, as
+$a_{w} = \min((0.8 + 0.065 \| \vec{u}_{w} \| ) 10^{-3}, 0.0025)$.
+\end{itemize}
+
+The maximum value in the Wu formula is very similar to the Flather maximum and
+is used in \cite{Grey2025}.
+
+\begin{WarningBlock}{Warning:}
+The coefficient $a_w$ hides complex phenomena and the above modelling choices are only a guideline.
+In fact, the influence of the wind depends on the roughness of the free surface, which is itself dependent on the wind and the distance over which it is applied (called "fetch").
+\end{WarningBlock}
+
+\begin{CommentBlock}{Note:}
+The activation of the wind source term is done via the keyword \texttt{WIND}.
+The constant coefficient $\rho_{a} a_w/\rho$ can be set via the keyword
+\texttt{COEFFICIENT OF WIND INFLUENCE}.
+To define the coefficient as a function of the velocity, the keyword
+\texttt{COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED} should be used 
+(in which case the constant coefficient is ignored).
+Note that there are several options to take into account the spatial and temporal variations of the
+wind, which can be selected via the keyword \texttt{OPTION FOR WIND} (see user guide for further details).
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Atmospheric pressure}
+\label{sec:atm_pressure}
+
+The source term due to the variation of the atmospheric pressure on the domain is defined as
+\begin{equation}
+\boxed{
+\vec{F}_a = - \dfrac{1}{\rho} \nabla p^a,
+}
+\end{equation}
+where the atmospheric pressure $p^a$ is given by the user through an atmospheric data file.
+
+\begin{CommentBlock}{Note:}
+The activation of the atmospheric pressure is done via the keyword \texttt{AIR PRESSURE}.
+Providing an atmospheric pressure in meaningful if the computational domain is sufficiently large so that the spatial variations of the pressure are significant. On small scale models in which the gradient is near zero, this term is usually neglected.
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Coriolis force}
+\label{sec:coriolis}
+
+Coriolis force and centrifugal force are due to the rotation of the Earth on its own axis. 
+They are not forces in the strict sense (the action of one body on another), 
+but rather a fictitious force resulting from the non-linear motion of the frame itself.
+We establish their expressions below. Let $\vec{k}$ be the unit vector oriented
+along the rotational axis of the Earth, from South to North. The rotation
+vector of the Earth can then be written as:
+\begin{equation}
+\Omega=\omega\vec{k},
+\end{equation}
+with $\omega= 2\pi/T = 7.2921 \times 10^{-5}$rad/s where $T$ is equal to $86164$s, the duration in seconds of the
+sidereal day.
+%
+Let $R_a$ be a fixed referential (Galilean referential) with its origin at the centre of the Earth and
+$R_T$ a referential which turns with the Earth (non Galilean referential). In this referential, the axis $Ox$ is directed eastwards,
+$Oy$ northwards and $Oz$ upwards.
+For any vector $\vec{A}$, the following relation holds:
+\begin{equation}
+\left.\dfrac{d \vec{A}}{d t}\right|_{R_A}=\left.\dfrac{d \vec{A}}{d t}\right|_{R_T}+\Omega\times\vec{A}.
+\end{equation}
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=6cm]{graphics/coriolis.png}
+    \caption{Sketch of the Earth, its axis of rotation $\vec{k}$, the latitude $\lambda$ and the  longitude $\varphi$.}
+    \label{fig:coriolis}
+\end{figure}
+
+The relation between the velocities expressed in the two referentials then reads:
+\begin{equation}\label{eq:uA}
+\vec{U}_{A}=\vec{U}+\Omega\times\vec{r}_A,
+\end{equation}
+which is equivalent to:
+%
+\begin{equation}
+\left(  \dfrac{d\vec{r}_A}{dt}\right)_{R_A}=\left(
+\dfrac{d\vec{r}}{dt}\right)_{R_T}+\Omega
+\times\vec{r}_A .
+\end{equation}
+By differentiating $\vec{U}_{A}$ with respect to time, we get:%
+\begin{equation}
+\begin{array}{ll}
+\left(  \dfrac{d\vec{U}_{A}}{dt}\right)_{R_A}&=\left(
+\dfrac{d\vec{U}_A}{dt}\right)  _{R_T}%
++\Omega\times \vec{U}_A\smallskip\\
+&=\left(
+\dfrac{d\vec{U}}{dt}\right)_{R_T}
++\left(\dfrac{d\Omega}{dt}\right)_{R_T}\times\vec{r}_A
++\Omega\times\left(  \dfrac
+{d\vec{r}_A}{dt}\right)_{R_T}
++\Omega\times\vec{U}
++\Omega\times(\Omega\wedge\vec{r}_A).
+\end{array}
+\end{equation}
+The second line is obtained by replacing $\vec{U}_A$ with its expression \eqref{eq:uA} in the first line.
+The term $\left(d\Omega/dt\right)_{R_T}$ is equal to 0 and $\left(d\vec{r}/dt\right)_{R_T}$
+is equal to $\vec{U}$ by definition. We then have:
+\begin{equation}
+\left(  \dfrac{d\vec{U}_{A}}{dt}\right)_{R_A}=
+\left(\dfrac{d\vec{U}}{dt}\right)_{R_T}
++2\Omega\times\vec{U}
++\Omega\times(\Omega\wedge\vec{r}_A) .
+\end{equation}
+The last term of this equation is oriented along the vertical.
+To write the equations of motion in the referential linked to the surface of the Earth,
+it is then necessary to include the terms:
+\begin{equation}
+-2\,\Omega\times\vec{U},
+\end{equation}
+which is called the Coriolis force, as well as:
+\begin{equation}
+-\Omega\times(\Omega\times\vec{r}_A),
+\end{equation}
+which is called the centrifugal force.
+%
+In the referential linked to the surface of the Earth, the vector $\Omega$ reads:%
+\begin{equation}
+\Omega=\left(
+\begin{array}
+[c]{c}%
+\Omega_{x}\\
+\Omega_{y}\\
+\Omega_{z}%
+\end{array}
+\right)  =\left(
+\begin{array}
+[c]{c}%
+0\\
+\Omega\cos(\lambda)\\
+\Omega\sin(\lambda)
+\end{array}
+\right),
+\end{equation}
+where $\lambda$ is the latitude at the considered point, counted positively
+from the equator to the North pole and negatively from the equator to the South pole.
+The Coriolis force then reads:
+\begin{equation}\label{eq:coriolis_complet}
+-2\Omega\times\vec{U}=-2\Omega\left(
+\begin{array}
+[c]{c}%
+\cos(\lambda)W-\sin(\lambda)V\\
+\sin(\lambda)U\\
+\cos(\lambda)U
+\end{array}
+\right).
+\end{equation}
+The Coriolis force only has an effect on large scale flows, and is thus
+usually considered in the frame of quasi-horizontal flows.
+In this context, the vertical velocities are neglected. 
+%Besides, the effect of the Coriolis force along the vertical are not taken into account since they are negligible compared to the gravity term.
+Thus, the equation \eqref{eq:coriolis_complet} becomes:
+\begin{equation}\label{eq:coriolis_complet}
+-2\,\Omega\times\vec{U}=-2\Omega\left(
+\begin{array}
+[c]{c}%
+-\sin(\lambda)V\\
+\sin(\lambda)U\\
+0
+\end{array}
+\right),
+\end{equation}
+In \telemac{2D}, the Coriolis momentum source term $\vec{F}_c$ is defined as follows:
+\begin{equation}
+\boxed{
+\vec{F}_c = \gamma \left( 
+\begin{matrix}
+v \\
+-u 
+\end{matrix} \right),
+}
+\end{equation}
+where the Coriolis coefficient $\gamma$ is defined by:
+\begin{equation}
+\gamma=2\Omega\sin(\lambda).
+\end{equation}
+
+\begin{CommentBlock}{Note:} 
+The Coriolis force have a significant impact on the
+fluid motion when its magnitude is of the same order as the inertia forces.
+This is measured by the Rossby number, that corresponds to the ratio between
+inertia and Coriolis forces:
+\begin{equation}
+R_{0}=\dfrac{u}{\gamma L},
+\end{equation}
+where $u$ and $L$ are characteristic horizontal velocity and length of flow. The
+Coriolis force has a significant impact when $R_{0}\ge 1$; that is, for large oceanic or
+atmospheric areas: for example, considering an oceanic flow with characteristic
+horizontal velocity 1 m/s$^{-1}$ and $\gamma$ equal to 10$^{-4}$, the Coriolis force
+becomes significant for horizontal length scales larger than 10 km.
+It is however negligible in rivers and lakes.
+The activation of the Coriolis effect is done via the keyword \texttt{CORIOLIS} and
+the value of the Coriolis coefficient $\gamma$ must be set via the keyword \texttt{CORIOLIS COEFFICIENT}. Note that when \texttt{SPHERICAL COORDINATES} are activated the coriolis coefficient is automatically computed (see user guide for further details).
+\end{CommentBlock}
+
+%\begin{ImplementationBlock}{ 
+%In \telemac{2D} the Coriolis coefficient $\gamma$ is stored in the variable \texttt{FCOR}. 
+%}\end{ImplementationBlock} 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Drag force (or external force)}
+\label{sec:drag}
+
+A drag force can be added to the Saint-Venant equations to take in account the
+effect of vertical structures such as trees, bridge piers or urban areas.
+It is particularly useful for obstacles for which the friction increases with water depth, 
+as opposed to friction on the bottom.
+Using traditional friction laws such as Manning-Strickler in such cases tend 
+to underestimate the friction at high submersion depth.
+Using a drag force is also convenient since it does not require to model explicitly
+ the obstacles in the mesh.
+
+For an obstacle in the flow, the drag force (N=kg.m.s$^{-2}$), can be modeled as follows:
+\begin{equation}
+\vec{F} = -\dfrac{1}{2} \rho C_d S |\vec{u}|\vec{u},
+\label{eq:drag_force}
+\end{equation}
+where $S$ (m$^2$) is the characteristic surface of the obstacle,
+and $C_d$ (-) a drag coefficient that depends on the Reynolds number (usually calibrated on measurements).
+For a cylinder of diameter $D$ (m) sufficiently tall to emerge continuously, 
+the characteristic surface can be defined as $S=hD$.
+
+In the Saint-Venant equations, the momentum source term is homogeneous to 
+$\vec{T}/\rho h$, where $\vec{T}$ is a shear stress (Pa=N.m$^{-2}$)
+which can be expressed as a force $\vec{F}$ (N) divided by an area $A$ (m$^2$) on which it is applied
+i.e. $\vec{T} = F/A$.
+The drag momentum source term $\vec{F}_e$ (m.s$^{-2}$) can therefore be expressed as follows:
+\begin{equation}
+\boxed{
+\vec{F}_e = -\dfrac{1}{2} \dfrac{S}{Ah}  C_d |\vec{u}|\vec{u},
+}
+\label{eq:drag_momentum}
+\end{equation}
+where
+$A$ (m$^2$) is the area on which the source term is applied.
+For $n$ vertical structures of diameter $D$, the drag momentum can therefore be defined as:
+\begin{equation}
+\vec{F}_e = -\dfrac{1}{2} \dfrac{nD}{A}  C_d |\vec{u}|\vec{u}.
+\end{equation}
+
+\begin{CommentBlock}{Note:}
+The drag source term is activated with the keyword
+\texttt{VERTICAL STRUCTURES}. When vertical structures are activated, users have to define
+the momentum source term in the \texttt{USER\_DRAGFO} fortran subroutine (see user guide).
+\end{CommentBlock}
+
+\begin{WarningBlock}{Warning:}
+When defining drag momentum source terms, users should avoid using mesh nodes to define the area of effect $A$, 
+as it would create a dependency of the source on the mesh leading to a non-converging source term. Prefer using a geometrically defined area independent from the mesh.
+\end{WarningBlock} 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Mass source modelling}
+\label{sec:mass_source}
+
+The mass source term $S_h$ (m/s) and the associated momentum source term $\vec{F}_h = \vec{u}_{S_h} S_h  /h$ (m/s$^2$) (where $\vec{u}_{S_h}$ is the velocity of the water injection (m/s)) can be used to model different phenomenons, among which:
+\begin{itemize}
+\item Punctual source or sink (water injection, siphon) 
+\item Rain induced runoff (which usually models the net balance of: rainfall, evaporation and infiltration).
+\end{itemize}
+
+\
+
+Different rainfall-runoff models are included is \telemac{2D} which are
+\begin{itemize}
+\item CN runoff model: based on the Curve Number method if the USA Soil
+Conservation Service \citep{mockus1964national},
+\item Horton model \citep{horton1933role},
+\item Green-Amp model \citep{green1911studies}.
+\end{itemize}
+
+\begin{CommentBlock}{Note:}
+Rainfall induced runoff models can be activated via the keyword \texttt{RAINFALL-RUNOFF MODEL} (see user guide).
+\end{CommentBlock}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Modelling dispersion-diffusion and turbulence}
+\label{sec:turbulence}
+
+In this section, we discuss the closure relation for the dispersion-diffusion tensor $\ten{D}$
+defined in Equation \eqref{eq:dispersion-diffusion_tensor}.
+We model the dispersion tensor $\tenb{\Sigma}$ as follows
+\begin{equation}
+\tenb{\Sigma} = 2 \ten{\nu}_{\Sigma} \ten{s},
+\end{equation}
+where the 2-dimensional strain-rate tensor $\ten{s}$ is defined as
+\begin{equation}
+\ten{s} = \dfrac{1}{2}\left(\vec\nabla \vec{u} + \nabla \vec{u} ^T\right).
+\end{equation}
+and where the matrix of dispersion coefficients $\ten{\nu}_{\Sigma}$ is generally anisotropic due to the variation of $\vec{\varepsilon} = \overline{\vec{U}} - \vec{u}$ depending on the direction
+(with higher dispersion coefficient is the main flow direction, as illustrated in Figure \ref{fig:sketch_dispersion}).
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=7cm]{graphics/Sketch_dispersion.pdf}
+    \caption{Illustration of dispersion due to the heterogeneity of the velocity on the vertical axis.}
+    \label{fig:sketch_dispersion}
+\end{figure}
+
+Ignoring the spherical part of the Reynolds stress tensor (i.e. the term $(2/3) k \ten{I}$), 
+a general closure relation for the total dispersion-diffusion tensor can be expressed as follows
+%\dfrac{1}{\rho} \langle \ten{\tau} \rangle -  \vec{\Sigma} =
+\begin{equation}
+\boxed{
+\ten{D} = 
+\langle \dfrac{1}{\rho} \overline{\ten{\tau}} - \ten{R} \rangle -  \tenb{\Sigma} =
+2  \ten{\nu}_{\mathbf{D}} \ten{s} ,
+}
+\label{eq:dispersion-diffusion}
+\end{equation}
+where the matrix of diffusion-dispersion coefficients is
+\begin{equation}
+\boxed{
+\ten{\nu}_{\mathbf{D}} = (\nu + \nu_t) \ten{I} + \ten{\nu}_{\Sigma} .
+}
+\label{eq:dispersion-diffusion_coef}
+\end{equation}
+We observe that in the general case of the viscous Saint-Venant equations derived from RANS equations, the total dispersion-diffusion coefficient matrix contains the sum of the molecular
+viscosity, turbulent eddy viscosity and dispersion coefficients.
+
+\begin{WarningBlock}{Warning:}
+The term $\nabla\vec{u}^T$ of the 2-dimensional strain-rate tensor $\ten{s}$ is neglected in \telemac{2D} which leads to a simplified dispersion-diffusion tensor with $\ten{s} = \nabla \vec{u}/2$.
+\end{WarningBlock}
+
+\begin{CommentBlock}{Note:}
+Different models are implemented in \telemac{2D} for the dispersion-diffusion, and can be selected via the keyword \texttt{TURBULENCE MODEL} (see user guide).
+\end{CommentBlock} 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Constant viscosity model}
+
+Constant viscosity is sufficient when flow is governed by the pressure gradient and by advection,
+in the tide flow regime for example, and especially for modelling oceanic circulation on a large
+scale.
+In this case, 
+the anisotropy of $\ten{\nu}_{\Sigma}$ is neglected and dispersion is considered isotropic and modeled with a unique coefficient $\nu_d$. A effective diffusivity coefficient $\nu_e$ (m$^2$/s) is introduced, such that $\ten{\nu}_{\mathbf{D}}  = \nu_e  \ten{I} = (\nu + \nu_t + \nu_d)  \ten{I}$, and the dispersion-diffusion tensor is then reduced to:
+\begin{equation}
+\ten{D} = 2 \nu_e \ten{s}.
+\end{equation}
+
+\begin{CommentBlock}{Note:}
+The effective diffusivity coefficient $\nu_e = \nu + \nu_t + \nu_d$ is set via the keyword \texttt{VELOCITY DIFFUSIVITY} (see user guide).
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Elder dispersion model}
+
+The Elder model for the Saint-Venant equations \citep{elder1959dispersion} 
+takes into account the dispersion term $\tenb{\Sigma}$ through
+two coefficients: a dispersion coefficient along the flow, denoted $K_l$ and a dispersion coefficient
+transverse to the flow, denoted $K_t$. By selecting this model in \telemac{2D}, 
+the closure relation for the dispersion-diffusion tensor is given by equation 
+\eqref{eq:dispersion-diffusion} and \eqref{eq:dispersion-diffusion_coef}
+where the molecular and turbulent terms are provided by the user as a constant,
+and the dispersion tensor $\ten{\nu}_{\Sigma}$ is defined as follows:
+\begin{equation}
+\ten{\nu}_{\Sigma} = 
+\left( \begin{matrix}
+\nu_{xx} & \nu_{xy} \\
+\nu_{xy} & \nu_{yy} \\
+\end{matrix} \right).
+\end{equation}
+By definition we have 
+$\ten{\nu}_{\Sigma}.\vec{u} = K_l \vec{u}$ and 
+$\ten{\nu}_{\Sigma}.\vec{t} = K_t \vec{t}$, 
+where $\vec{t}$ is a vector transverse to $\vec{u}$.
+It follows
+\begin{equation} \left\lbrace
+\begin{matrix}
+& \nu_{xx} = K_l \cos^2 (\alpha) + K_t \sin^2 (\alpha), \\
+& \nu_{xy} = (K_l-K_t) \sin(\alpha) \cos(\alpha),  \\
+& \nu_{yy} = K_l \sin^2 (\alpha) + K_t \cos^2 (\alpha),
+\end{matrix} \right.
+\end{equation}
+where $\alpha$ is the angle $(\vec{e}_x, \vec{u})$ of the velocity with respect to the $x$-axis.
+In \telemac{2D}, $K_l$ and $K_t$ are defined from  Elder's observations and calculation,
+based on the velocity profile in the logarithmic layer, with
+\begin{equation}
+\left\lbrace
+\begin{matrix}
+& K_l = 6  h u_*, \\
+& K_t = 0.6 h u_*,
+\end{matrix}
+\right.
+\end{equation}
+where $u_*$ is the shear velocity, equal to $u_*=\sqrt{\tau_b/\rho} = \sqrt{C_f(u^2+v^2)/2}$,
+and $h$ the water depth.
+
+\begin{CommentBlock}{Note:}
+The diffusivity coefficient $\nu + \nu_t$ is set via the keyword \texttt{VELOCITY DIFFUSIVITY}  while the coefficients $6$ and $0.6$ are defined via the keyword 
+\texttt{NON-DIMENSIONAL DISPERSION COEFFICIENTS} (see user guide).
+\end{CommentBlock} 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Mixing length model}
+
+The mixing length model was introduced in \telemac{2D} by \cite{dorfmann2016depth}.
+The anisotropy of $\ten{\nu}_{\Sigma}$ and dispersion are neglected,
+and the dispersion-diffusion tensor is defined as follows
+\begin{equation}
+\ten{D} = 2 \nu_e \ten{s},
+\end{equation}
+where 
+$\nu_e = \nu + \nu_t$, and where
+the turbulent viscosity $\nu_t$ is split in a vertical component $\nu_t^V$ and an horizontal $\nu_t^H$ 
+component such that
+\begin{equation}
+\nu_t = \sqrt{(\nu_t^V)^2 + (\nu_t^H)^2}.
+\end{equation} 
+
+The vertical eddy viscosity is obtained by integration on the vertical axis of the logarithmic velocity profile, which yields
+\begin{equation}
+\nu_t^V = \dfrac{1}{6} \kappa u_* h = \alpha_t h u_*,
+\end{equation}
+where
+$u_*$ the shear velocity, equal to $u_*=\sqrt{\tau_b/\rho} = \sqrt{C_f(u^2+v^2)/2}$,
+and 
+$\alpha_t$ a calibration coefficient which is set at $\alpha_t=\kappa/6$ by default in \telemac{2D}.
+
+The horizontal eddy viscosity is computed according to Prandtl's mixing length theory, 
+\begin{equation}
+\nu_t^H = l_m^2 \sqrt{s_{ij} s_{ij}},
+\end{equation} 
+where
+$l_m$ is the mixing length defined as
+\begin{equation}
+l_m = \dfrac{4}{15} \kappa h = C_l h,
+\end{equation}
+where $C_l$ is a calibration coefficient set at $C_l=4\kappa /15$ by default in \telemac{2D}. 
+
+\begin{CommentBlock}{Note:}
+The diffusion coefficient $\nu$ is set via the keyword \texttt{VELOCITY DIFFUSIVITY}  while $\alpha_t$ and $C_l$ are defined via the keyword 
+\texttt{MIXING LENGTH MODEL COEFFICIENTS} (see user guide).
+\end{CommentBlock} 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Smagorinsky model}
+
+The Smagorinsky model is a sub-grid turbulence model based on the mixing length model.
+The anisotropy of $\ten{\nu}_{\Sigma}$ and dispersion are neglected,
+and the dispersion-diffusion tensor is defined as follows
+\begin{equation}
+\ten{D} = 2 \nu_e \ten{s},
+\end{equation}
+where 
+$\nu_e = \nu + \nu_t$.
+The idea of this model is to compute the turbulent viscosity $\nu_t$ from a mixing length which corresponds to the size of vortices smaller than that of the mesh size.
+The turbulent eddy viscosity reads
+\begin{equation}
+\nu_t = C_s^2 \Delta^2 \sqrt{s_{ij} s_{ij}},
+\end{equation}
+where
+$C_s$ is a dimensionless calibration coefficient,
+$\Delta$ is the local mesh size.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{One-equation Spalart-Allmaras model}
+%TODO: voir thèse AB
+%WIP
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{$k$-$\varepsilon$ model}
+
+The $k$-$\varepsilon$ model of \telemac{2D} is a depth-averaged version \citep{rodi1980turbulence} of the classical 3-dimensional $k$-$\varepsilon$ model \citep{launder1983numerical}.
+The anisotropy of $\ten{\nu}_{\Sigma}$ and dispersion are neglected,
+and the dispersion-diffusion tensor is defined as follows
+\begin{equation}
+\ten{D} = 2 \nu_e \ten{s},
+\end{equation}
+where 
+$\nu_e = \nu + \nu_t$
+and where
+the turbulent eddy viscosity $\nu_t$ is deduced from 
+the turbulent kinetic energy $k$ and
+the turbulent dissipation $\varepsilon$, as follows:
+\begin{equation}
+\nu_t = C_{\mu} \dfrac{k^2}{\varepsilon},
+\end{equation}
+where $C_{\mu}=0.09$.
+The transport of turbulent quantities $k$ and $\epsilon$ is done via the resolution of advection-diffusion scalar equations (see section \ref{sec:tracers}) which reads:
+\begin{equation}
+\left\lbrace
+\begin{split}
+& 
+\dfrac{\partial k}{\partial t} + \vec{u} . \nabla k =
+\dfrac{1}{h} \nabla . \left( h \dfrac{\nu_t}{\sigma_{k}} \nabla k \right)
++ P - \varepsilon + P_{kv},
+\\
+&
+\dfrac{\partial \varepsilon}{\partial t} + \vec{u} . \nabla \varepsilon =
+\dfrac{1}{h} \nabla . \left( h \dfrac{\nu_t}{\sigma_{\varepsilon}} \nabla \varepsilon \right)
++ \dfrac{\varepsilon}{k} \left( C_{1\varepsilon}P - C_{2\varepsilon}\varepsilon \right) + P_{\varepsilon v},
+\end{split}
+\right.
+\end{equation}
+where the constants are defined as
+$C_{1\varepsilon}=1.44$,
+$C_{2\varepsilon}=1.92$,
+$\sigma_k=1$ and
+$\sigma_{\varepsilon}=1.3$.
+The source terms $P$, $P_{kv}$ and $P_{\varepsilon v}$
+which represent the production and
+destruction of turbulent quantities (energy and dissipation), are defined as:
+\begin{equation}
+P= \nu_t \left(
+\dfrac{\partial u_i}{\partial x_j}+
+\dfrac{\partial u_j}{\partial x_i}
+\right) \dfrac{\partial u_i}{\partial x_j},
+\end{equation}
+and
+\begin{equation}
+P_{kv} = C_k \dfrac{u_*^3}{h} \quad \text{and} \quad 
+P_{\varepsilon v} =  C_{\varepsilon} \dfrac{u_*^4}{h^2}, 
+\end{equation}
+with
+\begin{equation}
+C_k = \dfrac{1}{\sqrt{C_f}}  \quad \text{and} \quad 
+C_{\varepsilon} = 3.6 \dfrac{C_{2\varepsilon} \sqrt{C_f}}{C_f^{3/4}}.
+\end{equation}
+The dimensionless friction coefficient $C_f$ is defined with friction closure relations and the shear velocity $u_*$ is defined as
+$u_*=\sqrt{\tau_b/\rho} = \sqrt{C_f(u^2+v^2)/2}$.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Modelling scalars in the flow}
+\label{sec:tracers}
+
+Passive scalars (also called tracer) denoted $T$ (e.g.: g/l, $^\circ$C or other unit) can be modeled with \telemac{2D} via the resolution of advection-diffusion equations with source terms.
+Also, \telemac{2D} can be used in conjunction with other modules of the openTELEMAC system,
+in which specific physics is modeled using passive scalars in the flow.
+These scalars include suspended sediments (GAIA),
+temperature, salinity, suspended dissolved chemicals (WAQTEL),
+or suspended frazil ice (KHIONE).
+In all these examples, the scalars advection-diffusion equations are solved within 
+\telemac{2D} while the source terms are computed within each module.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Depth-averaged advection-diffusion equation of a scalar}
+%TODO: remarks about mass conservation and choice between eq cons or non-cons
+
+The depth-averaged advection-diffusion equation of a scalar $T$ is given by
+\begin{equation}
+\boxed{
+\dfrac{\partial hT}{\partial t} 
++ \nabla \cdot \left(  \vec{u} hT \right) =
+  \nabla \cdot \left( \nu_T h \nabla T \right) 
++ hS_T
++ T_{S_h} S_h.
+}
+\label{eq:tracer_conservative}
+\end{equation}
+where 
+$T(x,y,t)$ is the depth averaged scalar value in the water column, 
+which unit depends on the tracer and is denoted by $[T]$,
+$\nu_T$  (m$^2$/s) the diffusivity of the scalar,
+$S_T$ ($[T]$.s$^{-1}$) the source or sink term of the tracer (solved within the different open TELEMAC-MASCARET modules),
+$S_h$ (m/s) the mass source term involved in the Saint-Venant continuity equation \eqref{eq:shallow_water_conservative},
+and 
+$T_{S_h}$ ($[T]$) the value of the scalar associated with the mass source.
+%
+Equation \eqref{eq:tracer_conservative} can also be written in non-conservative form as
+\begin{equation}
+\boxed{
+\dfrac{\partial T}{\partial t} 
++ \vec{u} \cdot \nabla T  =
+  \dfrac{1}{h} \nabla \cdot \left( \nu_T h \nabla T \right) 
++ S_T
++ \left( \dfrac{T_{S_h}- T }{h} \right) S_h.
+}
+\label{eq:tracer_non_conservative}
+\end{equation}
+
+%
+\begin{CommentBlock}{Note:}
+the finite volume kernel of \telemac{2D} solves the tracer equations in the conservative form
+\eqref{eq:tracer_conservative} while
+the finite elements kernel of \telemac{2D} solves the equation in
+non-conservative form \eqref{eq:tracer_non_conservative} with the assumption
+\eqref{eq:tracer_simplification_nonconservative_eq}. 
+Similarly to the diffusion operator in the Saint-Venant equations, an additional simplification is considered in the Finite Element kernel of \telemac{2D} to ease the treatment of dry cells, which is 
+\begin{equation}
+ \dfrac{1}{h} \nabla \cdot \left( \nu_T h \nabla T \right)  \approx 
+ \nabla \cdot \left( \nu_T \nabla T \right) .
+\label{eq:tracer_simplification_nonconservative_eq}
+\end{equation}
+which corresponds to \texttt{OPTION FOR THE DIFFUSION OF TRACERS = 1}.
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Boundary conditions}
+%TODO
+
+The boundary conditions for the tracers are as follows:
+\begin{itemize}
+\item imposed value (Dirichlet condition),
+\item free value (Homogeneous Neumann condition),
+\item flux value (Neumann condition), which reads
+\begin{equation}
+\nu_T (\nabla T . \vec{n})_{\Gamma} = aT + b,
+\end{equation}
+where $a$ and $b$ are two constant values provided by the user.
+\end{itemize}
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\section{Non-hydrostatic models}
+%%TODO
+%WIP
+%
+%%When non hydrostatic effects are not negligible, Saint-Venant equations can be
+%%improved by adding extra terms. Several models can be found in the literature (Serre, Boussinesq, Korteweg
+%%and De Vries).
+%
+%\subsection{Boussinesq model}
+%%TODO
+%WIP
+%
+%%To use Boussinesq assumptions, the following terms are added to the right-hand
+%%side of Saint-Venant equations (thus called Boussinesq equations):
+%%\[-\frac{H^2_0}{6}\nabla\left[\nabla \cdot\left(\frac{\partial \mathbf{u}}{\partial t}\right)\right]+\ \frac{H_0}{2}\nabla\left[\nabla \cdot\left(H_0\frac{\partial \mathbf{u}}{\partial t}\right)\right].\]
+%%A complete description of the theory is given in the following book
+%%``Hydrodynamics of free surface flows'', by Jean-Michel Hervouet
+%%\cite{Hervouet2007}.

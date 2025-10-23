@@ -1,48 +1,9 @@
-!                   ***************************
-                    DOUBLE PRECISION FUNCTION Q
-!                   ***************************
-!
+!> @brief PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     I NUMBER OF THE LIQUID BOUNDARY
+      DOUBLE PRECISION FUNCTION Q
      &(I)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   08/11/2011
-!***********************************************************************
-!
-!brief    PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/01/2004
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification of FCT size due to modification of TRACER numbering
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/05/2012
-!+        V6P2
-!+   Discharge taken at mid distance between AT-DT AND AT, except
-!+   for finite volumes (DT unknown, and AT time of beginning of time
-!+   step in this case)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF THE LIQUID BOUNDARY.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -58,7 +19,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9) FCT
+      CHARACTER(LEN=12) FCT
       DOUBLE PRECISION Q1,Q2
 !
 !-----------------------------------------------------------------------
@@ -70,7 +31,7 @@
       IF(OKQ(I).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
 !       FCT WILL BE Q(1), Q(2), ETC, Q(99), DEPENDING ON I
-        FCT='Q(       '
+        FCT='Q(          '
         IF(I.LT.10) THEN
           WRITE(FCT(3:3),FMT='(I1)') I
           FCT(4:4)=')'

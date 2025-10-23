@@ -1,17 +1,8 @@
-!                   *****************************
-                    SUBROUTINE GAIA_CONSOLIDATION
-!                   *****************************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Handles consolidation part of gaia.
+!> @brief Handles consolidation part of gaia.
 !!
-!!       Only works for bed model 2 so far
+!! @warning Only works for bed model 2 so far
+      SUBROUTINE GAIA_CONSOLIDATION
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE INTERFACE_GAIA
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -31,7 +22,7 @@
         CALL BED1_UPDATE(ZR,ZF,VOLU2D)
         CALL BED1_CONSOLIDATION_LAYER
       ELSEIF(BED_MODEL.EQ.3)THEN
-!>      @todo Create gibson model
+!       todo Create gibson model
         WRITE(LU,*)'GIBSON IN GAIA: TO DO'
         CALL PLANTE(1)
         STOP

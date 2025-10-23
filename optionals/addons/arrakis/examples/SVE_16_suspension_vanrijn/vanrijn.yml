@@ -9,7 +9,7 @@
 TIME PARAMETERS:
 #====================================================#
   MAXIMAL NUMBER OF ITERATIONS                       : 10000000
-  DURATION                                           : 3600.
+  DURATION                                           : 18000.
   TIME STEP                                          : 1.
   VARIABLE TIME STEP                                 : yes
   CFL NUMBER                                         : 0.9
@@ -19,8 +19,8 @@ TIME PARAMETERS:
 OUTPUT PARAMETERS:
 #====================================================#
   RESULT FILE                                        : RES
-  LISTING FREQUENCY                                  : 100
-  OUTPUT FREQUENCY                                   : 1000
+  LISTING FREQUENCY                                  : 1000
+  OUTPUT FREQUENCY                                   : 10000
   VARIABLES                                          : ZB,H,U,ZF,QS,T1,CE,,
 
 
@@ -29,14 +29,15 @@ MESH PARAMETERS:
 #====================================================#
   MESH FILE                                          : yes
   MESH FILE NAME                                     : MESH
-  VARIABLE CHANNEL WIDTH                             : yes
+  CHANNEL WIDTH                                      : 0.5
+  VARIABLE CHANNEL WIDTH                             : no
 
 
 #====================================================#
 PHYSICAL PARAMETERS:
 #====================================================#
   BOTTOM FRICTION LAW                                : 3
-  BOTTOM FRICTION COEFFICIENT                        : 43.
+  BOTTOM FRICTION COEFFICIENT                        : 46.
   DIFFUSION OF VELOCITY                              : no
   VELOCITY DIFFUSIVITY                               : 0.
 
@@ -90,12 +91,14 @@ TRACER PARAMETERS:
 #====================================================#
 SEDIMENT PARAMETERS:
 #====================================================#
-  BED POROSITY                                       : 0.
-  SEDIMENT DENSITY                                   : 1590.
+  BED POROSITY                                       : 0.4
+  SEDIMENT DENSITY                                   : 2650.
   SEDIMENT D50                                       : 0.16E-3
   ACTIVATE SUSPENSION                                : yes
-  SUSPENSION FORMULA                                 : 3
-  SUSPENSION CALIBRATION COEFFICIENT                 : 100.
+  SUSPENSION FORMULA                                 : 2
+  SUSPENSION CALIBRATION COEFFICIENT                 : 2.5
+  SUSPENSION SETTLING VELOCITY                       : 0.065
+  BED FRICTION SCALING COEFFICIENT                   : 1.3
   ACTIVATE BEDLOAD                                   : no
 
 

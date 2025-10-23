@@ -1,58 +1,26 @@
-!                   ********************
-                    SUBROUTINE PREVERSEG
-!                   ********************
-!
+!> @brief BUILDS TRIDIAGONAL SYSTEMS FOR EVERY VERTICAL,
+!!        BY LUMPING A MATRIX DEFINED ON PRISMS.
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] XAUX     TRIDIAGONAL MATRIX
+!! @param[in]     AD       MATRIX DIAGONAL
+!! @param[in]     AX       MATRIX OFF-DIAGONAL TERMS
+!! @param[in]     TYPDIA   TYPE OF DIAGONAL:
+!!                         TYPDIA = 'Q' : ANY VALUE
+!!                         TYPDIA = 'I' : IDENTITY
+!!                         TYPDIA = '0' : ZERO
+!! @param[in]     TYPEXT   TYPE OF OFF-DIAGONAL TERMS
+!!                         TYPEXT = 'Q' : ANY VALUE
+!!                         TYPEXT = 'S' : SYMMETRIC
+!!                         TYPEXT = '0' : ZERO
+!! @param[in]     NPOIN    NUMBER OF POINTS
+!! @param[in,out] MESH     MESH STRUCTURE
+!! @param[in]     NSEG3D   NUMBER OF SEGMENTS IN 3D MESH
+!! @param[in]     TYPEMESH TYPE OF MESH (40: PRISMS, 50: PRISMS CUT INTO
+!!                         TETRAHEDRONS)
+      SUBROUTINE PREVERSEG
      &(XAUX,AD,AX,TYPDIA,TYPEXT,NPOIN,MESH,NSEG3D,TYPEMESH)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS TRIDIAGONAL SYSTEMS FOR EVERY VERTICAL,
-!+                BY LUMPING A MATRIX DEFINED ON PRISMS.
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  JMH
-!+        11/08/09
-!+
-!+   CROSSED AND VERTICAL SEGMENTS SWAPPED (SEE STOSEG41)
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/08/09
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AD             |-->| MATRIX DIAGONAL
-!| AX             |-->| MATRIX OFF-DIAGONAL TERMS
-!| MESH           |-->| MESH STRUCTURE
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG3D         |-->| NUMBER OF SEGMENTS IN 3D MESH
-!| TYPDIA         |-->| TYPE OF DIAGONAL:
-!|                |   | TYPDIA = 'Q' : ANY VALUE
-!|                |   | TYPDIA = 'I' : IDENTITY
-!|                |   | TYPDIA = '0' : ZERO
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!|                |   | TYPEXT = 'Q' : ANY VALUE
-!|                |   | TYPEXT = 'S' : SYMMETRIC
-!|                |   | TYPEXT = '0' : ZERO
-!| TYPEMESH       |-->| TYPE OF MESH (40: PRISMS, 50: PRISMS CUT INTO
-!|                |   | TETRAHEDRONS)
-!| XAUX           |<--| TRIDIAGONAL MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PREVERSEG => PREVERSEG
 !

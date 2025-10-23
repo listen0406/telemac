@@ -1,7 +1,118 @@
-!                 ***********************
-                  SUBROUTINE BEDLOAD_MAIN
-!                 ***********************
-!
+!> @brief Main subroutine for the bedload transport.
+!!        Update of sand mass due to bedload transport.
+!!
+!! @param[in]     ACLADM           Mean diameter of active layer
+!! @param[in]     KSP              Bed skin roughness
+!! @param[in]     KSR              Ripple bed roughness
+!! @param[in]     V2DPAR           Integral of test functions, assembled in parallel
+!! @param[in]     UNSV2D           Inverse of integrals of test functions
+!! @param[in]     CF               Quadratic friction coefficient
+!! @param[in,out] EBOR             Imposed boundary condition for bed evolution (Dirichlet)
+!! @param[in]     FW               Quadratic friction coefficient (wave)
+!! @param[in]     HN               Water depth
+!! @param[in]     LIQBOR           Type of boundary condition for qs
+!! @param[in]     MASK             Block of masks, every one for a type of boundary
+!!                                 See diffin.f in library bief.
+!! @param[in]     MASKEL           Masking of elements
+!! @param[in]     MASKPT           Masking per point
+!! @param[in]     QBOR             Boundary condition for transport rate
+!! @param[in,out] U2D              Mean flow velocity x-direction
+!! @param[in,out] V2D              Mean flow velocity y-direction
+!! @param[in]     S                Void Structure
+!! @param[in]     UNLADM           Mean diameter of active stratum layer
+!! @param[in]     UW               Orbital wave velocity
+!! @param[in]     THETAW           Wave direction (deg wrt ox axis)
+!! @param[in,out] MU               Correction factor for bed roughness
+!! @param[in,out] TOB              Bed shear stress (total friction)
+!! @param[in]     TOBW             Wave induced shear stress
+!! @param[in]     TW               Wave period
+!! @param[in]     ZF               Elevation of bottom
+!! @param[in]     DEBUG            Flag for debugging
+!! @param[in]     HIDFAC           Hiding factor formulas
+!! @param[in]     ICF              Bed-load or total load transport formulas
+!! @param[in]     IELMT            Type of element
+!! @param[in]     KDDL             Convention for degree of freedom
+!! @param[in]     KDIR             Convention for dirichlet point
+!! @param[in]     KENT             Convention for liquid input with prescribed value
+!! @param[in]     KLOG             Convention for solid boundary
+!! @param[in]     KNEU             Convention for neumann condition
+!! @param[in]     KSORT            Convention for free output
+!! @param[in,out] NPOIN            Number of points
+!! @param[in]     NPTFR            Number of boundary points
+!! @param[in]     NSICLA           Number of size classes for bed materials
+!! @param[in]     OPTBAN           Option for tidal flats
+!! @param[in]     BETA             Coefficient for sloping bed effect (Koch and Flokstra)
+!! @param[in]     DCLA             Diameter dm for each class
+!! @param[in]     GRAV             Acceleration of gravity
+!! @param[in]     HIDI             Hiding factor for particular size class (hidfac =0)
+!! @param[in]     HMIN             Minimum value of water depth
+!! @param[in]     VCE              Water viscosity
+!! @param[in]     XMVE             Fluid density
+!! @param[in]     XMVS0            Sediment density
+!! @param[in]     XWC              Settling velocity
+!! @param[in]     PI               Pi
+!! @param[in]     KARMAN           Von karman constant
+!! @param[in]     ZERO             Zero
+!! @param[in]     KARIM_HOLLY_YANG TODO
+!! @param[in]     MSK              If yes, there is masked elements
+!! @param[in]     SUSP             Logical, suspension
+!! @param[in]     VF               Logical, finite volumes or not
+!! @param[in,out] MESH             Mesh structure
+!! @param[in,out] LIEBOR           Type of boundary conditions for bed evolution
+!! @param[in,out] LIMTEC           Technical boundary condition (neuman...)
+!! @param[in,out] MASKTR           Masking for tracers, per point
+!! @param[in,out] IT1              Integer work array in a bief_obj structure
+!! @param[in,out] T1               Work bief_obj structure
+!! @param[in,out] T2               Work bief_obj structure
+!! @param[in,out] T3               Work bief_obj structure
+!! @param[in,out] T4               Work bief_obj structure
+!! @param[in,out] T5               Work bief_obj structure
+!! @param[in,out] T6               Work bief_obj structure
+!! @param[in,out] T7               Work bief_obj structure
+!! @param[in,out] T8               Work bief_obj structure
+!! @param[in,out] T9               Work bief_obj structure
+!! @param[in,out] T10              Work bief_obj structure
+!! @param[in,out] T11              Work bief_obj structure
+!! @param[in,out] T12              Work bief_obj structure
+!! @param[in,out] T13              Work bief_obj structure
+!! @param[in,out] UNORM            Norm of the mean flow velocity
+!! @param[in,out] AC               Critical shields parameter
+!! @param[in,out] DT               Time step
+!! @param[in,out] BREACH           Indicator for non erodible bed (finite volumes shemes)
+!! @param[in,out] CALFA_CL         Cosinus of the angle between mean flow and transport
+!! @param[in,out] COEFPN           Correction of transport for sloping bed effect
+!! @param[in,out] COEFCR           Correction of critical Shields for sloping bed effect
+!! @param[in,out] HIDING           Hiding factor correction
+!! @param[in,out] QSCL_C           Bedload transport rate
+!! @param[in,out] QSCL_S           Suspended load transport rate
+!! @param[in,out] QS_C             Bedload transport rate
+!! @param[in,out] QSCLXC           Transport rate for each class x-direction
+!! @param[in,out] QSXC             Bedload transport rate x-direction
+!! @param[in,out] QSCLYC           Transport rate for each class y-direction
+!! @param[in,out] QSYC             Bedload transport rate y-direction
+!! @param[in,out] SALFA_CL
+!! @param[in,out] ENTETS           Logical, if yes information is given on mass conservation for suspension
+!! @param[in]     SECCURRENT       Logical, parametrisation for secondary currents
+!! @param[in]     SLOPEFF          Formula for slope effect
+!! @param[in]     PHISED           Angle of repose of the sediment
+!! @param[in]     DEVIA            Slope effect formula for deviation
+!! @param[in]     BETA2            Coefficient for the deviation  (talmon et al.)
+!! @param[in]     BIJK             Coefficient of the bijker formula
+!! @param[in]     SEDCO            Logical, sediment cohesive or not
+!! @param[in]     HOULE            Logical, for wave effects
+!! @param[in]     U3D              Three-dimensional velocity x-direction
+!! @param[in]     V3D              Three-dimensional velocity y-direction
+!! @param[in]     CODE             Hydrodynamic code in case of coupling
+!! @param[in,out] FLBCLA           Block of fluxes at boundary for each class
+!! @param[in]     MAXADV           TODO
+!! @param[in,out] RATIO_SAND       Mass fraction of sand
+!! @param[in]     H_TEL            Water depth from tel h (n+1)
+!! @param[in]     HW               Significant wave height (from tomawac)
+!! @param[in]     THETAC           Current direction (deg trigo)
+!! @param[in,out] TOBCW_MEAN       Mean of total current + wave shear stress
+!! @param[in,out] TOBCW_MAX        Maximum of total current + wave shear stress
+!! @param[in,out] CSTAEQ           Equilibrium sediment concentration
+      SUBROUTINE BEDLOAD_MAIN
      &(ACLADM,KSP,KSR, V2DPAR,UNSV2D,CF,EBOR,FW,HN,LIQBOR,
      & MASK, MASKEL, MASKPT, QBOR, U2D,
      & V2D, S,UNLADM,UW,THETAW,MU,TOB,TOBW,TW,ZF,
@@ -20,126 +131,6 @@
      & PHISED, DEVIA, BETA2, BIJK,SEDCO,HOULE,
      & U3D,V3D,CODE,FLBCLA,MAXADV,RATIO_SAND,H_TEL,
      & HW, THETAC, TOBCW_MEAN, TOBCW_MAX, CSTAEQ)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Main subroutine for the bedload transport.
-!!       Update of sand mass due to bedload transport.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     ACLADM      Mean diameter of active layer
-!>@param[in]     KSP         Bed skin roughness
-!>@param[in]     KSR         Ripple bed roughness
-!>@param[in]     V2DPAR      Integral of test functions, assembled in parallel
-!>@param[in]     UNSV2D      Inverse of integrals of test functions
-!>@param[in]     CF          Quadratic friction coefficient
-!>@param[in,out] EBOR        Imposed boundary condition for bed evolution (Dirichlet)
-!>@param[in]     FW          Quadratic friction coefficient (wave)
-!>@param[in]     HN          Water depth
-!>@param[in]     LIQBOR      Type of boundary condition for qs
-!>@param[in]     MASK        Block of masks, every one for a type of boundary
-!!                           See diffin.f in library bief.
-!>@param[in]     MASKEL      Masking of elements
-!>@param[in]     MASKPT      Masking per point
-!>@param[in]     QBOR        Boundary condition for transport rate
-!>@param[in,out] U2D         Mean flow velocity x-direction
-!>@param[in,out] V2D         Mean flow velocity y-direction
-!>@param[in]     S           Void Structure
-!>@param[in]     UNLADM      Mean diameter of active stratum layer
-!>@param[in]     UW          Orbital wave velocity
-!>@param[in]     THETAW      Wave direction (deg wrt ox axis)
-!>@param[in,out] MU          Correction factor for bed roughness
-!>@param[in,out] TOB         Bed shear stress (total friction)
-!>@param[in]     TOBW        Wave induced shear stress
-!>@param[in]     TW          Wave period
-!>@param[in]     ZF          Elevation of bottom
-!>@param[in]     DEBUG       Flag for debugging
-!>@param[in]     HIDFAC      Hiding factor formulas
-!>@param[in]     ICF         Bed-load or total load transport formulas
-!>@param[in]     IELMT       Type of element
-!>@param[in]     KDDL        Convention for degree of freedom
-!>@param[in]     KDIR        Convention for dirichlet point
-!>@param[in]     KENT        Convention for liquid input with prescribed value
-!>@param[in]     KLOG        Convention for solid boundary
-!>@param[in]     KNEU        Convention for neumann condition
-!>@param[in]     KSORT       Convention for free output
-!>@param[in]     NPOIN       Number of points
-!>@param[in]     NPTFR       Number of boundary points
-!>@param[in]     NSICLA      Number of size classes for bed materials
-!>@param[in]     OPTBAN      Option for tidal flats
-!>@param[in]     BETA        Coefficient for sloping bed effect (Koch and Flokstra)
-!>@param[in]     DCLA        Diameter dm for each class
-!>@param[in]     GRAV        Acceleration of gravity
-!>@param[in]     HIDI        Hiding factor for particular size class (hidfac =0)
-!>@param[in]     HMIN        Minimum value of water depth
-!>@param[in]     VCE         Water viscosity
-!>@param[in]     XMVE        Fluid density
-!>@param[in]     XMVS0       Sediment density
-!>@param[in]     XWC         Settling velocity
-!>@param[in]     PI          Pi
-!>@param[in]     KARMAN      Von karman constant
-!>@param[in]     ZERO        Zero
-!>@param[in]     KARIM_HOLLY_YANG TODO
-!>@param[in]     MSK         If yes, there is masked elements
-!>@param[in]     SUSP        Logical, suspension
-!>@param[in]     VF          Logical, finite volumes or not
-!>@param[in,out] MESH        Mesh structure
-!>@param[in,out] LIEBOR      Type of boundary conditions for bed evolution
-!>@param[in,out] LIMTEC      Technical boundary condition (neuman...)
-!>@param[in,out] MASKTR      Masking for tracers, per point
-!>@param[in,out] IT1         Integer work array in a bief_obj structure
-!>@param[in,out] T1          Work bief_obj structure
-!>@param[in,out] T2          Work bief_obj structure
-!>@param[in,out] T3          Work bief_obj structure
-!>@param[in,out] T4          Work bief_obj structure
-!>@param[in,out] T5          Work bief_obj structure
-!>@param[in,out] T6          Work bief_obj structure
-!>@param[in,out] T7          Work bief_obj structure
-!>@param[in,out] T8          Work bief_obj structure
-!>@param[in,out] T9          Work bief_obj structure
-!>@param[in,out] T10         Work bief_obj structure
-!>@param[in,out] T11         Work bief_obj structure
-!>@param[in,out] T12         Work bief_obj structure
-!>@param[in,out] T13         Work bief_obj structure
-!>@param[in,out] UNORM       Norm of the mean flow velocity
-!>@param[in,out] AC          Critical shields parameter
-!>@param[in,out] DT          Time step
-!>@param[in,out] BREACH      Indicator for non erodible bed (finite volumes shemes)
-!>@param[in,out] CALFA_CL    Cosinus of the angle between mean flow and transport
-!>@param[in,out] COEFPN      Correction of transport for sloping bed effect
-!>@param[in,out] COEFCR      Correction of critical Shields for sloping bed effect
-!>@param[in]     HIDING      Hiding factor correction
-!>@param[in,out] QSCL_C      Bedload transport rate
-!>@param[in,out] QSCL_S      Suspended load transport rate
-!>@param[in,out] QS_C        Bedload transport rate
-!>@param[in,out] QSCLXC      Transport rate for each class x-direction
-!>@param[in,out] QSXC        Bedload transport rate x-direction
-!>@param[in,out] QSCLYC      Transport rate for each class y-direction
-!>@param[in,out] QSYC        Bedload transport rate y-direction
-!>@param[in,out] ENTETS      Logical, if yes information is given on mass conservation for suspension
-!>@param[in]     SECCURRENT  Logical, parametrisation for secondary currents
-!>@param[in]     SLOPEFF     Formula for slope effect
-!>@param[in]     PHISED      Angle of repose of the sediment
-!>@param[in]     DEVIA       Slope effect formula for deviation
-!>@param[in]     BETA2       Coefficient for the deviation  (talmon et al.)
-!>@param[in]     BIJK        Coefficient of the bijker formula
-!>@param[in]     SEDCO       Logical, sediment cohesive or not
-!>@param[in]     HOULE       Logical, for wave effects
-!>@param[in]     U3D         Three-dimensional velocity x-direction
-!>@param[in]     V3D         Three-dimensional velocity y-direction
-!>@param[in]     CODE        Hydrodynamic code in case of coupling
-!>@param[in]     FLBCLA      Block of fluxes at boundary for each class
-!>@param[in]     MAXADV      TODO
-!>@param[in,out] RATIO_SAND  Mass fraction of sand
-!>@param[in]     H_TEL       Water depth from tel h (n+1)
-!>@param[in]     HW          Significant wave height (from tomawac)
-!>@param[in]     THETAC      Current direction (deg trigo)
-!>@param[in]     TOBCW_MEAN  Mean of total current + wave shear stress
-!>@param[in]     TOBCW_MAX   Maximum of total current + wave shear stress
-!>@param[in,out] CSTAEQ      Equilibrium sediment concentration
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_GAIA, EX_BEDLOAD_MAIN => BEDLOAD_MAIN

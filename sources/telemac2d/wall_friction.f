@@ -1,55 +1,27 @@
-!                   ************************
-                    SUBROUTINE WALL_FRICTION
-!                   ************************
-!
+!> @brief COMPUTES AUBOR, FRICTION ON BOUNDARIES.
+!!
+!! @param[in,out] UETUTA
+!! @param[in,out] AUBOR  LAW OF FRICTION ON BOUNDARIES
+!!                       NUT*DU/DN=AUBOR*U+BUBOR
+!! @param[in]     CFBOR  ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARIES
+!! @param[in]     DISBOR DISTANCE BETWEEN BOUNDARY AND NEAREST POINTS INSIDE
+!! @param[in]     UN
+!! @param[in]     VN
+!! @param[in]     LIMPRO BOUNDARY CONDITIONS FOR PROPAGATION (SEE PROPIN)
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     KARMAN VON KARMAN CONSTANT
+!! @param[in]     PROPNU LAMINAR DIFFUSION
+!! @param[in]     LISRUG TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
+!! @param[in]     KNEU   CONVENTION FOR NEUMANN CONDITION
+!! @param[in]     IELMU
+!! @param[in]     IKLBOR CONNECTIVITY OF BOUNDARY SEGMENTS
+!! @param[in]     NELEB  NUMBER OF BOUNDARY SEGMENTS
+!! @param[in]     NELEBX MAXIMUM NUMBER OF BOUNDARY SEGMENTS
+      SUBROUTINE WALL_FRICTION
      &(UETUTA,AUBOR,CFBOR,DISBOR,UN,VN,LIMPRO,NBOR,NPTFR,
      & KARMAN,PROPNU,LISRUG,KNEU,IELMU,IKLBOR,
      & NELEB,NELEBX)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   27/03/2014
-!***********************************************************************
-!
-!brief    COMPUTES AUBOR, FRICTION ON BOUNDARIES.
-!
-!history  J-M HERVOUET (LNH)
-!+        27/11/1992
-!+
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/03/2014
-!+        V7P0
-!+   Adaptation to new numbering of boundary segments in parallel.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AUBOR          |<--| LAW OF FRICTION ON BOUNDARIES
-!|                |   | NUT*DU/DN=AUBOR*U+BUBOR
-!| CFBOR          |-->| ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARIES
-!| DISBOR         |-->| DISTANCE BETWEEN BOUNDARY AND NEAREST POINTS INSIDE
-!| IKLBOR         |-->| CONNECTIVITY OF BOUNDARY SEGMENTS
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
-!| LIMPRO         |-->| BOUNDARY CONDITIONS FOR PROPAGATION (SEE PROPIN)
-!| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELEB          |-->| NUMBER OF BOUNDARY SEGMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY SEGMENTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| PROPNU         |-->| LAMINAR DIFFUSION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,44 +1,25 @@
-!                       *****************
-                        SUBROUTINE QDSCUR20
-!                       *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE WAVE BLOCKING SINK TERM USING
+!!        THE  PARAMETRISATION OF VAN DER WESTHUYSEN (2012).
+!!
+!! @par Reference
+!! VAN DER WESTHUYSEN (2012):  SPECTRAL
+!! MODELLING OF WAVES DISSIPATION ON NEGATIVE
+!! CURRENT GRADIENTS
+!!
+!! @param[in,out] F      DIRECTIONAL SPECTRUM
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     CF     ADVECTION FIELD ALONG FREQUENCY
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     USOLD  FRICTION VELOCITY AT TIME N
+!! @param[in]     USNEW  FRICTION VELOCITY AT TIME N+1
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] F_INT  WORK TABLE
+!! @param[in]     DT
+      SUBROUTINE QDSCUR20
      &( F     ,TSTOT  ,  CF    , XK    , USOLD ,USNEW,
      &  NF    , NDIRE , NPOIN2, F_INT ,  DT)
-!
-!**********************************************************************
-! TOMAWAC   V7P0                                 30/07/2014
-!**********************************************************************
-!
-!brief   COMPUTES THE CONTRIBUTION OF THE WAVE BLOCKING SINK TERM USING
-!+          THE  PARAMETRISATION OF VAN DER WESTHUYSEN (2012).
-!
-!reference    VAN DER WESTHUYSEN (2012):  SPECTRAL
-!+              MODELLING OF WAVES DISSIPATION ON NEGATIVE
-!+                   CURRENT GRADIENTS
-!
-!history  E. GAGNAIRE-RENOU (EDF/LNHE)
-!+        09/2014
-!+        V7P0
-!+        NEW SUBROUTINE CREATED / IMPLEMENTED
-!+
-!history  WA BREUGEM. (IMDC)
-!+        06/2022
-!+        CHANGED LOOP ORDER TO PREVENT CACHE LOSSES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETOTN         |<->| WORK TABLE
-!| BETOTO         |<->| WORK TABLE
-!| F_INT          |<->| WORK TABLE
-!| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSTOT          |-->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
-!| USOLD          |<->| FRICTION VELOCITY AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !  REMARKS:
 !  ********
@@ -51,7 +32,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,CMOUT4, CDSCUR,
      &                       CIMPLI, FREQ, DEPTH, PROINF,
-     &                       TRA40,TRA41, NSCUR, XDTBRK
+     &                       TRA40, NSCUR, XDTBRK,LIMSINH
 ! FROM TOMAWAC MODULE
 ! CIMPLI         IMPLICITATION COEFFICIENT FOR SOURCE TERM INTEG.
 !
@@ -73,15 +54,14 @@
 !
       INTEGER JP,IFF,IP, ITER
       DOUBLE PRECISION P0O,W,SURDEUPIFREQ,B,DTETAR
-      DOUBLE PRECISION CPHAS,CG1,SQBSCMOUT4,DEUKD,KD,SURCMOUT4
+      DOUBLE PRECISION CPHAS,CG1,SQBSCMOUT4,DEUKD,SURCMOUT4
       DOUBLE PRECISION CC, USTMP, DTN, SOMME
 
-      DOUBLE PRECISION, POINTER :: AA(:), BB(:)
+      DOUBLE PRECISION, POINTER :: AA(:)
 !
 !-----------------------------------------------------------------------
 !
       AA =>TRA40
-      BB =>TRA41
       DTETAR=1.D0/DBLE(NDIRE)
       W=25.D0
       SURCMOUT4=1.D0/CMOUT4
@@ -127,9 +107,12 @@
             CPHAS=XK(IP,IFF)*SURDEUPIFREQ
             USTMP = (1.0D0-CIMPLI)*USOLD(IP) +CIMPLI*USNEW(IP)
             P0O=3.D0+TANH(W*(USTMP*CPHAS-0.1D0))
-            KD=MIN(XK(IP,IFF)*DEPTH(IP),350.D0)
-            DEUKD=KD+KD
-            CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
+            DEUKD=2.D0*XK(IP,IFF)*DEPTH(IP)
+            IF (DEUKD.GT.LIMSINH) THEN
+              CG1 = 0.5D0/CPHAS
+            ELSE
+              CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
+            ENDIF
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
             AA(IP)=-CDSCUR*SQBSCMOUT4**(P0O/2)

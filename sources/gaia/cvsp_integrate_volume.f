@@ -1,48 +1,13 @@
-!           ***********************************************
-            DOUBLE PRECISION FUNCTION CVSP_INTEGRATE_VOLUME
-!           ***********************************************
-!
+!> @brief INTEGRATES THE VOLUME OF A FRACTION WITHIN THE
+!!        VERTICAL SORTING PROFIL BETWEEN 2 DEPTH Z-COORDINATES Z_HIGH & Z_LOW
+!!
+!! @param[in]     J      Index of a point in mesh
+!! @param[in]     I      Index of a fraction in vertical sorting profile
+!! @param[in]     Z_HIGH Higher depth coordinate
+!! @param[in]     Z_LOW  Lower  depth coordinate
+!! @param[out]    A      Integrated volumes per fraction
+      DOUBLE PRECISION FUNCTION CVSP_INTEGRATE_VOLUME
      &(J,I,Z_HIGH,Z_LOW,A)
-!
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief   INTEGRATES THE VOLUME OF A FRACTION WITHIN THE
-!!       VERTICAL SORTING PROFIL BETWEEN 2 DEPTH Z-COORDINATES Z_HIGH & Z_LOW
-!
-!>@history UWE MERKEL
-!!        2011
-!!        V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!>@history UWE MERKEL, R. KOPMANN
-!!        2016, 2017
-!!        V6P3, V7P2
-!!        improved stability
-!
-!>@history  R. KOPMANN
-!!        2018
-!!        V7P2
-!!        max. number of fractions
-!
-!>@history  R. KOPMANN (BAW)
-!!        25/02/2019
-!!        V7P2
-!!   Removing 1/NSICLA
-!!   no correction of truncation error moved to new subroutine cvsp_check_mass_bilan
-!!   no check_f
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J Index of a point in mesh
-!>@param[in] I Index of a fraction in vertical sorting profile
-!>@param[in] Z_HIGH Higher depth coordinate
-!>@param[in] Z_LOW Lower  depth coordinate
-!>@param[out] A Integrated volumes per fraction
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,
      & EX_CVSP_INTEGRATE_VOLUME_GAIA => CVSP_INTEGRATE_VOLUME

@@ -1,27 +1,17 @@
-!                   ****************************
-                    SUBROUTINE BEDLOAD_AVALANCHE
-!                   ****************************
-!
+!> @brief Computes the avalanching effect after APSLEY AND STANSBY JHE
+!!        2008
+!!
+!! @param[in,out] QSC        Bed load transport rate [kg*(m-1*s-1)]
+!! @param[in]     RATIO_SAND Mass fraction of sand
+!! @param[in]     XMVS       Sediment density (kg/m3)
+!! @param[in,out] DZFDX      Bottom slope in the x-direction
+!! @param[in,out] DZFDY      Bottom slope in the y-direction
+!! @param[in,out] CALFA      Cosinus of the angle between transport rate
+!!                           and x-axis
+!! @param[in,out] SALFA      Sinus of the angle between transport rate
+!!                           and x-axis
+      SUBROUTINE BEDLOAD_AVALANCHE
      & (QSC,RATIO_SAND,XMVS,DZFDX,DZFDY,CALFA,SALFA)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the avalanching effect after APSLEY AND STANSBY JHE
-!! 2008
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] QSC         Bed load transport rate [kg*(m-1*s-1)]
-!>@param[in]     RATIO_SAND  Mass fraction of sand
-!>@param[in]     XMVS        Sediment density (kg/m3)
-!>@param[in,out] DZFDX       Bottom slope in the x-direction
-!>@param[in,out] DZFDY       Bottom slope in the y-direction
-!>@param[in,out] CALFA       Cosinus of the angle between transport rate
-!!                           and x-axis
-!>@param[in,out] SALFA       Sinus of the angle between transport rate
-!!                           and x-axis
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY : DT,PHISED,NPOIN,MESH,MSK,MASKEL,

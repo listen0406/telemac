@@ -98,8 +98,7 @@ SEDIMENT PARAMETERS:
   BEDLOAD FORMULA                                    : 3
   GRASS AG                                           : 0.001
   GRASS MG                                           : 3.
-  MPM SKIN STRICKLER                                 : 45.
-  MPM CRITICAL SHIELDS                               : 0.047
+  CRITICAL SHIELDS                                   : 0.047
 
 
 #====================================================#

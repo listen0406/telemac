@@ -1,23 +1,10 @@
-!                       ************************
-                        LOGICAL FUNCTION CVSP_DB
-!                       ************************
-!
-     &(J_GLOBAL, TIMESTAMP)
-!
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief    Checks if a certain Point should be debugged and printed for this timestep
+!> @brief Checks if a certain Point should be debugged and printed for this timestep
 !!        Routine for USER DEFINED SUPERVISION OF POINTS
-!
-!>@history  UWE MERKEL, R. KOPMANN (BAW)
-!!        2016, 2017
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J_GLOBAL Point id
-!>@param[in] TIMESTAMP Timestep id
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     J_GLOBAL  Point id
+!! @param[in]     TIMESTAMP Timestep id
+      LOGICAL FUNCTION CVSP_DB
+     &(J_GLOBAL, TIMESTAMP)
 !
 !     USE DECLARATIONS_GAIA, ONLY: MESH, CVSM_OUT, LT, ENTET
 !

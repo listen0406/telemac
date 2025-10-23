@@ -1,33 +1,26 @@
-!                   **********************
-                    SUBROUTINE RESCUE_GAIA
-!                   **********************
-!
+!> @brief Computes missing data/variables for hydrodynamic
+!!        and/or sedimentological continuation run.
+!!
+!! @param[in,out] H       Water depth
+!! @param[in,out] S       Water surface elevation
+!! @param[in,out] ZF      Bed level
+!! @param[in,out] ZR
+!! @param[in]     ES
+!! @param[in,out] HW      Wave depth
+!! @param[in,out] TW      Wave period
+!! @param[in,out] THETAW  Wave direction (deg wrt ox axis)
+!! @param[in]     NPOIN   Number of mesh nodes
+!! @param[in]     NOMBLAY
+!! @param[in,out] TROUVE  True if the variable i was found in the
+!!                        subroutine suite
+!! @param[in]     ALIRE   List variables to be read
+!! @param[in]     PASS    Logical, if yes begin of computation
+!! @param[in]     ICF     Bed-load or total load transport formulas
+!! @param[in]     LISTI   Logical, if yes print messages
+!! @param[in]     MAXVAR  Maximum number of output variables
+      SUBROUTINE RESCUE_GAIA
      &(H,S,ZF,ZR,ES,HW,TW,THETAW,NPOIN,NOMBLAY,
      & TROUVE,ALIRE,PASS,ICF,LISTI,MAXVAR)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes missing data/variables for hydrodynamic
-!!       and/or sedimentological continuation run.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     ALIRE  List variables to be read
-!>@param[in,out] H      Water depth
-!>@param[in,out] HW     Wave depth
-!>@param[in]     ICF    Bed-load or total load transport formulas
-!>@param[in]     LISTI  Logical, if yes print messages
-!>@param[in]     MAXVAR Maximum number of output variables
-!>@param[in]     NPOIN  Number of mesh nodes
-!>@param[in]     PASS   Logical, if yes begin of computation
-!>@param[in,out] S      Water surface elevation
-!>@param[in,out] THETAW Wave direction (deg wrt ox axis)
-!>@param[in]     TROUVE True if the variable i was found in the
-!!                      subroutine suite
-!>@param[in,out] TW     Wave period
-!>@param[in,out] ZF     Bed level
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,42 +1,8 @@
-!                   **********************
-                    PROGRAM HOMERE_ARTEMIS
-!                   **********************
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P1
-!***********************************************************************
-!
-!brief    1)  ACQUIRES DATA REQUIRED TO ALLOCATE MEMORY
-!+                   (STEERING FILE + GEOMETRY)
-!+
-!+
-!+            2)  CALLS THE REAL MAIN PROGRAM ARTEMIS.
-!
-!history  J-M HERVOUET (LNH)
-!+        24/04/1997
-!+
-!+   LINKED TO BIEF 5.5
-!
-!history  D. AELBRECHT (LNH)
-!+        19/04/1999
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief
+!!        1. ACQUIRES DATA REQUIRED TO ALLOCATE MEMORY
+!!           (STEERING FILE + GEOMETRY)
+!!        2. CALLS THE REAL MAIN PROGRAM ARTEMIS.
+      PROGRAM HOMERE_ARTEMIS
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

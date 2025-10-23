@@ -1,87 +1,47 @@
-!                   *****************
-                    SUBROUTINE TRACVF
-!                   *****************
-!
+!> @brief COMPUTES THE TRACER FOR FINITE VOLUME SCHEME.
+!!        TO COMPLETE.
+!!
+!! @param[in,out] F            VALUES OF F AT TIME N+1
+!! @param[in]     FSCEXP       EXPLICIT SOURCE TERM FOR F
+!! @param[in]     FXMAT        FLUXES (NON ASSEMBLED IN PARALLEL)
+!! @param[in]     FXMATPAR     FLUXES (ASSEMBLED IN PARALLEL)
+!! @param[in]     VOLU2D
+!! @param[in]     UNSV2D       INVERSE OF INTEGRALS OF TEST FUNCTIONS
+!! @param[in]     DDT          SUB TIME-STEP
+!! @param[in]     FXBOR        FLUXES ON BOUNDARIES
+!! @param[in]     FBOR         VALUES OF F AT THE PRESCRIBED BOUNDARIES
+!! @param[in]     SMH          SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     YASMH        IF YES, SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in,out] T1           BIEF_OBJ STRUCTURE USED AS WORK ARRAY
+!! @param[in,out] T2           BIEF_OBJ STRUCTURE USED AS WORK ARRAY
+!! @param[in,out] T4           BIEF_OBJ STRUCTURE USED AS WORK ARRAY
+!! @param[in,out] T5           BIEF_OBJ STRUCTURE USED AS WORK ARRAY
+!! @param[in,out] T7           BIEF_OBJ STRUCTURE USED AS WORK ARRAY
+!! @param[in,out] T8           BIEF_OBJ STRUCTURE USED AS WORK ARRAY
+!! @param[in,out] MESH         MESH STRUCTURE
+!! @param[in]     LIMTRA       TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in]     KDIR         CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL         CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in]     OPTSOU       TYPE OF SOURCES
+!!                             1: NORMAL
+!!                             2: DIRAC
+!! @param[in]     IOPT2        0 : UCONV OBEYS CONTINUITY EQUATION
+!!                             1 : UCONV DOES NOT OBEY CONTINUITY EQUATION
+!! @param[in,out] FLBORTRA     FLUX OF TRACER AT THE BOUNDARIES
+!! @param[in]     MSK          IF YES, MASKING OF DRY ELEMENTS
+!! @param[in]     DT           TIME-STEP
+!! @param[in]     RAIN         IF YES: RAIN OR EVAPORATION
+!! @param[in]     PLUIE        RAIN OR EVAPORATION IN M/S, IN BIEF_OBJ STRUCTURE
+!! @param[in]     TRAIN        VALUE OF TRACER IN RAIN
+!! @param[in,out] MASSOU       MASS ADDED BY SOURCE TERM
+!! @param[in]     MASS_BALANCE IF YES, ALL TERMS FOR MASS BALANCE
+!!                             WILL BE COMPUTED
+      SUBROUTINE TRACVF
      &(F,FSCEXP,FXMAT,FXMATPAR,
      & VOLU2D,UNSV2D,DDT,FXBOR,FBOR,SMH,YASMH,
      & T1,T2,T4,T5,T7,T8,
      & MESH,LIMTRA,KDIR,KDDL,OPTSOU,IOPT2,FLBORTRA,MSK,DT,RAIN,PLUIE,
      & TRAIN,MASSOU,MASS_BALANCE)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES THE TRACER FOR FINITE VOLUME SCHEME.
-!+                TO COMPLETE.
-!
-!history  C-T PHAM (LNHE)
-!+        06/02/09
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/02/2012
-!+        V6P2
-!+   Rain and evaporation added (after initiative by O. Boutron, from
-!+   Tour du Valat, and O. Bertrand, Artelia group)
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/06/2015
-!+        V7P1
-!+   Now mass balance done on request.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DDT            |-->| SUB TIME-STEP
-!| DT             |-->| TIME-STEP
-!| F              |<--| VALUES OF F AT TIME N+1.
-!| FBOR           |-->| VALUES OF F AT THE PRESCRIBED BOUNDARIES
-!| FLBORTRA       |<->| FLUX OF TRACER AT THE BOUNDARIES
-!| FSCEXP         |-->| EXPLICIT SOURCE TERM FOR F
-!| FXBOR          |-->| FLUXES ON BOUNDARIES
-!| FXMAT          |-->| FLUXES (NON ASSEMBLED IN PARALLEL)
-!| FXMATPAR       |-->| FLUXES (ASSEMBLED IN PARALLEL)
-!| H              |-->| WATER DEPTH AT TIME N+1
-!| HN             |-->| WATER DEPTH AT TIME N
-!| IOPT2          |-->| 0 : UCONV OBEYS CONTINUITY EQUATION
-!|                |   | 1 : UCONV DOES NOT OBEY CONTINUITY EQUATION
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| LIMTRA         |-->| TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
-!| MASS_BALANCE   |-->| IF YES, ALL TERMS FOR MASS BALANCE
-!|                |   | WILL BE COMPUTED
-!| MASSOU         |-->| MASS ADDED BY SOURCE TERM
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, MASKING OF DRY ELEMENTS
-!| OPTSOU         |-->| TYPE OF SOURCES
-!|                |   | 1: NORMAL
-!|                |   | 2: DIRAC
-!| PLUIE          |-->| RAIN OR EVAPORATION IN M/S, IN BIEF_OBJ STRUCTURE
-!| RAIN           |-->| IF YES: RAIN OR EVAPORATION
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| T1             |<->| BIEF_OBJ STRUCTURE USED AS WORK ARRAY
-!| T2             |<->| BIEF_OBJ STRUCTURE USED AS WORK ARRAY
-!| T4             |<->| BIEF_OBJ STRUCTURE USED AS WORK ARRAY
-!| T5             |<->| BIEF_OBJ STRUCTURE USED AS WORK ARRAY
-!| T6             |<->| BIEF_OBJ STRUCTURE USED AS WORK ARRAY
-!| T7             |<->| BIEF_OBJ STRUCTURE USED AS WORK ARRAY
-!| T8             |<->| BIEF_OBJ STRUCTURE USED AS WORK ARRAY
-!| TRAIN          |-->| VALUE OF TRACER IN RAIN
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_TRACVF => TRACVF
 !

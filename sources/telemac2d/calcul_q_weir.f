@@ -1,38 +1,5 @@
-!                       ************************
-                        SUBROUTINE CALCUL_Q_WEIR
-!                       ************************
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                   22/03/2013
-!***********************************************************************
-!
-!brief    COMPUTE THE DISCHARGE ON THE WEIRS WHEN THE TYPE IS EQUAL 2
-!+
-!
-!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
-!+        22/03/2013
-!+        V6P3
-!+   Creation
-!
-!
-!history  C.COULET(ARTELIA)
-!+        01/09/2016
-!+        V7P2
-!+   New management of parallelism
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  C.COULET (ARTELIA)
-!+        09/10/2020
-!+        V8P2
-!+   Trace the computed discharge on a dedicated file + corrections
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTE THE DISCHARGE ON THE WEIRS WHEN THE TYPE IS EQUAL 2
+      SUBROUTINE CALCUL_Q_WEIR
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

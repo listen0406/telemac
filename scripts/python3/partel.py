@@ -16,7 +16,7 @@ def main():
     """ Main function of partel.py """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
+    print('\n\nLoading configuration\n'+72*'~'+'\n')
     parser = argparse.ArgumentParser(
         description='Run the partitioning step (partel)')
     parser = add_config_argument(parser)
@@ -83,17 +83,10 @@ def main():
             help="Run partel as executable (note using command given in systel.cfg)")
     args = parser.parse_args()
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     update_config(args)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     CFGS.compute_execution_info()
 
     if args.input_file != "":
@@ -121,15 +114,13 @@ def main():
         part_method = args.part_method
 
     # Getting partel command from configuration
-    pbin = path.join(CFGS.get_root(), 'builds', CFGS.cfgname, 'bin')
+    pbin = path.join(CFGS.get_build(), 'bin')
     if args.mpi:
-        exe_ext = CFGS.configs[CFGS.cfgname]['SYSTEM']['sfx_exe']
-        parcmd = path.join(pbin, 'partel'+exe_ext+\
-                                 ' < <partel.par> >> <partel.log>')
+        parcmd = path.join(pbin, 'partel < <partel.par> >> <partel.log>')
     else:
-        parcmd = get_partel_cmd(pbin, CFGS.configs[CFGS.cfgname], '')
-    # Running paritionning
+        parcmd = get_partel_cmd(CFGS.config, '')
 
+    # Running partitioning
     run_partel(parcmd, geo_file, geo_file_fmt, bnd_file, ncsize, False,
                section_file, zone_file, weir_file,
                geo_file, geo_file_fmt, part_method, concat)

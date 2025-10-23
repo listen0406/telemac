@@ -228,10 +228,6 @@ USE M_PROFIL_EVOLUTION,  &
 
   type(FICHIER_T), intent(inout) :: FichierDico
 
-!.. External Calls ..
-
-  external DAMOC
-
 !=========================================================================
 ! INITIALISATION
 !=========================================================================

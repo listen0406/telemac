@@ -1,16 +1,5 @@
-!                   **************************
-                    SUBROUTINE MEAN_GRAIN_SIZE
-!                   **************************
-!
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Geometric mean grain sizes of active-layer and under-layer.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Geometric mean grain sizes of active-layer and under-layer.
+      SUBROUTINE MEAN_GRAIN_SIZE
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

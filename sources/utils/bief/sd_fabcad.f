@@ -1,58 +1,27 @@
-!                   ********************
-                    SUBROUTINE SD_FABCAD
-!                   ********************
-!
+!> @brief BUILDS A COMPACT STORAGE
+!!        (INX,IPX) STRUCTURE WITH THE DIAGONAL
+!!        VIA (IN,IP) = (XADJ, ADJNCY) OF EXTRADIAGONAL TERMS
+!!        AND THE SEGMENT STORAGE (ISEGIP, XA, DA).
+!!
+!! @note INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
+!!
+!! @param[in]     NPBLK   SIZE OF MATRIX DIAGONAL
+!! @param[in]     NSEGBLK NUMBER OF SEGMENTS IN ORIGINAL MATRIX
+!! @param[in]     IN      STRUCTURE WITHOUT THE DIAGONAL
+!! @param[in]     IP      STRUCTURE WITHOUT THE DIAGONAL
+!! @param[in]     ISEGIP  INVERSE TABLE OF CONNECTIVITY: POINT ---> SEGMENT
+!! @param[in,out] INDTRI  INTEGER WORKING STORAGE
+!! @param[in,out] ISTRI   INTEGER WORKING STORAGE
+!! @param[in,out] INX     STRUCTURE WITH THE DIAGONAL
+!! @param[in,out] IPX     STRUCTURE WITH THE DIAGONAL
+!! @param[in,out] ACTRI   REAL WORKING STORAGE
+!! @param[in]     XA1     OFF-DIAGONAL TERM OF MATRIX A
+!! @param[in]     XA2     OFF-DIAGONAL TERM OF MATRIX A
+!! @param[in]     DA      MATRIX DIAGONAL COEFFICIENTS
+!! @param[in,out] AC      COMPACT STORED MATRIX WITH DIAGONAL
+      SUBROUTINE SD_FABCAD
      &(NPBLK,NSEGBLK,IN,IP,ISEGIP,
      & INDTRI,ISTRI,INX,IPX,ACTRI,XA1,XA2,DA,AC)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/07/2011
-!***********************************************************************
-!
-!brief    BUILDS A COMPACT STORAGE
-!+               (INX,IPX) STRUCTURE WITH THE DIAGONAL
-!+                VIA (IN,IP) = (XADJ, ADJNCY) OF EXTRADIAGONAL TERMS
-!+                AND THE SEGMENT STORAGE (ISEGIP, XA, DA).
-!
-!note     IMPORTANT : INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
-!
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  E. RAZAFINDRAKOTO (LNH)
-!+        21/11/11
-!+        V6P1
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/06/2012
-!+        V6P2
-!+   Dimensions and algorithm slightly changed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AC             |<--|COMPACT STORED MATRIX WITH DIAGONAL
-!| ACTRI          |---|REAL WORKING STORAGE
-!| DA             |-->|MATRIX DIAGONAL COEFFICIENTS
-!| (IN,IP)        |-->|STRUCTURE WITHOUT THE DIAGONAL
-!| INDTRI         |---|INTEGER WORKING STORAGE
-!| (INX,IPX)      |<--|STRUCTURE WITH THE DIAGONAL
-!| ISEGIP         |-->|INVERSE TABLE OF CONNECTIVITY: POINT ---> SEGMENT
-!| ISTRI          |---|INTEGER WORKING STORAGE
-!| NPBLK          |-->| SIZE OF MATRIX DIAGONAL
-!| NSEGBLK        |-->| NUMBER OF SEGMENTS IN ORIGINAL MATRIX
-!| XA1            |-->| OFF-DIAGONAL TERM OF MATRIX A
-!| XA2            |-->| OFF-DIAGONAL TERM OF MATRIX A
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SD_FABCAD => SD_FABCAD
 !

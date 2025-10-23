@@ -1,33 +1,15 @@
-!                   *****************
-                    SUBROUTINE ANAVEN
-!                   *****************
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   08/06/2011
-!***********************************************************************
-!
-!brief    SPECIFIES AN ANALYTICAL WIND
-!+               (CAN BE VARIABLE IN TIME).
-!
-!history  M. BENOIT (LNH)
-!+        07/06/95
-!+        V1P0
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        26/11/2013
-!+        V6P3
-!+   Example added to copy the wind in Telemac-2D memory.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| UV             |<--| WIND VELOCITY ALONG X AT THE MESH POINTS
-!| VV             |<--| WIND VELOCITY ALONG Y AT THE MESH POINTS
-!| VX_CTE         |-->| WIND ALONG X (CONSTANT VALUE IN STEERING FILE)
-!| VY_CTE         |-->| WIND ALONG Y (CONSTANT VALUE IN STEERING FILE)
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief SPECIFIES AN ANALYTICAL WIND
+!!        (CAN BE VARIABLE IN TIME).
+!!
+!! @param[in]     AT     COMPUTATION TIME
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[out]    UV     WIND VELOCITY ALONG X AT THE MESH POINTS
+!! @param[out]    VV     WIND VELOCITY ALONG Y AT THE MESH POINTS
+!! @param[in]     VX_CTE WIND ALONG X (CONSTANT VALUE IN STEERING FILE)
+!! @param[in]     VY_CTE WIND ALONG Y (CONSTANT VALUE IN STEERING FILE)
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+      SUBROUTINE ANAVEN
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2,

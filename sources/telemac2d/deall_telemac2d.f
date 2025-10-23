@@ -1,22 +1,8 @@
-!                   **************************
-                    SUBROUTINE DEALL_TELEMAC2D
-!                   **************************
-!
+!> @brief Memory allocation of structures, aliases, blocks...
+!!
+!! @param[in]     FULL_DEALL
+      SUBROUTINE DEALL_TELEMAC2D
      & (FULL_DEALL)
-!
-!***********************************************************************
-! TELEMAC2D   V8P5
-!***********************************************************************
-!
-!brief    Memory allocation of structures, aliases, blocks...
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2009
-!+
-!+   T2D_FILES(T2DGEO)%LU REPLACES NGEO
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -286,7 +272,7 @@
       CALL BIEF_DEALLOBJ(COSDIR)
       CALL BIEF_DEALLOBJ(SINDIR)
       CALL BIEF_DEALLOBJ(SURFROL)
-      CALL BIEF_DEALLOBJ(SURFDIS)            
+      CALL BIEF_DEALLOBJ(SURFDIS)
       CALL BIEF_DEALLOBJ(HM0   )
       CALL BIEF_DEALLOBJ(TPR5  )
       CALL BIEF_DEALLOBJ(ORBVEL)
@@ -390,6 +376,11 @@
       CALL BIEF_DEALLOBJ(MAXH )
       CALL BIEF_DEALLOBJ(MAXQ )
       CALL BIEF_DEALLOBJ(TMAXQ)
+      CALL BIEF_DEALLOBJ(TSAR)
+      CALL BIEF_DEALLOBJ(FIND_TSAR_RST)
+      CALL BIEF_DEALLOBJ(II01  )
+      CALL BIEF_DEALLOBJ(II02  )
+      CALL BIEF_DEALLOBJ(XTMP01)
 !
 !     Deallocate some global variables allocated
 !     at some point in the code
@@ -730,10 +721,13 @@
         DEALLOCATE(OKDEBSCE)
         DEALLOCATE(OKTRSCE)
         DEALLOCATE(OKVIT)
+        DEALLOCATE(OK_U)
+        DEALLOCATE(OK_V)
         DEALLOCATE(OKQ)
         DEALLOCATE(OKSL)
         DEALLOCATE(OKTR)
         DEALLOCATE(ICONVFT)
+        DEALLOCATE(OPTOBS)
         DEALLOCATE(TRAIN)
         DEALLOCATE(OPTADV_TR)
         DEALLOCATE(SLVTRA)

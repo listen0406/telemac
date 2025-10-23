@@ -1,22 +1,7 @@
-!                       ********************
-                        MODULE METEO_TELEMAC
-!                       ********************
-!
-!***********************************************************************
-! BIEF   V8P2
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with atmospheric
-!+        exchange, whether its dynamics (wind, pressure, etc.) or its
-!+        thermal budget (air temperature, solar radiation, cloud, etc.)
-!
-!history  S.E. BOURBAN (HRW)
-!+        13/06/2017
-!+        V7P3
-!+        Initial developments for compatibility between all modules
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with atmospheric
+!!        exchange, whether its dynamics (wind, pressure, etc.) or its
+!!        thermal budget (air temperature, solar radiation, cloud, etc.)
+      MODULE METEO_TELEMAC
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -257,36 +242,21 @@
 !
 !=======================================================================
 !
-!                   **********************
-                    SUBROUTINE POINT_METEO
-!                   **********************
-!
+!> @brief Memory allocation of structures, aliases, blocks...
+!!
+!! @param[in]     FILES          BIEF_FILES STRUCTURES OF ALL FILES
+!! @param[in]     ATMFILEA       LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
+!! @param[in]     ATMFILEB       LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
+!! @param[in]     MESH           MESH STRUCTURE
+!! @param[in]     IELMT          NUMBER OF ELEMENTS
+!! @param[in]     AVENT          YES IF WIND TAKEN INTO ACCOUNT
+!! @param[in]     AATMOS         YES IF ATMOSPHERIC PRESSURE TAKEN INTO ACCOUNT
+!! @param[in]     AWATER_QUALITY YES IF COUPLED WITH WATER QUALITY
+!! @param[in]     AICE           YES IF ICE IS TAKEN INTO ACCOUNT
+!! @param[in]     AFREEATMO      YES IF FREE FORMAT FOR ATMOSPHERIC FILE
+      SUBROUTINE POINT_METEO
      &( FILES,ATMFILEA,ATMFILEB,MESH,IELMT,AVENT,AATMOS,AWATER_QUALITY,
      &  AICE,AFREEATMO)
-!
-!***********************************************************************
-! BIEF   V8P3
-!***********************************************************************
-!
-!brief    Memory allocation of structures, aliases, blocks...
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AATMOS     |-->| YES IF ATMOSPHERIC PRESSURE TAKEN INTO ACCOUNT
-!| AFREEATMO  |-->| YES IF FREE FORMAT FOR ATMOSPHERIC FILE
-!| AICE       |-->| YES IF ICE IS TAKEN INTO ACCOUNT
-!| ATMFILEA   |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
-!| ATMFILEB   |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
-!| AVENT      |-->| YES IF WIND TAKEN INTO ACCOUNT
-!| FILES      |-->| BIEF_FILES STRUCTURES OF ALL FILES
-!| IELMT      |-->| NUMBER OF ELEMENTS
-!| MESH       |-->| MESH STRUCTURE
-!| AWATER_QUALITY |-->| YES IF COUPLED WITH WATER QUALITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -482,23 +452,8 @@
 !
 !=======================================================================
 !
-!                   ************************
-                    SUBROUTINE DEALLOC_METEO
-!                   ************************
-!
-!***********************************************************************
-! BIEF   V8P2
-!***********************************************************************
-!
-!brief    Memory de-allocation of structures, aliases, blocks...
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Memory de-allocation of structures, aliases, blocks...
+      SUBROUTINE DEALLOC_METEO
 !
       IMPLICIT NONE
 !
@@ -547,27 +502,12 @@
 !
 !=======================================================================
 !
-!                   *********************
-                    SUBROUTINE SYNC_METEO
-!                   *********************
-!
+!> @brief Synchronise the ASCII and the BINARY file for spatial and
+!!        temporal interpolation
+!!
+!! @param[in]     WHEN CURRENT TIME
+      SUBROUTINE SYNC_METEO
      &( WHEN )
-!
-!***********************************************************************
-! BIEF   V8P2
-!***********************************************************************
-!
-!brief    Synchronise the ASCII and the BINARY file for spatial and
-!         temporal interpolation
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| WHEN           |-->| CURRENT TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -691,30 +631,15 @@
 !
 !=======================================================================
 !
-!                     ***********************
-                      SUBROUTINE INTERP_METEO
-!                     ***********************
-!
+!> @brief Spatial and temporal interpolation of variables from either
+!!        the ASCII or the BINARY file
+!!
+!! @param[in]     WHEN    CURRENT TIME
+!! @param[in]     WHAT    VARIABLE TO CONSIDER
+!! @param[in,out] VALEURS VALUES CONTAINED IN THE VARIABLE
+!! @param[in]     NPOIN   NUMBER OF NODES
+      SUBROUTINE INTERP_METEO
      &( WHEN,WHAT,VALEURS,NPOIN )
-!
-!***********************************************************************
-! BIEF   V8P2
-!***********************************************************************
-!
-!brief    Spatial and temporal interpolation of variables from either
-!+        the ASCII or the BINARY file
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN          |-->| NUMBER OF NODES
-!| VALEURS        |<->| VALUES CONTAINED IN THE VARIABLE
-!| WHAT           |-->| VARIABLE TO CONSIDER
-!| WHEN           |-->| CURRENT TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -938,32 +863,16 @@
 !
 !=======================================================================
 !
-!                     ************************
-                      SUBROUTINE INTERP_WINDXY
-!                     ************************
-!
+!> @brief Spatial and temporal interpolation of X and Y wind components
+!!        from either the ASCII or the BINARY file + magnitude+direction
+!!        of velocity
+!!
+!! @param[in]     WHEN  CURRENT TIME
+!! @param[in,out] VITX  VALUES CONTAINED IN THE VARIABLE X WIND COMPONENT
+!! @param[in,out] VITY  VALUES CONTAINED IN THE VARIABLE Y WIND COMPONENT
+!! @param[in]     NPOIN NUMBER OF NODES
+      SUBROUTINE INTERP_WINDXY
      &( WHEN,VITX,VITY,NPOIN )
-!
-!***********************************************************************
-! BIEF   V8P2
-!***********************************************************************
-!
-!brief    Spatial and temporal interpolation of X and Y wind components
-!+        from either the ASCII or the BINARY file + magnitude+direction
-!+        of velocity
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN          |-->| NUMBER OF NODES
-!| VITX           |<->| VALUES CONTAINED IN THE VARIABLE X WIND COMPONENT
-!| VITY           |<->| VALUES CONTAINED IN THE VARIABLE Y WIND COMPONENT
-!| WHAT           |-->| VARIABLE TO CONSIDER
-!| WHEN           |-->| CURRENT TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1201,25 +1110,15 @@
 !
 !=======================================================================
 !
-!                   **************************
-                    INTEGER FUNCTION FIND_NAME
-!                   **************************
-!
+!> @brief Search for NAME in a list of CHOIX (variables found in the
+!!        METEO files). Return 0 if not found, the index in CHOIX
+!!        otherwise.
+!!
+!! @param[in]     CHOIX    LIST OF VARIABLES PRESENT IN THE METEO FILE
+!! @param[in]     MAXVALUE MAXIMUM SIZE OF THE LIST CHOIX
+!! @param[in]     NAME     MNEMO OF THE VARIABLE
+      INTEGER FUNCTION FIND_NAME
      &( NAME,CHOIX,MAXVALUE )
-!
-!***********************************************************************
-! BIEF   V8P2
-!***********************************************************************
-!
-!brief    Search for NAME in a list of CHOIX (variables found in the
-!+        METEO files). Return 0 if not found, the index in CHOIX
-!+        otherwise.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHOIX          |-->| LIST OF VARIABLES PRESENT IN THE METEO FILE
-!| MAXVALUE       |-->| MAXIMUM SIZE OF THE LIST CHOIX
-!| NAME           |-->| MNEMO OF THE VARIABLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1245,27 +1144,12 @@
 !
 !=======================================================================
 !
-!                   **************************
-                    SUBROUTINE INIT_FIC_BINARY
-!                   **************************
-!
+!> @brief Scan the ASCII file and prepare skeleton for future calls
+!!
+!! @param[in]     FILES    ARRAYS OF ALL FILES
+!! @param[in]     ATMFILEB
+      SUBROUTINE INIT_FIC_BINARY
      &( FILES,ATMFILEB )
-!
-!***********************************************************************
-! BIEF   V8P5
-!***********************************************************************
-!
-!brief    Scan the ASCII file and prepare skeleton for future calls
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ATMFILEA       |-->| LOGICAL UNIT OF ASCII FILE FOR METEO
-!| FILES          |-->| ARRAYS OF ALL FILES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       IMPLICIT NONE
@@ -1400,27 +1284,12 @@
 !
 !=======================================================================
 !
-!                   *************************
-                    SUBROUTINE INIT_FIC_ASCII
-!                   *************************
-!
+!> @brief Scan the ASCII file and prepare skeleton for future calls
+!!
+!! @param[in]     FILES    ARRAYS OF ALL FILES
+!! @param[in]     ATMFILEA LOGICAL UNIT OF ASCII FILE FOR METEO
+      SUBROUTINE INIT_FIC_ASCII
      &( FILES,ATMFILEA )
-!
-!***********************************************************************
-! BIEF   V8P2
-!***********************************************************************
-!
-!brief    Scan the ASCII file and prepare skeleton for future calls
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ATMFILEA       |-->| LOGICAL UNIT OF ASCII FILE FOR METEO
-!| FILES          |-->| ARRAYS OF ALL FILES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1736,27 +1605,12 @@
 !
 !=======================================================================
 !
-!                   **************************
-                    SUBROUTINE SYNC_FIC_BINARY
-!                   **************************
-!
+!> @brief Synchronise the BINARY file for spatial and temporal
+!!        interpolation
+!!
+!! @param[in]     WHEN CURRENT TIME
+      SUBROUTINE SYNC_FIC_BINARY
      &( WHEN )
-!
-!***********************************************************************
-! BIEF   V8P5
-!***********************************************************************
-!
-!brief    Synchronise the BINARY file for spatial and temporal
-!         interpolation
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| WHEN           |-->| CURRENT TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1836,27 +1690,12 @@
 !
 !=======================================================================
 !
-!                   *************************
-                    SUBROUTINE SYNC_FIC_ASCII
-!                   *************************
-!
+!> @brief Synchronise the ASCII file for spatial and temporal
+!!        interpolation
+!!
+!! @param[in]     WHEN CURRENT TIME
+      SUBROUTINE SYNC_FIC_ASCII
      &( WHEN )
-!
-!***********************************************************************
-! BIEF   V8P2
-!***********************************************************************
-!
-!brief    Synchronise the ASCII file for spatial and temporal
-!         interpolation
-!
-!history  S.E. BOURBAN (HRW)
-!+        11/06/2017
-!+        V7P3
-!+        Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| WHEN           |-->| CURRENT TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

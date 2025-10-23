@@ -63,13 +63,13 @@ BOUNDARY CONDITIONS:
   LEFT BOUNDARY CONDITION                            : 3
   LEFT DEPTH IMPOSED                                 : 1.000408
   LEFT VELOCITY IMPOSED                              : 0.
-  LEFT FLOWRATE IMPOSED                              : 2.
+  LEFT FLOWRATE IMPOSED                              : 20.
   LEFT BOUNDARY FILE                                 : no
   LEFT BOUNDARY FILE NAME                            : BCL
   RIGHT BOUNDARY CONDITION                           : 2
   RIGHT DEPTH IMPOSED                                : 1.000408
   RIGHT VELOCITY IMPOSED                             : 0.
-  RIGHT FLOWRATE IMPOSED                             : -2.
+  RIGHT FLOWRATE IMPOSED                             : -20.
   RIGHT BOUNDARY FILE                                : no
   RIGHT BOUNDARY FILE NAME                           : BCR
 

@@ -1,16 +1,5 @@
-!                   *********************
-                    SUBROUTINE DEALL_GAIA
-!                   *********************
-!
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Memory deallocation of structures, aliases, blocks...
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Memory deallocation of structures, aliases, blocks...
+      SUBROUTINE DEALL_GAIA
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -185,6 +174,8 @@
       CALL BIEF_DEALLOBJ(QSCL_C)
       CALL BIEF_DEALLOBJ(QSCLXC)
       CALL BIEF_DEALLOBJ(QSCLYC)
+      CALL BIEF_DEALLOBJ(ROUSE)
+      CALL BIEF_DEALLOBJ(SHIELD)
       CALL BIEF_DEALLOBJ(MUDB)
       CALL BIEF_DEALLOBJ(F_MUDB)
 !
@@ -320,6 +311,7 @@
         DEALLOCATE(PRESED)
         DEALLOCATE(SEDSCE)
       ENDIF
+      IF (ALLOCATED(SCHDSED)) DEALLOCATE(SCHDSED)
       IF (ALLOCATED(VERPROSED)) THEN
         DEALLOCATE(VERPROSED)
         DEALLOCATE(DNUSEDH)

@@ -1,70 +1,49 @@
-!                   ****************
-                    SUBROUTINE TVF_2
-!                   ****************
-!
+!> @brief As TVF, computes the new value of tracer in a sub-iteration,
+!!        but here based on contributions per point, not on fluxes.
+!!
+!! @param[in,out] F        VALUES OF F AT TIME N+1 OF SUB-ITERATION
+!! @param[in]     FSTAR    VALUE OF THE PREDICTOR
+!! @param[in]     FC       VALUES OF F AT TIME N OF SUB-ITERATION
+!! @param[in]     VOLU2D
+!! @param[in]     UNSV2D   INVERSE OF INTEGRALS OF TEST FUNCTIONS
+!! @param[in]     DT       TIME-STEP
+!! @param[in]     FXBOR    FLUXES ON BOUNDARIES
+!! @param[in]     FXBORPAR FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
+!!                         AND ASSEMBLED IN PARALLEL)
+!! @param[in]     FBOR     VALUES OF F AT THE PRESCRIBED BOUNDARIES
+!! @param[in]     SMH      SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     YASMH    IF YES, SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in]     FSCEXP   EXPLICIT SOURCE TERM FOR F
+!! @param[in]     NPOIN    NUMBER OF POINTS
+!! @param[in]     NPTFR    NUMBER OF BOUNDARY POINTS
+!! @param[in]     NBOR     GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     LIMTRA   TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in]     KDIR     CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL     CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in]     OPTSOU   TYPE OF SOURCES
+!!                         1: NORMAL
+!!                         2: DIRAC
+!! @param[in]     HLIN     WATER DEPTH AT TIME N+1
+!!                         (WITH LINEAR INTERPOLATION IN TIME BETWEEN
+!!                         HN AND H)
+!! @param[in]     IOPT2    0: CONSERVATIVE ADVECTION FIELD
+!!                         1: NON CONSERVATIVE ADVECTION FIELD
+!! @param[in,out] FLBORTRA FLUX OF TRACER AT THE BOUNDARIES
+!! @param[in]     SURNIT   SURNIT=1/NIT
+!! @param[in]     RAIN     IF YES: RAIN OR EVAPORATION
+!! @param[in]     PLUIE    RAIN OR EVAPORATION, IN M/S
+!! @param[in]     TRAIN    VALUE OF TRACER IN RAIN
+!! @param[in]     PHI_I    CONTRIBUTIONS PER POINT
+!! @param[in]     TETAFCOR SEMI_IMPLICITATION COEFFICIENT
+!!                         (CASE OF PREDICTOR CORRECTOR)
+!! @param[in]     MASS_BAL IF YES, ALL TERMS FOR MASS BALANCE
+!!                         WILL BE COMPUTED
+!! @param[in,out] MASSOU   ADDED MASS BY SOURCE TERMS
+      SUBROUTINE TVF_2
      &(F,FSTAR,FC,VOLU2D,UNSV2D,DT,FXBOR,FXBORPAR,FBOR,SMH,YASMH,FSCEXP,
      & NPOIN,NPTFR,NBOR,LIMTRA,KDIR,KDDL,OPTSOU,HLIN,
      & IOPT2,FLBORTRA,SURNIT,RAIN,PLUIE,TRAIN,PHI_I,TETAFCOR,
      & MASS_BAL,MASSOU)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    As TVF, computes the new value of tracer in a sub-iteration,
-!+        but here based on contributions per point, not on fluxes.
-!
-!history  S. PAVAN & J-M HERVOUET (EDF LAB, LNHE)
-!+        22/04/2014
-!+        V7P0
-!+   First version, derived from TVF.
-!
-!history  S. PAVAN & J-M HERVOUET (EDF LAB, LNHE)
-!+        28/05/2015
-!+        V7P0
-!+   Second version, with 3 new arguments after PHI_I.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MASS_BAL       |-->| IF YES, FLBORTRA WILL BE UPDATED FOR THE
-!|                |   | MASS BALANCE.
-!| DT             |-->| TIME-STEP
-!| F              |<--| VALUES OF F AT TIME N+1 OF SUB-ITERATION
-!| FBOR           |-->| VALUES OF F AT THE PRESCRIBED BOUNDARIES
-!| FC             |-->| VALUES OF F AT TIME N OF SUB-ITERATION
-!| FLBORTRA       |<->| FLUX OF TRACER AT THE BOUNDARIES
-!| FSTAR          |-->| VALUE OF THE PREDICTOR
-!| FSCEXP         |-->| EXPLICIT SOURCE TERM FOR F
-!| FXBOR          |-->| FLUXES ON BOUNDARIES
-!| FXBORPAR       |-->| FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
-!|                |   | AND ASSEMBLED IN PARALLEL)
-!| HLIN           |-->| WATER DEPTH AT TIME N+1
-!|                |   | (WITH LINEAR INTERPOLATION IN TIME BETWEEN
-!|                |   | HN AND H)
-!| IOPT2          |-->| 0: CONSERVATIVE ADVECTION FIELD
-!|                |   | 1: NON CONSERVATIVE ADVECTION FIELD
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| LIMTRA         |-->| TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
-!| MASS_BAL       |-->| IF YES, ALL TERMS FOR MASS BALANCE
-!|                |   | WILL BE COMPUTED
-!| MASSOU         |<->| ADDED MASS BY SOURCE TERMS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPTSOU         |-->| TYPE OF SOURCES
-!|                |   | 1: NORMAL
-!|                |   | 2: DIRAC
-!| PHI_I          |-->| CONTRIBUTIONS PER POINT
-!| PLUIE          |-->| RAIN OR EVAPORATION, IN M/S
-!| RAIN           |-->| IF YES: RAIN OR EVAPORATION
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SURNIT         |-->| SURNIT=1/NIT
-!| TETAFCOR       |-->| SEMI_IMPLICITATION COEFFICIENT
-!|                |   | (CASE OF PREDICTOR CORRECTOR)
-!| TRAIN          |-->| VALUE OF TRACER IN RAIN
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_TVF_2 => TVF_2
 !

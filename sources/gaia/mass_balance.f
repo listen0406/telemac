@@ -1,40 +1,32 @@
-!                   ***********************
-                    SUBROUTINE MASS_BALANCE
-!                   ***********************
-!
+!> @brief Computes the mass balance of the bed.
+!!
+!! @details
+!! For each time step the mass balance is done for each class and
+!! for the sum over all classes.
+!! For the last time step the mass balance is done with cumulated
+!! variables, for each class and for the sum over all classes.
+!!
+!! @param[in]     DT       Time step
+!! @param[in]     NPTFR    Number of boundary nodes
+!! @param[in]     ENTET    If yes : information is printed
+!! @param[in]     NSICLA   Number of size classes for bed materials
+!! @param[in]     NUMLIQ   Liquid boundary number of boundary points
+!! @param[in]     NFRLIQ   Number of liquid boundaries
+!! @param[in,out] FLBCLA   Block of fluxes at boundary for each class
+!! @param[in]     LT       Current iteration
+!! @param[in]     NIT      Number of time steps
+!! @param[in]     NPOIN    Number of points
+!! @param[in]     VOLU2D   Integral of test functions (not assembled in parallel)
+!! @param[in]     CHARR    Logical, bedload or not
+!! @param[in]     SUSP     Logical, suspension or not
+!! @param[in]     EVCL_MB  Bedload mass evolution for each sediment class
+!! @param[in]     EVCL_MS  Suspension mass evolution for each sediment class
+!! @param[in]     MASSTOT  Total mass per class of sediment
+!! @param[in]     MASS0TOT Initial total mass per class of sediment
+      SUBROUTINE MASS_BALANCE
      &(DT,NPTFR,ENTET,NSICLA,NUMLIQ,NFRLIQ,FLBCLA,
      & LT,NIT,NPOIN,VOLU2D,CHARR,SUSP,EVCL_MB,EVCL_MS,MASSTOT,
      & MASS0TOT)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the mass balance of the bed.
-!!       For each time step the mass balance is done for each class and
-!!       for the sum over all classes.
-!!       For the last time step the mass balance is done with cumulated
-!!       variables, for each class and for the sum over all classes.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     CHARR    Logical, bedload or not
-!>@param[in]     DT       Time step
-!>@param[in]     E        Bed evolution at a given time step
-!>@param[in]     EVCL_MB  Bedload mass evolution for each sediment class
-!>@param[in]     EVCL_MS  Suspension mass evolution for each sediment class
-!>@param[in,out] FLBCLA   Block of fluxes at boundary for each class
-!>@param[in]     ENTET    If yes : information is printed
-!>@param[in]     LT       Current iteration
-!>@param[in]     MASSTOT  Total mass per class of sediment
-!>@param[in]     MASS0TOT Initial total mass per class of sediment
-!>@param[in]     NFRLIQ   Number of liquid boundaries
-!>@param[in]     NIT      Number of time steps
-!>@param[in]     NPOIN    Number of points
-!>@param[in]     NPTFR    Number of boundary nodes
-!>@param[in]     NSICLA   Number of size classes for bed materials
-!>@param[in]     NUMLIQ   Liquid boundary number of boundary points
-!>@param[in]     SUSP     Logical, suspension or not
-!>@param[in]     VOLU2D   Integral of test functions (not assembled in parallel)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_GAIA, EX_MASS_BALANCE => MASS_BALANCE

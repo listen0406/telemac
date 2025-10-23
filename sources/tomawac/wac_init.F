@@ -1,15 +1,14 @@
+!> @brief MAIN SUBROUTINE OF TOMAWAC (INTIALISATION PART)
+!!        SOLVES THE EQUATION FOR THE
+!!        DIRECTIONAL WAVE SPECTRUM
+!!
+!! @param[in]     PART
+!! @param[in,out] IMPRES
+!! @param[in,out] DEBRES
+!! @param[in,out] DATE
+!! @param[in,out] TIME
       SUBROUTINE WAC_INIT
      & (PART,IMPRES,DEBRES,DATE,TIME)
-!
-!***********************************************************************
-! TOMAWAC   V7P3
-!***********************************************************************
-!
-!brief    MAIN SUBROUTINE OF TOMAWAC (INTIALISATION PART)
-!+               SOLVES THE EQUATION FOR THE
-!+               DIRECTIONAL WAVE SPECTRUM
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE COUPLE_MOD

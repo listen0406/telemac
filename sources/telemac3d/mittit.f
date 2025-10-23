@@ -1,41 +1,12 @@
-!                   *****************
-                    SUBROUTINE MITTIT
-!                   *****************
-!
+!> @brief WRITES HEADERS TO THE LISTING AT THE VARIOUS STAGES
+!!        OF THE PROGRAM.
+!!        (NON-HYDROSTATIC VERSION MESSAGES ADDED).
+!!
+!! @param[in]     IETAPE ADVANCING GAUGE IN THE PROGRAMME
+!! @param[in]     AT     TIME OF TIME STEP
+!! @param[in]     LT     CURRENT TIME STEP NUMBER
+      SUBROUTINE MITTIT
      & (IETAPE,AT,LT)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2
-!***********************************************************************
-!
-!brief    WRITES HEADERS TO THE LISTING AT THE VARIOUS STAGES
-!+        OF THE PROGRAM.
-!+
-!+           (NON-HYDROSTATIC VERSION MESSAGES ADDED).
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/06/2016
-!+        V7P2
-!+   Adding the step of 3D continuity in the transformed mesh, when
-!+   TRIDW3 is called (call hardcoded in preadv.f).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME OF TIME STEP
-!| IETAPE         |-->| ADVANCING GAUGE IN THE PROGRAMME
-!| LT             |-->| CURRENT TIME STEP NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,26 +1,14 @@
-!                   **************************
-                    SUBROUTINE USER_VEL_PROF_Z
-!                   **************************
-!
+!> @brief GIVES THE VELOCITY VERTICAL PROFILE AT ENTRANCES.
+!!        THIS PROFILE IS LOGARITHMIC AND DESIGNED SO THAT THE
+!!        INTEGRAL ON THE VERTICAL EQUALS THE DEPTH.
+!!
+!! @param[in,out] VEL_PROF_Z
+!! @param[in]     I          NUMBER OF THE LIQUID BOUNDARY
+!! @param[in]     IPOIN2     2D GLOBAL NUMBER OF POINT CONSIDERED
+!! @param[in]     IPLAN      PLAN NUMBER
+!! @param[in]     IOPT       OPTION FOR VELOCITY PROFILE
+      SUBROUTINE USER_VEL_PROF_Z
      &( VEL_PROF_Z, I , IPOIN2 , IPLAN , IOPT)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    GIVES THE VELOCITY VERTICAL PROFILE AT ENTRANCES.
-!+
-!+            THIS PROFILE IS LOGARITHMIC AND DESIGNED SO THAT THE
-!+                INTEGRAL ON THE VERTICAL EQUALS THE DEPTH.
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF THE LIQUID BOUNDARY
-!| IOPT           |-->| OPTION FOR VELOCITY PROFILE
-!| IPLAN          |-->| PLAN NUMBER
-!| IPOIN2         |-->| 2D GLOBAL NUMBER OF POINT CONSIDERED
-!| ITRAC          |-->| TRACER NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -1,54 +1,34 @@
-!                       *****************
-                        SUBROUTINE QWIND3
-!                       *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE WAVE GENERATION
+!!        (BY WIND) SOURCE TERM BASED ON THE YAN PARAMETRISATION
+!!        (1987) AND USING THE COEFFICIENTS PROPOSED BY WESTHUYSEN
+!!        ET AL. (2007)
+!!
+!! @par References
+!! - YAN (1987) : AN IMPROVED WIND INPUT SOURCE TERM FOR
+!!   THIRD GENERATION OCEAN WAVE MODELLING, REP NO 87-8,
+!!   ROYAL DUTCH METEOR. INST., 20 PP.
+!! - WESTHUYSEN ET AL. (2007) : NONLINEAR SATURATION-BASED
+!!   WHITECAPPING DISSIPATION IN SWAN FOR DEEP AND SHALLOW
+!!   WATER, COASTAL ENG., VOL 54, 151-170.
+!!
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] TSDER  DERIVED PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     USOLD  FRICTION VELOCITY AT TIME N
+!! @param[in]     USNEW  FRICTION VELOCITY AT TIME N+1
+!! @param[in]     TWOLD  WIND DIRECTION AT TIME N
+!! @param[in]     TWNEW  WIND DIRECTION AT TIME N+1
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] BETAN  WORK TABLE
+!! @param[in,out] BETAO  WORK TABLE
+!! @param[in,out] DIRN   WORK TABLE
+!! @param[in,out] DIRO   WORK TABLE
+      SUBROUTINE QWIND3
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
      &  NF    , NDIRE , NPOIN2, BETAN , BETAO , DIRN  , DIRO  )
-!
-!**********************************************************************
-! TOMAWAC   V6P1                                   27/06/2011
-!**********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE WAVE GENERATION
-!+               (BY WIND) SOURCE TERM BASED ON THE YAN PARAMETRISATION
-!+               (1987) AND USING THE COEFFICIENTS PROPOSED BY WESTHUYSEN
-!+               ET AL. (2007)
-!
-!reference  YAN (1987) : AN IMPROVED WIND INPUT SOURCE TERM FOR
-!+                THIRD GENERATION OCEAN WAVE MODELLING, REP NO 87-8,
-!+                ROYAL DUTCH METEOR. INST., 20 PP.
-!
-!reference  WESTHUYSEN ET AL. (2007) : NONLINEAR SATURATION-BASED
-!+                WHITECAPPING DISSIPATION IN SWAN FOR DEEP AND SHALLOW
-!+                WATER, COASTAL ENG., VOL 54, 151-170.
-!
-!history  E. GAGNAIRE-RENOU (EDF/LNHE)
-!+        09/2010
-!+        V6P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETAN          |<--| WORK TABLE
-!| BETAO          |<--| WORK TABLE
-!| DIRN           |<--| WORK TABLE
-!| DIRO           |<--| WORK TABLE
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TETA           |-->| DISCRETIZED DIRECTIONS
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| TWNEW          |-->| WIND DIRECTION AT TIME N+1
-!| TWOLD          |-->| WIND DIRECTION AT TIME N
-!| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
-!| USOLD          |-->| FRICTION VELOCITY AT TIME N
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
-!  APPELS :    - PROGRAMME(S) APPELANT  : SEMIMP
-!  ********    - PROGRAMME(S) APPELE(S) :    -
-!
-!**********************************************************************
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,CIMPLI, FREQ, TETA,
      &                                 COEFWD, COEFWE, COEFWF, COEFWH 

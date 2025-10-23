@@ -1,0 +1,2754 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+\label{sec:fv:intro}
+
+In this chapter, we present an in-depth description of the numerical methods implemented in
+the finite volume kernel of \telemac{2D} (when selecting \texttt{EQUATIONS = 'SAINT-VENANT FV'}). This kernel is primarily based on finite volume (FV) methods (for the hyperbolic part), but also contains some finite elements (FE) methods which are well suited for the approximation of the diffusion terms, leading to a hybrid FV/FE numerical scheme.
+The finite volume kernel of \telemac{2D} solves the Saint-Venant equations in their conservative form \eqref{eq:shallow_water_conservative_4}, which we recall are as follows:
+%%%%%%%%%%%%%%%%%%%
+\begin{equation}
+\boxed{
+\dfrac{\partial \vec{W}}{\partial t} 
++ \dfrac{\partial \vec{F}(\vec{W})}{\partial x} 
++ \dfrac{\partial \vec{G}(\vec{W})}{\partial y} = \vec{S}_b(\vec{W}) + \vec{S}_D(\vec{W}) + \vec{S}(\vec{W}),
+}
+\label{eq:fv:saint_venant_equations}
+\end{equation}
+where $\vec{W}$ is the vector of primitive variables,
+$\vec{F}(\vec{W})$ and $\vec{G}(\vec{W})$ the physical fluxes, defined as:
+\begin{equation}
+\vec{W} = \left( \begin{matrix}
+h \\
+hu \\
+hv \\
+\end{matrix} \right) =
+\left( \begin{matrix}
+h \\
+q_x \\
+q_y \\
+\end{matrix} \right), \quad
+\vec{F}(\vec{W}) = \left( \begin{matrix}
+q_x \\
+q_x^2 / h +  gh^2/2 \\
+q_x q_y / h \\
+\end{matrix} \right), \quad
+\vec{G}(\vec{W}) = \left( \begin{matrix}
+q_y \\
+q_x q_y / h \\
+q_y^2 / h + gh^2/2 \\
+\end{matrix} \right).
+\end{equation}
+The source terms $\vec{S}_b$, $\vec{S}_D$ and $\vec{S}$ are defined such that:
+\begin{equation}
+\vec{S}_b(\vec{W}) = \left( \begin{matrix}
+0 \\
+-gh \partial_x z_b \\
+-gh \partial_y z_b \\
+\end{matrix} \right), \quad
+\vec{S}_D = \left( \begin{matrix}
+0 \\
+  \partial_x \left(hD_{xx}\right)
++ \partial_y \left(hD_{xy}\right) \\
+  \partial_x \left(hD_{yx}\right)
++ \partial_y \left(hD_{yy}\right) \\
+\end{matrix} \right),  \quad
+\vec{S} = \left( \begin{matrix}
+S_{h} \\
+hF_{u} \\
+hF_{v} \\
+\end{matrix} \right),
+\end{equation}
+%%%%%%%%%%%%%%%%%%%
+in which $D_{xx}$, $D_{xy}$, $D_{yx}$ and $D_{yy}$ are the elements of the dispersion-diffusion
+tensor $\ten{D}$ (defined in section \ref{sec:turbulence}),
+$S_{h}$ is the mass source term, and
+$F_{u}$ and $F_{v}$ are the $x$ and $y$ components of the momentum source terms (defined in section \ref{sec:sources}).
+As the numerical approximation may differ depending on the nature of the source term, 
+in the following we distinguish the mass source, denoted $\vec{S}_h$,
+the Friction and Coriolis source terms, denoted $\vec{S}_f$ and $\vec{S}_c$ respectively,
+from the other remaining sources, denoted $\vec{S}_e$.
+Therefore, we denote $\vec{S} = \vec{S}_h + \vec{S}_f + \vec{S}_c + \vec{S}_e$,
+where
+\begin{equation}
+\vec{S}_h = \left( \begin{matrix}
+S_h \\
+0 \\
+0 \\
+\end{matrix} \right), \quad
+\vec{S}_f = -\dfrac{C_f |\vec{u}|}{2} \left( \begin{matrix}
+0 \\
+u \\
+v \\
+\end{matrix} \right), \quad
+\vec{S}_c = h \gamma \left( \begin{matrix}
+0 \\
+v \\
+-u \\
+\end{matrix} \right), \quad
+\vec{S}_e = h \left( \begin{matrix}
+0 \\
+F_{e,x} \\
+F_{e,y} \\
+\end{matrix} \right),
+\end{equation}
+with $C_f$, $\gamma$, $F_{e,x}$ and $F_{e,y}$ as defined in chapter \ref{Chapter1}.
+Note that the mass source term $\vec{S}_h$ only affects the water depth $h$,
+while the other source terms $\vec{S}_b$, $\vec{S}_c$ and $\vec{S}_e$ only affect the momentum equation.
+
+\
+
+This chapter is organized as follows: first the time integration of equation
+\eqref{eq:fv:saint_venant_equations} is described in section \ref{sec:fv:time_scheme}, and the 
+different steps of the time iteration algorithm are explained.
+%
+Then the space integration of equation
+\eqref{eq:fv:saint_venant_equations} is carried out (section \ref{sec:fv:general_scheme}) leading the the first order finite volume scheme of \telemac{2D}.
+After these general descriptions, we describe the numerical schemes available for each term of the equations.
+%
+In section \ref{sec:fv:approximate_riemann_solvers}, we describe the approximate Riemann solvers that are available to solve the hyperbolic part of the equations.
+In section \ref{sec:fv:diffusion}, we describe the diffusion operator discretization, and the different options, from finite volumes to explicit P1 finite elements.
+The scheme for the bottom source term is described in section \ref{sec:fv:bottom_source}, with emphasis on the wall balanced character of the numerical approximation.
+In section \ref{sec:fv:source_terms}, we describe the explicit and semi-implicit schemes implemented for the momentum source terms.
+Finally, the second order MUSCL scheme is presented in section \ref{sec:fv:second_order_scheme}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Time integration}
+\label{sec:fv:time_scheme}
+%TODO
+
+%\subsection{First-order time scheme}
+%TODO
+
+Let us first introduce a partition of the simulation time so that the initial time
+is denoted $t^0$ and the time step $\Delta t^n$ is defined such that 
+$t^{n+1} = t^{n} + \Delta t^n$ where $t^{n} = \sum_{k<n} \Delta t^k$. 
+The solution at time $t^n$ is denoted $\vec{W}(x,y,t^n) = \vec{W}^n(x,y)$.
+Time integration of the system \eqref{eq:fv:saint_venant_equations} 
+is done in two main steps.
+First the advection, diffusion and some sources are treated explicitly, leading
+to the prediction of an intermediate state $\vec{W}^{n+\frac{1}{2}}$. 
+Then the friction and Coriolis source terms are treated with a semi-implicit scheme,
+leading to the final state $\vec{W}^{n+1}$.
+Integrating equation \eqref{eq:fv:saint_venant_equations} between $t^n$ and $t^{n+1}$,
+the first order time scheme reads:
+\begin{equation}
+\boxed{
+\begin{split}
+& \vec{W}^{n+\frac{1}{2}}  = \vec{W}^n 
+- \Delta t^n \left[ \partial_x \vec{F}(\vec{W}^n) 
+                  + \partial_y \vec{G}(\vec{W}^n) 
+                  - \vec{S}_b(\vec{W}^{n})
+                  - \vec{S}_D(\vec{W}^{n}) \right]
++ \Delta t^n \left[ \vec{S}_h(\vec{W}^{n}) + 
+					\vec{S}_e(\vec{W}^{n}) \right] ,
+\\
+& \vec{W}^{n+1} = \vec{W}^{n+\frac{1}{2}} + \Delta t^n \left[\vec{S}_f(\vec{W}^{n+\frac{1}{2}}, \vec{W}^{n+1}) + \vec{S}_c(\vec{W}^{n+\frac{1}{2}}, \vec{W}^{n+1})\right],
+\end{split}
+}
+\label{eq:fv:first_order_time_scheme}
+\end{equation}
+%
+where the variable time step is determined with a stability condition which is detailed here after.
+In practice, the time scheme is split into several steps in the code, 
+which are as follows
+\begin{enumerate}
+\item \textbf{Hyperbolic} part, explicit (see section \ref{sec:fv:approximate_riemann_solvers}):
+$\partial_x \vec{F}(\vec{W}^n) + \partial_y \vec{G}(\vec{W}^n)$,
+
+\item \textbf{Bottom} source, explicit (see section \ref{sec:fv:bottom_source}):
+$\vec{S}_b(\vec{W}^{n})$,
+
+\item \textbf{Diffusion} part, explicit (see section \ref{sec:fv:diffusion}):
+$\vec{S}_D(\vec{W}^{n})$,
+
+\item \textbf{Mass} source, explicit (see section \ref{sec:fv:explicit_source_terms})
+$\vec{S}_h(\vec{W}^{n})$,
+
+\item \textbf{Explicit momentum} source, explicit (see section \ref{sec:fv:explicit_source_terms}):
+$\vec{S}_e(\vec{W}^{n})$,
+
+\item \textbf{Friction and Coriolis} sources, semi-implicit (see section \ref{sec:fv:friciton_coriolis_source_term}):
+$\vec{S}_f(\vec{W}^{n+\frac{1}{2}}, \vec{W}^{n+1}) + \vec{S}_c(\vec{W}^{n+\frac{1}{2}}, \vec{W}^{n+1})$.
+\end{enumerate}
+%
+%Following the same steps, the first order time scheme \eqref{eq:fv:first_order_time_scheme_step1} and \eqref{eq:fv:first_order_time_scheme_step2}
+% can be written as follows
+%\begin{equation}
+%\begin{split}
+%& \vec{W}^{(1)}  = \vec{W}^n - \Delta t^n  \left[ \partial_x \vec{F}(\vec{W}^n) + \partial_y \vec{G}(\vec{W}^n) \right] \\
+%& \vec{W}^{(2)} = \vec{W}^{(1)} + \Delta t^n \vec{S}_D(\vec{W}^{n}), \\
+%& \vec{W}^{(3)} = \vec{W}^{(2)} + \Delta t^n \vec{S}_B(\vec{W}^{n}), \\
+%& \vec{W}^{(4)} = \vec{W}^{(3)} + \Delta t^n \vec{S}_h(\vec{W}^{n}), \\
+%& \vec{W}^{(5)} = \vec{W}^{(4)} + \Delta t^n \vec{S}_e(\vec{W}^{n}), \\
+%& \vec{W}^{n+1} = \vec{W}^{(5)} + \Delta t^n \left[\vec{S}_b(\vec{W}^{(4)}, \vec{W}^{n+1}) + \vec{S}_c(\vec{W}^{(4)}, \vec{W}^{n+1})\right].
+% \end{split}
+%\label{eq:fv:first_order_time_scheme}
+%\end{equation}
+%
+For the sake of clarity, we keep this decomposition hereafter to describe the treatment of each term. 
+%
+
+\begin{ImplementationBlock}{Implementation:}
+Steps (1) to (4) in equation \eqref{eq:fv:first_order_time_scheme}
+are implemented in the \texttt{majzz} subroutine,
+while steps (5) and (6) are implemented in the \texttt{source\_moment} subroutine.
+\end{ImplementationBlock}
+
+%\subsection{Second-order time scheme}
+%
+%%TODO
+%
+%To achieve second-order accuracy in time, we used a modified Heun scheme  \citep{allgeyer2019numerical}.
+%Introducing the non-linear operator $\Phi(\vec{W}^n,\vec{W}^{n+1})$ so that
+%we can write the first order scheme \eqref{eq:fv:first_order_time_scheme} as follows:
+%\begin{equation}
+%\vec{W}^{n+1} = \vec{W}^{n} + \Delta t^n \Phi(\vec{W}^n,\vec{W}^{n+1}).
+%\label{eq:time_scheme_order1}
+%\end{equation}
+%To second order Heun time scheme reads:
+%\begin{equation}
+%\begin{split}
+%& \vec{W}^{(1)} = \vec{W}^{n} - \Delta t_1^n \Phi (\vec{W}^n, \vec{W}^{(1)}), \\
+%& \vec{W}^{(2)} = \vec{W}^{(1)} - \Delta t_2^n \Phi(\vec{W}^{(1)}, \vec{W}^{(2)}), \\
+%& \vec{W}^{n+1} = (1-\gamma) \vec{W}^{n} - \gamma \vec{W}^{(2)},
+% \end{split}
+%\label{eq:time_scheme_order2}
+%\end{equation}
+%where
+%\begin{equation}
+%\gamma = \dfrac{(\Delta t^n)^2}{2\Delta t_1^n \Delta t_2^n}
+%\quad \text{and} \quad 
+%\Delta t^n = \dfrac{2\Delta t_1^n \Delta t_2^n}{\Delta t_1^n + \Delta t_2^n}.
+%\end{equation}
+%where $\Delta t_1^n$ and $\Delta t_2^n$ are determined via a CFL condition after the first and second evaluation of $\Phi$. 
+%
+%\paragraph{Remark:} in the second order scheme, all operations (evaluation of the function $\Phi$) are done twice, leading to an increase in the computational time. This time scheme is meant to be used with the second order in space scheme (see MUSCL scheme in section \ref{sec:fv:second_order_scheme}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{General finite volume scheme}
+\label{sec:fv:general_scheme}
+%TODO
+
+We consider a partition of the numerical domain $\Omega$ into a set of $N_c$ finite volume 
+cells, denoted $C_i$, $i \in [1,N_c]$ of area $|C_i|$. 
+Finite volume cells are built from the 2-dimensional triangulation of \telemac{2D}, 
+by connecting the barycenter of adjacent triangles. 
+As a consequence, the center of a finite volume cell $C_i$, denoted $\vec{x}_i=(x_i, y_i)$, is collocated with the node $i$ of the primal triangular mesh. 
+The edges of the domain $\Omega$ can be either fluid or solid boundaries such that
+$\partial \Omega = \left\lbrace  \Gamma^l, \Gamma^s \right\rbrace$. 
+%
+The interface (or internal edge) between two neighboring cells $C_i$ and $C_j$ is denoted $\Gamma_{ij}$ and its length is defined as $l_{ij}=|\Gamma_{ij}|$.
+%
+Boundary edges that are on $\partial \Omega$ (or external edges)
+are denoted $\Gamma_{ie}^{k}$ with $k \in \left\lbrace 1,2 \right\rbrace$.
+the outward unit normal vector to the interface $\Gamma_{ij}$ is denoted $\vec{n}_{ij}=(n_x,n_y)$.
+The finite volume mesh obtained, called the "dual" mesh, is described in Figure \ref{fig:fv:dual_mesh}.
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=7.cm]{graphics/FV_dual_mesh.pdf}
+    \includegraphics[width=7.cm]{graphics/FV_dual_mesh_bnd.pdf}
+    \caption{Finite volume mesh example and notations for internal cells (left) and boundary cells (right).}
+    \label{fig:fv:dual_mesh}
+\end{figure}
+
+We approximate the solution $\vec{W}(x,y,t^n)$ on the cell $C_i$ by a constant denoted $\vec{W}_i^{n}$ such that
+\begin{equation}
+\vec{W}_i^{n} = \frac{1}{|C_i|} \int_{C_i} \vec{W}(x,y,t^n) d\Omega.
+\end{equation}
+%
+Integrating equations \eqref{eq:fv:first_order_time_scheme} over a cell $C_i$, we have:
+\begin{equation}
+\begin{split}
+\vec{W}^{n+\frac{1}{2}}_i  = \vec{W}^n_i & - \dfrac{\Delta t^n}{|C_i|} \int_{C_i} \left[ \partial_x \vec{F}(\vec{W}^n) + \partial_y \vec{G}(\vec{W}^n) \right] d\Omega 
+\\
+& + \dfrac{\Delta t^n}{|C_i|} \int_{C_i} \vec{S}_D(\vec{W}^{n}) d\Omega
+\\
+& + \dfrac{\Delta t^n}{|C_i|} \int_{C_i} \left[ 
+\vec{S}_b(\vec{W}^{n}) + 
+\vec{S}_h(\vec{W}^{n}) + 
+\vec{S}_e(\vec{W}^{n}) \right] d\Omega,
+\end{split}
+\label{eq:fv:integral_scheme_1}
+\end{equation}
+\begin{equation}
+\vec{W}^{n+1}_i = \vec{W}^{n+\frac{1}{2}}_i + \dfrac{\Delta t^n}{|C_i|} \int_{C_i} 
+\left[
+\vec{S}_f(\vec{W}^{n+\frac{1}{2}}, \vec{W}^{n+1}) + 
+\vec{S}_c(\vec{W}^{n+\frac{1}{2}}, \vec{W}^{n+1}) \right] d\Omega.
+\label{eq:fv:integral_scheme_2}
+\end{equation}
+
+\subsection{Hyperbolic part}
+\label{sec:fv:hyperbolic_part}
+%
+For a vector field $\vec{A}$ defined on $\Omega$, the divergence theorem (or Gauss-Ostrogradski theorem) applied to the finite volume cell $C_i$ implies
+\begin{equation}
+\int_{C_i} \nabla. \vec{A} d\Omega = \sum_{j \in \mathcal{V}_i} \int_{\Gamma_{ij}} \vec{A}.\vec{n}_{ij} d\Gamma,
+\end{equation}
+where 
+and
+$\mathcal{V}_i$ corresponds to the list of cells that share an edge with the cell $C_i$
+(neighborhood of $C_i$).
+%%%%%%%%%%%%%%%%%
+% Hyperbolic part
+%%%%%%%%%%%%%%%%%
+Using the divergence theorem on the advection operator and
+the rotational invariance property introduced in Chapter \ref{Chapter1},
+the hyperbolic part of equation \eqref{eq:fv:integral_scheme_1} reads:
+\begin{equation}
+\begin{split}
+\vec{W}^{n+\frac{1}{2}}_i 
+& = \vec{W}^n_i - \dfrac{\Delta t^n}{|C_i|} 
+\sum_{j \in \mathcal{V}_i} 
+\int_{\Gamma_{ij}} 
+\left[ \vec{F}(\vec{W}^n).n_x + \vec{G}(\vec{W}^n).n_y \right] d\Gamma
+\\
+&  = \vec{W}^n_i - \dfrac{\Delta t^n}{|C_i|} 
+\sum_{j \in \mathcal{V}_i} 
+\int_{\Gamma_{ij}} 
+ \vec{T}_{ij}^{-1} \vec{F}(\vec{T}_{ij} \vec{W}^n)  d\Gamma,
+\end{split}
+\label{eq:fv:first_order_scheme_advection}
+\end{equation}
+where $\vec{T}_{ij}$ is the rotation matrix associated with the interface $\Gamma_{ij}$, defined by
+\begin{equation}
+\vec{T}_{ij}
+= \left( \begin{matrix}
+1 & 0 & 0 \\
+0 & n_x & n_y \\
+0 & -n_y & n_x \\
+\end{matrix} \right).
+\label{eq:fv:rotation_matrix}
+\end{equation}
+As we have shown, the hyperbolic part can be reduced to a pseudo 1-dimensional problem 
+on each interface $\Gamma_{ij}$.
+Finally, denoting 
+$\tilde{\vec{W}}^n = \vec{T}_{ij} \vec{W}^n$, and
+$\tilde{\vec{F}}_{ij}^n = \mathcal{F}(\tilde{\vec{W}}^n_i, \tilde{\vec{W}}^n_j)$ the discrete numerical flux
+defined such that
+\begin{equation}
+\tilde{\vec{F}}_{ij}^n = \mathcal{F}(\tilde{\vec{W}}^n_i, \tilde{\vec{W}}^n_j) \simeq 
+\dfrac{1}{l_{ij}}
+\int_{\Gamma_{ij}} 
+ \vec{F}(\tilde{\vec{W}}^n)  d\Gamma.
+\end{equation}
+The hyperbolic part of the finite volume scheme finally reads
+\begin{equation}
+\vec{W}^{n+\frac{1}{2}}_i  = \vec{W}^n_i - \dfrac{\Delta t^n}{|C_i|} 
+\sum_{j \in \mathcal{V}_i} 
+ l_{ij} \vec{T}_{ij}^{-1}
+ \tilde{\vec{F}}_{ij}^n .
+\label{eq:fv:first_order_scheme_advection}
+\end{equation}
+The numerical flux 
+$\tilde{\vec{F}}_{ij}^n = \mathcal{F}(\tilde{\vec{W}}^n_i, \tilde{\vec{W}}^n_j)$
+is determined by solving, at each time step, a pseudo 1-dimensional Riemann problem on each interfaces $\Gamma_{ij}$ (see section \ref{sec:fv:approximate_riemann_solvers} for more details).
+
+\
+
+The explicit scheme \eqref{eq:fv:first_order_scheme_advection} is stable under a CFL (Courant-Friedrichs-Lewy) condition, which reads
+\begin{equation}
+\Delta t^n = CFL \times \min_{1 \le i \le N_c} \left( \dfrac{ d_i}{ \Lambda_i^n} \right),
+\label{eq:fv:CFL}
+\end{equation}
+where
+$\Lambda$ is the upper bounds of the wave speeds 
+$\lambda_k$, $k \in \left\lbrace 1,2,3 \right\rbrace$ of the Riemann solver on each interface $\Gamma_{ij}$ (which can be approximated by $\Lambda_i = |\vec{u}_i^n| + \sqrt{gh_i^n}$),
+$d_i$ is the minimum distance between the center of a cell $C_i$ and its interfaces $\Gamma_{ij}$ (which can be approximated by $d_i = |C_i|/\sum_{j\in \mathcal{V}_i} l_{ij}$),
+and
+$CFL$ is a coefficient that must be $\le 1$ to ensure the stability of the numerical approximation. 
+This stability condition may slightly vary depending on the scheme and more details are provided in section \ref{sec:fv:approximate_riemann_solvers}.
+%
+
+\subsection{Diffusion part}
+%%%%%%%%%%%%%%%%%
+% Diffusion part
+%%%%%%%%%%%%%%%%%
+
+The diffusion part of equation \eqref{eq:fv:integral_scheme_1}
+only affects the fluid discharge $\vec{q}=(q_x, q_y)$. 
+Applying the divergence theorem to the diffusion term yields:
+\begin{equation}
+\begin{split}
+\vec{q}^{n+\frac{1}{2}}_i & = \vec{q}^{n}_i + \dfrac{\Delta t^n}{|C_i|} 
+\int_{C_i} \nabla . \left( h \ten{D} \right) d\Omega,
+\\
+& = \vec{q}^{n}_i + \dfrac{\Delta t^n}{|C_i|}
+\sum_{j \in \mathcal{V}_i} 
+\int_{\Gamma_{ij}} 
+h \ten{D}.\vec{n}_{ij} d\Gamma .
+\end{split}
+\end{equation}
+We introduce the diffusion numerical flux
+$\vec{F}_{D,ij}^n = \mathcal{F}_D(\vec{W}^n_i, \vec{W}^n_j)$,
+approximated as the average flux across the interface and
+defined as:
+\begin{equation}
+\vec{F}_{D,ij}^n = \mathcal{F}_D(\vec{W}^n_i, \vec{W}^n_j)
+\simeq 
+\dfrac{1}{l_{ij}}
+\int_{\Gamma_{ij}} 
+ h \ten{D}.\vec{n}_{ij}  d\Gamma,
+\end{equation}
+so that the diffusion part finally reads
+\begin{equation}
+\vec{q}^{n+\frac{1}{2}}_i = \vec{q}^{n}_i + \dfrac{\Delta t^n}{|C_i|}
+\sum_{j \in \mathcal{V}_i} 
+ l_{ij} \vec{F}_{D,ij}^n .
+\label{eq:fv:first_order_scheme_diffusion}
+\end{equation}
+
+%
+The integration of the diffusion is explicit and a stability condition,
+named the Fourier condition (similar to the CFL condition) is given by
+\begin{equation}
+\Delta t^n = C_F \times \min \left( \dfrac{|C_i|}{ \mathcal{D}_i }  \right),
+\label{eq:fv:fourier_condition}
+\end{equation}
+where $\mathcal{D}_i$ is a coefficient that depends on the discrete diffusion flux,
+and where the Fourier coefficient $C_F$ must be $\le 1$ to ensure the stability.
+This condition will be explained in more detail in section \ref{sec:fv:diffusion}.
+
+\begin{CommentBlock}{Note:}
+There are two options in \telemac{2D} for the treatment of the diffusion term.
+The first one rely on a finite volume scheme, while the second option
+rely on an explicit P1 finite elements discretization, 
+interpreted in the same flux formulation as equation \eqref{eq:fv:first_order_scheme_diffusion}. These options are detailed in section \ref{sec:fv:diffusion}.
+When using the second option, the obtained global scheme to solve the viscous Saint-Venant equations is an hybrid FV/FE scheme.
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Source terms}
+
+Dealing with the bottom source term (when $\nabla z_b \neq 0$) is not trivial since the 
+approximation of $\vec{S}_b$ must balance the approximation of $gh^2/2$ in the hyperbolic flux in order for the global scheme to preserve equilibrium state of the lake at rest (meaning a initially at rest water volume should stay at rest i.e. no artificial perturbations should arise from the numerical approximations). 
+The scheme is called "well-balanced" if it preserve such equilibrium.
+The direct consequence is that the approximation 
+of the bottom source term $\vec{S}_b$ generally depends on the numerical
+approximation of the hyperbolic part.
+The bottom source term is approximated on each interface $\Gamma_{ij}$
+by $\vec{S}_{b,ij}(\vec{W}_i, \vec{W}_j, \vec{n}_{ij})$ such that
+\begin{equation}
+\vec{S}_{b,i}^n
+= \dfrac{1}{|C_i|} \sum_{j\in \mathcal{V}_i} l_{ij} \vec{S}_{b,ij}^n
+\simeq \frac{1}{|C_i|} \int_{C_i} \vec{S}_b(\vec{W}^n) d\Omega,
+\label{eq:fv:source_b_approx}
+\end{equation}
+where $\vec{S}_{b,ij}$ is determined from the hydrostatic balance
+$\nabla (gh^2/2) = -gh \nabla z_b$
+on each interface $\Gamma_{ij}$ of the cell $C_i$,
+and considering a piecewise constant approximation of the topography:
+\begin{equation}
+z_{b,i} = \frac{1}{|C_i|} \int_{C_i} z_{b}(x,y)d\Omega.
+\end{equation}
+In \telemac{2D} several well-balanced methods are implemented for $\vec{S}_{b,ij}$, which are detailed in section \ref{sec:fv:bottom_source}.
+
+\
+
+Finally, the approximation of the 
+explicit ($\vec{S}_h$ and $\vec{S}_e$) and 
+semi-implicit ($\vec{S}_f$ and $\vec{S}_c$) source terms are denoted 
+$\vec{S}_i^{n}$ and 
+$\vec{S}_i^{n+\frac{1}{2},n+1}$ such that:
+\begin{equation}
+\vec{S}_i^{n} \simeq \frac{1}{|C_i|} \int_{C_i} \vec{S}(\vec{W}^n) d\Omega, 
+\quad \text{and} \quad
+\vec{S}_i^{n+\frac{1}{2},n+1} \simeq \frac{1}{|C_i|} \int_{C_i} \vec{S}(\vec{W}^{n+\frac{1}{2}},\vec{W}^{n+1}) d\Omega.
+\label{eq:fv:source_approx}
+\end{equation}
+These approximations are described in details in the following sections.
+
+
+\subsection{Finite volume scheme of \telemac{2D}}
+
+Combining equations
+\eqref{eq:fv:first_order_time_scheme},
+\eqref{eq:fv:first_order_scheme_advection}, 
+\eqref{eq:fv:first_order_scheme_diffusion},
+\eqref{eq:fv:source_b_approx} and 
+\eqref{eq:fv:source_approx},
+the general finite volume scheme of \telemac{2D} is obtained for internal cells:
+%\begin{equation}
+%\begin{split}
+%& \vec{W}^{(1)}_i  = \vec{W}^n_i - \dfrac{\Delta t^n}{|C_i|} 
+%\sum_{j \in \mathcal{V}_i} l_{ij} \vec{T}_{ij}^{-1} \tilde{\vec{F}}_{ij}^n , \\
+%& \vec{W}^{(2)}_i = \vec{W}^{(1)}_i + \dfrac{\Delta t^n}{|C_i|} \sum_{j \in \mathcal{V}_i} l_{ij} \vec{F}_{D,ij}^n , \\
+%& \vec{W}^{(3)}_i = \vec{W}^{(2)}_i + \Delta t^n \vec{S}_{B,i}^n, \\
+%& \vec{W}^{(4)}_i = \vec{W}^{(3)}_i + \Delta t^n \vec{S}_{h,i}^n, \\
+%& \vec{W}^{(5)}_i = \vec{W}^{(4)}_i + \Delta t^n \vec{S}_{e,i}^n, \\
+%& \vec{W}^{n+1}_i = \vec{W}^{(5)}_i + \Delta t^n \left(\vec{S}_{b,i}^{(5),n+1} + \vec{S}_{c,i}^{(5),n+1} \right).
+% \end{split}
+%\label{eq:fv:first_order_scheme_t2d_steps}
+%\end{equation}
+\begin{equation}
+\boxed{
+\begin{split}
+& \vec{W}_i^{n+\frac{1}{2}}  = \vec{W}_i^n 
+-  \dfrac{\Delta t^n}{|C_i|} \sum_{j \in \mathcal{V}_i} l_{ij} \left( 
+	  \vec{T}_{ij}^{-1} \tilde{\vec{F}}_{ij}^n
+	- \vec{S}_{b,ij}^n
+	- \vec{F}_{D,ij}^n 
+	  \right)
++ \Delta t^n \left( \vec{S}_{h,i}^n + \vec{S}_{e,i}^n \right),
+ \\
+& \vec{W}_i^{n+1} = \vec{W}_i^{n+\frac{1}{2}} + \Delta t^n \left(\vec{S}_{f,i}^{n+\frac{1}{2},n+1} + \vec{S}_{c,i}^{n+\frac{1}{2},n+1}\right).
+ \end{split}
+ }
+\label{eq:fv:first_order_scheme_t2d}
+\end{equation}
+in which the time step is determined via a CFL-Fourier condition, which reads
+\begin{equation}
+\Delta t^n = \min \left( \Delta t_a^n ; \Delta t_d^n \right),
+\label{eq:fv:CFL-Fourier}
+\end{equation}
+where 
+$\Delta t_a^n$ and 
+$\Delta t_d^n$ are time step associated with the hyperbolic step and diffusion step, 
+and determined with equations \eqref{eq:fv:CFL} and \eqref{eq:fv:fourier_condition} respectively.
+%Note the $L_i$ as the mean size of a finite volume cell such that 
+%$|C_i| = L_i^2$ and 
+%$d_i \sim L_i$, 
+%we can approximate the CFL-Fourier condition by
+%\begin{equation}
+%\Delta t^n \simeq \min \left( \min_i \left( \dfrac{L_i}{\Lambda_i} \right) ;
+%			 		     \min_i \left( \dfrac{L_i^2}{\mathcal{D}_i} \right) \right)
+%\label{eq:fv:CFL-Fourier_simple}
+%\end{equation}
+%It follows that the limiting factor is the hyperbolic part at high cell size while it
+%is the diffusion at small cell size.
+%
+This scheme consists of three main loops,
+a time loop which contains
+a loop on the interfaces to compute the fluxes and a second loop on the cells to update the primitive variables.
+We still have to 
+define boundary conditions (section \ref{sec:fv:bnd_cond}), and 
+provide good approximations for the 
+hyperbolic fluxes (section \ref{sec:fv:approximate_riemann_solvers})
+diffusion fluxes (section \ref{sec:fv:diffusion}) and the different source terms (sections \ref{sec:fv:bottom_source} and \ref{sec:fv:source_terms}).
+
+\begin{WarningBlock}{Warning:}
+The time step in \telemac{2D} can either be defined as constant or variable via the keyword \texttt{VARIABLE TIME-STEP}.
+If variable time step is used, the CFL-Fourier condition is used to define the time step, and the user need to provide the CFL coefficient with the keyword
+\texttt{DESIRED COURANT NUMBER} and the Fourier coefficient with the keyword
+\texttt{DESIRED FOURIER NUMBER}.
+One should make sure that these coefficients are appropriately set ($<1$) to obtain stable results.  
+When using constant time step, one should make sure that it fulfills the CFL-Fourier condition (if not, warnings will appear in the listing).
+\end{WarningBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Boundary conditions}
+\label{sec:fv:bnd_cond}
+
+For finite volume cells located on the boundary $\Gamma$, additional fluxes
+are required to account for the liquid and solid boundary conditions.
+Note that there are only two additional fluxes,
+going through $\Gamma_{ie}^1$ and $\Gamma_{ie}^2$ in Figure \ref{fig:fv:dual_mesh},
+for each boundary cell $C_i$ due to the way the dual mesh is built.
+Therefore, including these new fluxes, 
+the hyperbolic part \eqref{eq:fv:first_order_scheme_advection} becomes for boundary cells:
+\begin{equation}
+\vec{W}^{n+\frac{1}{2}}_i  = \vec{W}^n_i - \dfrac{\Delta t^n}{|C_i|}  \left[
+\sum_{j \in \mathcal{V}_i} 
+ l_{ij} \vec{T}_{ij}^{-1}
+ \tilde{\vec{F}}_{ij}^n 
++ \sum_{ k \in \left\lbrace 1,2 \right\rbrace} 
+ l_{ie}^k (\vec{T}_{ie}^k)^{-1}
+ \tilde{\vec{F}}_{ie}^{k,n}
+ \right],
+\label{eq:fv:first_order_scheme_advection_bnd}
+\end{equation}
+and the diffusion part \eqref{eq:fv:first_order_scheme_diffusion} becomes for boundary cells:
+\begin{equation}
+\vec{q}^{n+\frac{1}{2}}_i = \vec{q}^{n}_i + \dfrac{\Delta t^n}{|C_i|} \left[
+\sum_{j \in \mathcal{V}_i} 
+ l_{ij} \vec{F}_{D,ij}^n 
++ \sum_{k \in \left\lbrace 1,2 \right\rbrace} 
+ l_{ie}^k \vec{F}_{D,ie}^{k,n}
+\right],
+\label{eq:fv:first_order_scheme_diffusion_bnd}
+\end{equation}
+where 
+$l_{ie}^k= |\Gamma_{ie}^k|$ is the length of the boundary interface $\Gamma_{ie}^k$,
+$\vec{T}_{ie}^k$ is the local rotation matrix associated with the normals $\vec{n}_{ie}^k$,
+$\tilde{\vec{F}}_{ie}^{k,n}$ and $\vec{F}_{D,ie}^{k,n}$ are
+the discrete hyperbolic and diffusion flux on the boundary.
+%
+
+\
+
+By convention in \telemac{2D} the boundary type (solid or liquid) is specified on the nodes, and not on the edges. 
+In order for the finite volume kernel to be consistent with the way boundary conditions are imposed in the finite element kernel, the following conventions are adopted for boundary cells:
+\begin{itemize}
+\item if a liquid boundary cell is connected to two liquid boundary cells: the two boundary fluxes are liquid,
+\item if a liquid boundary cell is connected to one solid boundary cell: the boundary fluxes are split in a liquid boundary flux and a solid boundary flux (see Figure \ref{fig:fv:dual_mesh_bnd}).
+\end{itemize}
+%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=8.cm]{graphics/FV_dual_mesh_bnd_liquid.pdf}
+    \caption{Finite volume mesh example and convention for liquid/solid boundary transition.}
+    \label{fig:fv:dual_mesh_bnd}
+\end{figure}
+
+By default, the boundary fluxes are computed using the Ghost cell method which
+consist of considering a cell on the other side of $\Gamma$, which 
+we do not represent explicitly in the mesh (that's why the cell is labeled as "ghost").
+On the ghost cell, the ghost state at time $t^n$, denoted $\vec{W}^{k,n}_e$, $k=\left\lbrace 1,2\right\rbrace$ is applied and the fluxes
+on the boundary edges are computed with the same numerical fluxes $\mathcal{F}$ and
+$\mathcal{F}_D$ as for internal cells.
+Therefore, if $\Gamma^k$ is a liquid boundary, we have:
+\begin{equation}
+\begin{split}
+& \tilde{\vec{F}}_{ie}^{k,n} = \mathcal{F}(\tilde{\vec{W}}^n_i, \tilde{\vec{W}}^{k,n}_e), \\
+& \vec{F}_{D,ie}^{k,n} = \mathcal{F}_D(\tilde{\vec{W}}^n_i,\vec{W}^{k,n}_e).
+\end{split}
+\label{eq:fv:bnd_fluxes}
+\end{equation}
+%
+For the hyperbolic part, this method is convenient to use since the new pseudo 1-dimensional Riemann problems can be solved with the same method as for any interior cell (with few precautions which are detailed in section \ref{sec:fv:bnd_hyperbolic}).
+%
+However, for finite volume diffusion scheme, imposing a Dirichlet condition with the ghost cell method requires to define a fictive distance in order to compute gradients (see section \ref{sec:fv:diffusion}). Therefore the ghost cell is called the "weak" imposition and a second method, called "strong" imposition, or frozen cell method is implemented.
+The frozen cell method consists of imposing user values on the cell $C_i$ itself, excluding it from the internal cells (that's why the cell is labeled as "frozen").
+These two methods for the diffusion part (ghost cell or the frozen cell) are described in section \ref{sec:fv:bnd_diffusion_fv}.
+
+
+%TODO
+%\paragraph{Note for users:} the frozen cell method corresponds to \texttt{OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION=2}.
+
+%TODO
+%\paragraph{Note for developers:} boundary normals are stored in \texttt{VNL1} ...
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Approximate Riemann Solvers}
+\label{sec:fv:approximate_riemann_solvers}
+
+We focus in this section on the hyperbolic part of the finite volume scheme, and describe the
+options available in \telemac{2D} for the hyperbolic discrete numerical flux
+$\tilde{\vec{F}}_{ij} = \mathcal{F}(\tilde{\vec{W}}_i, \tilde{\vec{W}}_j)$.
+We follow the idea of \cite{godunov1959difference} 
+who first proposed to solve, at each time
+step, the Riemann problem on each interfaces of the mesh to update the solution of hyperbolic problems.
+As solving the Riemann problem exactly for each interface is complex and time consuming,
+approximate Riemann solvers have been developed over the years to solve approximately the local Riemann problem
+\citep{roe1981approximate, harten1983upstream}.
+%Although developed in mainly the context of the compressible Euler equations, 
+%these solvers have been adapted to the Saint-Venant equations, since the hyperbolic structure is analogous.
+In the following sections, the approximate Riemann solvers implemented in \telemac{2D} are presented.
+We also describe another famous approach: the kinetic scheme, which uses an analogy with the Boltzmann transport equation to define the numerical flux
+(The Boltzmann equation was introduced in 1872 to statistically describe the transport of atoms and molecules in an idealized diluted gas).
+The resolution of Riemann problems in the context of fluid dynamics has been a 
+subject of research for many years,
+and interested readers will find useful complementary information in the books of
+\cite{godlewski1991hyperbolic},
+\cite{toro2001shock, toro2013riemann},
+\cite{leveque2002finite} and
+\cite{bouchut2004nonlinear}.
+
+\begin{CommentBlock}{Note:}
+The numerical schemes presented in this section can be selected via the keyword 
+\texttt{FINITE VOLUME SCHEME} (see user guide).
+\end{CommentBlock}
+
+\begin{ImplementationBlock}{Implementation:}
+The fluxes corresponding to an approximate Riemann solver are computed in 
+subroutines with prefix \texttt{flux\_} followed by the abbreviation name of the scheme.
+For example the kinetic scheme subroutine is \texttt{flux\_kin.f}.
+The time step given by the CFL condition \eqref{eq:fv:CFL} is computed in the \texttt{caldt.f} subroutine.
+\end{ImplementationBlock}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Pseudo 1-dimensional Riemann problem}
+\label{sec:fv:pseudo1d_riemann}
+%
+In this section we define the hyperbolic discrete numerical flux
+$\tilde{\vec{F}}_{ij} = \mathcal{F}(\tilde{\vec{W}}_i, \tilde{\vec{W}}_j)$, 
+where
+$\tilde{ \vec{W}} = \vec{T}_{ij}\vec{W}$ with
+$\vec{T}_{ij}$ the rotation matrix associated with the normal to the interface $\Gamma_{ij}$, denoted $\vec{n}_{ij}=(n_x, n_y)|_R = (1,0)|_{\tilde{R}}$.
+For simplicity's sake, we drop the tilde notation in the following sub-sections
+and consider all variables in the local referential $\tilde{R}$.
+Neglecting the source terms and dispersion-diffusion,
+the pseudo 1-dimensional Riemann problem is defined as follows
+\begin{equation}
+\left\lbrace 
+\begin{split}
+& \dfrac{\partial \vec{W}}{\partial t} 
++ \dfrac{\partial \vec{F}(\vec{W})}{\partial x} 
+= 0. \quad x \in \mathbb{R}, t > t^n, \\
+& \vec{W} (x,t^n) = \left\lbrace 
+\begin{split}
+& \vec{W}_i, \quad x < 0,\\
+& \vec{W}_j, \quad x > 0,
+\end{split}
+\right. 
+\end{split}
+\right.
+\label{eq:fv:riemann_problem}
+\end{equation}
+%
+Outside of dry zones ($h>0$), we have shown in section \ref{sec:sv_eq_as_hyperbolic} 
+that the problem \eqref{eq:fv:riemann_problem} is equivalent to 
+\begin{equation}
+\dfrac{\partial \vec{W} }{\partial t} 
++ \vec{A}( \vec{W}) \dfrac{\partial \vec{W} }{\partial x} 
+= 0,
+\label{eq:shallow_water_eq1d_quasilinear}
+\end{equation}
+where the Jacobian matrix $\vec{A}(\vec{W})=\partial \vec{F}(\vec{W}) / \partial \vec{W}$ 
+is defined as:
+\begin{equation}
+\vec{A}( \vec{W})= \left( \begin{matrix}
+0                   & 1       & 0 \\
+- q_x^2/h^2 + g q_x & 2 q_x/h & 0 \\
+- q_x q_y /h^2      & q_y/h   & q_x/h \\
+\end{matrix} \right)
+=
+\left( \begin{matrix}
+0         & 1    & 0 \\
+- u^2+ gh & 2 u  & 0 \\
+- u v     & v    & u \\
+\end{matrix} \right).
+\end{equation}
+The matrix $\vec{A}( \tilde{W})$ is diagonalizable and
+the eigenvalues and eigenvectors are as follows
+\begin{equation}
+\begin{matrix}
+\lambda_1 =  u - c, & \lambda_2 = u, & \lambda_3 =u + c, \\
+r_1 = \left( \begin{matrix}
+1 \\  u - c \\  v 
+\end{matrix} \right),
+& 
+r_2 = \left( \begin{matrix}
+0 \\ 0 \\ 1
+\end{matrix} \right),
+& 
+r_3 = \left( \begin{matrix}
+1 \\  u + c \\  v 
+\end{matrix} \right).
+\\
+\end{matrix}
+\end{equation}
+
+
+%TODO add figure that describes the different solution of the Riemann problem
+
+
+%\begin{CommentBlock}{Note:}
+%To avoid any confusion with intermediate states of the Riemann solvers denoted $\vec{W}^{*}$, the intermediate state of the time scheme i.e. $\vec{W}^{(*)}$ is denoted $\vec{W}^{n+1}$ in the present section.
+%\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Roe scheme}
+
+This scheme, first proposed by \cite{roe1981approximate}, consists of solving a linearization of the Riemann problem.
+The solver relies on the definition of a diagonalizable matrix $\tilde{\vec{A}}(\vec{W}_i, \vec{W}_j)$ called the Roe matrix, for which the linearized Riemann problem reads:
+\begin{equation}
+\left\lbrace 
+\begin{split}
+& \dfrac{\partial \vec{W} }{\partial t} 
++ \tilde{\vec{A}}(\vec{W}_i, \vec{W}_j) \dfrac{\partial \vec{W} }{\partial \tilde x} 
+= 0,. \quad x \in \mathbb{R}, t > t^n, \\
+& \vec{W} (x,t^n) = \left\lbrace 
+\begin{split}
+& \vec{W}_i, \quad x < 0,\\
+& \vec{W}_j, \quad x > 0,
+\end{split}
+\right. 
+\end{split}
+\right.
+\label{eq:fv:riemann_problem}
+\end{equation}
+The scheme then consists of finding the exact solution to the linearized Riemann problem.
+In order to obtain a conservative, shock capturing method, 
+the matrix $\tilde{\vec{A}}$ must satisfy the following conditions:
+\begin{enumerate}
+\item $\tilde{\vec{A}}(\vec{W}_i, \vec{W}_j)$ must be diagonalizable with real eigen values,
+\item $\vec{F}(\vec{W}_i) - \vec{F}(\vec{W}_j) = \tilde{\vec{A}}(\vec{W}_i,\vec{W}_j) (\vec{W}_i-\vec{W}_j)$,
+\item $\tilde{\vec{A}}(\vec{W},\vec{W}) = \dfrac{\partial \vec{F} }{\partial \vec{W}}(\vec{W})$.
+\end{enumerate}
+%
+A possibility is to use the Roe matrix defined as follows:
+\begin{equation}
+\tilde{\vec{A}}(\vec{W}_i, \vec{W}_j) = 
+\left( \begin{matrix}
+0         & 1    & 0 \\
+\tilde{c}^2 - \tilde{u}^2 & 2 \tilde{u}  & 0 \\
+- \tilde{u} \tilde{v}     & \tilde{v}    & \tilde{u} \\
+\end{matrix} \right).
+\end{equation}
+where 
+$\tilde{c}=\sqrt{g\tilde{h}}$,
+and where Roe's average states $\tilde{h}$, $\tilde{u}$ and  $\tilde{v}$ are defined such that
+\begin{equation}
+\tilde{h} = \dfrac{1}{2}(h_i + h_j), \quad
+\tilde{u} = \dfrac{\sqrt{h_i}u_i + \sqrt{h_j}u_j}{\sqrt{h_i} + \sqrt{h_j}}
+\quad \text{and} \quad 
+\tilde{v} = \dfrac{\sqrt{h_i}v_i + \sqrt{h_j}v_j}{\sqrt{h_i} + \sqrt{h_j}}.
+\label{eq:fv:roe_average}
+\end{equation}
+%
+The matrix $\tilde{\vec{A}}(\vec{W}_i, \vec{W}_j)$ is diagonalizable and
+the eigenvalues and eigenvectors are as follows
+\begin{equation}
+\begin{matrix}
+ \tilde{\lambda}_1 =  \tilde{u} - \tilde{c}, &
+ \tilde{\lambda}_2 = \tilde{u}, & 
+ \tilde{\lambda}_3 =\tilde{u} + \tilde{c}, \\
+\tilde{r}_1 = \left( \begin{matrix}
+1 \\  \tilde{u} - \tilde{c} \\  \tilde{v} 
+\end{matrix} \right),
+& 
+\tilde{r}_2 = \left( \begin{matrix}
+0 \\ 0 \\ 1
+\end{matrix} \right),
+& 
+\tilde{r}_3 = \left( \begin{matrix}
+1 \\  \tilde{u} + \tilde{c} \\  \tilde{v}
+\end{matrix} \right).
+\\
+\end{matrix}
+\label{eq:fv:roe_speeds}
+\end{equation}
+%
+And we have $\tilde{\Lambda} = \tilde{\vec{P}}^{-1} \tilde{\vec{A}} \tilde{\vec{P}}$, 
+where the matrix $\tilde{\vec{P}}=(\tilde{r}_1 |\tilde{r}_2|\tilde{r}_3)$ composed by collecting eigenvectors, is non-singular and
+has an inverse $\vec{P}^{-1}$. $\vec{P}$ and $\vec{P}^{-1}$ are defined as follows
+\begin{equation}
+\vec{P}= \left( \begin{matrix}
+1 & 0 & 1 \\
+\tilde u-\tilde{c} & 0 & \tilde u+\tilde{c} \\
+\tilde v & 1 & \tilde v \\
+\end{matrix} \right),
+\vec{P}^{-1}= \left( \begin{matrix}
+(\tilde{c}+\tilde u) / 2\tilde{c} & -1/2\tilde{c} & 0 \\
+-\tilde v & 0 & 1 \\
+(\tilde c-\tilde{u}) / 2\tilde{c} & 1/2\tilde{c} & 0 \\
+\end{matrix} \right).
+\label{eq:fv:roe_eigen_values}
+\end{equation} 
+%
+Finally, the discrete numerical flux is defined as follows:
+\begin{equation}
+\mathcal{F}(\vec{W}_i, \vec{W}_j) =
+\dfrac{1}{2} \left[ \vec{F}(\vec{W}_i) + \vec{F}(\vec{W}_j) \right] 
+ - \dfrac{1}{2} |\tilde{\vec{A}}(\vec{W}_i,\vec{W}_j)| \left( \vec{W}_j - \vec{W}_i \right),
+ \label{eq:fv:roe_flux}
+\end{equation}
+where 
+$|\tilde{\vec{A}}| = \tilde{\vec{P}} |\tilde{\Lambda}| \tilde{\vec{P}}^{-1}$, 
+$|\tilde{\Lambda}|$ is the diagonal matrix whose diagonal coefficient are absolute values of the eigenvalues
+$\tilde{\lambda}_k$.
+
+\
+
+\begin{ImplementationBlock}{Implementation:}
+The algorithm for the Roe scheme is as follows
+\begin{itemize}
+\item the Roe's average states are computed with equation \eqref{eq:fv:roe_average},
+\item the eigenvalues are computed with \eqref{eq:fv:roe_eigen_values}
+\item the matrix product $|\tilde{\vec{A}}| = \tilde{\vec{P}} |\tilde{\Lambda}| \tilde{\vec{P}}^{-1}$ is computed,
+\item the flux is computed with \eqref{eq:fv:roe_flux}.
+\end{itemize}
+\end{ImplementationBlock}
+
+The Roe scheme is stable under the CFL condition \eqref{eq:fv:CFL}
+where
+$\Lambda_i$, the upper bounds of the wave speeds, is given by
+$\Lambda_i^n=\max_{j\in \mathcal{V}(i)} (|\tilde{\lambda_1}^n|,|\tilde{\lambda_3}^n|)$,
+with $\tilde{\lambda_1}$ and $\tilde{\lambda_3}$ as defined in equation \eqref{eq:fv:roe_speeds} and
+$d_i$ is the minimum distance between the center of a cell $X_i$ and its interfaces $\Gamma_{ij}$, which can be approximated by $d_i = \min_{j\in \mathcal{V}(i)}(d_{ij}/2)$, where $d_{ij}$ is the distance between $X_i$ and $X_j$.
+
+\
+
+\begin{CommentBlock}{Note:}
+In \telemac{2D}, the time step in computed prior to the flux and therefore the approximation given in section \ref{sec:fv:hyperbolic_part} is used instead of
+Roe's average to compute the upper bound of the wave speeds.
+\end{CommentBlock}
+
+\begin{WarningBlock}{Warning:}
+The main drawbacks of the Roe flux is the occurrence of entropy violations for sonic rarefaction waves.
+Entropy fixes have been proposed in the literature to solve this problem (see \cite{harten1983self, leveque2002finite}).
+Another concerning issue is that the scheme is not positive in presence of wet/dry interfaces and can lead to negative water depth.
+A fix to this problem is the use of clipping to avoid negative depth, but other schemes (described hereafter) are generally preferred for numerical applications involving wet/dry interfaces.
+\end{WarningBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{HLLC scheme}
+\label{sec:fv:HLLC}
+
+The HLLC scheme \citep{toro1994restoration, hllc_inria, toro2019hllc} is a modification of the
+classical HLL flux \citep{harten1983upstream}. 
+The initial HLL scheme was developed to solve the one-dimensional Riemann problem, and 
+considered three states $\vec{W}_i$, $\vec{W}^*$ and $\vec{W}_j$ separated by two discontinuities.
+A choice of intermediate state was proposed by \cite{harten1983upstream}, which consist of
+the mean of the Riemann problem solution.
+The HLLC scheme takes into account the presence of the contact discontinuity in the 
+pseudo one-dimensional Riemann problem described in sections \ref{sec:pseudo1d_sv} and \ref{sec:fv:pseudo1d_riemann}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=9.5cm]{graphics/ARS_principle_3waves.pdf}
+    \caption{Riemann problem structure in the $(x,t)$ plane.}
+    \label{fig:fv:ARS_principle_3waves}
+\end{figure}
+
+Building a weak solution to the problem \eqref{eq:fv:riemann_problem} (see Figure \ref{fig:fv:ARS_principle_3waves}) 
+defined as $\vec{W}(\frac{x}{t}, \vec{W}_i, \vec{W}_j)$, consists of finding
+two states $\vec{W}_i^*$ and $\vec{W}_j^*$ which are as follows
+\begin{itemize}
+\item $\vec{W}_i^*=(h^*, u^*, v_i)$ comes from $\vec{W}_i$ by a 1-discontinuity (shock or rarefaction wave),
+\item $\vec{W}_i^*=(h^*, u^*, v_i)$ and $\vec{W}_j^*=(h^*, u^*, v_j)$ are connected by a 2-contact discontinuity,
+\item $\vec{W}_j^*=(h^*, u^*, v_j)$ leads to $\vec{W}_j$ from a 3-discontinuity (shock or rarefaction wave).
+\end{itemize}
+where $h^*$, $u^*=\lambda^*$ are the water depth and normal velocity of the intermediate state, continuous across the contact discontinuity.
+%
+The HLLC solver considers three distinct waves speeds $\lambda_i$, $\lambda^*$, $\lambda_j$, such that the solution to the Riemann problem can be expressed as:
+\begin{equation}
+\vec{W}(\frac{x}{t}, \vec{W}_i, \vec{W}_j) =
+\left\lbrace
+\begin{split}
+& \vec{W}_i, && \quad \text{if} \quad \lambda_i \geq \frac{x}{t}, \\
+& \vec{W}_i^*,
+  && \quad \text{if} \quad \lambda_i \leq \frac{x}{t} \leq \lambda^*,   \\
+& \vec{W}_j^*,
+  && \quad \text{if} \quad \lambda^* \leq \frac{x}{t} \leq \lambda_j,   \\
+& \vec{W}_j, && \quad \text{if} \quad \lambda_j \leq \frac{x}{t}, 
+\end{split}
+\right.
+\label{eq:fv:hllc_flux}
+\end{equation}
+where the intermediate states $W_i^*$ and $W_j^*$ are defined as follows:
+\begin{equation}
+\vec{W}_i^* = h^* \left(
+\begin{matrix}
+1 \\ \lambda^* \\ v_i
+\end{matrix}
+\right), \quad
+\vec{W}_j^* = h^* \left(
+\begin{matrix}
+1 \\ \lambda^* \\ v_j
+\end{matrix}
+\right).
+\label{eq:fv:_hllc_wstar}
+\end{equation}
+%
+%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%% HLL SCHEME
+%%%%%%%%%%%%%%%%%%%%%
+%The HLL scheme consist of considering that the solution of the Riemann problem 
+%\eqref{eq:fv:riemann_problem} is composed of 
+%three states $\vec{W}_i$, $\vec{W}^*$ and $\vec{W}_j$ separated by two discontinuities of speed $\lambda_i$ and $\lambda_j$.
+%A choice of intermediate state was proposed by \cite{harten1983upstream}, which consist of
+%the mean of the solution to the Riemann problem, given by:
+%\begin{equation}
+%\vec{W}^* = \dfrac{\lambda_j \vec{W}_j - \lambda_i \vec{W}_i + \vec{F}(\vec{W}_i) - \vec{F}(\vec{W}_j)}{\lambda_j -\lambda_i}.
+%\end{equation}
+%Using Rankine-Hugoniot relations through the waves $\lambda_i$ and $\lambda_j$ we obtain the classical HLL flux:
+%\begin{equation}
+%\mathcal{F}^{HLL}(\vec{W}_i, \vec{W}_j) =
+%\left\lbrace
+%\begin{split}
+%& \vec{F}(\vec{W}_i), && \quad \text{if} \quad \lambda_i \geq 0 \\
+%& \dfrac{\lambda_j\vec{F}(\vec{W}_i) - \lambda_i\vec{F}(\vec{W}_j) + \lambda_j \lambda_i(\vec{W}_j - \vec{W}_i) }{\lambda_j -\lambda_i},
+%  && \quad \text{if} \quad \lambda_i \leq 0 \leq \lambda_j   \\
+%& \vec{F}(\vec{W}_j), && \quad \text{if} \quad \lambda_j \leq 0 
+%\end{split}
+%\right.
+%\label{eq:fv:hll_flux}
+%\end{equation}
+%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%% HLL SCHEME
+%%%%%%%%%%%%%%%%%%%%%
+%
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=9.5cm]{graphics/ARS_principle_HLLC.pdf}
+    \caption{Riemann problem structure in the $(x,t)$ plane for the HLLC scheme.}
+    \label{fig:fv:ARS_HLLC}
+\end{figure}
+
+The numerical flux for the HLLC scheme is given by:
+\begin{equation}
+\mathcal{F}(\vec{W}_i, \vec{W}_j) =
+\left\lbrace
+\begin{split}
+& \vec{F}_i = \vec{F}(\vec{W}_i), && \quad \text{if} \quad \lambda_i \geq 0, \\
+& \vec{F}_i^* = \vec{F}(\vec{W}_i) + \lambda_i (\vec{W}_i^* - \vec{W}_i),
+  && \quad \text{if} \quad \lambda_i \leq 0 \leq \lambda^*,   \\
+& \vec{F}_j^* = \vec{F}(\vec{W}_j) + \lambda_j (\vec{W}_j^* - \vec{W}_j),
+  && \quad \text{if} \quad \lambda^* \leq 0 \leq \lambda_j ,  \\
+& \vec{F}_j = \vec{F}(\vec{W}_j), && \quad \text{if} \quad \lambda_j \leq 0.
+\end{split}
+\right.
+\label{eq:fv:hllc_flux}
+\end{equation}
+The flux in the intermediate states $\vec{F}_i^*$ and $\vec{F}_j^*$ are given by consistency relations across the first and third discontinuity (Rankine Hugoniot jump conditions).
+Using these definitions we get:
+\begin{equation}
+h^* = \dfrac{h_i(u_i-\lambda_i)}{\lambda^*-\lambda_i}
+= \dfrac{h_j(u_j-\lambda_j)}{\lambda^*-\lambda_j}.
+\end{equation}
+We can then define the intermediate wave speed as a function of the two waves speeds $\lambda_i$ and $\lambda_j$, we have:
+\begin{equation}
+\lambda^* = \dfrac{\lambda_i h_j(u_j-\lambda_j) - \lambda_j h_i(u_i-\lambda_i)}{ h_j(u_j-\lambda_j) - h_i(u_i-\lambda_i)}.
+\label{eq:fv:hllc_sstar}
+\end{equation}
+Finally, the wave speeds $\lambda_i$ and $\lambda_j$ are defined such that:
+\begin{equation}
+\lambda_i = u_i - c_i a_i , \quad  \lambda_j = u_j + c_j a_j,
+\label{eq:fv:hllc_sij}
+\end{equation}
+with
+\begin{equation}
+a_k = \left\lbrace
+\begin{split}
+& 1, && \overline{h}^* \leq h_k  \quad \text{(rarefaction)} \\
+& \sqrt{\dfrac{\overline{h}^*(\overline{h}^*+h_k)}{2h_k^2}} , && \overline{h}^* > h_k  \quad \text{(shock)}
+\end{split}
+\right. , \quad
+k=i,j
+\label{eq:fv:hllc_q_k}
+\end{equation}
+where
+$c_k = \sqrt{gh_k}$, $k=i,j$ and $\overline{h}^*$ is an approximation of the exact value $h^*$.
+There are several options for the approximation of $\overline{h}^*$.
+In \telemac{2D} the following is used \citep{toro2001shock}:
+\begin{equation}
+\overline{h}^* = \dfrac{1}{2} (h_i + h_j) - \dfrac{1}{4} (h_i + h_j)(u_j - u_i)/(c_i + c_j).
+\label{eq:fv:hllc_hstar}
+\end{equation}
+%
+\begin{CommentBlock}{Note:}
+Other approximations have been proposed by \cite{hllc_inria} for the approximation of the intermediate region.
+\end{CommentBlock}
+%
+%Following \cite{toro2019hllc} we define $\overline{h}^*$ as
+%\begin{equation}
+%\overline{h}^* = \dfrac{c_{TR}^2}{g}, \quad
+%c_{TR} = \dfrac{1}{2} (c_i + c_j) - \dfrac{1}{4} (u_j - u_i).
+%\label{eq:fv:hllc_hstar}
+%\end{equation}
+%%
+%
+%Another one from \cite{hllc_inria} consist of two steps. First we compute $h_0^*$ as follows
+%\begin{equation}
+%h_0^* = \dfrac{1}{16g} (2 c_i + 2 c_j + u_i - u_j)^2,
+%\end{equation}
+%then $h^*$ is defined as:
+%\begin{equation}
+%\overline{h}^* = \left\lbrace
+%\begin{split}
+%& \dfrac{1}{g} \left(  \dfrac{1}{2} (c_i + c_j) - \dfrac{1}{4} (u_j - u_i) \right)^2
+%&& \quad \text{if} \quad h_0^* \leq \min(h_i, h_j) 
+%\\
+%& \dfrac{g_i(h_0^*)h_i + g_j(h_0^*)h_j + u_i - u_j}{g_i(h_0^*) + g_j(h_0^*)}
+%&& \quad \text{if} \quad h_0^* >    \min(h_i, h_j)
+%\end{split}
+%\right.
+%\end{equation}
+%
+
+\
+
+Finally, for the treatment of dry cells, we introduce
+$\varepsilon$ as the minimal allowed water depth.
+The evaluation of wave speeds are adapted such that:
+\begin{equation}
+\lambda_i = u_i - 2 c_i \quad \text{if} \quad h_i < \varepsilon,
+\label{eq:fv:hllc_sij_dry1}
+\end{equation}
+or 
+\begin{equation}
+\lambda_j = u_j + 2 c_j \quad \text{if} \quad h_j < \varepsilon,
+\label{eq:fv:hllc_sij_dry2}
+\end{equation}
+which corresponds to the fastest wave speed of the rarefaction separating the state $i$ (or $j$ respectively) from the intermediate region.
+In such cases the other wave speed 
+($\lambda_j$ if $h_i < \varepsilon$, or $\lambda_i$ if $h_j < \varepsilon$)
+is computed with equation \eqref{eq:fv:hllc_sij}. 
+Moreover, the evaluation of the intermediate wave speed is replaced by
+\begin{equation}
+\lambda^* = \dfrac{1}{2} (u_i + u_j) - \dfrac{1}{4}(h_j - h_i)(c_i + c_j)/(h_i + h_j)
+\quad
+\text{if}
+\quad
+h_j(u_j-\lambda_j) - h_i(u_i-\lambda_i) < \varepsilon,
+\label{eq:fv:hllc_sstar_dry}
+\end{equation}
+
+
+\begin{ImplementationBlock}{Implementation:}
+The algorithm for the HLLC scheme is as follows
+\begin{itemize}
+%\item the velocities are rotated in local referential of the interface $\Gamma_{ij}$ (i.e. $\tilde{ \vec{W}} = \vec{T}_{ij}\vec{W}$),
+\item $\overline{h}^*$ is computed from \eqref{eq:fv:hllc_hstar},
+\item $q_k$ is computed from \eqref{eq:fv:hllc_q_k},
+\item $\lambda_i$ and $\lambda_j$ are computed from \eqref{eq:fv:hllc_sij}, \eqref{eq:fv:hllc_sij_dry1} and \eqref{eq:fv:hllc_sij_dry2},
+\item $\lambda^*$ is computed from \eqref{eq:fv:hllc_sstar} or \eqref{eq:fv:hllc_sstar_dry},
+\item intermediate state is computed from \eqref{eq:fv:_hllc_wstar},
+\item and $\mathcal{F}(\vec{W}_i, \vec{W}_j)$ is computed from \eqref{eq:fv:hllc_flux}.
+\end{itemize}
+\end{ImplementationBlock}
+
+
+The HLLC scheme is stable under the CFL condition \eqref{eq:fv:CFL}
+where
+$\Lambda_i$ is the upper bounds of the wave speeds 
+%of the pseudo 1-dimensional problem on each interface $\Gamma_{ij}$
+given in equation \eqref{eq:fv:hllc_sij}, i.e.
+$\Lambda_i^n=\max_{j\in \mathcal{V}_i} (|\lambda_i^n|,|\lambda_j^n|)$ and
+%
+$d_i$ is the minimum distance between the center of a cell $X_i$ and its interfaces $\Gamma_{ij}$, which can be approximated by $d_i = \min_{j\in \mathcal{V}(i)}(d_{ij}/2)$, where $d_{ij}$ is the distance between $X_i$ and $X_j$.
+
+\begin{CommentBlock}{Note:}
+In \telemac{2D}, the time step in computed prior to the flux and therefore the approximation given in section \ref{sec:fv:hyperbolic_part} is used instead of
+equation \eqref{eq:fv:hllc_sij} to compute the upper bound of the wave speeds.
+\end{CommentBlock}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Kinetic scheme}
+\label{sec:fv:kinetic}
+
+Kinetic schemes \citep{kinetic_schemes, bristeau} are based on the 
+kinetic interpretation of the Saint-Venant equations.
+We introduce the density of particles $M(t,x,\xi)$ whose velocity $\xi$ vary around an average
+$\vec{u}$, and defined as a Gibbs equilibrium:
+\begin{equation}
+M(t,x,y,\xi) = M(h,\xi-\vec{u}) = 
+\dfrac{h}{\tilde{c}^2} \chi \left( 
+\dfrac{\xi -\vec{u}}{\tilde{c}}
+\right),
+\label{eq:fv:gibbs_equilibrium}
+\end{equation}
+where
+\begin{equation}
+\tilde{c} = \sqrt{\dfrac{gh}{2}},
+\end{equation}
+and where the function $\chi$ is a even kernel function defined on $\mathbb{R}^2$, which has the following properties:
+\begin{equation}
+\chi(-w) = \chi(w) \geq 0, \quad
+\int_{\mathbb{R}^2} 
+\left(
+\begin{matrix}
+1 \\ w_i w_j
+\end{matrix}
+\right)
+ \chi(w) dw = 
+\left(
+\begin{matrix}
+1 \\ \delta_{ij}
+\end{matrix}
+\right) ,
+\end{equation}
+where $\delta_{ij}$ is the Kronecker symbol.
+Note that $\xi$ is a vector.
+We consider the pseudo one-dimensional Saint-Venant equations \eqref{eq:fv:riemann_problem}.
+If $(h, \vec{q})$ is a weak solution of the latter, then the density of particles $M(h,\xi-\vec{u})$ is solution to the
+Boltzmann equation of gas given by
+%- g \nabla z_b \nabla_{\xi} M
+\begin{equation}
+\dfrac{\partial M}{\partial t} +
+\xi . \nabla M
+= Q(t,x,y,\xi),
+\label{eq:fv:kinetic_boltzmann}
+\end{equation}
+where $Q(t,x,\xi)$ is a collision term which satisfies for $(t,x,y)$:
+\begin{equation}
+\int_{\mathbb{R}^2} 
+\left(
+\begin{matrix}
+1 \\ \xi
+\end{matrix}
+\right)
+Q d\xi = 0.
+\end{equation}
+The Saint-Venant equations are obtained by integrating equation \eqref{eq:fv:kinetic_boltzmann}
+in $\xi$ against $1$ and $\xi$ and we have the following relations:
+\begin{equation}
+\left( 
+\begin{matrix}
+h \\ \vec{q} \\ \dfrac{\vec{q} \otimes \vec{q}}{h} + \dfrac{gh^2}{2} \ten{I}
+\end{matrix}
+\right) = 
+\int_{\mathbb{R}^2}
+\left( 
+\begin{matrix}
+1 \\ \xi \\ \xi \otimes \xi 
+\end{matrix}
+\right) M(h,\xi-\vec{u}) d\xi.
+\label{eq:fv:kinetic_primitive_integral}
+\end{equation}
+%and 
+%\begin{equation}
+%\left( 
+%\begin{matrix}
+%1 \\ h
+%\end{matrix}
+%\right) 
+%= -\int_{\mathbb{R}^2}
+%\left( 
+%\begin{matrix}
+%1 \\ \xi
+%\end{matrix}
+%\right) \nabla_{\xi} M(h,\xi-\vec{u}) d\xi.
+%\end{equation}
+%
+
+\
+
+This kinetic interpretation is very convenient to derive a numerical scheme,
+since the non-linear Saint-Venant equations can be replaced by a linear equation on the non-linear 
+density $M$. 
+The kinetic scheme consists of an upwind scheme for the linear advection equation \eqref{eq:fv:kinetic_boltzmann}, 
+and the unknowns of the Saint-Venant system are retrieved from equation \eqref{eq:fv:kinetic_primitive_integral}.
+%
+The numerical scheme is obtained in three steps:
+\begin{enumerate}
+\item the discrete Gibbs equilibrium is defined as $M_i^n= M(h_i^n, \xi- \vec{u}_i^n)$ with $M$ defined as in equation \eqref{eq:fv:gibbs_equilibrium},
+
+\item then an upwind scheme is considered to solve equation \eqref{eq:fv:kinetic_boltzmann}, which reads
+\begin{equation}
+f_i^{(*)} = M_i^n - \dfrac{\Delta t^n}{|C_i|} 
+\sum_{j \in \mathcal{V}_i} 
+ l_{ij} 
+ (\xi . \vec{n}_{ij} ) 
+ M_{ij}^n .
+ \label{eq:fv:kin_adv_bolt}
+\end{equation}
+where $M_{ij}^n$ is defined as
+\begin{equation}
+M_{ij}^n = \left\lbrace
+\begin{split}
+& M_{i}^n \quad && \text{if} \quad \xi . \vec{n}_{ij} \geq 0, \\
+& M_{j}^n \quad && \text{if} \quad \xi . \vec{n}_{ij} \leq 0.
+\end{split}
+\right.
+\end{equation}
+
+\item finally, the macroscopic quantities $\vec{W}_i^{(*)}$ are obtained by integration of $f_i^{(*)}$:
+\begin{equation}
+\vec{W}_i^{(*)} = 
+\int_{\mathbb{R}^2}
+\left( 
+\begin{matrix}
+1 \\ \xi 
+\end{matrix}
+\right) f_i^{(*)}(\xi) d\xi.
+\end{equation}
+
+\end{enumerate}
+%
+\begin{CommentBlock}{Note:}
+The state variable $f_i^{(*)}$ is not an equilibrium since the collision term in neglected in the advection scheme \eqref{eq:fv:kin_adv_bolt}. In fact the collision term $Q$ which forces $f$ to converge towards $M$ is neglected in the advection, but deducing $M_i^{(*)}$ from $\vec{W}_i^{(*)}$ at the next time step is a way to consider all collisions at once without explicitly computing the a priori unknown collision term $Q$.
+\end{CommentBlock}
+
+In practice the implementation of the kinetic scheme rely on the general formulation introduced in equation \eqref{eq:fv:first_order_scheme_t2d}
+in which the advection kinetic fluxes in the local coordinate system (in the direction $\vec{n}_{ij}$) are defined as:
+\begin{equation}
+\mathcal{F}(\vec{W}_i, \vec{W}_j) = \vec{F}^+(\vec{W}_i) + \vec{F}^-(\vec{W}_j),
+\label{eq:fv:kin_flux_split}
+\end{equation}
+with
+\begin{equation}
+\begin{split}
+& \vec{F}^+(\vec{W}_i) = \int_{\xi . \vec{n}_{ij} \geq 0} \xi . \vec{n}_{ij} 
+\left(
+\begin{matrix}
+1 \\ \xi_n \\ \xi_t
+\end{matrix}
+\right) M_i(\xi) d\xi,
+ \\
+& \vec{F}^-(\vec{W}_j) = \int_{\xi . \vec{n}_{ij} \leq 0} \xi . \vec{n}_{ij} 
+\left(
+\begin{matrix}
+1 \\ \xi_n \\ \xi_t
+\end{matrix}
+\right) M_j(\xi) d\xi,
+\end{split}
+\label{eq:fv:kin_fluxes}
+\end{equation}
+where $\vec{W}_i$ and $\vec{W}_j$ are the state vectors in the local coordinate system (i.e. after the rotation),
+and $\xi_n$ and $\xi_t$ the normal and tangential component of $\xi$ relative to the interface $\Gamma_{ij}$.
+The numerical fluxes $\vec{F}^+(\vec{W}_i)$ and $\vec{F}^-(\vec{W}_j)$ are computed as follows:
+\begin{equation}
+\vec{F}^+(\vec{W}_i) = \dfrac{h_i}{\tilde{c}_i^2} 
+\int_{\left\lbrace \xi_n \geq 0 \right\rbrace \times \mathbb{R}}
+\xi_n 
+\left(
+\begin{matrix}
+1 \\ \xi_n \\ \xi_t
+\end{matrix}
+\right)
+\chi \left( \dfrac{\xi - \vec{u}_i}{\tilde{c}_i}\right) d\xi,
+\end{equation}
+\begin{equation}
+\vec{F}^-(\vec{W}_j) = \dfrac{h_j}{\tilde{c}_j^2} 
+\int_{\left\lbrace \xi_n \leq 0 \right\rbrace \times \mathbb{R}}
+\xi_n 
+\left(
+\begin{matrix}
+1 \\ \xi_n \\ \xi_t
+\end{matrix}
+\right)
+\chi \left( \dfrac{\xi - \vec{u}_j}{\tilde{c}_j}\right) d\xi.
+\end{equation}
+%
+To simplify the computation of the numerical flux, we introduce the change of variables 
+$w = (w_n, w_t)^T = (\xi - \vec{u}_i)/\tilde{c}_i$. The numerical fluxes are as follows:
+\begin{equation}
+\vec{F}^+(\vec{W}_i) = 
+\left(\begin{matrix}
+F_h^+ \\ F_u^+ \\ F_v^+
+\end{matrix}\right)
+= h_i
+\int_{\left\lbrace w_n \geq -u_i/\tilde{c}_i \right\rbrace \times \mathbb{R}}
+(u_i + w_n \tilde{c}_i)
+\left(
+\begin{matrix}
+1 \\ u_i + w_n \tilde{c}_i \\ v_i + w_t \tilde{c}_i
+\end{matrix}
+\right)
+\chi \left( w \right) dw,
+\label{eq:fv:kin_flux_fplus}
+\end{equation}
+\begin{equation}
+\vec{F}^-(\vec{W}_j) = 
+\left(\begin{matrix}
+F_h^- \\ F_u^- \\ F_v^-
+\end{matrix}\right)
+= h_j 
+\int_{\left\lbrace w_n \leq -u_j/\tilde{c}_j \right\rbrace \times \mathbb{R}}
+(u_j + w_n \tilde{c}_j)
+\left(
+\begin{matrix}
+1 \\ u_j + w_n \tilde{c}_j \\ v_j + w_t \tilde{c}_j
+\end{matrix}
+\right)
+\chi \left( w \right) dw,
+\label{eq:fv:kin_flux_fmoins}
+\end{equation}
+
+\
+
+Different variants of the scheme can be obtained depending on the choice of the function $\chi$.
+In \telemac{2D} the following function is used \citep{bristeau}
+\begin{equation}
+\chi (w) = \dfrac{1}{12}  \textbf{1}_{|w_i|\leq \sqrt{3}}, \quad i=1,2
+\label{eq:fv:chi_function}
+\end{equation}
+which has the advantage of leading to computationally efficient fluxes as compared to other functions.
+%
+%
+Hereafter we present the detailed calculation for the flux $\vec{F}^+(\vec{W}_i)$.\begin{equation}
+\begin{split}
+F_h^+(\vec{W}_i) & = h_i \int_{\{w_1\geq -\frac{u_i}{\tilde{c_i}}\} \times \mathbb{R} } 
+ (\tilde{c_i} w_1 +  u_i)   \frac{1}{12} {\bf 1}_{|w_1|\leq
+  \sqrt{3}} {\bf 1}_{|w_2|\leq \sqrt{3}} d w_1 dw_2\\
+& = \frac{\sqrt{3}h_i}{6} \int_{w_1\geq -\frac{ u_i}{\tilde{c_i}}} (\tilde{c_i} w_1 +  u_{i})  {\bf 1}_{|w_1|\leq
+  \sqrt{3}} d w_1\\
+& = \frac{\sqrt{3}h_i}{6} \int_{\max\{-\frac{
+      u_{i}}{\tilde{c_i}},-\sqrt{3}\}}^{\max\{-\frac{
+      u_{i}}{\tilde{c_i}},\sqrt{3}\}} (\tilde{c_i} w_1 +  u_{i}) d w_1\\
+& = \frac{\sqrt{3}h_i}{12 \tilde{c_i}} \left[ (\tilde{c_i} w_1 +  u_{i})^2 \right]_{\max\{-\frac{
+      u_{i}}{\tilde{c_i}},-\sqrt{3}\}}^{\max\{-\frac{
+      u_{i}}{\tilde{c_i}},\sqrt{3}\}}\\
+& = \frac{\sqrt{3}h_i}{12 \tilde{c_i}} \left[ (\max\{0, 
+      u_{i}+\sqrt{3}\tilde{c_i}\})^2 - (\max\{0, 
+      u_{i}-\sqrt{3}\tilde{c_i}\})^2\right],\\
+F_u^+(\vec{W}_i) & = h_i \int_{\{w_1\geq -\frac{ u_{i}}{\tilde{c_i}}\} \times
+  \mathbb{R}} (\tilde{c_i} w_1 +  u_{i})^2   \frac{1}{12} {\bf 1}_{|w_1|\leq
+  \sqrt{3}} {\bf 1}_{|w_2|\leq \sqrt{3}} d w_1 dw_2\\
+& = \frac{\sqrt{3}h_i}{6} \int_{w_1\geq -\frac{ u_{i}}{\tilde{c_i}}} (\tilde{c_i} w_1 +  u_{i})^2  {\bf 1}_{|w_1|\leq
+  \sqrt{3}} d w_1\\
+& = \frac{\sqrt{3}h_i}{18 \tilde{c_i}} \left[ (\max\{0, 
+      u_{i}+\sqrt{3}\tilde{c_i}\})^3 - (\max\{0, 
+      u_{i}-\sqrt{3}\tilde{c_i}\})^3\right],\\
+F_v^+(\vec{W}_i) & = h_i \int_{\{w_1\geq -\frac{ u_{i}}{\tilde{c_i}}\} \times
+  \mathbb{R}} (\tilde{c_i} w_1 +  u_{i}) (\tilde{c_i} w_2 +  v_{i})   \frac{1}{12} {\bf 1}_{|w_1|\leq
+  \sqrt{3}} {\bf 1}_{|w_2|\leq \sqrt{3}} d w_1 dw_2\\
+& = \frac{\sqrt{3}h_i}{6}  v_{i} \int_{w_1\geq
+      -\frac{ u_{i}}{\tilde{c_i}}} (\tilde{c_i} w_1 +  u_{i})
+      {\bf 1}_{|w_1|\leq \sqrt{3}} d w_1\\
+& = v_{i} F_h^+(\vec{W}_i).
+\end{split}
+\end{equation}
+We proceed similarly for the flux $\vec{F}^-(\vec{W}_j)$.
+We can simplify the notation, by introducing
+$\alpha_{i,\pm}$ and $\beta_{j,\pm}$
+such that:
+\begin{equation}
+\alpha_{i,\pm} =  \max(0, u_i \pm \tilde{c}_i \sqrt{3}), \quad \text{and} \quad
+\beta_{j,\pm} =  \min(0, u_j \pm \tilde{c}_j \sqrt{3})
+\end{equation}
+The fluxes $\vec{F}^+(\vec{W}_i)$ and $\vec{F}^-(\vec{W}_j)$ are then defined as follows:
+\begin{equation}
+\vec{F}^+(\vec{W}_i) = 
+\frac{\tilde{c_i}}{g\sqrt{3}} 
+\left(\begin{matrix}
+(\alpha_{i,+}^2 - \alpha_{i,-}^2)/2 \\
+(\alpha_{i,+}^3 - \alpha_{i,-}^3)/3 \\
+v_i (\alpha_{i,+}^2 - \alpha_{i,-}^2)/2 
+\end{matrix}\right),
+\label{eq:fv:kin_flux_fplus}
+\end{equation}
+and
+\begin{equation}
+\vec{F}^-(\vec{W}_j) = 
+\frac{\tilde{c_j}}{g\sqrt{3}} 
+\left(\begin{matrix}
+(\beta_{j,+}^2 - \beta_{j,-}^2)/2 \\
+(\beta_{j,+}^3 - \beta_{j,-}^3)/3 \\
+v_j (\beta_{j,+}^2 - \beta_{j,-}^2)/2 
+\end{matrix}\right),
+\label{eq:fv:kin_flux_fmoins}
+\end{equation}
+Note that we have simplified $h_i\sqrt{3}/(6c_i)$ into $c_i/(g\sqrt{3})$.
+%
+%From the definition of the function $\chi$ it can be shown that the tangential velocity flux is given by 
+%$F_v^+(\vec{W}_i) = v_{i} F_h^+(\vec{W}_i)$ and
+%$F_v^-(\vec{W}_j) = v_{j} F_h^-(\vec{W}_j)$.
+In order to reduce the diffusion of the scheme resulting from the contact discontinuity, the scheme for the tangential component is modified as follows
+\begin{equation}
+F_v^+(\vec{W}_i)+F_v^-(\vec{W}_j) = v_{ij} \left( F_h^+(\vec{W}_i)+F_h^-(\vec{W}_j) \right),
+\label{eq:fv:kin_flux_teng}
+\end{equation}
+with
+\begin{equation}
+v_{ij} = \left\lbrace
+\begin{split}
+& v_{i} \quad \text{if} \quad \left( F_h^+(\vec{W}_i)+F_h^-(\vec{W}_j) \right) \geq 0,\\
+& v_{j} \quad \text{if} \quad \left( F_h^+(\vec{W}_i)+F_h^-(\vec{W}_j) \right) \leq 0. 
+\end{split}
+\right.
+\label{eq:fv:kin_flux_teng2}
+\end{equation}
+Finally, in presence of dry cells, the fluxes are set to zero
+i.e. $\vec{F}^+(\vec{W}_i)=\vec{0}$ if $h_i < \varepsilon$,
+and $\vec{F}^-(\vec{W}_j)=\vec{0}$ if $h_j < \varepsilon$.
+
+\begin{ImplementationBlock}{Implementation:}
+The algorithm for the kinetic scheme is as follows
+\begin{itemize}
+\item the depth and normal velocity fluxes are computed from equations \eqref{eq:fv:kin_flux_fplus}, \eqref{eq:fv:kin_flux_fmoins} and \eqref{eq:fv:kin_flux_split},
+\item the tangential velocity flux is computed from equations \eqref{eq:fv:kin_flux_teng} and \eqref{eq:fv:kin_flux_teng2}.
+\end{itemize}
+\end{ImplementationBlock}
+
+The kinetic scheme is stable under the CFL condition \eqref{eq:fv:CFL}
+where
+$\Lambda_i^n = |\vec{u}_i^n| + w_M \tilde{c}_i^n$, where $w_M$ is a coefficient that depends on the support of the function $\chi(w)$ ($\chi(w) = 0$ if $|\vec{w}| \geq w_M$) and $d_i = |C_i|/\sum_{j\in \mathcal{V}_i} l_{ij}$.
+With the definition of equation \eqref{eq:fv:chi_function} we have $w_M= \sqrt{3}$ leading to
+$\Lambda_i^n = |\vec{u}_i^n| + c_i^n \sqrt{3/2}$.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Other schemes}
+
+There are other options implemented in \telemac{2D} (see user guide) which are more experimental and therefore not presented in detail in this guide.
+For example the Zokagoa and Tchamen schemes, which are based on the work of \cite{zokagoa_2010}.
+These schemes are based on a Rusanov scheme for the hyperbolic part, and a treatment of the term $\nabla\eta$ instead of $\nabla z_b$ in the right hand side of the Saint-Venant momentum equation (see section \ref{sec:fv:bottom_source}).
+Another option is the WAF scheme \citep{billett1997aon} adapted for \telemac{2D} by \cite{waf_scheme}.
+
+\begin{WarningBlock}{Warning:}
+The Zokagoa and Tchamen options are not recommended since the Rusanov scheme is very diffusive compared to the HLLC or kinetic schemes.
+Note that the HLLC and kinetic schemes are the two least diffusive finite volume schemes implemented in \telemac{2D} and 
+are the best options. Both yields very similar results in most configurations (see validation guide).
+The WAF scheme is not recommended since it is not functional in parallel.
+\end{WarningBlock}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Boundary conditions}
+\label{sec:fv:bnd_hyperbolic}
+
+To impose boundary conditions for the hyperbolic part, the ghost cell method is used as described in section \ref{sec:fv:bnd_cond}.
+The finite volume scheme is modified as presented in equation \eqref{eq:fv:first_order_scheme_advection_bnd} and the boundary fluxes are computed with equation \eqref{eq:fv:bnd_fluxes} by replacing the right cell by a fictive "ghost" cell on which a "ghost" state $\vec{W}_e$ is defined.
+This methodology is convenient since it can be applied with any finite volume scheme, the fluxes being unaltered.
+
+\
+
+The different cases as introduced in section \ref{sec:boundary_conditions} are considered depending on the value of the local Froude number on the boundary cell,
+i.e. $\tilde{F}r=\tilde{u}_i/\sqrt{gh_i}$ where $\tilde{u}_i$ is the velocity normal the boundary interface $\Gamma_{ie}$.
+If the flow regime is sub-critical we use the conservation of the Riemann invariant related to the outgoing characteristic to define the ghost cell. 
+If the flow regime is super-critical we distinguish inflow and outflow conditions to impose values on the ghost cell.
+We denote by $h_u$ the user imposed water depth and $\tilde{\vec{u}}_u =(\tilde{u}_u, \tilde{v}_u)$ the user imposed velocity in the referential of the interface.
+Depending on the type of boundary imposed by the user, the ghost cell state is defined as follows
+
+\
+
+\begin{itemize}
+\item[$\blacksquare$] \textbf{If} the water depth is imposed ($h_u$ given):
+\begin{itemize}
+\item \textbf{If} $\tilde{F}r<1$: sub-critical (inflow or outflow):
+\begin{equation}
+\tilde{\vec{W}}_e = h_u
+\left(\begin{matrix}
+1 \\ 
+\tilde{u}_i + 2(\sqrt{gh_i} - \sqrt{gh_u}) \\
+\tilde{v}_i
+\end{matrix}\right).
+\end{equation}
+\item \textbf{Else if} $\tilde{F}r\geq1$ and inflow:
+\begin{equation}
+\tilde{\vec{W}}_e = h_u
+\left(\begin{matrix}
+1 \\ 
+\tilde{u}_u \\
+\tilde{v}_u
+\end{matrix}\right).
+\end{equation}
+If $\tilde{\vec{u}}_u$ is not provided, we impose $\vec{0}$ instead.
+\item \textbf{Else if} $\tilde{F}r\geq1$ and outflow:
+\begin{equation}
+\tilde{\vec{W}}_e =
+\left(\begin{matrix}
+h_i \\ 
+0 \\
+0
+\end{matrix}\right).
+\label{eq:fv:bc_cri_out}
+\end{equation}
+\end{itemize}
+%
+\item[$\blacksquare$] \textbf{Else if} the discharge or velocity is imposed ($\vec{q}_u$ or $\vec{u}_u$  given):
+\begin{itemize}
+\item \textbf{If} $\tilde{F}r<1$: sub-critical (inflow or outflow):
+\begin{equation}
+\tilde{\vec{W}}_e = 
+\dfrac{(\tilde{u}_i - \tilde{u}_u+2\sqrt{gh_i})^2}{4g}
+\left(\begin{matrix}
+1 \\ 
+\tilde{u}_u \\
+\tilde{v}_u
+\end{matrix}\right).
+\end{equation}
+\item \textbf{Else if} $\tilde{F}r\geq1$ and inflow:
+\begin{equation}
+\tilde{\vec{W}}_e = h_u
+\left(\begin{matrix}
+1 \\ 
+\tilde{u}_u \\
+\tilde{v}_u
+\end{matrix}\right).
+\end{equation}
+If $h_u$ is not provided, we impose $h_i$ instead.
+\item \textbf{Else if} $\tilde{F}r\geq1$ and outflow: same as \eqref{eq:fv:bc_cri_out}
+\end{itemize}
+%
+\end{itemize}
+%
+%\begin{algorithm}
+%\caption{An algorithm with caption}\label{alg:cap}
+%\begin{algorithmic}
+%\Require $n \geq 0$
+%\Ensure $y = x^n$
+%\State $y \gets 1$
+%\State $X \gets x$
+%\State $N \gets n$
+%\While{$N \neq 0$}
+%\If{$N$ is even}
+%    \State $X \gets X \times X$
+%    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
+%\ElsIf{$N$ is odd}
+%    \State $y \gets y \times X$
+%    \State $N \gets N - 1$
+%\EndIf
+%\EndWhile
+%\end{algorithmic}
+%\end{algorithm}
+%
+
+\begin{CommentBlock}{Note:}
+For the kinetic scheme, a second approach is implemented based on the work of \cite{bristeau_bc}, which we call the weak imposition (as opposed to the strong imposition which is described above). 
+The change the boundary condition method with the kinetic scheme, use the keyword
+\texttt{TYPE OF BOUNDARY CONDITION FOR KINETIC SCHEME} (see user guide).  
+\end{CommentBlock}
+
+\begin{ImplementationBlock}{Implementation:}
+The boundary conditions are computed in the subroutine \texttt{cdl\_vf.f} for the strong imposition, and in \texttt{cdl\_cin.f} for the weak imposition (for the kinetic scheme only).
+\end{ImplementationBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Treatment of the bottom source term}
+\label{sec:fv:bottom_source}
+
+
+A essential point in defining an approximation of the bottom source term, is to preserve the equilibrium of the lake at rest, meaning an initially at rest water volume should stay at rest (no artificial perturbations should arise from the numerical approximation). This property, known as the well-balanced property can be expressed in mathematical term as follows:
+\begin{equation}
+\forall i \quad \vec{u}_i^n=0, \quad h_i^n + z_{b,i}^n = \eta_c
+\Rightarrow 
+\forall i \quad \vec{u}_i^{n+1}=0, \quad h_i^{n+1} + z_{b,i}^{n+1} = \eta_c,
+\end{equation}
+where $\eta_c$ is a constant elevation.
+Several well-balanced finite volumes schemes have been proposed over the years, see for example: \cite{vazquez1999improved, xu2002well, bouchut2004nonlinear, bristeau1, bouchut2010subsonic, berthon2012efficient, chen2017new}.
+In \telemac{2D}, the treatment of the bottom source term depends on the scheme used for the hyperbolic part:
+\begin{itemize}
+\item the upwind scheme of \cite{vazquez1999improved} is used with the Roe scheme;
+\item the hydrostatic reconstruction introduced by \cite{bristeau1} can be used with the HLLC and kinetic schemes;
+\item an improvement of the hydrostatic reconstruction introduced by \cite{chen2017new}, which provides
+more accurate solutions for steep topographic gradients and low water depth, can be used with either the HLLC or kinetic scheme;
+\item the scheme of \cite{zokagoa_2010} for the the Zokagoa and Tchamen schemes.
+\end{itemize}
+
+\begin{CommentBlock}{Note:}
+The type of hydrostatic reconstruction i.e. \cite{bristeau1} or \cite{chen2017new}, can be changed using the keyword
+\texttt{OPTION OF THE HYDROSTATIC RECONSTRUCTION} (see user guide).  
+\end{CommentBlock}
+
+
+\subsection{Hydrostatic reconstruction}
+\label{sec:HR}
+
+The hydrostatic reconstruction scheme introduced by \cite{bristeau1} consists of 
+defining a reconstructed water depth and topography at the interface which is then used in a 
+consistent numerical flux (see section \ref{sec:fv:approximate_riemann_solvers}), and balanced with the source term $\vec{S}_{b,ij}$. 
+This scheme is able to handle wet/dry transitions and preserves the positivity of the water depth. 
+Moreover it has the advantage of being compatible with any consistent finite volume hyperbolic flux (HLLC or kinetic for example).
+The interface reconstructed state is defined as follows:
+\begin{equation}
+\tilde{\vec{W}}_{ij}^* = h_{ij}^* \left( \begin{matrix}
+1 \\
+\tilde{u}_i \\
+\tilde{v}_i \\
+\end{matrix} \right),
+\end{equation}
+where 
+$h_{ij}^*$ is the reconstructed water depth on the interface $\Gamma_{ij}$, defined as:
+\begin{equation}
+h_{ij}^* = \left( h_i + z_{b,i} - z_{b,ij}^* \right)_+,
+\end{equation}
+where $(.)_+=\max(0,.)$ and where 
+the interface topography is defined as follows:
+\begin{equation}
+z_{b,ij}^* = z_{b,ji}^* = \max(z_{b,i}, z_{b,j}).
+\end{equation}
+The source term $\vec{S}_{b,i}$ is defined from the hydrostatic balance, i.e.
+$\nabla \left( gh^2/2 \right) = -gh \nabla z_b$, such that:
+\begin{equation}
+\vec{S}_{b,ij} = \left(\begin{matrix}
+0 \\
+\dfrac{g}{2} \left( {h_{ij}^*}^2 - h_{i}^2 \right) \vec{n}_{ij}
+\end{matrix}\right).
+\label{eq:fv:Sb_HR}
+\end{equation}
+Finally the first order scheme \eqref{eq:fv:first_order_scheme_t2d} is used 
+with equation \eqref{eq:fv:Sb_HR} and
+by replacing the left and right states by their reconstructed counterparts in the hyperbolic flux, i.e.
+the flux 
+$\tilde{\vec{F}}_{ij}= \mathcal{F}(\tilde{\vec{W}}_{i}, \tilde{\vec{W}}_{j})$ 
+is replaced by
+$\tilde{\vec{F}}_{ij} = \mathcal{F}(\tilde{\vec{W}}_{ij}^*, \tilde{\vec{W}}_{ji}^*)$.
+
+\subsection{Improved hydrostatic reconstruction}
+
+This scheme introduced by \cite{chen2017new} is an improvement 
+of the hydrostatic reconstruction \citep{bristeau1} 
+that yields better results for applications in which there are steep gradients of topography and low water depth (such as run-off). 
+The principle of the scheme stays similar to the hydrostatic reconstruction,
+but the reconstruction are modified such that
+\begin{equation}
+h_{ij}^* = \min \left(h_i, h_i + z_{b,i} - z_{b,ij}^* \right).
+\end{equation}
+with
+\begin{equation}
+z_{b,ij}^* = z_{b,ji}^* = \min \left[
+\max(z_{b,i}, z_{b,j}) ,
+\min(\eta_i, \eta_j)
+ \right],
+\end{equation}
+Finally the source term is defined as
+\begin{equation}
+\vec{S}_{b,ij} = \left(\begin{matrix}
+0 \\
+\dfrac{g}{2} \left( h_{ij}^* + h_{i} \right) \left( z_{b,i} - z_{b,ij}^* \right)  \vec{n}_{ij}
+\end{matrix}\right).
+\label{eq:fv:Sb_HR_Chen}
+\end{equation}
+
+\begin{ImplementationBlock}{Implementation:}
+The schemes \eqref{eq:fv:Sb_HR} and \eqref{eq:fv:Sb_HR_Chen} are implemented in the \texttt{hyd\_vf.f} subroutine.
+\end{ImplementationBlock}
+
+\begin{WarningBlock}{Warning:}
+In \telemac{2D} the scheme \eqref{eq:fv:Sb_HR_Chen} is only compatible with the first order finite volume scheme.
+\end{WarningBlock}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Diffusion schemes}
+\label{sec:fv:diffusion}
+
+In this section we discuss the different approximations of the diffusion flux implemented in \telemac{2D}, which we recall is defined as
+\begin{equation}
+\vec{F}_{D,ij} = \mathcal{F}_D(\vec{W}_i, \vec{W}_j)
+\simeq 
+\dfrac{1}{l_{ij}}
+\int_{\Gamma_{ij}} 
+ h \ten{D}.\vec{n}_{ij}  d\Gamma.
+ \label{eq:fv:diffusion_flux_approx}
+\end{equation}
+Two different approach are considered. The first one is based on finite volumes, namely the Reconstructed Two Point Flux (RTPF) scheme and the second one uses an explicit P1 finite element discretization with mass lumping.
+The finite element method for the diffusion converges with second order accuracy (default option in \telemac{2D}) while the RTPF scheme is only first order accurate. 
+The dispersion-diffusion tensor is assumed to be 
+$\ten{D} = 2 \nu_e \ten{s}$, where $\nu_e$ is an effective viscosity 
+and where $\ten{s} = \nabla \vec{u}/2$, which leads to 
+\begin{equation}
+\ten{D}= \nu_e \left(\nabla \vec{u} \right) = 
+\nu_e 
+\left( \begin{matrix}
+\nabla u \\
+\nabla v 
+\end{matrix} \right).
+\end{equation}
+
+\begin{CommentBlock}{Note:}
+The numerical schemes presented in this section can be selected via the keyword 
+\texttt{FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION} (see user guide).
+\end{CommentBlock}
+
+\begin{ImplementationBlock}{Implementation:}
+The diffusion fluxes are implemented in the subroutines \texttt{diffusion\_fv.f} and \texttt{diffusion\_flux\_fv.f}. The Fourier
+condition \eqref{eq:fv:fourier_condition} is implemented in \texttt{diff\_dt.f}. 
+\end{ImplementationBlock}
+
+\subsection{Finite volume schemes}
+
+Defining the finite volume diffusion flux consists of providing a satisfactory approximation 
+of the velocity gradients on each interfaces, such that
+\begin{equation}
+\vec{F}_{D,ij} = \mathcal{F}_D(\vec{W}_i, \vec{W}_j)
+\simeq 
+\dfrac{1}{l_{ij}}
+\int_{\Gamma_{ij}} 
+ h \nu_e 
+\left( \begin{matrix}
+\nabla u . \vec{n}_{ij} \\
+\nabla v . \vec{n}_{ij}
+\end{matrix} \right) d\Gamma.
+\end{equation}
+We assume that $h$ and $\nu_e$ are constant over the edge $\Gamma_{ij}$ and use the 
+arithmetic mean to approximate these values, so that
+$h_{ij} = (h_i + h_j)/2$ and $\nu_{e,ij} = (\nu_{e,i}+\nu_{e,j})/2$.
+
+%\paragraph{Notations: } since the diffusion flux first component is zero (it does not impact the water depth), we allow ourselves to use the same notation $\vec{F}_{D,ij}^n$ for the two component flux.
+
+\subsubsection{Two Point Flux:}
+
+A simple discretization of the gradient on the interface $\Gamma_{ij}$ can be defined as follows:
+\begin{equation}
+\nabla \phi .\vec{n}_{ij} = \dfrac{\phi_j- \phi_i}{d_{ij}},
+\label{eq:fv:gradient_phi_diff}
+\end{equation}
+where 
+$\phi = u$ or $v$,
+$d_{ij}$ is the distance between the center of the cells $C_i$ and $C_j$.
+Which leads to the following flux (known as the Two Point Flux):
+\begin{equation}
+\vec{F}_{D,ij} = \dfrac{h_{ij} \nu_{e,ij}}{d_{ij}}
+\left( \begin{matrix}
+u_j- u_i \\
+v_j- v_i
+\end{matrix} \right).
+\label{eq:fv:tpf_scheme}
+\end{equation}
+%
+The main drawback of this scheme is that for it to be a consistent approximation 
+of the problem \eqref{eq:fv:saint_venant_equations}, one must have
+$[\vec{x}_i, \vec{x}_j] \bot \Gamma_{ij}$ (orthogonality condition).
+
+\begin{WarningBlock}{Warning:}
+For a dual mesh built from the barycenter of primal triangular mesh elements, there is no guaranty that the orthogonality condition is met.
+Therefore this scheme does not converge on general unstructured meshes and should not be used. The RTPF should be used instead (see next section).
+\end{WarningBlock}
+
+
+\subsubsection{Reconstructed Two Point Flux:}
+
+\begin{figure}[htbp]
+    \centering
+(a)    \includegraphics[width=6.cm]{graphics/FV_diffusion_TPF.pdf}
+(b)    \includegraphics[width=6.cm]{graphics/FV_diffusion_RTPF.pdf}
+    \caption{Illustration of the TPF scheme (a) and RTPF scheme (b).}
+    \label{fig:fv:diffusion_RTPF}
+\end{figure}
+
+
+This scheme is based on the two point flux and consists of a correction that allows
+to retrieve the orthogonality condition in the evaluation of the gradient. 
+%The obtained flux is consistent and convergent at the first order.
+We define two new nodes denoted $\hat{\vec{x}}_i$ and $\hat{\vec{x}}_j$, 
+which are defined such that $[\hat{\vec{x}}_i, \hat{\vec{x}}_j] \perp \Gamma_{ij}$.
+We define a "reconstructed" state on cells $i$ and $j$ by interpolation of neighboring cells values.
+The reconstructed two point flux (RTFP) scheme reads:
+\begin{equation}
+\vec{F}_{D,ij} = \dfrac{h_{ij} \nu_{e,ij}}{\hat{d}_{ij}}
+\left( \begin{matrix}
+\hat{u}_j - \hat{u}_i \\
+\hat{v}_j - \hat{v}_i
+\end{matrix} \right),
+\end{equation}
+where $\hat{\vec{u}}_i$ and $\hat{\vec{u}}_j$ are reconstructed states
+on $\hat{\vec{x}}_i$ and $\hat{\vec{x}}_j$
+and $\hat{d}_{ij}=|\hat{\vec{x}}_i \hat{\vec{x}}_j|$.
+Different methods of reconstruction can be employed.
+Using linear interpolation with adjacent cells, denoted $C_k$ and $C_l$ (see Figure \ref{fig:fv:diffusion_RTPF}) the RTFP scheme is as follows:
+\begin{equation}
+\vec{F}_{D,ij} = \dfrac{h_{ij} \nu_{e,ij}}{\hat{d}_{ij}}
+\left( \begin{matrix}
+ \beta u_j +(1-\beta)u_{k|l} - \alpha u_i - (1-\alpha)u_{l|k}  \\
+ \beta v_j +(1-\beta)v_{k|l} - \alpha v_i - (1-\alpha)v_{l|k}
+\end{matrix} \right),
+\label{eq:fv:rtpf_scheme}
+\end{equation}
+where 
+$\alpha$ and $\beta$ are interpolation coefficients associated with 
+reconstructed states $\hat{\vec{u}}_i$ and $\hat{\vec{u}}_j$,
+$u_{l|k}=u_l$ if $\hat{\vec{x}}_i \in [\vec{x}_i, \vec{x}_l]$
+and
+$u_{l|k}=u_k$ if $\hat{\vec{x}}_i \in [\vec{x}_i, \vec{x}_k]$.
+Note that the obtained flux can be considered as a multi-point flux since 
+it also depends on the states $\vec{W}_k$ and $\vec{W}_l$. 
+%$\vec{F}_{D} = \mathcal{F}_D(\vec{W}_i, \vec{W}_j, \vec{W}_k, \vec{W}_l)$.
+
+\
+
+\begin{ImplementationBlock}{Implementation:}
+The algorithm for the computation of interpolation coefficient is the following:
+\begin{itemize}
+\item $\vec{x}_m \leftarrow$ intersection of $[\vec{x}_i \vec{x}_j]$ and $\Gamma_{ij}$
+\item ($\mathcal{D}$) $\leftarrow$ line $\perp \Gamma_{ij}$ passing by $\vec{x}_m$
+\item $\hat{\vec{x}}_i \leftarrow$ intersection of ($\mathcal{D}$) with $[\vec{x}_i \vec{x}_l]$
+\item $\hat{\vec{x}}_j \leftarrow$ intersection of ($\mathcal{D}$) with $[\vec{x}_j \vec{x}_k]$
+\item $\hat{\vec{u}}_i \leftarrow$ interpolated value of $\vec{u}$ on $[\vec{x}_i \vec{x}_l]$
+\item $\hat{\vec{u}}_j \leftarrow$ interpolated value of $\vec{u}$ on $[\vec{x}_j \vec{x}_k]$
+\end{itemize}
+\end{ImplementationBlock}
+
+\
+
+%In summary, the reconstructed two point flux (RTPF) approach enhances the finite volume scheme by providing an accurate and stable approximation compared to the TPF scheme.
+
+The stability condition for the RTPF scheme can be approximated by considering $\alpha \rightarrow 1$, in which case
+the time step is defined via the Fourier condition given in equation \eqref{eq:fv:fourier_condition} with $\mathcal{D}_i$ defined as follows:
+\begin{equation}
+\mathcal{D}_i = \dfrac{h_i^n}{\sum_{j\in \mathcal{V}_i} ( \alpha l_{ij} h_{ij}^n \nu_{e,ij} / \hat{d}_{ij} ) }.
+\end{equation}
+ 
+
+\subsubsection{Boundary conditions:}
+\label{sec:fv:bnd_diffusion_fv}
+
+Two types of boundary conditions are considered for the diffusion:
+\begin{itemize}
+\item homogeneous Neumann boundary condition or null gradient, which is treated via the ghost cell method by imposing a ghost state $\phi_e=\phi_i$ ($\phi = u$, $v$ or $T$) which enforces a null gradient (see equation \eqref{eq:fv:gradient_phi_diff}),
+\item or Dirichlet boundary conditions for which two methods are available, the "ghost cell" method (weak imposition) or the "frozen cell" method (strong imposition).
+\end{itemize}
+
+\
+
+The Dirichlet boundary condition for the diffusion cannot be strictly imposed with the ghost cell method. 
+By imposing $\phi_e=\phi_u$ with $\phi_u$ the user imposed value, one can see from the definition of the
+gradient \eqref{eq:fv:gradient_phi_diff} that we should have $d_{ij}\rightarrow 0$ or $\nu \rightarrow \infty$ to get $\phi_i \rightarrow \phi_u$ on the boundary cell. In \telemac{2D} the distance $d_{ie}$ is therefore defined as
+$d_{ie} =\varepsilon_{dir} \sqrt{|C_i|}$, where $\varepsilon_{dir}$ is a relaxation coefficient (set to $0.25$ by default).  
+It should be noted that decreasing the relaxation coefficient leads to a stronger imposition but requires a lower time step due to the Fourier condition.
+In order to imposed strictly the Dirichlet condition another option is available, which consist of freezing the boundary cells and set $\phi_i=\phi_u$ directly on these cells. This approach is called the strong imposition since we have the desired values on the boundary as opposed to the ghost cell method (weak imposition).
+Note that this freezing method is only applied when computing the diffusion operator.
+
+\begin{CommentBlock}{Note:}
+The type of Dirichlet boundary condition (weak or strong imposition) can be changed with the keyword
+\texttt{OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION} (see user guide).
+\end{CommentBlock}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Finite elements scheme}
+\label{sec:fv:fe_diffusion}
+
+In this section we present a finite element scheme to solve the 
+diffusion part of the Saint-Venant equations \eqref{eq:fv:saint_venant_equations}.
+%
+%%%%% 
+%
+The boundary is split into two part $\Gamma_0$ and $\Gamma_1$, on which the Dirichlet and Neumann conditions are imposed respectively.
+We introduce the space of test functions defined by $V(\Omega)=\lbrace f \in H^1(\Omega), f_{|\Gamma_0}=0\rbrace$. 
+Considering only the time derivative and the diffusion in equation \eqref{eq:fv:saint_venant_equations}, 
+and assuming $\ten{D}= \nu_e \nabla \vec{u}$,
+one can write:
+\begin{equation}
+\forall f \in V(\Omega): \quad \int_{\Omega} \frac{\partial h \vec{u}}{\partial t} f d\Omega- \int_{\Omega} \nabla. (h \nu_e \nabla \vec{u} ) f d\Omega=0 .
+\label{eq:fv:diffusion_problem}
+\end{equation}
+%
+The second integral can be developed using the Green Lagrange formula, and reads
+\begin{equation}
+\int_{\Omega} \nabla. (h \nu_e \nabla \vec{u} ) f d\Omega = 
+- \int_{\Omega} h \nu_e \nabla \vec{u} : \nabla f d\Omega +
+\int_{\Gamma_0} h \nu_e \nabla \vec{u}.n f d\Gamma +
+\int_{\Gamma_1} h \nu_e \nabla \vec{u}.n f d\Gamma .
+\end{equation}
+%
+Considering that $f_{|\Gamma_0}=0$ and $(\nabla \vec{u}.n)_{|\Gamma_1}=0$, one can deduce $\int_{\partial \Omega} h \nu_e \nabla \vec{u}.n fd\Gamma=0$. Finally, we obtain the following variational formulation:
+\begin{equation}
+\forall f \in V(\Omega): \quad \int_{\Omega} \frac{\partial h\vec{u}}{\partial t} f d\Omega+ \int_{\Omega} h \nu_e \nabla \vec{u} : \nabla f  d\Omega=0 .
+\label{FV}
+\end{equation}
+The diffusion problem \eqref{eq:fv:diffusion_problem} is equivalent to the variational formulation (\ref{FV}) if the condition $ u,v \in H^2 (\Omega)$ holds.
+
+%\subsection{Théorème de Lax-Milgram}
+%L'application du théorème de Lax Milgram à la formulation variationnelle (\ref{FV}) permet d'assurer l'existence et l'unicité des solutions au problème posé. Nous ne détaillons pas ici l'application de ce théorème (cf. \cite{ref5}). Notons par ailleurs que l'application du théorème à la formulation variationelle du problème complet (advection-diffusion) est nécessaire mais plus complexe.
+
+\subsubsection{Finite element approximation space and basis functions:}
+
+We introduce an admissible triangulation $T^{fe}$ of the domain $\Omega$ and $\Omega_{fe}=\cup_{k=1}^{N_{T}}T_k$ with $N_{T}$ the number of triangles and $T_k$ a element of the triangulation. 
+The finite element approximation space P1 of Lagrange given by:
+\begin{equation}
+F^*=\lbrace f\in H^1(\Omega) / f_{|T_k} \in P1(T_k)\quad \forall T_k \in T^{fe} \rbrace ,
+\end{equation}
+is considered. The space of test functions is given by:
+\begin{equation}
+V^*=\lbrace f\in F^* / f_{|\Gamma_0}=0\rbrace
+\end{equation}
+%
+%\paragraph{Barycentric coordinates:}\
+The functions of $F^*$ are entirely determined by the values at the vertices of the triangles $T_k$. 
+The coordinates of the vertices of a triangle $T_k$ are given by $\vec{x}_i^k\in \mathbb{R}^2$ with $i\in \lbrace1 ,2,3\rbrace$.
+The barycentric coordinate or local basis function of an elementary triangle $T_k$ denoted 
+$ \left\lbrace \Psi^k_i \right\rbrace _{i \in \left\lbrace1,2,3\right\rbrace} $ are piecewise linear function defined such that:
+\begin{equation}
+\forall \vec{x} \in T_k: \quad
+\begin{cases} 
+\vec{x}= \sum_{i=1}^3 \Psi^k_i(\vec{x}) \vec{x}_i^k \\
+\sum_{i=1}^3 \Psi^k_i(\vec{x}) =1 
+\end{cases} 
+\label{bary}
+\end{equation}
+%
+The barycentric coordinates verify $\forall i,j \in \lbrace 1 ,2,3\rbrace, \Psi^k_i(\vec{x}_j^k)=\delta_{ij}$. 
+A function $A \in P1(T_k)$ can be defined as follows:
+\begin{equation}
+A(\vec{x})=\sum_{i=1}^3 \Psi^k_i(\vec{x}) A(\vec{x}_i^k).
+\end{equation}
+%
+%\paragraph{Basis functions:}\
+The dimension of $F^*$ is equal to the number of vertices in the triangulation (equal to the number of finite volume cells) denoted $N_c$. A basis of $F^*$ can be defined with the functions $\varphi_i$, with $i \in \lbrace 1, N_c\rbrace$, such as in the global coordinate system:
+$\varphi_i(\vec{x}_j)=\delta_{ij}$.
+%
+%\paragraph{Local basis functions:}\
+Let us define the function $\ell:i,k\in\lbrace1,...,N_c\rbrace \times \lbrace1,...,N_T\rbrace \mapsto\ell(i,k)\in\lbrace1,2,3\rbrace$ which associates the global coordinates to the local coordinates on each triangle.
+There is an immediate relationship between local and global basis functions:
+\begin{equation}
+\varphi_i(\vec{x})|_{T_k}= \Psi^k_{\ell(i,k)}(\vec{x}) .
+\label{eq:fv:_diff_ef_basis_function_corresp}
+\end{equation}
+
+\begin{figure}[htbp]
+    \centering
+(a)    \includegraphics[width=5.cm]{graphics/FV-FE_triangle.pdf}
+		\hspace{1cm}
+(b)    \includegraphics[width=4.5cm]{graphics/FV-FE_fonctiondebase.pdf}
+    \caption{Tirangle $T_k$ and local nodes (a) and global basis function $\varphi_i$ (b).}
+    \label{fig:fv:diffusion_RTPF}
+\end{figure}
+
+\subsubsection{Discrete variational formulation:}
+With the approximation spaces introduced, the variational formulation (\ref{FV}) is equivalent to finding 
+$\vec{u}(t,\vec{x}) \in F^*$ such that $\forall \vec{x}_j \in \Gamma_0^*$, $\vec{u}(t,\vec{x}_j)=\vec{u}_u(t,\vec{x}_j)$, where $\vec{u}_u$ are the user imposed values on the boundary and we have:
+\begin{equation}
+\forall f \in V^*: \quad \int_{\Omega}\frac{\partial h \vec{u}}{\partial t} f d\Omega+\int_{\Omega} h \nu_e \nabla \vec{u}:\nabla f d\Omega = 0 . 
+\label{FVD}
+\end{equation}
+Let $J$ be the set of vertices that are on $\Gamma_{0}^{*}$ of cardinal $N_J$ 
+and $I$ the set of vertices that are not on $\Gamma_{0}^{*}$ of cardinal $N_I=N_s-N_J$.
+The vector $\vec{u}$ can be projected on the basis of $F^*$ leading to:
+\begin{equation}
+\vec{u}(t,\vec{x})=\sum_{i\in \lbrace1,N_I\rbrace}\vec{u}_i(t)\varphi_{i}(\vec{x}) + \sum_{i\in \lbrace1,N_J\rbrace}\vec{u}_u(t,\vec{x}_{i})\varphi_{i}(\vec{x}).
+\label{decomposition}
+\end{equation}
+In order to solve the problem \eqref{FVD}, $\vec{u}(t,\vec{x})$ is replaced by its projection in the space $F^*$ and the test function is taken as $f=\varphi_{j}$ with $j\in I$, and where $\varphi_{j}$ is a basis function of $V^*$. Therefore, the following formulation is obtained:
+\begin{align}
+\forall j \in \left[ 1,N_I\right]: \quad \sum_{i\in I}\int_{\Omega} \frac{\partial (h\vec{u})_i}{\partial t} \varphi_{i}(\vec{x})\varphi_{j}(\vec{x})d\Omega &+\sum_{i \in I}\int_{\Omega} h \nu_e \vec{u}_i\nabla \varphi_{i}(\vec{x}) \nabla \varphi_{j}(\vec{x})d\Omega  \\
+&+\sum_{i\in J}\int_{\Omega} h \nu_e \vec{u}_u(t,\vec{x}_{i})\nabla \varphi_{i}(\vec{x}) \nabla \varphi_{j}(\vec{x})d\Omega =0 .
+\end{align}
+Let $\vec{M}$ and $\vec{D}$ be the mass matrix and diffusion matrix (also called stiffness matrix) defined by:
+\begin{equation}
+\vec{M}_{ji}=\int_{\Omega}\varphi_{i}(\vec{x})\varphi_{j}(\vec{x})d\Omega ,
+\end{equation}
+and
+\begin{equation}
+\vec{D}_{ji}=\int_{\Omega} h \nu_e \nabla \varphi_{i}(\vec{x})\nabla \varphi_{j}(\vec{x})d\Omega .
+\end{equation}
+By noting $\forall i \in J$, $\vec{u}_i(t)=\vec{u}_u(t,\vec{x}_{i})$, the previous equation becomes:
+\begin{equation}
+\forall j \in \left[1,N_c\right]: \quad  \sum_{i\in I\cup J}\left[\frac{\partial (h\vec{u})_i}{\partial t}\vec{M}_{ji}+ \vec{u}_i \vec{D}_{ji}\right]=0 .
+\label{ED}
+\end{equation}
+%
+Defining $\vec{Q}_x^n=[(hu)_{1}^n , ..., (hu)_{N_c}^n]$ and $\vec{U}^n=[u_{1}^n,..., u_{N_c}^n]$ and similarly $\vec{Q}_y^n$ and $\vec{V}^n$ the Equation \eqref{ED} is actually a matrix product. 
+Therefore, by integrating in time with an explicit Euler scheme we can write this system as follows:
+\begin{equation}
+\left\lbrace
+\begin{split}
+\frac{1}{\Delta t^n}\vec{M}(\vec{Q}_x^{n+\frac{1}{2}} - \vec{Q}_x^{n}) + \vec{D}^n\vec{U}^n = 0,  \\
+\frac{1}{\Delta t^n}\vec{M}(\vec{Q}_y^{n+\frac{1}{2}} - \vec{Q}_y^{n}) + \vec{D}^n\vec{V}^n = 0.
+\end{split}
+\right.
+\label{eq:fv:diffusion_system_ef}
+\end{equation}
+
+\subsubsection{Computation of finite element matrices:}
+
+%\paragraph{Computation of elementary integrals}
+We determine here the expressions of the integrals defining the mass and diffusion matrices $\vec{M}$ and $\vec{D}$.
+For this, we have the following quadrature formulas on the triangles $T_k$:
+\begin{equation}
+\int_{T_k}f(X)d\Omega \cong \frac{|T_k|}{3}\left[ f(\vec{x}^k_1)+f(\vec{x}^k_2)+f(\vec{x}^k_3)\right] ,
+\label{p1}
+\end{equation}
+\begin{equation}
+\int_{T_k}f(X)d\Omega \cong \frac{|T_k|}{3} \left[ 
+f\left( \frac{\vec{x}^k_1+\vec{x}^k_2}{2}\right) + 
+f\left( \frac{\vec{x}^k_2+\vec{x}^k_3}{2}\right) + 
+f\left( \frac{\vec{x}^k_1+\vec{x}^k_3}{2}\right) \right] .
+\label{p2} 
+\end{equation}
+The formulas \eqref{p1} and \eqref{p2} are exact for $f \in P1(T_k)$ and $f \in P2(T_k)$ respectively. 
+%On the other hand,  or any triangle $T_k$, we can compute the local basis functions and the area of this triangle. 
+%By introducing he following notations:
+%\begin{equation}
+%\begin{cases} 
+%\vec{x}^k_1=(x_1,y_1), \\
+%\vec{x}^k_2=(x_2,y_2), \\
+%\vec{x}^k_3=(x_3,y_3).
+%\end{cases}
+%\end{equation}
+For a triangle $T_k$ of area $|T_k|$ The barycentric coordinates are given by:
+\begin{equation}
+\begin{cases} 
+\Psi_1^k= \dfrac{-(x-x_2)(y_3-y_2)+(y-y_2)(x_3-x_2)}{2|T_k|}, \\
+\Psi_2^k=  \dfrac{(x-x_1)(y_3-y_1)-(y-y_1)(x_3-x_1)}{2|T_k|}, \\
+\Psi_3^k=  \dfrac{-(x-x_1)(y_2-y_1)+(y-y_1)(x_2-x_1)}{2|T_k|}, \\
+|T_k|=\frac{1}{2} \left[(x_2-x_1)(y_3-y_1)-(y_2-y_1)(x_3-x_1)\right].  \end{cases}
+\label{fctbase}
+\end{equation}
+Gradients of basis functions \eqref{fctbase} can be computed using $ \nabla \Psi^k_1=\frac{\overrightarrow{\vec{x}_2 \vec{x}_3}^{\bot}}{2|T_k|}$, $\nabla \Psi^k_2$ and $\nabla \Psi^k_3$ being calculated by circular permutation. Finally we have:
+\begin{equation}
+\begin{cases} \nabla \Psi_1^k= \dfrac{1}{2|T_k|} 
+\begin{pmatrix}
+y_2-y_3 \\ x_3-x_2
+\end{pmatrix}, \\
+\nabla \Psi_2^k= \dfrac{1}{2|T_k|}\begin{pmatrix}
+y_3-y_1 \\ x_1-x_3
+\end{pmatrix}, \\
+\nabla \Psi_3^k= \dfrac{1}{2|T_k|}\begin{pmatrix}
+y_1-y_2 \\ x_2-x_1
+\end{pmatrix}. \end{cases} 
+\label{grad_fctbase}
+\end{equation}
+%
+Let $\vec{M}^{k}$ be the local mass matrix and $\vec{D}^{k}$ the local diffusion matrix on the triangle $T_k$. We have:
+\begin{equation}
+\forall m,n \in \lbrace1,2,3\rbrace:\quad\begin{cases}\vec{M}^{k}_{mn}=
+\int_{T_k}\Psi_{m}^k\Psi_{n}^kdX, 
+\\
+\vec{D}^{k}_{mn} = \int_{T_k}  h \nu \nabla \Psi_{m}^k\nabla \Psi_{n}^kdX .
+\end{cases}
+\end{equation}
+%
+%\paragraph{Computation of $\vec{M}^k$:}
+Since $\Psi_{m}^k\Psi_{n}^k\in P2(T_k)$, $\forall m,n \in \lbrace 1,2,3\rbrace$, using Equation \eqref{p2} we obtain the following result:
+\begin{equation}
+\vec{M}^k_{mn} = \begin{cases} 
+\dfrac{|T_k|}{6} \quad \text{if} \quad \vec{x}_m, \vec{x}_n \in T_k \quad \text{and} \quad m=n , \\
+\dfrac{|T_k|}{12}\quad \text{if} \quad \vec{x}_m, \vec{x}_n \in T_k \quad \text{and} \quad m\neq n.
+\end{cases}
+\label{eq:fv:_diff_ef_M}
+\end{equation}
+%
+%\paragraph{Computation of $\vec{K}^k$:}
+Note that $\nabla \Psi_{m}^k\nabla \Psi_{n}^k \in  P0(T_k)$.
+If $\nu_e$ is constant, we have $h \nu_e \in P1(T_k)$, in which case
+the local diffusion matrix can then be written as
+\begin{equation}
+\vec{D}_{mn}^k=|T_k| h_k \nu_e \nabla \Psi_{m}^k\nabla \Psi_{n}^k .
+\label{eq:fv:_diff_ef_K}
+\end{equation}
+with $h_k = \sum_{i=1}^3 h_i / 3$.
+%
+When $\nu_e$ is space dependent, we assume $\nu_e \in P1(T_k)$ and we have $h\nu_e \in P2(T_k)$ which leads to:
+\begin{equation}
+\begin{split}
+\vec{D}_{mn}^k = \dfrac{|T_k|}{12} \nabla \Psi_{m}^k \nabla \Psi_{n}^k 
+[
+& (h(\vec{x}_1^k) + h(\vec{x}_2^k) )(\nu_e (\vec{x}_1^k) + \nu_e (\vec{x}_2^k) )  \\
+ + & (h(\vec{x}_2^k) + h(\vec{x}_3^k) )(\nu_e (\vec{x}_2^k) + \nu_e (\vec{x}_3^k) )  \\
+ + & (h(\vec{x}_1^k) + h(\vec{x}_3^k) )(\nu_e (\vec{x}_1^k) + \nu_e (\vec{x}_3^k) ) 
+].
+\end{split}
+\label{eq:fv:_diff_ef_K2}
+\end{equation}
+%
+%\paragraph{Computation of $\vec{M}$ and $\vec{K}$:}
+Finally global mass and diffusion matrices $\vec{M}$ and $\vec{D}$ can be assembled using local matrices
+given in equations \eqref{eq:fv:_diff_ef_M}, \eqref{eq:fv:_diff_ef_K2}, 
+and using the correspondence between global and local basis functions
+ \eqref{eq:fv:_diff_ef_basis_function_corresp}.
+
+\subsubsection{Numerical resolution:}
+
+Solving the system \eqref{eq:fv:diffusion_system_ef} requires to solve a linear system. 
+To obtain an explicit formula which can be used within the formulation \eqref{eq:fv:first_order_scheme_t2d} 
+we replace the matrix $\vec{M}$ in \eqref{eq:fv:diffusion_system_ef} by 
+$\vec{M}^{ml}= \text{diag} \left( \int_{\Omega} \varphi_1 d\Omega, ..., \int_{\Omega} \varphi_{N_c} d\Omega \right)$.
+Finally the system can be written as
+\begin{equation}
+\left\lbrace
+\begin{split}
+\tilde{\vec{Q}}_x^{n+\frac{1}{2}} = \tilde{\vec{Q}}_x^{n} - \Delta t^n \vec{D}^n\vec{U}^n,  \\
+\tilde{\vec{Q}}_y^{n+\frac{1}{2}} = \tilde{\vec{Q}}_y^{n} - \Delta t^n \vec{D}^n\vec{V}^n,
+\end{split}
+\right.
+\label{eq:fv:diffusion_system_ef_ml}
+\end{equation}
+where 
+$\tilde{\vec{Q}}_x= \vec{M}^{ml} \vec{Q}_x$ and 
+$\tilde{\vec{Q}}_y= \vec{M}^{ml} \vec{Q}_y$.
+%
+Developing the matrix product, we can write this scheme explicitly as follows:
+\begin{equation}
+\vec{q}^{n+\frac{1}{2}}_i = \vec{q}^{n}_i - \dfrac{\Delta t^n}{\vec{M}^{ml}_{ii}}
+\sum_{j=1}^{N_c} \vec{u}_j \vec{D}_{ij}^n  ,
+\label{eq:fv:diffusion_system_ef_ml_fv}
+\end{equation}
+which is equivalent to the finite volume scheme \eqref{eq:fv:first_order_scheme_diffusion} if we denote:
+\begin{equation}
+\sum_{j \in \mathcal{V}_i} l_{ij} \vec{F}_{D,ij}^n = -
+\sum_{j=1}^{N_c} \vec{u}_j \vec{D}_{ij}^n.
+\label{eq:fv:diffusion_system_sum_flux}
+\end{equation}
+
+\begin{ImplementationBlock}{Implementation:}
+When selecting the finite elements scheme for the diffusion, we obtain an hybrid FV-FE formulation,
+which is implemented as follows:
+\begin{itemize}
+\item the hyperbolic fluxes as well as the hydrostatic reconstruction are computed first (see section \ref{sec:fv:approximate_riemann_solvers} and \ref{sec:fv:bottom_source}), 
+\item then, the sum of the diffusion fluxes for each cell $C_i$ is computed via equation \eqref{eq:fv:diffusion_system_sum_flux},
+\item finally the solution is updated using equation \eqref{eq:fv:first_order_scheme_t2d}
+\end{itemize}
+Note that with this methodology, we do not compute any diffusion flux $\vec{F}_{D,ij}^n$, only the total contribution on each cell given by the matrix product between the diffusion matrix and the velocity.
+%Moreover, the diffusion matrix $\vec{D}_{ij}^n$ is actually not assembled prior to the matrix product. 
+%Instead a loop on all triangles is carried out and the local diffusion matrix is used as defined in equation \eqref{eq:fv:_diff_ef_K2} to compute the contribution on each node of the triangle $T_k$ 
+%(see \texttt{diffusion\_flux\_fv.f}).
+\end{ImplementationBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Treatment of the remaining source terms}
+\label{sec:fv:source_terms}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Explicit source terms}
+\label{sec:fv:explicit_source_terms}
+
+The mass source term and the explicit momentum source terms are considered to be constant over
+a finite volume cell such that $\vec{S}_{h,i}^n$ and $\vec{S}_{e,i}^n$ are defined as follows:
+\begin{equation}
+\vec{S}_{h,i}^n = \left(\begin{matrix}
+S_{h,i}^n \\ 0 \\ 0
+\end{matrix}\right) \quad \text{and} \quad
+\vec{S}_{e,i}^n = \left(\begin{matrix}
+0 \\ h_i^n (F_{e,x})_i^n \\ h_i^n (F_{e,y})_i^n
+\end{matrix}\right),
+\end{equation}
+where $S_{h,i}^n$ is the user imposed mass source term and
+$(\vec{F}_{e})_i^n$ is the explicit momentum source term on cell $C_i$.
+
+
+\begin{ImplementationBlock}{Implementation:}
+The mass source term is computed in the \texttt{majzz.f} subroutine while the explicit momentum source
+term is computed in \texttt{source\_moment.f}.
+\end{ImplementationBlock}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Semi-implicit scheme for the Friction and Coriolis source terms}
+\label{sec:fv:friciton_coriolis_source_term}
+%TODO
+
+We recall that the Friction and Coriolis source terms are as follows
+\begin{equation}
+\vec{S}_f = -\dfrac{C_f |\vec{u}|}{2} \left( \begin{matrix}
+0 \\
+u \\
+v \\
+\end{matrix} \right), \quad
+\vec{S}_c = h \gamma \left( \begin{matrix}
+0 \\
+v \\
+-u \\
+\end{matrix} \right),
+\end{equation}
+These terms are treated with a semi-implicit scheme (see equation \eqref{eq:fv:first_order_scheme_t2d})
+To simplify the notations, we replace $\vec{W}^{n+1/2}$ by $\vec{W}^{n}$ in the following.
+The second step of the numerical scheme \eqref{eq:fv:first_order_scheme_t2d} reads
+\begin{equation}
+\vec{W}^{n+1} = \vec{W}^{n} + \Delta t^n \left[\vec{S}_{f,i}^{n,n+1} + \vec{S}_{c,i}^{n,n+1}\right].
+\label{eq:fv:fc_scheme}
+\end{equation}
+where
+\begin{equation}
+\vec{S}_i^{n,n+1} \simeq \frac{1}{|C_i|} \int_{C_i} \vec{S}(\vec{W}^{n},\vec{W}^{n+1}) d\Omega.
+\end{equation}
+We assume that $C_f$ and $\gamma$ are constant over the cell $C_i$ and
+we consider the following semi-implicit friction approximation:
+\begin{equation}
+\vec{S}_{f,i}^{n,n+1} = -\dfrac{C_f |\vec{u}^{n}|}{2} 
+\left( \begin{matrix}
+0 \\
+u^{n+1} \\
+v^{n+1} \\
+\end{matrix} \right) 
+= -\dfrac{C_f |\vec{q}^{n}|}{2h^n h^{n+1}} 
+\left( \begin{matrix}
+0 \\
+q_x^{n+1} \\
+q_y^{n+1} \\
+\end{matrix} \right).
+\label{eq:fv:simp_friction}
+\end{equation}
+Two different approximations are considered for the Coriolis source term.
+A semi-implicit approximation, which reads:
+\begin{equation}
+\vec{S}_{c,i}^{n,n+1} = \dfrac{\gamma}{2} 
+\left( \begin{matrix}
+0 \\
+q_y^{n} \\
+-q_x^{n} \\
+\end{matrix} \right) + \dfrac{\gamma}{2} 
+\left( \begin{matrix}
+0 \\
+q_y^{n+1} \\
+-q_x^{n+1} \\
+\end{matrix} \right),
+\label{eq:fv:simp_coriolis}
+\end{equation}
+and a fully implicit approximation, which reads:
+\begin{equation}
+\vec{S}_{c,i}^{n,n+1} = \gamma 
+\left( \begin{matrix}
+0 \\
+q_y^{n+1} \\
+-q_x^{n+1} \\
+\end{matrix} \right).
+\label{eq:fv:imp_coriolis}
+\end{equation}
+These semi-implicit approximations lead to a set of linear equations, kwown as a Kramer system.
+Note that since the water depth is not impacted, we have $h^{n+1}=h^n$.
+
+\subsubsection{Implicit Coriolis:}
+
+In the case of the semi-implicit scheme for Coriolis, equations 
+\eqref{eq:fv:fc_scheme},
+\eqref{eq:fv:simp_friction},
+and \eqref{eq:fv:imp_coriolis} lead to 
+\begin{equation}
+\left[ 1 + \Delta t^n \dfrac{C_f|\vec{q}^{n}|}{2h^n h^{n+1}} \right]
+\left( \begin{matrix}
+q_x^{n+1} \\
+q_y^{n+1}
+\end{matrix} \right) 
+- \Delta t^n \gamma
+\left( \begin{matrix}
+q_y^{n+1} \\
+-q_x^{n+1}
+\end{matrix} \right) =
+\left( \begin{matrix}
+q_x^{n} \\
+q_y^{n}
+\end{matrix} \right)
+\Leftrightarrow  
+\vec{M} \vec{q}^{n+1} = \vec{q}^{n},
+\label{eq:fv:fc_scheme}
+\end{equation}
+%\begin{equation}
+%\vec{M} \vec{q}^{n+1} = \vec{q}^{n}
+%\end{equation}
+where
+\begin{equation}
+\vec{M} =
+\left( \begin{matrix}
+\alpha & -\beta \\
+\beta  & \alpha
+\end{matrix} \right),
+\end{equation}
+and
+\begin{equation}
+\begin{split}
+\alpha & = 1 + \Delta t^n \dfrac{C_f|\vec{q}^{n}|}{2h^n h^{n+1}}, \\ 
+\beta & = \Delta t^n \gamma.
+\end{split}
+\end{equation}
+The solutions of the Kramer system are as follows
+\begin{equation}
+q_x^{n+1} = \dfrac{1}{|\vec{M}|}  
+\left| \begin{matrix}
+q_x^{n} & -\beta \\
+q_y^{n}  & \alpha
+\end{matrix} \right|
+,  \quad 
+q_y^{n+1} = \dfrac{1}{|\vec{M}|}
+\left| \begin{matrix}
+\alpha & q_x^{n} \\
+\beta  & q_y^{n}
+\end{matrix} \right|,
+\end{equation}
+with $|\vec{M}|= \alpha^2 + \beta^2$, which leads to
+\begin{equation}
+\left\lbrace
+\begin{split}
+q_x^{n+1} = \dfrac{1}{\alpha^2 + \beta^2} \left[ 
+\alpha q_x^{n} - \beta q_y^{n} \right], \\
+q_y^{n+1} = \dfrac{1}{\alpha^2 + \beta^2} \left[ 
+\alpha q_y^{n} + \beta q_x^{n} \right]. \\
+\end{split}
+\right.
+\label{eq:fv:friction_coriolis_imp}
+\end{equation}
+
+
+\subsubsection{Semi-implicit Coriolis:}
+In the case of the semi-implicit scheme for Coriolis, equations 
+\eqref{eq:fv:fc_scheme},
+\eqref{eq:fv:simp_friction},
+and \eqref{eq:fv:simp_coriolis} lead to 
+\begin{equation}
+\left[ 1 + \Delta t^n \dfrac{C_f|\vec{q}^{n}|}{2h^n h^{n+1}} \right]
+\left( \begin{matrix}
+q_x^{n+1} \\
+q_y^{n+1}
+\end{matrix} \right) 
+- \dfrac{\gamma \Delta t^n}{2}
+\left( \begin{matrix}
+q_y^{n+1} \\
+-q_x^{n+1}
+\end{matrix} \right) =
+\left( \begin{matrix}
+q_x^{n} \\
+q_y^{n}
+\end{matrix} \right)
++
+\dfrac{\gamma \Delta t^n}{2}
+\left( \begin{matrix}
+q_y^{n} \\
+-q_x^{n}
+\end{matrix} \right), 
+\Leftrightarrow  
+\vec{M} \vec{q}^{n+1} = \vec{y},
+\label{eq:fv:fc_scheme}
+\end{equation}
+where
+\begin{equation}
+\vec{M} =
+\left( \begin{matrix}
+\alpha & - \frac{\beta}{2}  \\
+\frac{\beta}{2}   & \alpha
+\end{matrix} \right), \quad \text{and} \quad
+\vec{y} =
+\left( \begin{matrix}
+q_x^{n}  + \frac{ \gamma }{2} \Delta t^n q_y^{n} \\
+q_y^{n}  - \frac{ \gamma }{2} \Delta t^n q_x^{n}
+\end{matrix} \right).
+\end{equation}
+The solutions of the Kramer system are as follows
+\begin{equation}
+q_x^{n+1} = \dfrac{1}{|\vec{M}|}  
+\left| \begin{matrix}
+y_1 & -\frac{\beta}{2} \\
+y_2  & \alpha
+\end{matrix} \right|
+,  \quad 
+q_y^{n+1} = \dfrac{1}{|\vec{M}|}
+\left| \begin{matrix}
+\alpha & y_1 \\
+\frac{\beta}{2}  & y_2
+\end{matrix} \right|,
+\end{equation}
+with $|\vec{M}|= \alpha^2 + \frac{1}{4} \beta^2$, which leads to
+\begin{equation}
+\left\lbrace
+\begin{split}
+q_x^{n+1} = \dfrac{1}{\alpha^2 + \frac{1}{4} \beta^2} \left[ 
+\alpha \left(q_x^{n}  + \frac{ \gamma }{2} \Delta t^n q_y^{n} \right) 
+- \frac{\beta}{2} \left(q_y^{n}  - \frac{ \gamma }{2} \Delta t^n q_x^{n} \right) \right], \\
+q_y^{n+1} = \dfrac{1}{\alpha^2 + \frac{1}{4} \beta^2} \left[ 
+\alpha \left(q_y^{n}  - \frac{ \gamma }{2} \Delta t^n q_x^{n}\right) 
++ \frac{\beta}{2} \left(q_x^{n}  + \frac{ \gamma }{2} \Delta t^n q_y^{n}  \right) \right]. \\
+\end{split}
+\right.
+\label{eq:fv:friction_coriolis_simp}
+\end{equation}
+
+\subsubsection{Friction only:}
+In absence of the Coriolis force, the semi-implicit schemes 
+\eqref{eq:fv:friction_coriolis_imp} and \eqref{eq:fv:friction_coriolis_simp}
+reduce to 
+\begin{equation}
+\vec{q}^{n+1} = \vec{q}^n / \left( 1 + \Delta t^n \dfrac{C_f|\vec{q}^{n}|}{2h^n h^{n+1}} \right).
+\label{eq:fv:friction_only}
+\end{equation}
+
+%TODO
+%\begin{CommentBlock}{Note:}
+%The implicit or semi-implicit scheme for Coriolis can be toggled via the keyword \texttt{TODO}.
+%\end{CommentBlock}
+
+\begin{ImplementationBlock}{Implementation:}
+The methods 
+\eqref{eq:fv:friction_coriolis_imp}
+and \eqref{eq:fv:friction_coriolis_simp}
+are implemented in \texttt{source\_moment.f}
+\end{ImplementationBlock}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Second order MUSCL scheme}
+\label{sec:fv:second_order_scheme}
+
+In this section we describe the second order extension of the numerical scheme for the hyperbolic part,
+introduced by \cite{bristeau} which follows the principles of MUSCL schemes 
+(Monotonic Upstream-centered Scheme for Conservation Laws) introduced by \cite{van1979towards}.
+%
+The basic principle is to replace the piecewise constant approximation in
+the first order hyperbolic scheme (see section \ref{sec:fv:approximate_riemann_solvers})
+by reconstructed states. The reconstructed states are slope limited to guaranty that the obtained numerical
+approximation is TVD (Total Variation Diminishing) in presence of solutions that exhibits shocks.
+%
+This second order scheme can be used with different hyperbolic fluxes (HLLC or kinetic)
+and yields second order accuracy in space.
+Besides, the scheme proposed by \cite{bristeau} also preserves important properties such as the 
+positivity of the water depth and the preservation of equilibrium (an additional term is added to the bottom source term in order to obtain a well-balanced scheme, see section \ref{sec:fv:second_order_scheme_wb}).
+
+\
+
+In section \ref{sec:fv:second_order_scheme_rec} we describe the methodology to define
+the limited reconstructed states.
+In section \ref{sec:fv:second_order_scheme_wb}, the well-balanced second order scheme 
+for the Saint-Venant equation with bottom source term is presented.
+
+\begin{CommentBlock}{Note:}
+The second order reconstructions are only considered for the hyperbolic part 
+of the scheme \eqref{eq:fv:first_order_scheme_t2d} and can only be used with compatible fluxes 
+(HLLC or kinetic, see user guide). 
+When used in conjunction with the finite element scheme for the diffusion \eqref{eq:fv:diffusion_system_ef_ml}, the 
+obtained global FV-FE scheme \eqref{eq:fv:first_order_scheme_t2d} is second order accurate in space.
+However, in presence of non vanishing source terms (such as friction), or dry/wet interfaces, the convergence rate of the global finite volume scheme is reduced.
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Second-order state reconstructions}
+\label{sec:fv:second_order_scheme_rec}
+%TODO
+
+Reconstructed states on each sides (left and right respectively) 
+of an interface $\Gamma_{ij}$ are denoted
+$\tilde{\vec{W}}^n_{ij}$ and $\tilde{\vec{W}}^n_{ji}$.
+The principle of the MUSCL scheme is to replace 
+$\tilde{\vec{F}}_{ij}^n = \mathcal{F}(\tilde{\vec{W}}^n_i, \tilde{\vec{W}}^n_j)$
+by 
+$\tilde{\vec{F}}_{ij}^n = \mathcal{F}(\tilde{\vec{W}}^n_{ij}, \tilde{\vec{W}}^n_{ji})$
+in the numerical scheme \eqref{eq:fv:first_order_scheme_t2d}.
+The reconstructed state $\tilde{\vec{W}}^n_{ij}$ 
+is a piecewise linear approximation of the primitive variable
+$\tilde{\vec{W}}^n_i = h_i^n (1, \tilde{u}_i^n, \tilde{v}_i^n)^T$ where we recall that 
+$\tilde{u}_i^n$ and $\tilde{v}_i^n$ are the normal and tangential component of 
+the velocity relative to the interface $\Gamma_{ij}$.
+The reconstructed state on the left side of the interface $\Gamma_{ij}$ is defined as follows
+\begin{equation}
+\tilde{\vec{W}}_{ij} = h_{ij} \left( \begin{matrix}
+1 \\
+\tilde{u}_{ij} \\
+\tilde{v}_{ij} \\
+\end{matrix} \right),
+\label{eq:fv:secorder_recstate}
+\end{equation}
+where
+$h_{ij}$ is the reconstructed water depth,
+$\tilde{u}_{ij}$ is the reconstructed normal velocity and
+$\tilde{v}_{ij}$ is the reconstructed tangential velocity.
+%In the following, we drop the tilde notation for simplicity's sake and consider the reconstructed state in the referential of the interface.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=8.cm]{graphics/FV_second_order.pdf}
+    \caption{Illustration of second order reconstructed states.}
+    \label{fig:fv:second_order}
+\end{figure}
+
+To define the reconstructed state, the finite volume cell $C_i$ is divided
+into sub-triangles denoted $T_{ij}$ or area $|T_{ij}|$ as illustrated in Figure \ref{fig:fv:second_order}.
+The reconstructed variables $\phi_{ij}$ ($\phi =h$, $\tilde{u}$ or $\tilde{v}$) is computed at the point $\vec{x}_M$ in two steps.
+First we use gradients to compute the reconstructed variables then the reconstructed water depth is corrected 
+to ensure mass conservation. 
+%
+\paragraph{First step:} 
+\begin{equation}
+\phi_{ij}^{(1)} = \phi_{i} + (\vec{x}_M-\vec{x}_i).\nabla \phi_{ij},
+\end{equation}
+where $\nabla \phi_{ij}$ is the estimated gradient on the triangle $T_{ij}$, which is obtained via slope limitation as follows
+\begin{equation}
+\nabla \phi_{ij} = \text{lim} \left( \nabla \phi_{M}, \nabla \phi_{mi} \right),
+\label{eq:fv:secorder_rec1}
+\end{equation}
+where
+$\nabla \phi_{M}$ is an estimation of the gradient at the point $\vec{x}_M$ and
+$\nabla \phi_{mi}$ an approximation of the gradient at the cell center $\vec{x}_i$ and
+$\text{lim}$ is a limiter that is defined in section \ref{sec:fv:slope_limiter}.
+Following \cite{bristeau}, the gradient $\nabla \phi_{mi}$ is computed as follows
+\begin{equation}
+\nabla \phi_{mi} = (1+ \beta) \nabla \phi_{i} - \beta \nabla \phi_{M},
+\label{eq:fv:secorder_extrapolation}
+\end{equation}
+where $0 \leq \beta \leq 1$ is a coefficient (set at $1/3$ in \telemac{2D}).
+Note that for $\beta=0$ we retrieve the gradient at the cell center $\vec{x}_i$, 
+i.e. $\nabla \phi_{mi}=\nabla \phi_{i}$.
+%
+The gradient at the center of a cell $\nabla \phi_{i}$ is computed by
+a weighted average of the gradients on the surrounding triangles:
+\begin{equation}
+\nabla \phi_{i} = \dfrac{
+ \sum_{T_k \in \mathcal{V}_i} |T_k| \nabla \phi|_{T_k}}
+{\sum_{T_k \in \mathcal{V}_i} |T_k| },
+\end{equation}
+where $\nabla \phi|_{T_k}$ is the constant gradient of $\phi$ on the triangle
+$T_k$ assuming a P1 approximation.
+Using the same notations as in section \ref{sec:fv:fe_diffusion}, assuming 
+$\phi \in P1(T_k)$ we can write in the triangle $T_k$:
+\begin{equation}
+\phi(\vec{x}) = \sum_{i=1}^{3} \Psi_i^k(\vec{x}) \phi(\vec{x}_i^k) ,
+\end{equation}
+with $\Psi_i^k(\vec{x})$ the local basis function associated to the node $i$ ($i=1,2,3$) of the triangle $T_k$ as defined in equation \eqref{fctbase}.
+Therefore, the gradient of $\phi$ in $T_k$ is defined as follows 
+\begin{equation}
+\nabla \phi|_{T_k} = \sum_{i=1}^{3} \nabla \Psi_i^k \phi(\vec{x}_i^k) ,
+\end{equation}
+where $\nabla \Psi_i^k$ is the constant nodal gradient of the local basis function as defined in equation \eqref{grad_fctbase}.
+Finally the gradient $\nabla \phi_{M}$ is defined as 
+\begin{equation}
+\nabla \phi_{M} =\nabla \phi|_{T_k} \quad \text{if} \quad \vec{x}_M \in T_k.
+\end{equation}
+
+\paragraph{Second step:} 
+it consist of a correction of $h_{ij}$ in order to 
+to ensure the conservation of the water depth on the cell $C_i$. 
+We define $h_{ij}$ such that
+\begin{equation}
+h_{ij} = h_i 
++ \beta_i^+ \left( h_{ij}^{(1)} - h_{i} \right)_+ 
+- \beta_i^- \left( h_{ij}^{(1)} - h_{i} \right)_- ,
+\label{eq:fv:secorder_rec2}
+\end{equation}
+where 
+\begin{equation}
+\beta_i^{\pm} = \text{min} \left( 1,
+\dfrac
+{\sum_{j\in \mathcal{V}_i} |T_{ij}| \left( h_{ij}^{(1)} - h_{i} \right)_{\mp} }
+{\sum_{j\in \mathcal{V}_i} |T_{ij}| \left( h_{ij}^{(1)} - h_{i} \right)_{\pm}}
+\right).
+\end{equation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Second-order well-balanced scheme}
+\label{sec:fv:second_order_scheme_wb}
+
+
+If $\vec{S}_b \neq 0$ the second order reconstructions and
+the treatment of the bottom source term need to be adapted to obtain a well-balanced second order scheme.
+In this section we describe the approach implemented in \telemac{2D} which is based on the hydrostatic reconstruction introduced in section \ref{sec:HR}.
+
+\
+
+We introduce $z_{b,ij}$, and $z_{b,ji}$ the reconstructed bottom elevation on the left and right side of $\Gamma_{ij}$.
+As discussed by \cite{bristeau} and \cite{bristeau1}, a way to ensure that the reconstructions satisfy locally an interface equilibrium 
+($\eta_{i} =\eta_{j}$ and $\vec{u}_{i} = \vec{u}_{j}=0$ $\Rightarrow$ 
+$\eta_{ij} =\eta_{ji}$ and $\vec{u}_{ij} = \vec{u}_{ji}=0$) , is to reconstruct the water elevation $\eta$ and the water depth $h$, and then deduce the reconstructed bottom elevation $z_b$.
+Besides, the hydrostatic reconstruction is carried out after the second order reconstructions, and the bottom source term is adapted to ensure the consistency of the scheme.
+%
+
+\
+
+The second order well-balanced scheme is obtained as follows:
+\begin{itemize}
+\item \textbf{second order reconstructions:} we compute $\tilde{u}_{ij}$, $\tilde{v}_{ij}$ and $\eta_{ij}$ with equation \eqref{eq:fv:secorder_rec1} and $h_{ij}$ with equations \eqref{eq:fv:secorder_rec1} and \eqref{eq:fv:secorder_rec2},
+\item \textbf{interface bottom elevation:} we compute the reconstruction of the bottom elevation as $z_{b,ij} = \eta_{ij} -h_{ij}$ and then define the interface topography as follows
+\begin{equation}
+z_{b,ij}^* = z_{b,ji}^* = \max(z_{b,ij}, z_{b,ji}).
+\end{equation}
+\item \textbf{interface water depth:} we define the hydrostatic reconstructed state as
+\begin{equation}
+\tilde{\vec{W}}_{ij}^* = h_{ij}^* \left( \begin{matrix}
+1 \\
+\tilde{u}_{ij} \\
+\tilde{v}_{ij} \\
+\end{matrix} \right),
+\label{eq:fv:secorder_recstate_HR}
+\end{equation}
+where
+\begin{equation}
+h_{ij}^* = \left( h_i + z_{b,i} - z_{b,ij}^* \right)_+,
+\end{equation}
+\item \textbf{bottom source term:} we compute the bottom source term as with the first order scheme but with a new centered term added to satisfy the consistency of the approximation. The bottom source term now reads
+\begin{equation}
+\vec{S}_{b,ij} = \left(\begin{matrix}
+0 \\
+\dfrac{g}{2} \left( {h_{ij}^*}^2 - h_{ij}^2 \right) \vec{n}_{ij}
+\end{matrix}\right)
++
+\left(\begin{matrix}
+0 \\
+-\dfrac{g}{2} \left( h_{ij} + h_{i} \right) 
+\left( z_{b,ij} - z_{b,i} \right) 
+\vec{n}_{ij}
+\end{matrix}\right).
+\label{eq:fv:Sb_HR_second_order}
+\end{equation}
+\end{itemize}
+%
+%
+Finally the second order well-balanced scheme is given by equation \eqref{eq:fv:first_order_scheme_t2d} in which $\vec{S}_{b,ij}$ is defined as in equation \eqref{eq:fv:Sb_HR_second_order}
+and the hyperbolic flux 
+$\tilde{\vec{F}}_{ij}^n = \mathcal{F}(\tilde{\vec{W}}^n_i, \tilde{\vec{W}}^n_j)$
+is replaced by 
+$\tilde{\vec{F}}_{ij}^n = \mathcal{F}(\tilde{\vec{W}}^{*,n}_{ij}, \tilde{\vec{W}}^{*,n}_{ji})$.
+
+\
+
+\begin{ImplementationBlock}{Implementation:}
+The second order reconstructions are implemented in \texttt{second\_order.f}.
+The reconstructed state \eqref{eq:fv:secorder_recstate_HR} is actually never stored in \telemac{2D},  
+the difference between the piecewise constant initial value and the reconstructed value is computed (i.e. $\phi_{ij} - \phi_{i}$) is stored instead. 
+These variables are called "corrections",
+and the associated names in the code are labeled \texttt{CORR\_$\phi$}.
+The reconstructed variable are then obtained as $\phi_{ij} = \phi_{i}$+\texttt{CORR\_$\phi$} in  \texttt{hyd\_fv.f}.
+\end{ImplementationBlock}
+
+%TODO CFL condition:
+
+%$\Lambda_i^n=\max_{j\in \mathcal{V}(i)} (|\tilde{\lambda_1}^n|,|\tilde{\lambda_3}^n|)$
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Slope limiters}
+\label{sec:fv:slope_limiter}
+
+In order to retrieve a first order scheme on steep gradients, the reconstructions are slope limited. Several limiters are available in 
+\telemac{2D} which are defined as follows:
+\begin{itemize}
+\item \textbf{Minmod:}
+\begin{equation}
+\text{lim}(a,b) = \left\lbrace
+\begin{split}
+& 0 && \text{if} \quad \text{sign}(a) \neq \text{sign}(b),
+ \\
+& \text{sign}(a) \min(|a|, |b|) && \text{otherwise}.
+\end{split}
+\right.
+\end{equation}
+
+\item \textbf{Van Albada:}
+\begin{equation}
+\text{lim}(a,b) = \left\lbrace
+\begin{split}
+& 0 && \text{if} \quad \text{sign}(a) \neq \text{sign}(b),
+ \\
+&  \dfrac{a(b^2+\varepsilon)+b(a^2+\varepsilon)}{a^2+b^2+2\varepsilon} && \text{otherwise}.
+\end{split}
+\right.
+\end{equation}
+where $0 \leq \varepsilon\ll 1$ (set at $10^{-12}$ by default).
+
+%\item \textbf{Monotonized central:}
+%\begin{equation}
+%\text{lim}(a,b) = \left\lbrace
+%\begin{split}
+%& 0 && \text{if} \text{sign}(a) \neq \text{sign}(b)
+% \\
+%& \text{sign}(a) \min(|a|, |b|) && \text{otherwise}
+%\end{split}
+%\right.
+%\end{equation}
+%
+%\item \textbf{Generalized Minmod:}
+%\begin{equation}
+%\text{lim}(a,b) = \left\lbrace
+%\begin{split}
+%& 0 && \text{if} \text{sign}(a) \neq \text{sign}(b)
+% \\
+%& \text{sign}(a) \min(|a|, |b|) && \text{otherwise}
+%\end{split}
+%\right.
+%\end{equation}
+
+\end{itemize}
+
+By default, the minmod limiter is used for the water elevation and the Van Albada for the velocity.
+
+\begin{CommentBlock}{Note:}
+The type of flux limiter for each reconstructed variable can be changed
+via the following keywords:
+\texttt{FLUX LIMITOR FOR H PLUS Z},
+\texttt{FLUX LIMITOR FOR U AND V} and
+\texttt{FLUX LIMITOR FOR TRACERS}. 
+Changing the limiter may slightly influence the numerical diffusion of the scheme but it is generally recommended to keep the default options.
+\end{CommentBlock}
+
+\begin{ImplementationBlock}{Implementation:}
+The slope limiters for the second order scheme as well as equation \eqref{eq:fv:secorder_extrapolation} (referred to as "gradient extrapolation" in the code) are implemented in the \texttt{exlim.f} subroutine. 
+Note that the WAF scheme also makes use of limiters which are implemented in another subroutine: \texttt{limiter.f}.
+\end{ImplementationBlock}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\section{Integration of scalar advection-diffusion equations}
+%%TODO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{First-order finite volume scheme}
+%%TODO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsubsection{Advection}
+%%TODO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsubsection{Diffusion}
+%%TODO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{Second-order MUSCL scheme}
+%%TODO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{Treatment of source terms}
+%%TODO
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\section{Implementation in \telemac{2D}}
+%\label{sec:fv:implementation}
+%%TODO

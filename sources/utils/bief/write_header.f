@@ -1,29 +1,13 @@
-!                   *************************
-                    SUBROUTINE WRITE_HEADER
-!                   *************************
-!
+!> @brief Write the header of the result file
+!!
+!! @param[in]     FFORMAT FILE FORMAT
+!! @param[in]     NRES    LOGICAL UNIT OF FILE
+!! @param[in]     TITLE   TITLE OF FILE
+!! @param[in]     NVAR    TOTAL NUMBER OF VARIABLES
+!! @param[in]     NOMVAR  NAME OF VARIABLES
+!! @param[in]     OUTVAR  VARIABLES TO BE PUT IN THE FILE
+      SUBROUTINE WRITE_HEADER
      &(FFORMAT,NRES,TITLE,NVAR,NOMVAR,OUTVAR)
-!
-!***********************************************************************
-! HERMES   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    Write the header of the result file
-!
-!history  Y.audouin (LNHE)
-!+        05/02/04
-!+        V7P0
-!+        Creation of the file
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FILE FORMAT
-!| NRES           |-->| LOGICAL UNIT OF FILE
-!| TITLE          |-->| TITLE OF FILE
-!| NVAR           |-->| TOTAL NUMBER OF VARIABLES
-!| NOMVAR         |-->| NAME OF VARIABLES
-!| OUTVAR         |-->| VARIABLES TO BE PUT IN THE FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
 !

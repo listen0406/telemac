@@ -1,31 +1,5 @@
-!                       *******************
-                        SUBROUTINE POSTEL3D
-!                       *******************
+      SUBROUTINE POSTEL3D
 !
-!***********************************************************************
-! POSTEL3D VERSION 5.1   01/09/99   T. DENOT (LNH) 01 30 87 74 89
-! FORTRAN90
-!***********************************************************************
-!
-!       PPPP    OOO    SSSS  TTTTT  EEEEE  L         3333   DDDD
-!       P   P  O   O  S        T    E      L             3  D   D
-!       PPPP   O   O   SSS     T    EEEE   L     ---  333   D   D
-!       P      O   O      S    T    E      L             3  D   D
-!       P       OOO   SSSS     T    EEEEE  LLLLL     3333   DDDD
-!
-!-----------------------------------------------------------------------
-!
-! SOUS-PROGRAMME APPELE PAR : HOMERE_POSTEL3D
-! SOUS-PROGRAMME APPELES : LIT, PRE2DH, PRE2DV, LECR3D, COUPEH, COUPEV
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!-----------------------------------------------------------------------
-!                    DECLARATION DES TYPES ET DIMENSIONS
-!-----------------------------------------------------------------------
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

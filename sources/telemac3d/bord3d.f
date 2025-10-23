@@ -1,92 +1,15 @@
-!                   *****************
-                    SUBROUTINE BORD3D
-!                   *****************
-!
+!> @brief SPECIFIC BOUNDARY CONDITIONS.
+!!
+!! @note 1. FOR PRESCRIBED BOUNDARIES OF POINT BEING BOTH LATERAL
+!!       AND BOTTOM : USE LATERAL ARRAYS.
+!!       2. FOR TYPES OF BOUNDARY CONDITIONS : USE SUBROUTINE LIMI3D.
+!!       3. SEDIMENT IS THE LAST TRACER.
+!!
+!! @warning MAY BE MODIFIED BY THE USER
+!!
+!! @param[in]     NFRLIQ NUMBER OF LIQUID BOUNDARIES
+      SUBROUTINE BORD3D
      &(NFRLIQ)
-!
-!***********************************************************************
-! TELEMAC3D   V8P5
-!***********************************************************************
-!
-!brief    SPECIFIC BOUNDARY CONDITIONS.
-!
-!note     1) FOR PRESCRIBED BOUNDARIES OF POINT BEING BOTH LATERAL
-!+            AND BOTTOM : USE LATERAL ARRAYS.
-!+
-!+     2) FOR TYPES OF BOUNDARY CONDITIONS : USE SUBROUTINE LIMI3D.
-!+
-!+     3) SEDIMENT IS THE LAST TRACER.
-!
-!warning  MAY BE MODIFIED BY THE USER
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        19/09/2011
-!+        V6P2
-!+   Call to DEBIMP3D replaced by CALL DEBIMP_3D (new arguments)
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        11/03/2013
-!+        V6P3
-!+   Test IFRLIQ.NE.0 line 210.
-!
-!history  C. VILLARET & T. BENSON (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   Case IPROF.EQ.3 added to test IPROF.EQ.2.
-!
-!history  A. GINEAU, N. DURAND, N. LORRAIN, C.-T. PHAM (LNHE)
-!+        09/07/2014
-!+        V7P0
-!+   Adding the heat balance of exchange with atmosphere
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  J_M HERVOUET (EDF LAB, LNHE)
-!+        15/07/2016
-!+        V7P2
-!+   TRACERS VERTICAL PROFILES had an option 4 not recognised by bord3d.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        04/04/2017
-!+        V7P3
-!+   Call of USER_BORD3D at the end of the subroutine for user FORTRAN
-!+   to compute specific boundary conditions without dealing with the
-!+   full BORD3D subroutine (some examples are commented)
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        24/07/2017
-!+        V7P3
-!+   Keyword to compute the wind drag coefficient more accurately
-!
-!history  M.S.TURNBULL (HRW)
-!+        14/09/2023
-!+        V8P5
-!+   Soft boundary is implemented
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -110,8 +33,8 @@
       INTEGER IPTFR,ITRAC,IPLAN,I3D
       LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
       LOGICAL YAZMIN,DEJA
-      DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
-      DOUBLE PRECISION VNORM
+      DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY,FAIR_MAX
+      DOUBLE PRECISION VNORM,VNORM2,UBOR_SOFT,VBOR_SOFT
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -308,7 +231,11 @@
      &                    'IN THE ASCII FILE'
               DEJA = .TRUE.
             ENDIF
-            HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)
+            IF(LIQTYP.NE.2) THEN
+              HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)
+            ELSE
+              HBOR%R(K) = SL3_NODE(AT,K,INFOGR)-ZF%R(IPOIN2)
+            ENDIF
           ENDIF
           HBOR%R(K) = MAX(0.D0,HBOR%R(K))
         ELSE
@@ -455,13 +382,20 @@
      &                      ' IN THE ASCII FILE'
                 DEJA = .TRUE.
               ENDIF
-              IF(NCSIZE.GT.1) THEN
-                N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
+              IF(LIQTYP.NE.2) THEN
+                IF(NCSIZE.GT.1) THEN
+                  N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
+                ELSE
+                  N=NBOR3%I(IBORD)
+                ENDIF
+                UBORL%R(IBORD)=
+     &           -MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
+                VBORL%R(IBORD)=
+     &           -MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               ELSE
-                N=NBOR3%I(IBORD)
+                UBORL%R(IBORD)=U3_NODE(AT,K,INFOGR)
+                VBORL%R(IBORD)=V3_NODE(AT,K,INFOGR)
               ENDIF
-              UBORL%R(IBORD)=-MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
-              VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               WBORL%R(IBORD)=0.D0
             ENDIF
 !           CASE OF A VERTICAL PROFILE
@@ -555,13 +489,18 @@
                   WRITE(LU,*) INFOGR
                   DEJA = .TRUE.
                 ENDIF
-                IF(NCSIZE.GT.1) THEN
-                  N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
-                ELSE
-                  N=NBOR3%I(IBORD)
-                ENDIF
-                TABORL%ADR(ITRAC)%P%R(IBORD)= TR3(IFRLIQ,ITRAC,
+                IF(LIQTYP.NE.2) THEN
+                  IF(NCSIZE.GT.1) THEN
+                    N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
+                  ELSE
+                    N=NBOR3%I(IBORD)
+                  ENDIF
+                  TABORL%ADR(ITRAC)%P%R(IBORD)= TR3(IFRLIQ,ITRAC,
      &                                            N,AT,INFOGR)
+                ELSE
+                  TABORL%ADR(ITRAC)%P%R(IBORD)=
+     &            TR3_NODE(AT,K,ITRAC,INFOGR)
+                ENDIF
               ENDIF
             ELSE
               WRITE(LU,301) NUMLIQ%I(K)
@@ -668,6 +607,13 @@
               ELSEIF (OPT_SOFT(IFRLIQ).EQ.2) THEN
                 HBOR%R(K) = HBOR%R(K)
      &          + COEF_SOFT(IFRLIQ) * VNORM * ABS(VNORM) / (2.D0*GRAV)
+              ELSEIF(OPT_SOFT(IFRLIQ).EQ.3.AND.LIQTYP.EQ.2) THEN
+                UBOR_SOFT = U3_NODE(AT,K,INFOGR)
+                VBOR_SOFT = V3_NODE(AT,K,INFOGR)
+                VNORM2 = UBOR_SOFT * XNEBOR2%R(K)
+     &                 + VBOR_SOFT * YNEBOR2%R(K)
+                HBOR%R(K) = HBOR%R(K)
+     &          + COEF_SOFT(IFRLIQ) * (VNORM-VNORM2)
               ENDIF
               HBOR%R(K) = MAX(0.D0,HBOR%R(K))
             ENDIF
@@ -688,28 +634,17 @@
             DO NP=1,NPLAN
               IJK=(NP-1)*NPTFR2+K
               IPOIN2=NBOR2%I(K)
-              UBORL%R(IJK) = UBORL%R(IJK)+XNEBOR2%R(K)*US2D%R(IPOIN2)
-              VBORL%R(IJK) = VBORL%R(IJK)+YNEBOR2%R(K)*VS2D%R(IPOIN2)
+              IF(HBOR%R(K).GT.HMIN_STOKES) THEN
+                UBORL%R(IJK) = UBORL%R(IJK)+XNEBOR2%R(K)*US2D%R(IPOIN2)
+                VBORL%R(IJK) = VBORL%R(IJK)+YNEBOR2%R(K)*VS2D%R(IPOIN2)
+              ENDIF
             ENDDO
-            HBOR%R(K) = HBOR%R(K)-WIP%R(NBOR2%I(K))/GRAV
+            IF(HBOR%R(K).GT.HMIN_STOKES) THEN
+              HBOR%R(K) = HBOR%R(K)-WIP%R(NBOR2%I(K))/GRAV
+            ENDIF
             HBOR%R(K) = MAX(0.D0,HBOR%R(K))
           ENDIF
         ENDDO
-
-!       MOMENTUM LOST BY WAVES DUE TO BREAKING IS ADDED
-!       AS A SURFACE STRESS
-        DO IPOIN2 = 1,NPOIN2
-          BUBORS%R(IPOIN2) = -(FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
-          BVBORS%R(IPOIN2) = -(FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
-        ENDDO
-!       IF BOTTOM LAYER IS SOLVED THE MOMENTUM LOST BY
-!       WAVES DUE TO BOTTOM FRICTION IS ADDED
-        IF(BOT_MOMENT) THEN
-          DO IPOIN2 = 1,NPOIN2
-            BUBORF%R(IPOIN2) = -FBX%R(IPOIN2)*GRAV
-            BVBORF%R(IPOIN2) = -FBY%R(IPOIN2)*GRAV
-          ENDDO
-        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -830,20 +765,25 @@
       IF(VENT) THEN
 !       ROEAU = 1000.D0
         ROAIR = 1.3D0
+        FAIR_MAX = ROAIR/RHO0*0.0025D0
         DO IPOIN2 = 1,NPOIN2
 !         RELATIVE WIND
           WINDRELX=WINDX%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
           WINDRELY=WINDY%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
           VITV=SQRT(WINDRELX**2+WINDRELY**2)
-          IF(FAIRACCU) THEN
-!           A MORE ACCURATE TREATMENT
+          IF(FAIROPT.EQ.1) THEN
+!           FLATHER FORMULA
             IF(VITV.LE.5.D0) THEN
               FAIR = ROAIR/RHO0*0.565D-3
-            ELSEIF (VITV.LE.19.22D0) THEN
+            ELSEIF(VITV.LE.19.22D0) THEN
               FAIR = ROAIR/RHO0*(-0.12D0+0.137D0*VITV)*1.D-3
             ELSE
               FAIR = ROAIR/RHO0*2.513D-3
             ENDIF
+          ELSEIF(FAIROPT.EQ.2) THEN
+!           WU FORMULA
+            FAIR = ROAIR/RHO0*(0.8D0+0.065D0*VITV)*1.D-3
+            IF(FAIR.GT.FAIR_MAX) FAIR = FAIR_MAX
           ENDIF
 !         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
           IF(H%R(IPOIN2).GT.HWIND) THEN
@@ -868,6 +808,31 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
 !
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+!       MOMENTUM LOST BY WAVES DUE TO BREAKING IS ADDED
+!       AS A SURFACE STRESS
+        IF(VENT) THEN
+          DO IPOIN2=1,NPOIN2
+            BUBORS%R(IPOIN2) = BUBORS%R(IPOIN2)
+     &                       - (FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
+            BVBORS%R(IPOIN2) = BVBORS%R(IPOIN2)
+     &                       - (FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
+          ENDDO
+        ELSE
+          DO IPOIN2=1,NPOIN2
+            BUBORS%R(IPOIN2) = -(FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
+            BVBORS%R(IPOIN2) = -(FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
+          ENDDO
+        ENDIF
+!       IF BOTTOM LAYER IS SOLVED THE MOMENTUM LOST BY
+!       WAVES DUE TO BOTTOM FRICTION IS ADDED
+        IF(BOT_MOMENT) THEN
+          DO IPOIN2=1,NPOIN2
+            BUBORF%R(IPOIN2) = -FBX%R(IPOIN2)*GRAV
+            BVBORF%R(IPOIN2) = -FBY%R(IPOIN2)*GRAV
+          ENDDO
+        ENDIF
+      ENDIF
 !
 !
 !           +++++++++++++++++++++++++++++++++++++++++++++++

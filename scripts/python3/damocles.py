@@ -394,7 +394,7 @@ def main():
        Main program for the execution of damocles
     """
 #   ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+'~'*72+'\n')
+    print('\n\nLoading configuration\n'+'~'*72+'\n')
     parser = ArgumentParser()
     parser = add_config_argument(parser)
     parser.add_argument(\
@@ -432,10 +432,8 @@ def main():
     args = parser.parse_args()
     # path to the root
 
-
-#   ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     update_config(args)
-    cfg = CFGS.configs[CFGS.cfgname]
+
 #   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # Defining which modules to use
     if args.modules == '':
@@ -446,9 +444,13 @@ def main():
     # Identify Root value
     CFGS.compute_vnv_info()
     root = CFGS.get_root()
-    exe_path = path.join(root, 'builds', CFGS.cfgname,\
-                         'bin', 'damocles'+\
-                         cfg['SYSTEM']['sfx_exe'])
+    exe_path = path.join(CFGS.get_build(), 'bin', 'damocles')
+    if sys.platform =='win32':
+        exe.path += '.exe'
+    if not path.exists(exe_path):
+        raise TelemacException(
+            f'Cannot find {exe_path}: no such file or directory'
+        )
     # Looping on all modules
     for module in module_list:
         module_path = path.join(root,

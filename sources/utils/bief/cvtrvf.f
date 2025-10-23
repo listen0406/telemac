@@ -1,174 +1,91 @@
-!                   *****************
-                    SUBROUTINE CVTRVF
-!                   *****************
-!
+!> @brief DISTRIBUTIVE EXPLICIT OR IMPLICIT ADVECTOR.
+!!
+!! @warning AFBOR AND BFBOR MUST BE 0 FOR THE BOUNDARY ELEMENTS
+!!          WITH NO FRICTION
+!!
+!! @param[in,out] F           F AT TIME T(N+1)
+!! @param[in]     FN          F AT TIME T(N)
+!! @param[in]     FSCEXP      EXPLICIT PART OF THE SOURCE TERM
+!!                            EQUAL TO ZERO EVERYWHERE BUT ON SOURCES
+!!                            WHERE THERE IS FSCE - (1-TETAT) FN
+!!                            SEE DIFSOU
+!! @param[in]     H
+!! @param[in]     HN
+!! @param[in]     HPROP       PROPAGATION DEPTH (DONE IN CVDFTR)
+!! @param[in]     UCONV       U COMPONENT OF THE ADVECTION VELOCITY FIELD
+!! @param[in]     VCONV       V COMPONENT OF THE ADVECTION VELOCITY FIELD
+!! @param[in]     DM1         THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                            IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in]     ZCONV       THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                            IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in]     SOLSYS      1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
+!! @param[in,out] SM          SOURCE TERMS
+!! @param[in]     SMH         SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     YASMH       IF YES, SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in]     SMI         IMPLICIT SOURCE TERM
+!! @param[in]     YASMI       IF YES, SMI MUST BE TAKEN INTO ACCOUNT
+!! @param[in,out] FBOR        DIRICHLET CONDITIONS ON F
+!! @param[in]     MASKTR
+!! @param[in]     MESH        MESH STRUCTURE
+!! @param[in]     AGGLOH      MASS-LUMPING IN CONTINUITY EQUATION
+!! @param[in]     DT          TIME STEP
+!! @param[in]     ENTET       LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
+!!                            CONSERVATION.
+!! @param[in]     MSK         IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL      MASKING OF ELEMENTS
+!!                            =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     S           VOID STRUCTURE
+!! @param[in,out] MASSOU      MASS OF TRACER ADDED BY SOURCE TERM
+!!                            SEE DIFSOU
+!! @param[in]     OPTSOU      TYPE OF SOURCES
+!!                            1: NORMAL
+!!                            2: DIRAC
+!! @param[in,out] LIMTRA      BOUNDARY CONDITIONS ON BOOUNDARY POINTS
+!! @param[in]     KDIR        CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL        CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in]     NPTFR       NUMBER OF BOUNDARY POINTS
+!! @param[in]     FLBOR       FLUXES AT BOUNDARIES
+!! @param[in]     YAFLBOR     IF YES FLBOR IS GIVEN
+!! @param[in]     VOLU2D      INTEGRAL OF TEST FUNCTIONS, NOT ASSEMBLED IN PARALLEL
+!! @param[in]     V2DPAR      INTEGRAL OF TEST FUNCTIONS, ASSEMBLED IN PARALLEL
+!! @param[in]     UNSV2D      INVERSE OF INTEGRALS OF TEST FUNCTIONS
+!! @param[in]     IOPT        OPTIONS FOR COMPUTATION (NUMBER BETWEEN 0 AND 13)
+!!                            THE TENS (IOPT2, I.E. 0 OR 1):
+!!                            0: UCONV OBEYS THE CONTINUITY EQUATION
+!!                            1: UCONV DOES NOT OBEY THE CONTINUITY EQUATION
+!!                            THE UNITS (IOPT1, I.E. 0 TO 3): VARIANT FOR FLUXES
+!!                            0: CONSTANT PER ELEMENT = 0
+!!                            1: CHI-TUAN PHAM'S CONSTANT
+!!                            2: N SCHEME
+!!                            3: PSI SCHEME
+!! @param[in,out] FLBORTRA    TRACER FLUXES AT BOUNDARIES
+!! @param[in]     MASKPT      MASKING PER POINT
+!! @param[in]     RAIN
+!! @param[in]     PLUIE
+!! @param[in]     TRAIN       VALUE OF TRACER IN THE RAIN
+!! @param[in]     OPTADV
+!! @param[in,out] TB          BLOCK OF WORK STRUCTURES
+!! @param[in]     FREE
+!! @param[in,out] AM2
+!! @param[in,out] TB2         SECOND BLOCK OF AT LEAST 7 WORK STRUCTURES
+!! @param[in]     NCO_DIST    NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
+!! @param[in]     NSP_DIST    NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES
+!! @param[in]     YAFLULIM    IF YES FLULIM IS GIVEN
+!! @param[in]     FLULIM      A LIMITATION OF FLUXES IF YAFLULIM=.TRUE
+!! @param[in]     YAFLULIMEBE
+!! @param[in]     FLULIMEBE
+!! @param[in]     SLVTRA      SOLVER CONFIGURATION FOR TRACER DIFFUSION
+!! @param[in,out] II01        INTEGER WORK ARRAY
+!! @param[in,out] II02        INTEGER WORK ARRAY
+!! @param[in,out] XTMP01      REAL WORK ARRAY
+      SUBROUTINE CVTRVF
      &(F,FN,FSCEXP,H,HN,HPROP,UCONV,VCONV,DM1,ZCONV,SOLSYS,
      & SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
      & AGGLOH,DT,ENTET,MSK,MASKEL,S,MASSOU,OPTSOU,
      & LIMTRA,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,VOLU2D,V2DPAR,UNSV2D,IOPT,
      & FLBORTRA,MASKPT,RAIN,PLUIE,TRAIN,OPTADV,TB,FREE,AM2,TB2,
      & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
-     & SLVTRA)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    DISTRIBUTIVE EXPLICIT OR IMPLICIT ADVECTOR.
-!
-!warning  AFBOR AND BFBOR MUST BE 0 FOR THE BOUNDARY ELEMENTS
-!+            WITH NO FRICTION
-!
-!history  CHI-TUAN PHAM  (LNHE)
-!+        09/10/09
-!+        V6P0
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/02/2012
-!+        V6P2
-!+   Rain and evaporation added (after initiative by O. Boutron, from
-!+   Tour du Valat, and O. Bertrand, Artelia group)
-!
-!history  SARA PAVAN & J-M HERVOUET (LNHE)
-!+        18/06/2013
-!+        V6P3
-!+   New call to CFLVF, for new monotonicity criterion.
-!
-!history  SARA PAVAN & J-M HERVOUET (EDF LAB, LNHE)
-!+        05/05/2014
-!+        V7P0
-!+   New predictor-corrector PSI scheme (OPTADV=2). Security coefficient
-!+   on maximum time step to avoid truncation errors that would give
-!+   negative values.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        16/05/2014
-!+        V7P0
-!+   Boundary conditions LIMTRA redone (they may have been done with
-!+   U.N in diffin.f, which is different from flbor here. Argument
-!+   VOLU2D added.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        01/09/2015
-!+        V7P1
-!+   Now with the locally implicit predictor-corrector.
-!+   Call of CFLVF changed, with option OPTCFL added in the arguments.
-!+   For locally implicit schemes, fluxes may be reduced with array
-!+   FLULIM. The solver configuration of tracers is copied but the
-!+   choice of the solver, if not GMRES or direct, is set to Jacobi
-!+   in TVF_IMP.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/06/2016
-!+        V7P2
-!+   Stability criterion for the LIPS scheme was too restrictive
-!+   compared to theory. The real theoretical value is now taken.
-!
-!history  J-M HERVOUET (jubilado)
-!+        27/09/2016
-!+        V7P2
-!+   Predictor and corrector of LIPS grouped in the same loop.
-!+   Limitation of the predictor even for the first correction.
-!+   Extrema FMIN and FMAX depend on the scheme, so their computation
-!+   is slightly changed. Coefficients COEMIN and COESOU removed in the
-!+   call to cflvf.
-!
-!history  J-M HERVOUET (jubilado)
-!+        20/10/2016
-!+        V7P2
-!+   Reduction of time-step for predictor-corrector is no longer fixed
-!+   to be 2, any value > 1 is possible, but here hardcoded at 2.D0.
-!+   So no change except for further research (values less than 2 seem
-!+   to give better results).
-!
-!history  J-M HERVOUET (jubilado)
-!+        29/09/2017
-!+        V7P3
-!+   Theory of stability condition slightly changed for all predictor-
-!+   corrector and LIPS schemes. Steady state flows unchanged.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AGGLOH         |-->| MASS-LUMPING IN CONTINUITY EQUATION
-!| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!| DT             |-->| TIME STEP
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
-!|                |   | CONSERVATION.
-!| F              |<--| F AT TIME T(N+1)
-!| FBOR           |-->| DIRICHLET CONDITIONS ON F.
-!| FLBOR          |-->| FLUXES AT BOUNDARIES
-!| FLBORTRA       |<->| TRACER FLUXES AT BOUNDARIES
-!| FLULIM         |-->| A LIMITATION OF FLUXES IF YAFLULIM=.TRUE.
-!| FN             |-->| F AT TIME T(N)
-!| FSCEXP         |-->| EXPLICIT PART OF THE SOURCE TERM
-!|                |   | EQUAL TO ZERO EVERYWHERE BUT ON SOURCES
-!|                |   | WHERE THERE IS FSCE - (1-TETAT) FN
-!|                |   | SEE DIFSOU
-!| HPROP          |-->| PROPAGATION DEPTH (DONE IN CVDFTR).
-!| IOPT           |-->| OPTIONS FOR COMPUTATION (NUMBER BETWEEN 0 AND 13)
-!|                |   | THE TENS (IOPT2, I.E. 0 OR 1):
-!|                |   | 0: UCONV OBEYS THE CONTINUITY EQUATION
-!|                |   | 1: UCONV DOES NOT OBEY THE CONTINUITY EQUATION
-!|                |   | THE UNITS (IOPT1, I.E. 0 TO 3): VARIANT FOR FLUXES
-!|                |   | 0: CONSTANT PER ELEMENT = 0
-!|                |   | 1: CHI-TUAN PHAM'S CONSTANT
-!|                |   | 2: N SCHEME
-!|                |   | 3: PSI SCHEME
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| LIMTRA         |-->| BOUNDARY CONDITIONS ON BOOUNDARY POINTS
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!| MASSOU         |-->| MASS OF TRACER ADDED BY SOURCE TERM
-!|                |   | SEE DIFSOU
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NCO_DIST       |-->| NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
-!| NSP_DIST       |-->| NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPDADV         |-->| SCHEME OPTION FOR THE ADVECTION OF TRACERS
-!|                |   | WITH N OR PSI SCHEME:
-!|                |   |  1: EXPLICIT
-!|                |   |  2: PREDICTOR-CORRECTOR 1ST ORDER IN TIME
-!|                |   |  3: PREDICTOR-CORRECTOR 2ND ORDER IN TIME
-!|                |   |  4: LOCALLY IMPLICIT PREDICTOR-CORRECTOR
-!| OPTSOU         |-->| TYPE OF SOURCES
-!|                |   | 1: NORMAL
-!|                |   | 2: DIRAC
-!| S              |-->| VOID STRUCTURE
-!| SLVTRA         |-->| SOLVER CONFIGURATION FOR TRACER DIFFUSION.
-!| SM             |-->| SOURCE TERMS.
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SMI            |-->| IMPLICIT SOURCE TERM
-!| SOLSYS         |-->| 1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
-!| TB             |<->| BLOCK OF WORK STRUCTURES
-!| TB2            |<->| SECOND BLOCK OF AT LEAST 7 WORK STRUCTURES
-!| TRAIN          |-->| VALUE OF TRACER IN THE RAIN
-!| UCONV,VCONV    |-->| ADVECTION VELOCITY FIELD
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS, NOT ASSEMBLED IN PARALLEL
-!| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS, ASSEMBLED IN PARALLEL
-!| YAFLBOR        |-->| IF YES FLBOR IS GIVEN
-!| YAFLULIM       |-->| IF YES FLULIM IS GIVEN
-!| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
-!| YASMI          |-->| IF YES, SMI MUST BE TAKEN INTO ACCOUNT
-!| ZCONV          |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     & SLVTRA,II01,II02,XTMP01)
 !
       USE BIEF, EX_CVTRVF => CVTRVF
       USE INTERFACE_PARALLEL
@@ -191,7 +108,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,DM1,ZCONV,MASKPT
       TYPE(BIEF_OBJ), INTENT(IN), TARGET :: H,HN
       TYPE(BIEF_OBJ), INTENT(IN)      :: VOLU2D,V2DPAR,UNSV2D,HPROP
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: F,SM,AM2
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: F,SM,AM2,II01,II02,XTMP01
       TYPE(BIEF_OBJ), INTENT(IN)      :: UCONV,VCONV,FN,SMI,SMH
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FBOR,TB,TB2
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLBORTRA
@@ -744,7 +661,8 @@
      &                 ENTET,VOLU2D%R,
      &                 T6,T8%R,AM2,TB2,SLVPSI,
 !                      PREDICTOR CORRECTOR
-     &                 ICOR.EQ.0,ICOR.NE.0,ICOR,NCO_DIST,ADMASS)
+     &                 ICOR.EQ.0,ICOR.NE.0,ICOR,NCO_DIST,ADMASS,
+     &                 II01,II02,XTMP01)
 !
         ENDDO
 !
@@ -929,4 +847,3 @@
 !
       RETURN
       END
-

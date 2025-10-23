@@ -1,21 +1,11 @@
-!                   ******************
-                    SUBROUTINE CONDICE
-!                   ******************
-!
+!> @brief INITIALISES THE PHYSICAL PARAMETERS FOR ICE.
+!!
+!! @param[in]     NPOIN  NUMBER OF POINT IN THE GEOMETRY MESH
+!! @param[in,out] RECORD TIME STEP OF THE DATASET
+!! @param[in,out] AT     TIME OF THE DATASET
+!! @param[in]     LISTIN IF YES, INFORMATIONS PRINTED ON LISTING
+      SUBROUTINE CONDICE
      &( NPOIN,RECORD,AT,LISTIN )
-!
-!***********************************************************************
-! KHIONE    V7P3
-!***********************************************************************
-!
-!brief    INITIALISES THE PHYSICAL PARAMETERS FOR ICE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |<->| TIME OF THE DATASET
-!| LISTIN         |-->| IF YES, INFORMATIONS PRINTED ON LISTING
-!| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
-!| RECORD         |-->| TIME STEP OF THE DATASET
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE

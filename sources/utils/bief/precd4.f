@@ -1,59 +1,24 @@
-!                   *****************
-                    SUBROUTINE PRECD4
-!                   *****************
-!
+!> @brief DIAGONAL PRECONDITIONING OF A SYSTEM A X = B
+!!        (SEE EXPLANATIONS IN PRECDT).
+!!        A IS A 4-MATRIX BLOCK HERE.
+!!
+!! @param[in,out] X1     FIRST INITIAL GUESS
+!! @param[in,out] X2     SECOND INITIAL GUESS
+!! @param[in,out] A11    ELEMENT (1,1) OF THE MATRIX
+!! @param[in,out] A12    ELEMENT (1,2) OF THE MATRIX
+!! @param[in,out] A21    ELEMENT (2,1) OF THE MATRIX
+!! @param[in,out] A22    ELEMENT (2,2) OF THE MATRIX
+!! @param[in,out] B1     FIRST RIGHT-HAND SIDE
+!! @param[in,out] B2     SECOND RIGHT-HAND SIDE
+!! @param[in,out] D1     DIAGONAL MATRIX
+!! @param[in,out] D2     DIAGONAL MATRIX
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     PRECON CHOICE OF PRECONDITIONING
+!! @param[in]     PREXSM .TRUE. : PRECONDITIONING X1,X2 AND B1,B2
+!! @param[in]     DIADON .TRUE. : DIAGONALS ARE GIVEN
+      SUBROUTINE PRECD4
      &(X1,X2,A11,A12,A21,A22,
      & B1,B2,D1,D2,MESH,PRECON,PREXSM,DIADON)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    DIAGONAL PRECONDITIONING OF A SYSTEM A X = B
-!+               (SEE EXPLANATIONS IN PRECDT).
-!+
-!+            A IS A 4-MATRIX BLOCK HERE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        06/07/2009
-!+        V5P0
-!+   First version (of the header...)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/12/2015
-!+        V7P1
-!+   Rebuilding the diagonals with MESH%IFAC in parallel in case of
-!+   diagonal preconditioning and DIADON=FALSE.
-!+   Correction of a bug in parallel with preconditioning 5.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<->| TERM (1,1) OF MATRIX
-!| A12            |<->| TERM (1,2) OF MATRIX
-!| A21            |<->| TERM (2,1) OF MATRIX
-!| A22            |<->| TERM (2,2) OF MATRIX
-!| B1             |<->| FIRST RIGHT-HAND SIDE
-!| B2             |<->| SECOND RIGHT-HAND SIDE
-!| D1             |<--| DIAGONAL MATRIX
-!| D2             |<--| DIAGONAL MATRIX
-!| DIADON         |-->| .TRUE. : DIAGONALS ARE GIVEN
-!| MESH           |-->| MESH STRUCTURE
-!| PRECON         |-->| CHOICE OF PRECONDITIONING
-!| PREXSM         |-->| .TRUE. : PRECONDITIONING X1,X2 AND B1,B2
-!| X1             |<->| FIRST INITIAL GUESS
-!| X2             |-->| SECOND INITIAL GUESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PRECD4 => PRECD4
 !

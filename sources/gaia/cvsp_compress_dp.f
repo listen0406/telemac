@@ -1,32 +1,13 @@
-!                     ***************************
-                      SUBROUTINE CVSP_COMPRESS_DP
-!                     ***************************
-!
-     &(J, THRESHOLD)
-!
-!***********************************************************************
-! GAIA   V8P1                                   14/03/2013
-!***********************************************************************
-!
-!>@brief   COMPRESSES A VERTICAL SORTING PROFILE IN POINT J TO PREVENT
+!> @brief COMPRESSES A VERTICAL SORTING PROFILE IN POINT J TO PREVENT
 !!        EXTENSIV GROTH OF SECTION / NODE NUMBERS
-!!         WITH A DOUGLAS PEUKER LIKE ALGORITHM
-!!         THE ALGORITHM IS MODIFIED: INSTEAD FROM "POINT TO LINE DISTANCES"
-!!          TO THE "SUM OF FRACTION ERRORS" !
-!
-!>@history UWE MERKEL
-!!        20/07/2011
-!!        V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J Index of a point in mesh
-!>@param[in] THRESHOLD Share of a fraction we are willing to round of
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!        WITH A DOUGLAS PEUKER LIKE ALGORITHM
+!!        THE ALGORITHM IS MODIFIED: INSTEAD FROM "POINT TO LINE DISTANCES"
+!!        TO THE "SUM OF FRACTION ERRORS" !
+!!
+!! @param[in]     J         Index of a point in mesh
+!! @param[in]     THRESHOLD Share of a fraction we are willing to round of
+      SUBROUTINE CVSP_COMPRESS_DP
+     &(J, THRESHOLD)
 !
       USE INTERFACE_GAIA_BEDLOAD, EX => CVSP_COMPRESS_DP
       USE DECLARATIONS_GAIA

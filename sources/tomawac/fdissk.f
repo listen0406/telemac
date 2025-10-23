@@ -1,20 +1,17 @@
-!                       *****************
-                        SUBROUTINE FDISSK
-!                       *****************
+!> @brief WAVE-ENHANCED MIXING
+!!
+!! @param[in,out] FDK
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     FS     VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     ZTEL   ELEVATION
+!! @param[in]     NZ     NUMBER OF PLAN IN TELEMAC3D
+!! @param[in]     HSMJT  WORK ARRAY
+!! @param[in,out] FZNORM WORK ARRAY
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE FDISSK
      &  (FDK,  NPOIN2, NDIRE,FS,ZTEL,NZ,HSMJT,FZNORM,NF)
-! WAVE-ENHANCED MIXING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FDK            |<--|
-!| FZNORM               WORK ARRAY
-!| HSMJT                WORK ARRAY
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NZ             |-->| NUMBER OF PLAN IN TELEMAC3D
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| ZTEL           |-->| ELEVATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,DFREQ,DEPTH,BETABR,
      &                                 TRA41, STRA42

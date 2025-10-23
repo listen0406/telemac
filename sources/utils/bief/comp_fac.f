@@ -1,47 +1,14 @@
-!                   *******************
-                    SUBROUTINE COMP_FAC
-!                   *******************
-!
+!> @brief COMPLETES THE ARRAY IFAC FOR QUADRATIC POINTS
+!!        AT THE INTERFACE BETWEEN 2 SUBDOMAINS.
+!!
+!! @param[in]     ELTSEG GIVES THE SEGMENT NUMBER OF EDGES OF ELEMENTS
+!! @param[in]     ORISEG ORIENTATION OF SEGMENTS (1 OR 2)
+!! @param[in]     IFABOR -2 MEANS INTERFACE WITH ANOTHER SUB-DOMAIN
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in,out] IFAC
+      SUBROUTINE COMP_FAC
      &(ELTSEG,ORISEG,IFABOR,NELEM,NPOIN,IFAC)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    COMPLETES THE ARRAY IFAC FOR QUADRATIC POINTS
-!+                AT THE INTERFACE BETWEEN 2 SUBDOMAINS.
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/10/08
-!+        V5P9
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/07/2015
-!+        V7P1
-!+   FAC replaced by IFAC
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |-->| GIVES THE SEGMENT NUMBER OF EDGES OF ELEMENTS
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS (1 OR 2).
-!| FAC            |<->| COEFFICIENT FOR COMPUTING DOT PRODUCTS IN //
-!| IFABOR         |-->| -2 MEANS INTERFACE WITH ANOTHER SUB-DOMAIN
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_COMP_FAC => COMP_FAC
 !

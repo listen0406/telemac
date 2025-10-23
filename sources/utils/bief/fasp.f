@@ -1,46 +1,20 @@
-!                   ***************
-                    SUBROUTINE FASP
-!                   ***************
-!
+!> @brief INTERPOLATES THE BOTTOM ELEVATIONS FROM A SET OF
+!!        POINTS ON THE MESH NODES.
+!!
+!! @param[in]     X      ABSCISSAE OF THE MESH POINTS
+!! @param[in]     Y      ORDINATES OF THE MESH POINTS
+!! @param[out]    ZF     INTERPOLATED BATHYMETRY
+!! @param[in]     NPOIN  NUMBER OF POINTS IN THE MESH
+!! @param[in]     XRELV  ABSCISSAE OF BATHYMETRY POINTS
+!! @param[in]     YRELV  ORDINATES OF BATHYMETRY POINTS
+!! @param[in]     ZRELV  ELEVATIONS OF BATHYMETRY POINTS
+!! @param[in]     NP     NUMBER OF BATHYMETRY POINTS
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     KP1BOR GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     DM     MINIMUM DISTANCE TO BOUNDARY TO ACCEPT A POINT
+      SUBROUTINE FASP
      &(X,Y,ZF,NPOIN,XRELV,YRELV,ZRELV,NP,NBOR,KP1BOR,NPTFR,DM)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    INTERPOLATES THE BOTTOM ELEVATIONS FROM A SET OF
-!+                POINTS ON THE MESH NODES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/03/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DM             |-->| MINIMUM DISTANCE TO BOUNDARY TO ACCEPT A POINT
-!| KP1BOR         |-->| GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NP             |-->| NUMBER OF BATHYMETRY POINTS
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| X,Y            |-->| MESH COORDINATES
-!| XRELV          |-->| ABCISSAE OF BATHYMETRY POINTS
-!| YRELV          |-->| ORDINATES OF BATHYMETRY POINTS
-!| ZF             |<--| INTERPOLATED BATHYMETRY
-!| ZRELV          |-->| ELEVATIONS OF BATHYMETRY POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_FASP => FASP
 !

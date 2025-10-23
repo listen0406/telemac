@@ -1,42 +1,24 @@
-!                   *****************
-                    SUBROUTINE QBREK1
-!                   *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE DEPTH-INDUCED
+!!        BREAKING SOURCE TERM BASED ON BATTJES AND JANSSEN (1978).
+!!
+!! @note THIS SOURCE TERM IS LINEAR IN F(FREQ,TETA), AND THE LINEAR
+!!       COEFFICIENT DOES NOT VARY WITH TIME.
+!!
+!! @par Reference
+!! BATTJES AND JANSSEN (1978) :
+!! "ENERGY LOSS AND SET-UP DUE TO BREAKING
+!!  OF RANDOM WAVES". ICCE'78.
+!!
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     FCAR   CHARACTERISTIC FREQUENCY
+!! @param[in]     VARIAN SPECTRUM VARIANCE
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     DT
+      SUBROUTINE QBREK1
      & ( TSTOT , F     , FCAR  , VARIAN, NF    , NDIRE , NPOIN2,DT)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   23/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE DEPTH-INDUCED
-!+                BREAKING SOURCE TERM BASED ON BATTJES AND JANSSEN (1978).
-!
-!note     THIS SOURCE TERM IS LINEAR IN F(FREQ,TETA), AND THE LINEAR
-!+          COEFFICIENT DOES NOT VARY WITH TIME.
-!
-!reference  BATTJES AND JANSSEN (1978) :
-!+                     "ENERGY LOSS AND SET-UP DUE TO BREAKING
-!+                      OF RANDOM WAVES". ICCE'78.
-!
-!history  F. BECQ; M. BENOIT (EDF/DER/LNH)
-!+        14/02/96
-!+        V1P1
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALFABJ         |-->| COEFFICIENT ALPHA OF BJ MODEL
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FCAR           |-->| CHARACTERISTIC FREQUENCY
-!| GAMBJ1         |-->| GAMMA1 CONSTANT OF WAVE BREAKING BJ MODEL
-!| GAMBJ2         |-->| GAMMA2 CONSTANT OF WAVE BREAKING BJ MODEL
-!| IHMBJ          |-->| DEPTH-INDUCED BREAKING CRITERIUM GIVING THE
-!|                |   | BREAKING WAVE HEIGHT
-!| IQBBJ          |-->| SELECTED QB COMPUTATION METHOD FOR BJ MODEL
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| VARIAN         |-->| SPECTRUM VARIANCE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : ALFABJ, GAMBJ1, GAMBJ2, IQBBJ,
      &                 IHMBJ, DEPTH, BETABR, DISSIP_BREAK,DFREQ, DEUPI,

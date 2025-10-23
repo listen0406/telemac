@@ -1,78 +1,46 @@
-!                   ***************
-                    SUBROUTINE DICO
-!                   ***************
-!
+!> @brief LOOKS FOR A CHARACTER STRING IN THE DICTIONARY.
+!!        FOR THE DICTIONARY FILE, LOOKS AMONGST THE RESERVED
+!!        WORDS.
+!!
+!! @details
+!! FOR THE STEERING FILE, LOOKS AMONGST THE ACTIVE KEYWORDS
+!! AND AMONGST THE WORDS IGNORED IN THE DICTIONARY BUT
+!! WRITTEN BY EDAMOX.
+!!
+!! @note PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @warning ADDING A LANGUAGE MUST RESULT IN AN INCREASE IN THE
+!!          NUMBER OF LOOPS AGAINST AVAILABLE LANGUAGES
+!!          (2 LANGUAGES IN THIS CASE: F ANF GB)
+!!
+!! @param[out]    ITYP   TYPE DU MOT-CLE  :    1  ENTIER
+!!                       2  REEL
+!!                       3  LOGIQUE
+!!                       4  CARACTERES
+!!                       5  MOT RESERVE
+!!                       0  MOT INCONNU
+!! @param[out]    NUMERO ORDRE DU MOT-CLE PARMI CEUX DE SON TYPE
+!! @param[in]     ILONG  LONGUEUR DE LA CHAINE A ANALYSER
+!! @param[in]     CHAINE CHAINE A ANALYSER
+!! @param[in]     MOTCLE TABLEAU DES MOTS CLES ACTIFS
+!! @param[in]     MOTPRO TABLEAU DES MOTS CLES RESERVES AU PROGRAMME
+!! @param[in]     LONPRO LONGUEURS DES MOTS CLES DE MOTPRO
+!! @param[in]     SIZE   TABLEAU DES LONGUEURS DES MOTS CLES
+!! @param[in]     UTINDX TABLEAU DE LOGIQUES D'UTILISATION DES INDEX
+!! @param[out]    LANGUE LOGIQUE=.TRUE. SI LA CHAINE EST RECONNUE
+!! @param[out]    AIDLNG LOGIQUE .TRUE. SI L'AIDE EST CELLE DE LNG
+!! @param[in]     MOTIGN TABLEAU DES MOTS CLES DUS A EDAMOX A IGNORER
+!! @param[in]     NIGN   NOMBRE DE MOTS CLES DUS A EDAMOX A IGNORER
+!! @param[in]     LUIGN  LOGIQUE POUR LES MOTS A NE PAS CLASSER
+!! @param[in]     TYPIGN TABLEAU DES TYPES DES MOTS EDAMOX A IGNORER
+!! @param[in]     LONIGN TABLEAU DES LONGUEURS DES MOTS DE MOTIGN
+!! @param[in]     NFICDA NUMERO DE CANAL DU FICHIER DES DONNEES
+!! @param[in]     NBLANG NOMBRE DE LANGUES CONNUES
+!! @param[in]     NMAXR  TABLEAU DES INDEX MAXIMUM REELS PAR TYPES
+      SUBROUTINE DICO
      &( ITYP   , NUMERO , ILONG  , CHAINE , MOTCLE , MOTPRO ,
      &  LONPRO , SIZE   , UTINDX , LANGUE , AIDLNG , MOTIGN , NIGN   ,
      &  LUIGN  , TYPIGN , LONIGN , NFICDA , NBLANG , NMAXR )
-!
-!***********************************************************************
-! DAMOCLES   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    LOOKS FOR A CHARACTER STRING IN THE DICTIONARY.
-!+
-!+             FOR THE DICTIONARY FILE, LOOKS AMONGST THE RESERVED
-!+             WORDS.
-!+
-!+             FOR THE STEERING FILE, LOOKS AMONGST THE ACTIVE KEYWORDS
-!+             AND AMONGST THE WORDS IGNORED IN THE DICTIONARY BUT
-!+             WRITTEN BY EDAMOX.
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!
-!warning  ADDING A LANGUAGE MUST RESULT IN AN INCREASE IN THE
-!+            NUMBER OF LOOPS AGAINST AVAILABLE LANGUAGES
-!+           (2 LANGUAGES IN THIS CASE: F ANF GB)
-!
-!history  O. QUIQUEMPOIX (LNH)
-!+        15/12/1993
-!+
-!+
-!
-!history  J-M HERVOUET (LNH); A. YESSAYAN; L. LEGUE
-!+        14/01/2008
-!+        V5P8
-!+   JMH: DECOMPOSITION OF IF TO AVOID STRINGS LONGER THAN THEIR SIZE
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AIDLNG         |<--| LOGIQUE .TRUE. SI L'AIDE EST CELLE DE LNG
-!| CHAINE         |-->| CHAINE A ANALYSER
-!| ILONG          |-->| LONGUEUR DE LA CHAINE A ANALYSER
-!| ITYP           |<--| TYPE DU MOT-CLE  :    1  ENTIER
-!|                |   | 2  REEL
-!|                |   | 3  LOGIQUE
-!|                |   | 4  CARACTERES
-!|                |   | 5  MOT RESERVE
-!|                |   | 0  MOT INCONNU
-!| LANGUE         |<--| LOGIQUE=.TRUE. SI LA CHAINE EST RECONNUE
-!| LONIGN         |-->| TABLEAU DES LONGUEURS DES MOTS DE MOTIGN
-!| LONPRO         |-->| LONGUEURS DES MOTS CLES DE MOTPRO
-!| LUIGN          |-->| LOGIQUE POUR LES MOTS A NE PAS CLASSER
-!| MOTCLE         |-->| TABLEAU DES MOTS CLES ACTIFS
-!| MOTIGN         |-->| TABLEAU DES MOTS CLES DUS A EDAMOX A IGNORER
-!| MOTPRO         |-->| TABLEAU DES MOTS CLES RESERVES AU PROGRAMME
-!| NBLANG         |-->| NOMBRE DE LANGUES CONNUES
-!| NFICDA         |-->| NUMERO DE CANAL DU FICHIER DES DONNEES
-!| NIGN           |-->| NOMBRE DE MOTS CLES DUS A EDAMOX A IGNORER
-!| NMAXR          |-->| TABLEAU DES INDEX MAXIMUM REELS PAR TYPES
-!| NUMERO         |<--| ORDRE DU MOT-CLE PARMI CEUX DE SON TYPE
-!| SIZE           |-->| TABLEAU DES LONGUEURS DES MOTS CLES
-!| TYPIGN         |-->| TABLEAU DES TYPES DES MOTS EDAMOX A IGNORER
-!| UTINDX         |-->| TABLEAU DE LOGIQUES D'UTILISATION DES INDEX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL

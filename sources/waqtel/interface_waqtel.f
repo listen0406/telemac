@@ -1,16 +1,5 @@
-!                   ***********************
-                    MODULE INTERFACE_WAQTEL
-!                   ***********************
-!
-!
-!***********************************************************************
-! WAQTEL      V8P5
-!***********************************************************************
-!
-!
-!-----------------------------------------------------------------------
-!
-!     DEFINITION OF INTERFACES
+!> @brief Interface module for WAQTEL subroutines
+      MODULE INTERFACE_WAQTEL
 !
 !-----------------------------------------------------------------------
 !
@@ -242,8 +231,8 @@
         IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,NPLAN
       INTEGER, INTENT(IN)             :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN3),LATIT,LONGIT,AT
-      DOUBLE PRECISION, INTENT(IN)    :: RHO(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN3),RHO(NPOIN3),AT
+      DOUBLE PRECISION, INTENT(IN)    :: LATIT(NPOIN2),LONGIT(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(IN)      :: TA
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TEXP
         END SUBROUTINE
@@ -323,14 +312,14 @@
 !
       INTERFACE
         SUBROUTINE POINT_WAQTEL
-     &  (MESH,IELM1,MESH3D,IELM3)
+     &  (MESH,IELM1,MESH3D,IELM3,PROTYP)
         USE BIEF_DEF
         IMPLICIT NONE
 !
         INTEGER,         INTENT(IN   ) :: IELM1
         TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
         TYPE(BIEF_MESH), INTENT(INOUT),OPTIONAL :: MESH3D
-        INTEGER,         INTENT(IN   ),OPTIONAL :: IELM3
+        INTEGER,         INTENT(IN   ),OPTIONAL :: IELM3,PROTYP
         END SUBROUTINE
       END INTERFACE
 !
@@ -415,7 +404,8 @@
       INTEGER          , INTENT(IN)    :: NPOIN3,DIMM
       INTEGER          , INTENT(IN)    :: NPLAN,NPOIN2
       INTEGER          , INTENT(IN)    :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION, INTENT(IN )    :: LATIT,LONGIT,AT,DT
+      DOUBLE PRECISION, INTENT(IN)     :: LATIT(NPOIN2),LONGIT(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)     :: AT,DT
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: TN,HPROP,U,V,CF,PATMOS
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: ZPROP
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,T1,T2,T3,T4

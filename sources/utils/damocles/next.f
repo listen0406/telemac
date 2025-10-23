@@ -1,47 +1,16 @@
-!                   *********************
-                    INTEGER FUNCTION NEXT
-!                   *********************
-!
+!> @brief RETURNS THE INDEX OF THE 1ST NON-WHITE, NON-TABULATION
+!!        AND NON-COMMENT CHARACTER OF THE LINE, STARTING FROM
+!!        COLUMN ICOL.
+!!
+!! @note IF THERE ARE NONE, SCANS THE NEXT LINE
+!!       IF CANNOT FIND ANY, NEXT = LONGLI + 1
+!!
+!!       PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @param[in,out] ICOL  POSITION COURANTE DU POINTEUR DANS LA LIGNE
+!! @param[in,out] LIGNE LIGNE EN COURS DE DECODAGE
+      INTEGER FUNCTION NEXT
      &( ICOL , LIGNE )
-!
-!***********************************************************************
-! DAMOCLES   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    RETURNS THE INDEX OF THE 1ST NON-WHITE, NON-TABULATION
-!+             AND NON-COMMENT CHARACTER OF THE LINE, STARTING FROM
-!+             COLUMN ICOL.
-!+             IF THERE ARE NONE, SCANS THE NEXT LINE
-!+             IF CANNOT FIND ANY, NEXT = LONGLI + 1
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!
-!history  O. QUIQUEMPOIX (LNH)
-!+        15/12/1993
-!+
-!+
-!
-!history  J.M. HERVOUET (LNH); A. YESSAYAN
-!+        16/08/1994
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ICOL           |<->| POSITION COURANTE DU POINTEUR DANS LA LIGNE
-!| LIGNE          |<->| LIGNE EN COURS DE DECODAGE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL

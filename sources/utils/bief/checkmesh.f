@@ -1,25 +1,9 @@
-!                   ********************
-                    SUBROUTINE CHECKMESH
-!                   ********************
-!
+!> @brief Checks the mesh.
+!!
+!! @param[in,out] MESH  MESH STRUCTURE
+!! @param[in]     NPOIN NUMBER OF POINTS (NPOIN2 IN 3D)
+      SUBROUTINE CHECKMESH
      &(MESH,NPOIN)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    Checks the mesh.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        23/10/2015
-!+        V7P1
-!+   First version. Checking the coordinates and the number of
-!+   neighbours of points.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| MESH STRUCTURE.
-!| NPOIN          |-->| NUMBER OF POINTS (NPOIN2 IN 3D)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CHECKMESH => CHECKMESH
       USE INTERFACE_PARALLEL

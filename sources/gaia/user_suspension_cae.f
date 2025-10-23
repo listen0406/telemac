@@ -1,21 +1,11 @@
-!                 ******************************
-                  SUBROUTINE USER_SUSPENSION_CAE
-!                 ******************************
-!
+!> @brief Computation of Cae by user
+!!
+!! @param[in]     DCLA   Sediment grain diameter
+!! @param[in]     NPOIN  Number of points
+!! @param[in]     XMVS   Sediment density
+!! @param[in,out] CSTAEQ Equilibrium sediment concentration
+      SUBROUTINE USER_SUSPENSION_CAE
      &  (DCLA,NPOIN,XMVS,CSTAEQ)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Computation of Cae by user
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DCLA   Sediment grain diameter
-!>@param[in]     NPOIN  Number of points
-!>@param[in]     XMVS   Sediment density
-!>@param[in,out] CSTAEQ Equilibrium sediment concentration
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

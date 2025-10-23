@@ -1,75 +1,52 @@
-!                   *****************
-                    SUBROUTINE MT99BB
-!                   *****************
-!
+!> @brief COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
+!!
+!! @verbatim
+!!                       /     DF             D
+!!          A    = XMUL /  F * -- * PSI2(J) * --( PSI1(I) ) D(O
+!!           I J       /S      DX             DX
+!!     BY ELEMENT - THE ELEMENT IS THE QUASI-BUBBLE TRIANGLE
+!!     J(X,Y): JACOBIAN OF THE ISOPARAMETRIC TRANSFORMATION
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] A11    ELEMENT (1,1) OF THE MATRIX
+!! @param[in,out] A12    ELEMENT (1,2) OF THE MATRIX
+!! @param[in,out] A13    ELEMENT (1,3) OF THE MATRIX
+!! @param[in,out] A14    ELEMENT (1,4) OF THE MATRIX
+!! @param[in,out] A21    ELEMENT (2,1) OF THE MATRIX
+!! @param[in,out] A22    ELEMENT (2,2) OF THE MATRIX
+!! @param[in,out] A23    ELEMENT (2,3) OF THE MATRIX
+!! @param[in,out] A24    ELEMENT (2,4) OF THE MATRIX
+!! @param[in,out] A31    ELEMENT (3,1) OF THE MATRIX
+!! @param[in,out] A32    ELEMENT (3,2) OF THE MATRIX
+!! @param[in,out] A33    ELEMENT (3,3) OF THE MATRIX
+!! @param[in,out] A34    ELEMENT (3,4) OF THE MATRIX
+!! @param[in,out] A41    ELEMENT (4,1) OF THE MATRIX
+!! @param[in,out] A42    ELEMENT (4,2) OF THE MATRIX
+!! @param[in,out] A43    ELEMENT (4,3) OF THE MATRIX
+!! @param[in,out] A44    ELEMENT (4,4) OF THE MATRIX
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!! @param[in]     SF
+!! @param[in]     F
+!! @param[in]     XEL
+!! @param[in]     YEL
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     IKLE1  FIRST POINTS OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINTS OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINTS OF TRIANGLES
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     FORMUL FORMULA DESCRIBING THE RESULTING MATRIX
+!! @param[in,out] TDIA   TYPE OF DIAGONAL
+!! @param[in,out] TEXT   TYPE OF OFF-DIAGONAL TERMS
+      SUBROUTINE MT99BB
      &( A11 , A12 , A13 , A14 ,
      &  A21 , A22 , A23 , A24 ,
      &  A31 , A32 , A33 , A34 ,
      &  A41 , A42 , A43 , A44 ,
      &  XMUL,SF,F,XEL,YEL,
      &  SURFAC,IKLE1,IKLE2,IKLE3,NELEM,NELMAX,FORMUL,TDIA,TEXT)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
-!code
-!+                       /     DF             D
-!+          A    = XMUL /  F * -- * PSI2(J) * --( PSI1(I) ) D(O
-!+           I J       /S      DX             DX
-!+
-!+     BY ELEMENT - THE ELEMENT IS THE QUASI-BUBBLE TRIANGLE
-!+
-!+     J(X,Y): JACOBIAN OF THE ISOPARAMETRIC TRANSFORMATION
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        28/11/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<--| ELEMENTS OF MATRIX
-!| A12            |<--| ELEMENTS OF MATRIX
-!| A13            |<--| ELEMENTS OF MATRIX
-!| A14            |<--| ELEMENTS OF MATRIX
-!| A21            |<--| ELEMENTS OF MATRIX
-!| A22            |<--| ELEMENTS OF MATRIX
-!| A23            |<--| ELEMENTS OF MATRIX
-!| A24            |<--| ELEMENTS OF MATRIX
-!| A31            |<--| ELEMENTS OF MATRIX
-!| A32            |<--| ELEMENTS OF MATRIX
-!| A33            |<--| ELEMENTS OF MATRIX
-!| A34            |<--| ELEMENTS OF MATRIX
-!| A41            |<--| ELEMENTS OF MATRIX
-!| A42            |<--| ELEMENTS OF MATRIX
-!| A43            |<--| ELEMENTS OF MATRIX
-!| A44            |<--| ELEMENTS OF MATRIX
-!| FORMUL         |-->| FORMULA DESCRIBING THE RESULTING MATRIX
-!| IKLE1          |-->| FIRST POINTS OF TRIANGLES
-!| IKLE2          |-->| SECOND POINTS OF TRIANGLES
-!| IKLE3          |-->| THIRD POINTS OF TRIANGLES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| TDIA           |<--| TYPE OF DIAGONAL
-!| TEXT           |<--| TYPE OF OFF-DIAGONAL TERMS
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT99BB => MT99BB
 !

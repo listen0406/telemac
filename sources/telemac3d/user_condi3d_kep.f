@@ -1,22 +1,5 @@
-!                   ***************************
-                    SUBROUTINE USER_CONDI3D_KEP
-!                   ***************************
-!
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    USER INITIALISES K AND EPSILON
-!
-!history  C.-T. PHAM (LNHE)
-!+        24/03/2017
-!+        V7P3
-!+   Creation from not splitted CONDIM
-!+   Called by CONDIM
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER INITIALISES K AND EPSILON
+      SUBROUTINE USER_CONDI3D_KEP
 !
       USE INTERFACE_TELEMAC3D, EX_USER_CONDI3D_KEP => USER_CONDI3D_KEP
       USE DECLARATIONS_TELEMAC3D

@@ -1,30 +1,16 @@
-!                   ***************
-                    FUNCTION GAMMLN
-!                   ***************
-!
+!> @brief COMPUTES THE NATURAL LOGARITHM FOR THE GAMMA FUNCTION
+!!        (EULER FUNCTION OF SECOND-KIND).
+!!
+!! @note IF XX IS AN INTEGER NOTED N, GAMMA(N) = (N-1)!
+!!
+!! @par Reference
+!! "NUMERICAL RECIPES. THE ART OF SCIENTIFIC COMPUTING",
+!! PRESS ET AL. (1989). (CF. PP 156-157)
+!!
+!! @param[in]     XX    VALUE AT WHICH LOG(GAMMA) IS CALCULATED
+!! @param[in]     DEUPI 2.PI
+      FUNCTION GAMMLN
      &( XX    , DEUPI )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   15/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE NATURAL LOGARITHM FOR THE GAMMA FUNCTION
-!+                (EULER FUNCTION OF SECOND-KIND).
-!
-!note     IF XX IS AN INTEGER NOTED N, GAMMA(N) = (N-1)!
-!
-!reference  "NUMERICAL RECIPES. THE ART OF SCIENTIFIC COMPUTING",
-!+                       PRESS ET AL. (1989). (CF. PP 156-157)
-!
-!history  M. BENOIT
-!+        15/11/95
-!+        V1P0
-!+   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEUPI          |-->| 2.PI
-!| XX             |-->| VALUE AT WHICH LOG(GAMMA) IS CALCULATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_GAMMLN => GAMMLN
       IMPLICIT NONE

@@ -1,7 +1,54 @@
-!                   ***************
-                    SUBROUTINE BUSE
-!                   ***************
-!
+!> @brief TREATS CULVERTS/TUBES (OR BRIDGES) IN CHARGE
+!!        OR WITH FREE SURFACE
+!!
+!! @param[in]     RELAXB    RELAXATION COEFFICIENT
+!! @param[in,out] NBUSE     NUMBER OF CULVERTS
+!! @param[in]     ENTBUS    INDICES OF ENTRY OF CULVERTS IN GLOBAL NUMBERING
+!! @param[in]     SORBUS    INDICES OF CULVERTS EXITS IN GLOBAL NUMBERING
+!! @param[in]     GRAV      GRAVITY
+!! @param[in]     H         DEPTH
+!! @param[in]     ZF        ELEVATION OF BOTTOM
+!! @param[in,out] DBUS      DISCHARGE OF CULVERTS
+!! @param[in]     LRGBUS
+!! @param[in]     HAUBUS
+!! @param[in]     CLPBUS    INTEGER FLAG FOR FLOW DIRECTION (VALVE)
+!!                          0 - BOTH DIRECTIONS
+!!                          1 - ONLY FROM ENTRY TO EXIT
+!!                          2 - ONLY FROM EXIT TO ENTRY
+!!                          3 - NO FLOW
+!! @param[in]     ALTBUS    ELEVATIONS OF CULVERTS
+!! @param[in]     CSBUS     HEAD LOSS COEFFICIENT WHEN WORKING AS AN OUTFLOW
+!! @param[in]     CEBUS     HEAD LOSS COEFFICIENT WHEN WORKING AS AN INFLOW
+!! @param[in]     ANGBUS    ANGLE OF CULVERTS WITH AXIS OX
+!! @param[in]     LBUS      LINEAR HEAD LOSS OF CULVERTS
+!! @param[in]     NTRAC     NUMBER OF TRACERS
+!! @param[in]     T         BLOCK OF TRACERS
+!! @param[in,out] TBUS      VALUES OF TRACERS AT CULVERTS EXTREMITY
+!! @param[in,out] UBUS      VELOCITY U AT CULVERTS EXTREMITY
+!! @param[in,out] VBUS      VELOCITY V AT CULVERTS EXTREMITY
+!! @param[in]     U         X-COMPONENT OF VELOCITY
+!! @param[in]     V         Y-COMPONENT OF VELOCITY
+!! @param[in]     ENTET     IF YES, PRINTING INFORMATION ON LISTING
+!! @param[in]     CV        HEAD LOSS COEFFICIENT OF VALVE
+!! @param[in]     C56       COEFFICIENT TO DIFFERENTIATE BETWEEN FLOW TYPE 5
+!!                          AND 6
+!! @param[in]     CV5       CORRECTION COEFFICIENT FOR FLOW TYPE 5
+!! @param[in]     C5        CORRECTION COEFFICIENT FOR FLOW TYPE 5
+!! @param[in]     CTRASH    HEAD LOSS COEFFICIENT FOR TRASH SCREEN
+!! @param[in]     FRICBUS   MANNING COEFFICIENT FOR WATER FLOWING
+!!                          OVER CULVERT MATERIAL
+!! @param[in]     LONGBUS   LENGTH OF CULVERTS
+!! @param[in]     CIRC      CULVERT ROUND (=1) OR RECTANGULAR (=0)
+!! @param[in]     DELBUS    ANGLE OF THE PIPES WITH THE VERTICAL-0:HOR/90:VER
+!! @param[in]     OPTBUSE   OPTION FOR THE TREATMENT OF CULVERTS
+!! @param[in]     V2DPAR    INTEGRAL OF BASES AFTER ASSEMBLING IN PARALLEL
+!! @param[in]     DT        TIME STEP
+!! @param[in,out] SECBUS    SECTION OF THE CULVERT
+!! @param[in]     MAXSOURCE
+!! @param[in]     NPTSCE
+!! @param[in]     NPOIN2
+!! @param[in]     KSCE
+      SUBROUTINE BUSE
      &(RELAXB,NBUSE,ENTBUS,SORBUS,GRAV,
      & H,ZF,DBUS,LRGBUS,HAUBUS,CLPBUS,
      & ALTBUS,CSBUS,CEBUS,ANGBUS,LBUS,
@@ -9,103 +56,6 @@
      & CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS,
      & CIRC,DELBUS,OPTBUSE,V2DPAR,DT,SECBUS,MAXSOURCE,
      & NPTSCE,NPOIN2,KSCE)
-!
-!***********************************************************************
-! TELEMAC2D   V9P0
-!***********************************************************************
-!
-!Brief    TREATS CULVERTS/TUBES (OR BRIDGES) IN CHARGE
-!         OR WITH FREE SURFACE
-!
-!History  C. COULET (ARTELIA)
-!+        23/05/2012
-!+     First version.
-!+
-!
-!History  U.H.MERKEL
-!+        17/07/2012
-!+        V6P2
-!+     Adaptation to NAG.
-!
-!History  J-M HERVOUET (LNHE)
-!+        27/07/2012
-!+        V6P2
-!+     Correction in parallel.
-!
-!History  C. COULET (ARTELIA)
-!+        23/04/2013
-!+        V6P3
-!+     Correction of a bug.
-!+     Sometimes SECT=0 and DBUS<>0 due to relaxation
-!
-!History A. LEROY (LNHE)
-!+       M.J. TELES (ANTEA GROUP)
-!+       S. SMOLDERS (FLANDERS HYDRAULICS RESEARCH)
-!+        17/11/2015
-!+        V7P2
-!+     Adding more variables and more equations, more types of flows
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!History A. LEROY (LNHE)
-!+        11/09/2017
-!+        V7P3
-!+     Correct the formulation 1 (Carlier) so that it falls back to a
-!+     siphon formula when necessary
-!
-!History M. SECHER, T. VIARD, L. MESQUITA (EDF CIH)
-!+        04/07/2022
-!+        V8P4
-!+     Fix possible negative terms under square roots in both
-!+     formulations
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALTBUS         |-->| ELEVATIONS OF CULVERTS
-!| ANGBUS         |-->| ANGLE OF CULVERTS WITH AXIS OX.
-!| C5             |-->| CORRECTION COEFFICIENT FOR FLOW TYPE 5
-!| C56            |-->| COEFFICIENT TO DIFFERENTIATE BETWEEN FLOW TYPE 5
-!|                |   | AND 6
-!| CEBUS          |-->| HEAD LOSS COEFFICIENT WHEN WORKING AS AN INFLOW
-!| CIRC           |-->| CULVERT ROUND (=1) OR RECTANGULAR (=0)
-!| CLPBUS         |-->| INTEGER FLAG FOR FLOW DIRECTION (VALVE)
-!|                |   | 0 - BOTH DIRECTIONS
-!|                |   | 1 - ONLY FROM ENTRY TO EXIT
-!|                |   | 2 - ONLY FROM EXIT TO ENTRY
-!|                |   | 3 - NO FLOW
-!| CSBUS          |-->| HEAD LOSS COEFFICIENT WHEN WORKING AS AN OUTFLOW
-!| CTRASH         |-->| HEAD LOSS COEFFICIENT FOR TRASH SCREEN
-!| CV             |-->| HEAD LOSS COEFFICIENT OF VALVE
-!| CV5            |-->| CORRECTION COEFFICIENT FOR FLOW TYPE 5
-!| DBUS           |<->| DISCHARGE OF CULVERTS
-!| DELBUS         |-->| ANGLE OF THE PIPES WITH THE VERTICAL-0:HOR/90:VER
-!| DT             |-->| TIME STEP
-!| ENTET          |-->| IF YES, PRINTING INFORMATION ON LISTING
-!| ENTBUS         |-->| INDICES OF ENTRY OF CULVERTS IN GLOBAL NUMBERING
-!| FRICBUS        |-->| MANNING COEFFICIENT FOR WATER FLOWING
-!|                |   | OVER CULVERT MATERIAL
-!| GRAV           |-->| GRAVITY
-!| H              |-->| DEPTH
-!| LBUS           |-->| LINEAR HEAD LOSS OF CULVERTS
-!| LONGBUS        |-->| LENGTH OF CULVERTS
-!| NBUSE          |-->| NUMBER OF CULVERTS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| OPTBUSE        |-->| OPTION FOR THE TREATMENT OF CULVERTS
-!| RELAXB         |-->| RELAXATION COEFFICIENT
-!| SECBUS         |<->| SECTION OF THE CULVERT
-!| SORBUS         |-->| INDICES OF CULVERTS EXITS IN GLOBAL NUMBERING
-!| T              |-->| BLOCK OF TRACERS
-!| TBUS           |<->| VALUES OF TRACERS AT CULVERTS EXTREMITY
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| UBUS           |<->| VELOCITY U AT CULVERTS EXTREMITY
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| V2DPAR         |-->| INTEGRAL OF BASES AFTER ASSEMBLING IN PARALLEL
-!| VBUS           |<->| VELOCITY V AT CULVERTS EXTREMITY
-!| ZF             |-->| ELEVATION OF BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
@@ -273,7 +223,7 @@
                 ELSE
                   SECBUS(N) = LARG*HAUT1
                 ENDIF
-                IF(S1.GE.(RD2+H1).AND.S2.LT.(RD2+H2)) THEN
+                IF(S1.GE.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
 !               > PARTIALLY PRESSURIZED FLOW
                   IF(S1.GT.(RD2+H2)) THEN
                     Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))

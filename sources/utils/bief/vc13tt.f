@@ -1,80 +1,46 @@
-!                   *****************
-                    SUBROUTINE VC13TT
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!   (EXAMPLE OF THE X COMPONENT, WHICH CORRESPONDS TO ICOORD=1)
+!!                       /            DF
+!!    VEC(I)  =  XMUL   /     ( P  *( --  )) D(OMEGA)
+!!                     /OMEGA    I    DX
+!!    P   IS A LINEAR BASE
+!!     I
+!!    F IS A VECTOR OF TYPE P1 OR OTHER
+!!    IN THIS CASE THE ELEMENT IS A LINEAR TETRAHEDRON
+!! @endverbatim
+!!
+!! @note IF F IS OF TYPE P0, THE RESULT IS 0.
+!!       HERE, IF F IS P0, IT REALLY MEANS THAT F IS
+!!       P1, BUT GIVEN BY ELEMENTS.
+!!       THE SIZE OF F SHOULD THEN BE : F(NELMAX,3).
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     X
+!! @param[in]     Y
+!! @param[in]     Z
+!! @param[in]     IKLE1  FIRST POINT OF TETRAHEDRA
+!! @param[in]     IKLE2  SECOND POINT OF TETRAHEDRA
+!! @param[in]     IKLE3  THIRD POINT OF TETRAHEDRA
+!! @param[in]     IKLE4  FOURTH POINT OF TETRAHEDRA
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in]     ICOORD 1: DERIVATIVE ALONG X, 2: ALONG Y
+!! @param[in]     FORMUL SEE AT THE END OF THE SUBROUTINE
+      SUBROUTINE VC13TT
      &(XMUL,SF,F,X,Y,Z,IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NELMAX,
      & W1,W2,W3,W4,ICOORD,FORMUL)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+   (EXAMPLE OF THE X COMPONENT, WHICH CORRESPONDS TO ICOORD=1)
-!+
-!+                       /            DF
-!+    VEC(I)  =  XMUL   /     ( P  *( --  )) D(OMEGA)
-!+                     /OMEGA    I    DX
-!+
-!+    P   IS A LINEAR BASE
-!+     I
-!+
-!+    F IS A VECTOR OF TYPE P1 OR OTHER
-!+
-!+    IN THIS CASE THE ELEMENT IS A LINEAR TETRAHEDRON
-!
-!note     IMPORTANT : IF F IS OF TYPE P0, THE RESULT IS 0.
-!+                     HERE, IF F IS P0, IT REALLY MEANS THAT F IS
-!+                     P1, BUT GIVEN BY ELEMENTS.
-!+                     THE SIZE OF F SHOULD THEN BE : F(NELMAX,3).
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
-!
-!history  J-M HERVOUET (LNH)
-!+        25/03/02
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   TRANSLATION OF FRENCH COMMENTS WITHIN THE FORTRAN SOURCES INTO
-!+   ENGLISH COMMENTS
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   CREATION OF DOXYGEN TAGS FOR AUTOMATED DOCUMENTATION AND
-!+   CROSS-REFERENCING OF THE FORTRAN SOURCES
-!
-!history  J-M HERVOUET (LNH)
-!+        06/12/2011
-!+        V6P2
-!+   Treating crushed elements and securing options which are not
-!+   implemented.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| FORMUL         |-->| SEE AT THE END OF THE SUBROUTINE
-!| ICOORD         |-->| 1: DERIVATIVE ALONG X, 2: ALONG Y
-!| IKLE1          |-->| FIRST POINT OF TETRAHEDRA
-!| IKLE2          |-->| SECOND POINT OF TETRAHEDRA
-!| IKLE3          |-->| THIRD POINT OF TETRAHEDRA
-!| IKLE4          |-->| FOURTH POINT OF TETRAHEDRA
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| W4             |<--| RESULT IN NON ASSEMBLED FORM
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC13TT => VC13TT
 !

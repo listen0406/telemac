@@ -1,15 +1,5 @@
-!                   ************************
-                    MODULE DECLARATIONS_GAIA
-!                   ************************
-!
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief   Declaration of the principal GAIA variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Declaration of the principal GAIA variables
+      MODULE DECLARATIONS_GAIA
 !
       USE BIEF_DEF
 !
@@ -620,6 +610,14 @@
 !
       TYPE(BIEF_OBJ), TARGET :: QSCLXC, QSCLYC
 !
+!>    Rouse number for a sediment class [-]
+!
+      TYPE(BIEF_OBJ), TARGET :: ROUSE
+!
+!>    Shields number for a sediment class [-]
+!
+      TYPE(BIEF_OBJ), TARGET :: SHIELD
+!
 !>    Mass of mud in bedload added in suspension
 !
       TYPE(BIEF_OBJ), TARGET :: MUDB
@@ -865,7 +863,7 @@
 !>    Index in varsor for output variables
 !
       INTEGER NVAR_RATIOS,NVAR_QSCL,NVAR_QS_C,NVAR_QSXC,
-     &   NVAR_QSYC,NVAR_QSCL_C,
+     &   NVAR_QSYC,NVAR_QSCL_C,NVAR_ROUSE,NVAR_SHIELDS,
      &   NVAR_LAYTHI,NVAR_LAYCONC,NVAR_PRIV,NVAR_RATIOM,
      &   NVAR_VARCL,NVAR_ADVAR,NVAR_MASS_S,NVAR_MASS_M,
      &   NVAR_MTRANS, NVAR_TOCEMUD, NVAR_PARTHE
@@ -903,7 +901,7 @@
 !
 !>    Scheme for diffusion of suspended sediments in 3D
 !
-      INTEGER SCHDSED
+      INTEGER, ALLOCATABLE :: SCHDSED(:)
 !
 !>    Finite volume scheme for diffusion of suspended sediments in 2D
 !

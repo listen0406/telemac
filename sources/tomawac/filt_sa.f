@@ -1,21 +1,6 @@
-!                       ******************
-                        SUBROUTINE FILT_SA
-!                       ******************
-!
-!***********************************************************************
-! TOMAWAC   V6P2                                   25/06/2012
-!***********************************************************************
-!
-!brief    NUMERICAL FILTER TO SMOOTH THE WAVE AMPLITUDES OF
-!+            DIRECTIONAL SPECTRA
-!
-!history  E. KRIEZI (LNH)
-!+        04/12/2006
-!+        V5P5
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief NUMERICAL FILTER TO SMOOTH THE WAVE AMPLITUDES OF
+!!        DIRECTIONAL SPECTRA
+      SUBROUTINE FILT_SA
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

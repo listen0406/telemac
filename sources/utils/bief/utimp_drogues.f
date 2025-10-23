@@ -1,56 +1,32 @@
-!                     ************************
-                      SUBROUTINE UTIMP_DROGUES
-!                     ************************
-!
+!> @brief Specific to drogues.
+!!        Allow multiple type of file outputs for drogues
+!!
+!! @param[in]     LTL         CURRENT TIME STEP
+!! @param[in]     ATL         TIME OF TIME STEP, IN SECONDS
+!! @param[in]     NPOIN2      NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NPOIN3      NUMBER OF POINTS
+!! @param[in,out] XFLOT       ABSCISSAE OF FLOATS
+!! @param[in,out] YFLOT       ORDINATES OF FLOATS
+!! @param[in,out] ZFLOT       ELEVATIONS OF FLOATS
+!! @param[in,out] TAGFLO      TAGS OF FLOATS
+!! @param[in,out] CLSFLO      CLASS OF FLOATS
+!! @param[in]     NFLOT       NUMBER OF FLOATS
+!! @param[in]     NFLOT_MAX   MAXIMUM NUMBER OF FLOATS
+!! @param[in]     FLOPRD      PERIOD OF LISTING OUTPUTS
+!! @param[in,out] DEJA        INDICATES FIRST CALL OF SUBROUTINE
+!! @param[in]     T2DFLO      ASCII DROGUES FILE
+!! @param[in]     T2DBLO      BINARY DROGUES FILE
+!! @param[in]     MARDAT      DATE (YEAR, MONTH,DAY)
+!! @param[in]     MARTIM      TIME (HOUR, MINUTE,SECOND)
+!! @param[in]     PROTYP      SPATIAL PROJECTION TYPE (3: LONGITUDE/LATITUDE)
+!! @param[in]     LATIT
+!! @param[in]     LONGIT
+!! @param[in]     KEEP_LONLAT IF YES AND PROTYP = 3, RESULTS ARE WRITTEN
+!!                            IN LONGITUDE/LATITUDE, NOT MERCATOR PROJECTION
+      SUBROUTINE UTIMP_DROGUES
      &( LTL,ATL,NPOIN2,NPOIN3, XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
      & NFLOT,NFLOT_MAX,FLOPRD,DEJA,T2DFLO,T2DBLO,MARDAT,MARTIM,PROTYP,
      & LATIT,LONGIT,KEEP_LONLAT)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief    Specific to drogues.
-!+        Allow multiple type of file outputs for drogues
-!
-!history  S.E.BOURBAN (HRW)
-!+        13/07/2018
-!+        V8P0
-!+   Initial implementation to support TecPlot and BlueKenue parcel
-!+     files.
-!
-!history  M.S.TURNBULL (HRW)
-!+        04/11/2019
-!+        V8P2
-!    Corrections
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ATL            |-->| TIME OF TIME STEP, IN SECONDS
-!| CLSFLO         |<->| CLASS OF FLOATS
-!| DEJA           |<->| INDICATES FIRST CALL OF SUBROUTINE
-!| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR, MINUTE,SECOND)
-!| FLOPRD         |-->| PERIOD OF LISTING OUTPUTS
-!| LTL            |-->| CURRENT TIME STEP
-!| LUFLO          |-->| LOGICAL UNIT FOR THE ASCII OUTPUT FILE
-!| LUBLO          |-->| LOGICAL UNIT FOR THE BINARY OUTPUT FILE
-!| FMTBLO         |-->| FORMAT FOR THE OUTPUT FILE
-!| KEEP_LONLAT    |-->| IF YES AND PROTYP = 3, RESULTS ARE WRITTEN
-!|                |   | IN LONGITUDE/LATITUDE, NOT MERCATOR PROJECTION
-!| LATI           |-->| LATITUDE OF ORIGIN POINT (MERCATOR CONVERSION)
-!| LONGI          |-->| LONGITUDE OF ORIGIN POINT (MERCATOR CONVERSION)
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPOIN3         |-->| NUMBER OF POINTS
-!| NFLOT          |-->| NUMBER OF FLOATS.
-!| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS.
-!| PROTYP         |-->| SPATIAL PROJECTION TYPE (3: LONGITUDE/LATITUDE)
-!| TAGFLO         |<->| TAGS OF FLOATS
-!| XFLOT          |<->| ABSCISSAE OF FLOATS
-!| YFLOT          |<->| ORDINATES OF FLOATS
-!| ZFLOT          |<->| ELEVATIONS OF FLOATS
-!| T2DFLO         |-->| ASCII DROGUES FILE
-!| T2DBLO         |-->| BINARY DROGUES FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

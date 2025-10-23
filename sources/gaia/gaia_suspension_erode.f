@@ -1,23 +1,14 @@
-!                   ********************************
-                    SUBROUTINE GAIA_SUSPENSION_ERODE
-!                   ********************************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief After computing fluer, set compute_susp.eq.true for coupling
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief After computing fluer, set compute_susp.eq.true for coupling
+      SUBROUTINE GAIA_SUSPENSION_ERODE
 !
       USE BIEF
       USE DECLARATIONS_GAIA
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !     COMPUTES EROSION FLUX   : FLUER
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !     SKIN FRICTION TAUP
 !
       CALL OS('X=CYZ   ', X=TAUP, Y=TOBCW_MEAN, Z=MU, C=1.D0)

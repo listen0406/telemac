@@ -1,22 +1,8 @@
-!                   *****************
-                    SUBROUTINE OUTBIEF
-!                   *****************
+!> @brief CLEAN UP THE DATA FROM MESH
+!!
+!! @param[in,out] MESH THE MESH TO BE DEALLOCATED
+      SUBROUTINE OUTBIEF
      &(MESH)
-!
-!***********************************************************************
-! BIEF   V7P0
-!***********************************************************************
-!
-!brief    CLEAN UP THE DATA FROM MESH
-!
-!history Y AUDOUIN (LNHE)
-!+       21/05/2015
-!+       V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| THE MESH TO BE DEALLOCATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

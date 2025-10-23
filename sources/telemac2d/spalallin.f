@@ -1,33 +1,20 @@
-!                   ********************
-                    SUBROUTINE SPALALLIN
-!                   ********************
+!> @brief INITIALISES THE BOUNDARY CONDITIONS FOR THE DIFFUSION STEP
+!!        - SOURCE TERMS OF THE SPALART-ALLAMRAS MODEL.
+!!
+!! @param[in,out] LIMSA
+!! @param[in]     LIUBOR TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTSAKSAIN
+!! @param[in]     KENT   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU  CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     KSORT  CONVENTION FOR FREE OUTPUT
+!! @param[in]     KADH   CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG   CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     KINC   CONVENTION FOR INCIDENT WAVE BOUNDARY CONDITION
+!! @param[in]     KNEU   CONVENTION FOR NEUMANN CONDITION
+!! @param[in]     KDIR   CONVENTION FOR DIRICHLET POINT
+      SUBROUTINE SPALALLIN
      &(LIMSA, LIUBOR, NPTFR, KENT, KENTU, KSORT,
      & KADH, KLOG, KINC, KNEU, KDIR)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                  31/08/2015
-!***********************************************************************
-!
-!brief    INITIALISES THE BOUNDARY CONDITIONS FOR THE DIFFUSION STEP
-!+                - SOURCE TERMS OF THE SPALART-ALLAMRAS MODEL.
-!
-!history  A BOURGOIN (LNHE)
-!+        31/08/2015
-!+        V7p0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KINC           |-->| CONVENTION FOR INCIDENT WAVE BOUNDARY CONDITION
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
-!| KSORT          |-->| CONVENTION FOR FREE OUTPUT
-!| LIMKSA         |-->| BOUNDARY CONDITIONS FOR VISCSA
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTSAKSAIN
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

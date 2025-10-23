@@ -1,113 +1,53 @@
-!                   ***************
-                    SUBROUTINE BORD
-!                   ***************
-!
+!> @brief MODIFIES THE BOUNDARY CONDITIONS ARRAYS
+!!        WHEN THEY VARY IN TIME.
+!!
+!! @note THIS SUBROUTINE CAN BE COMPLETED BY THE USER DIRECTLY,
+!!       OR THROUGH THE FUNCTIONS: Q , SL , TR , VIT
+!!
+!! @param[in,out] HBOR   PRESCRIBED DEPTH
+!! @param[in,out] UBOR   X-COMPONENT OF PRESCRIBED VELOCITY
+!! @param[in,out] VBOR   Y-COMPONENT OF PRESCRIBED VELOCITY
+!! @param[in,out] TBOR   BLOCK WITH PRESCRIBED VALUES OF TRACERS
+!! @param[in,out] U      X-COMPONENT OF VELOCITY AT TIME N
+!! @param[in,out] V      Y-COMPONENT OF VELOCITY AT TIME N
+!! @param[in,out] H      DEPTH AT TIME N
+!! @param[in]     ZF     BOTTOM TOPOGRAPHY
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in,out] TRA05  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] TRA06  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] LIHBOR TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in,out] LIUBOR TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in]     LITBOR TYPE OF BOUNDARY CONDITIONS ON TRACERS
+!! @param[in]     XNEBOR X-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
+!! @param[in]     YNEBOR Y-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPTFR2 NUMBER OF QUADRATIC BOUNDARY POINTS
+!! @param[in]     TEMPS  TIME IN SECONDS
+!! @param[in]     NDEBIT NUMBER OF BOUNDARIES WITH PRESCRIBED DISCHARGE
+!!                       AS GIVEN IN THE PARAMETER FILE
+!! @param[in]     NCOTE  NUMBER OF BOUNDARIES WITH PRESCRIBED ELEVATION
+!!                       AS GIVEN IN THE PARAMETER FILE
+!! @param[in]     NVITES NUMBER OF BOUNDARIES WITH VELOCITY PRESCRIBED
+!!                       AS GIVEN IN THE PARAMETER FILE
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in]     NTRACE NUMBER OF BOUNDARIES WITH TRACER PRESCRIBED
+!!                       AS GIVEN IN THE PARAMETER FILE
+!! @param[in]     NFRLIQ NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     NUMLIQ LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     KENT
+!! @param[in]     KENTU
+!! @param[in]     PROVEL OPTION FOR VELOCITY PROFILES
+!! @param[in]     MASK   BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     EQUA   STRING DESCRIBING THE EQUATIONS SOLVED
+!! @param[in]     NOMIMP NAME OF LIQUID BOUNDARIES FILE
+      SUBROUTINE BORD
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,
      & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
      & XNEBOR,YNEBOR,NPOIN,NPTFR,NPTFR2,TEMPS,NDEBIT,NCOTE,NVITES,
      & NTRAC,NTRACE,NFRLIQ,NUMLIQ,KENT,KENTU,PROVEL,MASK,MESH,EQUA,
      & NOMIMP)
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS
-!+                WHEN THEY VARY IN TIME.
-!+
-!
-!note     THIS SUBROUTINE CAN BE COMPLETED BY THE USER DIRECTLY,
-!+         OR THROUGH THE FUNCTIONS: Q , SL , TR , VIT
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/03/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        06/04/2012
-!+        V6P2
-!+   Original point numbers sent to functions SL, VIT and TR
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/04/2013
-!+        V6P3
-!+   A new test to see if NUMLIQ(K)>0 (it may happen with weirs that
-!+   LIHBOR(K)=KENT and NUMLIQ(K)=0.
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/12/2013
-!+        V7P0
-!+   Stage-discharge curves Q(Z) now programmed.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/07/2014
-!+        V7P0
-!+   When velocities imposed, values not initialised in the case of
-!+   Thompson. Correction proposed by HRW (the values of U and V
-!+   are in this case taken as the values at the previous time step).
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  M.S.TURNBULL (HRW)
-!+        14/09/2023
-!+        V8P5
-!+   Soft boundary is implemented
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
-!| H              |-->| DEPTH AT TIME N
-!| HBOR           |<->| PRESCRIBED DEPTH
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LITBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON TRACERS
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| MASK           |-->| BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
-!| MESH           |-->| MESH STRUCTURE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NCOTE          |-->| NUMBER OF BOUNDARIES WITH PRESCRIBED ELEVATION
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| NDEBIT         |-->| NUMBER OF BOUNDARIES WITH PRESCRIBED DISCHARGE
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NOMIMP         |-->| NAME OF LIQUID BOUNDARIES FILE
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NPTFR2         |-->| NUMBER OF QUADRATIC BOUNDARY POINTS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| NTRACE         |-->| NUMBER OF BOUNDARIES WITH TRACER PRESCRIBED
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| NVITES         |-->| NUMBER OF BOUNDARIES WITH VELOCITY PRESCRIBED
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| PROVEL         |-->| OPTION FOR VELOCITY PROFILES
-!| TBOR           |<--| BLOCK WITH PRESCRIBED VALUES OF TRACERS
-!| TEMPS          |-->| TIME IN SECONDS
-!| TRA05          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| TRA06          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| U              |-->| X-COMPONENT OF VELOCITY AT TIME N
-!| V              |-->| Y-COMPONENT OF VELOCITY AT TIME N
-!| UBOR           |<->| X-COMPONENT OF PRESCRIBED VELOCITY
-!| VBOR           |<->| Y-COMPONENT OF PRESCRIBED VELOCITY
-!| XNEBOR         |-->| X-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
-!| YNEBOR         |-->| Y-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_BORD => BORD
@@ -115,7 +55,7 @@
      &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
      &                                  TIDALTYPE,RELAX_STA_DIS,GRAV,
      &                                  SOFTFR,OPT_SOFT,COEF_SOFT,
-     &                                  SECCURRENTS
+     &                                  SECCURRENTS,LIQTYP
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
@@ -144,7 +84,7 @@
       INTEGER K,MSK8,IFRLIQ,YADEB(MAXFRO),IERR,ITRAC,IFR,N,IELEB,KP1
       INTEGER NTRACB
 !
-      DOUBLE PRECISION VNORM
+      DOUBLE PRECISION VNORM,VNORM2,UBOR_SOFT,VBOR_SOFT
       DOUBLE PRECISION Z,QIMP,ZMIN(MAXFRO)
 !
       LOGICAL YAZMIN
@@ -211,9 +151,13 @@
             HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
             H%R(NBOR(K))=HBOR(K)
           ELSEIF(NCOTE.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
-            N=NBOR(K)
-            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-            Z = SL(IFRLIQ,N)
+            IF(LIQTYP.NE.2) THEN
+              N=NBOR(K)
+              IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+              Z = SL(IFRLIQ,N)
+            ELSE
+              Z = SL_NODE(K)
+            ENDIF
             HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
             H%R(NBOR(K))=HBOR(K)
 !         ELSE HBOR TAKEN IN BOUNDARY CONDITIONS FILE
@@ -280,10 +224,15 @@
         IF(NUMLIQ(K).GT.0) THEN
           IFR=NUMLIQ(K)
           IF(PROVEL(IFR).EQ.1) THEN
-            N=NBOR(K)
-            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-            UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
-            VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
+            IF(LIQTYP.NE.2) THEN
+              N=NBOR(K)
+              IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+              UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
+              VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
+            ELSE
+              UBOR(K,1) = U_NODE(K)
+              VBOR(K,1) = V_NODE(K)
+            ENDIF
           ELSEIF(PROVEL(IFR).EQ.2) THEN
             UBOR(K,1) = UBOR(K,2)
             VBOR(K,1) = VBOR(K,2)
@@ -323,10 +272,14 @@
 !             INITIALLY DECLARED AS A SOLID BOUNDARY AND FOR WHICH
 !             TBOR IS FILLED IN CLHUVT
               IF(NUMLIQ(K).GT.0) THEN
-                N=NBOR(K)
-                IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-                Z = TR(NUMLIQ(K),ITRAC,N,IERR)
-                IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
+                IF(LIQTYP.NE.2) THEN
+                  N=NBOR(K)
+                  IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+                  Z = TR(NUMLIQ(K),ITRAC,N,IERR)
+                  IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
+                ELSE
+                  TBOR%ADR(ITRAC)%P%R(K) = TR_NODE(K,ITRAC)
+                ENDIF
               ENDIF
             ENDIF
           ENDDO
@@ -360,6 +313,11 @@
               ELSEIF(OPT_SOFT(IFRLIQ).EQ.2) THEN
                 HBOR(K) = HBOR(K)
      &          + COEF_SOFT(IFRLIQ) * VNORM * ABS(VNORM) / (2.D0*GRAV)
+              ELSEIF(OPT_SOFT(IFRLIQ).EQ.3.AND.LIQTYP.EQ.2) THEN
+                UBOR_SOFT = U_NODE(K)
+                VBOR_SOFT = V_NODE(K)
+                VNORM2 = UBOR_SOFT * XNEBOR(K) + VBOR_SOFT * YNEBOR(K)
+                HBOR(K) = HBOR(K) + COEF_SOFT(IFRLIQ) * (VNORM-VNORM2)
               ENDIF
               HBOR(K) = MAX(0.D0,HBOR(K))
               H%R(NBOR(K))=HBOR(K)

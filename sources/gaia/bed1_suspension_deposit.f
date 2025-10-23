@@ -1,20 +1,10 @@
-!                   *****************************
-                    SUBROUTINE BED1_SUSPENSION_DEPOSIT
-!                   *****************************
-!
-     &(CODE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief  Computes first layer deposition.
+!> @brief Computes first layer deposition.
 !!        Update of mud/sand mass due to deposition.
 !!        Update of mass bed evolution due to deposition.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] CODE  Hydrodynamic code in case of coupling
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     CODE Hydrodynamic code in case of coupling
+      SUBROUTINE BED1_SUSPENSION_DEPOSIT
+     &(CODE)
 !
       USE BIEF
       USE DECLARATIONS_GAIA

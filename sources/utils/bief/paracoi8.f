@@ -1,45 +1,30 @@
-!                   *******************
-                    SUBROUTINE PARACOI8
-!                   *******************
-!
+!> @brief ASSEMBLES INTEGER I8 DATA SHARED BY SEVERAL PROCESSORS.
+!!
+!! @param[in,out] V1           INTEGER VECTOR TO BE COMPLETED
+!! @param[in,out] V2           INTEGER VECTOR TO BE COMPLETED
+!! @param[in,out] V3           INTEGER VECTOR TO BE COMPLETED
+!! @param[in]     NPOIN        FIRST DIMENSION OF V1,V2,V3
+!! @param[in]     ICOM         OPTION OF COMMUNICATION :
+!!                             = 1 : VALUE WITH MAXIMUM ABSOLUTE VALUE
+!!                             = 2 : CONTRIBUTIONS ADDED
+!!                             = 3 : MAXIMUM CONTRIBUTION RETAINED
+!!                             = 4 : MINIMUM CONTRIBUTION RETAINED
+!! @param[in]     IAN          NUMBER OF VECTORS TO BE CONDIDERED (1, 2 OR 3)
+!! @param[in,out] NPLAN        SECOND DIMENSION OF V1,V2,V3
+!! @param[in]     NB_NEIGHB    NUMBER OF NEIGHBOURING SUB-DOMAINS
+!! @param[in]     NB_NEIGHB_PT NUMBER OF POINTS SHARED WITH A SUB-DOMAIN
+!! @param[in]     LIST_SEND    LIST OF PROCESSORS NUMBERS
+!! @param[in]     NH_COM       NH_COM(I,IL) : GLOBAL NUMBER IN THIS
+!!                             SUB-DOMAIN OF THE POINT NUMBER I IN THE LIST
+!!                             OF POINTS SHARED WITH PROCESSOR NUMBER IL
+!!                             WHOSE REAL NUMBER IS LIST_SEND(IL)
+!! @param[in]     DIMNHCOM
+!! @param[in,out] BUF_SEND     BUFFER FOR SENDING DATA
+!! @param[in,out] BUF_RECV     BUFFER FOR RECEIVING DATA
+!! @param[in]     DIMBUF       FIRST DIMENSION OF BUFFERS
+      SUBROUTINE PARACOI8
      &(V1,V2,V3,NPOIN,ICOM,IAN,NPLAN,NB_NEIGHB,NB_NEIGHB_PT,LIST_SEND,
      & NH_COM,DIMNHCOM,BUF_SEND,BUF_RECV,DIMBUF)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    ASSEMBLES INTEGER I8 DATA SHARED BY SEVERAL PROCESSORS.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        19/11/2013
-!+        V7P0
-!+     A mere copy of PARACO by Pascal Vezolles for I8 integers.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BUF_RECV       |<->| BUFFER FOR RECEIVING DATA
-!| BUF_SEND       |<->| BUFFER FOR SENDING DATA
-!| DIMBUF         |-->| FIRST DIMENSION OF BUFFERS
-!| DIMNHCOM       |---|
-!| IAN            |-->| NUMBER OF VECTORS TO BE CONDIDERED (1, 2 OR 3)
-!| ICOM           |-->| OPTION OF COMMUNICATION :
-!|                |   | = 1 : VALUE WITH MAXIMUM ABSOLUTE VALUE
-!|                |   | = 2 : CONTRIBUTIONS ADDED
-!|                |   | = 3 : MAXIMUM CONTRIBUTION RETAINED
-!|                |   | = 4 : MINIMUM CONTRIBUTION RETAINED
-!| LIST_SEND      |-->| LIST OF PROCESSORS NUMBERS
-!| NB_NEIGHB      |-->| NUMBER OF NEIGHBOURING SUB-DOMAINS
-!| NB_NEIGHB_PT   |-->| NUMBER OF POINTS SHARED WITH A SUB-DOMAIN
-!| NH_COM         |-->| NH_COM(I,IL) : GLOBAL NUMBER IN THIS
-!|                |   | SUB-DOMAIN OF THE POINT NUMBER I IN THE LIST
-!|                |   | OF POINTS SHARED WITH PROCESSOR NUMBER IL
-!|                |   | WHOSE REAL NUMBER IS LIST_SEND(IL)
-!| NPLAN          |-->| SECOND DIMENSION OF V1,V2,V3
-!| NPOIN          |-->| FIRST DIMENSION OF V1,V2,V3
-!| V1             |<->| INTEGER VECTOR TO BE COMPLETED
-!| V2             |<->| INTEGER VECTOR TO BE COMPLETED
-!| V3             |<->| INTEGER VECTOR TO BE COMPLETED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PARACOI8 => PARACOI8
       USE DECLARATIONS_TELEMAC, ONLY : PARACOI8_MSG_TAG

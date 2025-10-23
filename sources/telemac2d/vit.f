@@ -1,42 +1,10 @@
-!                   *****************************
-                    DOUBLE PRECISION FUNCTION VIT
-!                   *****************************
-!
+!> @brief PRESCRIBES THE VELOCITY FOR VEL IMPOSED LIQUID BOUNDARIES.
+!!
+!! @param[in]     I NUMBER OF LIQUID BOUNDARY
+!! @param[in]     N GLOBAL NUMBER OF POINT
+!!                  IN PARALLEL NUMBER IN THE ORIGINAL MESH
+      DOUBLE PRECISION FUNCTION VIT
      &( I, N )
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    PRESCRIBES THE VELOCITY FOR VEL IMPOSED LIQUID BOUNDARIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/08/1994
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification size FCT due to modification of TRACER numbering
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF LIQUID BOUNDARY
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER IN THE ORIGINAL MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -52,7 +20,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9) FCT
+      CHARACTER(LEN=12) FCT
 !
 !     IF THE LIQUID BOUNDARY FILE EXISTS, ATTEMPTS TO FIND
 !     THE VALUE IN IT. IF YES, OKVIT REMAINS TO .TRUE. FOR NEXT CALLS
@@ -61,7 +29,7 @@
       IF(OKVIT(I).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
 !       FCT WILL BE VIT(1), VIT(2), ETC, VIT(99), DEPENDING ON I
-        FCT='VIT(     '
+        FCT='VIT(        '
         IF(I.LT.10) THEN
           WRITE(FCT(5:5),FMT='(I1)') I
           FCT(6:6)=')'

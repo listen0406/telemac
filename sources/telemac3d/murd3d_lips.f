@@ -1,7 +1,75 @@
-!                   **********************
-                    SUBROUTINE MURD3D_LIPS
-!                   **********************
-!
+!> @brief ADVECTION OF A VARIABLE WITH THE
+!!        LOCALLY IMPLICIT DISTRIBUTIVE SCHEME,
+!!        BASED ON THE N, PSI, PREDICTOR CORRECTOR SCHEMES.
+!!        This scheme is the equivalent of the 2D LIPS, but in 3D.
+!!
+!! @param[in,out] SFC       BIEF STRUCTURE OF FC
+!! @param[in,out] FC        VARIABLE AFTER CONVECTION
+!! @param[in]     FN        VARIABLE AT TIME N
+!! @param[in]     VOLU      CONTROL VOLUME AT TIME N+1
+!! @param[in]     VOLUN     CONTROL VOLUME AT TIME N
+!! @param[in,out] XB        NOT SYMMETRIC MURD MATRIX OPTION N
+!! @param[in]     DIM1XB    FIRST DIMENSION OF XB
+!! @param[in,out] FNSUB     WORK ARRAY OF DIMENSION NPOIN3
+!! @param[in,out] TRA02     WORK ARRAY
+!! @param[in,out] SFNSUB    STRUCTURE OF TRA01, HERE RENAMES
+!! @param[in,out] STRA02    STRUCTURE OF TRA02
+!! @param[in,out] STRA03    STRUCTURE OF TRA03
+!! @param[in]     IKLE3     GLOBAL 3D CONNECTIVITY
+!! @param[in,out] MESH2D    2D MESH
+!! @param[in,out] MESH3D    3D MESH
+!! @param[in,out] NELEM3    NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NELMAX    MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NPOIN3    NUMBER OF 3D POINTS
+!! @param[in]     DT        TIME STEP
+!! @param[in]     INFOR     INFORMATIONS FOR SOLVERS
+!! @param[in]     CALFLU    INDICATE IF FLUX IS CALCULATED FOR BALANCE
+!! @param[in,out] FLUXB     FLUX FOR F FOR BALANCE
+!! @param[in,out] FLUX      FLUXES TO BE CHANGED
+!! @param[in]     FLUEXT    OUTPUT FLUX BY NODE
+!! @param[in]     S0F       EXPLICIT SOURCE TERM
+!! @param[in]     NSCE      NUMBER OF GIVEN POINTS FOR SOURCES
+!! @param[in]     ISCE      ADDRESSES OF SOURCE POINTS IN THE 2D MESH
+!! @param[in]     KSCE      PLANE NUMBERS OF SOURCE POINTS IN THE 2D MESH
+!! @param[in]     SOURCES   SOURCES
+!! @param[in]     FSCE      SOURCE
+!! @param[in]     RAIN      IF YES, THERE IS RAIN OR EVAPORATION
+!! @param[in]     PLUIE     RAIN IN M/S MULTIPLIED BY VOLU2D
+!! @param[in]     TRAIN     VALUE OF TRACER IN RAIN
+!! @param[in]     NPOIN2    NUMBER OF POINTS IN 2D
+!! @param[in,out] MINFC     WORKING VECTOR
+!! @param[in,out] MAXFC     WORKING VECTOR
+!! @param[in]     GLOSEG    FIRST AND SECOND POINT OF SEGMENTS
+!! @param[in]     DIMGLO    FIRST DIMENSION OF GLOSEG
+!! @param[in]     NSEG      NUMBER OF SEGMENTS IN 2D
+!! @param[in]     NPLAN     NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     IELM3     TYPE OF ELEMENT (41:PRISM, ETC.)
+!! @param[in]     OPTSOU    OPTION FOR THE TREATMENT OF SOURCES
+!! @param[in]     NPTFR3    NUMBER OF 3D BOUNDARY POINTS
+!! @param[in]     NBOR3     CONNECTIVITY TABLE FOR NODE BOUNDARY
+!! @param[in]     FLUEXTPAR OUTPUT FLUX BY NODE IN PARALLEL
+!! @param[in,out] FBORL     DIRICHLET CONDITIONS ON F ON LATERAL BOUNDARIES
+!! @param[in]     ZN        Z SAVED AT TIME T(N)
+!! @param[in,out] FI_I      WORKING VECTOR
+!! @param[in,out] TRAV10    WORK VECTOR
+!! @param[in,out] TETAF_VAR WORKING VECTOR
+!! @param[in]     BEDBOU    OPEN BOUNDARY CONDITIONS ON THE BED
+!! @param[in,out] BEDFLU    RIGHT HAND SIDE OF CONTINUITY EQUATION
+!!                          WHEN DEALING WITH OPEN BOUNDARIES ON THE BED
+!! @param[in]     NCO_DIST  NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
+!! @param[in]     NSP_DIST  NUMBER OF SUB-ITERATIONS OF DISTRIBUTIVE SCHEMES
+!! @param[in]     SLVDIF    SOLVER FOR DIFFUSION
+!! @param[in]     ORISEG    ORIENTATION OF SEGMENTS
+!! @param[in,out] MTRA1     WORKING MATRIX
+!! @param[in]     ELTSEG    SEGMENTS FORMING AN ELEMENT
+!! @param[in,out] TB2       BLOCK OF WORK VECTORS
+!! @param[in,out] VNP1MT
+!! @param[in,out] DENOM     WORK BIEF_OBJ
+!! @param[in,out] VOLUN_SUB CONTROL VOLUME AT TIME N FOR SUB-ITERATION
+!! @param[in,out] VOLU_SUB  CONTROL VOLUME AT TIME N+1 FOR SUB-ITERATION
+!! @param[in,out] ZSUBN     ELEVATIONS AT BEGINNING OF SUB-ITERATIONS
+!! @param[in,out] ZSUBP     ELEVATIONS AT END OF SUB-ITERATIONS
+      SUBROUTINE MURD3D_LIPS
      &(SFC,FC,FN,VOLU,VOLUN,XB,DIM1XB,
      & FNSUB,TRA02,SFNSUB,STRA02,STRA03,IKLE3,MESH2D,MESH3D,
      & NELEM3,NELMAX,NPOIN3,DT,INFOR,CALFLU,FLUXB,FLUX,FLUEXT,S0F,NSCE,
@@ -11,131 +79,6 @@
      & TETAF_VAR,BEDBOU,BEDFLU,NCO_DIST,NSP_DIST,
      & SLVDIF,ORISEG,MTRA1,ELTSEG,TB2,
      & VNP1MT,DENOM,VOLUN_SUB,VOLU_SUB,ZSUBN,ZSUBP)
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief ADVECTION OF A VARIABLE WITH THE
-!+     LOCALLY IMPLICIT DISTRIBUTIVE SCHEME,
-!+     BASED ON THE N, PSI, PREDICTOR CORRECTOR SCHEMES.
-!+     This scheme is the equivalent of the 2D LIPS, but in 3D.
-!
-!history S. PAVAN (LHSV) & J-M HERVOUET (JUBILADO)
-!+     01/09/2016
-!+     V7P2
-!+     First version.
-!
-!history J-M HERVOUET (JUBILADO)
-!+     10/09/2016
-!+     V7P2
-!+   Limitation of the predictor must be done also at the first
-!+   correction.
-!
-!history J-M HERVOUET (JUBILADO)
-!+     25/10/2016
-!+     V7P2
-!+   Simplification, height of prism no longer taken into account when
-!+   computing SUR2VOL. Corresponding modification in FLUX_IMP3D.
-!
-!history J-M HERVOUET (JUBILADO)
-!+     05/05/2017
-!+     V7P3
-!+   Old volumes and new volumes were not correctly set in case of
-!+   sub-steps, i.e. when NSP_DIST>1, causing a loss of tracer mass.
-!
-!history J-M HERVOUET (JUBILADO)
-!+     10/07/2017
-!+     V7P3
-!+   Treatment of explicit source term S0F added.
-!
-!history J-M HERVOUET (JUBILADO)
-!+     02/10/2017
-!+     V7P3
-!+   Stability criterion changed, absolute values of fluxes used. The
-!+   previous criterion could be wrong in unsteady flows.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BEDBOU         |-->| OPEN BOUNDARY CONDITIONS ON THE BED
-!| BEDFLU         |-->| RIGHT HAND SIDE OF CONTINUITY EQUATION
-!|                |   | WHEN DEALING WITH OPEN BOUNDARIES ON THE BED
-!| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
-!| DENOM          |<->| WORK BIEF_OBJ
-!| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| DIM1XB         |-->| FIRST DIMENSION OF XB
-!| DT             |-->| TIME STEP
-!| ELTSEG         |-->| SEGMENTS FORMING AN ELEMENT
-!| FBORL          |<->| DIRICHLET CONDITIONS ON F ON LATERAL BOUNDARIES
-!| FC             |<->| VARIABLE AFTER CONVECTION
-!| FI_I           |<->| WORKING VECTOR
-!| FLODEL         |-->| FLUX BY MESH EDGES
-!| FLOPAR         |-->| FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
-!| FLUEXT         |-->| OUTPUT FLUX BY NODE
-!| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE IN PARALLEL
-!| FLUX           |<->| FLUXES TO BE CHANGED
-!| FLUXB          |<->| FLUX FOR F FOR BALANCE
-!| FN             |-->| VARIABLE AT TIME N
-!| FSCE           |-->| SOURCE
-!| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| IELM3          |-->| TYPE OF ELEMENT (41:PRISM, ETC.)
-!| IKLE3          |-->| GLOBAL 3D CONNECTIVITY
-!| INFOR          |-->| INFORMATIONS FOR SOLVERS
-!| ISCE           |-->| ADDRESSES OF SOURCE POINTS IN THE 2D MESH
-!| KSCE           |-->| PLANE NUMBERS OF SOURCE POINTS IN THE 2D MESH
-!| LV             |-->| VECTOR LENGTH OF THE MACHINE
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MAXFC          |<->| WORKING VECTOR
-!| MESH2D         |<->| 2D MESH
-!| MESH3D         |<->| 3D MESH
-!| MINFC          |<->| WORKING VECTOR
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| MTRA1          |<->| WORKING MATRIX
-!| NBOR3          |-->| CONNECTIVITY TABLE FOR NODE BOUNDARY
-!| NCO_DIST       |-->| NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
-!| NSP_DIST       |-->| NUMBER OF SUB-ITERATIONS OF DISTRIBUTIVE SCHEMES
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| NPTFR3         |-->| NUMBER OF 3D BOUNDARY POINTS
-!| NSCE           |-->| NUMBER OF GIVEN POINTS FOR SOURCES
-!| NSEG           |-->| NUMBER OF SEGMENTS IN 2D
-!| OPTADV         |-->| NUMBER OF SEGMENTS
-!|                |   | 1 CLASSICAL EXPLICIT SCHEME
-!|                |   | 2 PREDICTOR CORRECTOR
-!|                |   | 3 PREDICTOR CORRECTOR SECOND ORDER
-!|                |   | 4 LOCALLY IMPLICIT
-!| OPTSOU         |-->| OPTION FOR THE TREATMENT OF SOURCES
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS
-!| PLUIE          |-->| RAIN IN M/S MULTIPLIED BY VOLU2D
-!| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
-!| S0F            |-->| EXPLICIT SOURCE TERM
-!| SCHCF          |-->| ADVECTION SCHEME FOR F
-!| SFC            |<->| BIEF STRUCTURE OF FC
-!| SLVDIF         |-->| SOLVER FOR DIFFUSION
-!| SOURCES        |-->| SOURCES
-!| SFNSUB         |<->| STRUCTURE OF TRA01, HERE RENAMES
-!| STRA02         |<->| STRUCTURE OF TRA02
-!| STRA03         |<->| STRUCTURE OF TRA03
-!| TB2            |<->| BLOCK OF WORK VECTORS
-!| TETAF_VAR      |<->| WORKING VECTOR
-!| FNSUB          |<->| WORK ARRAY OF DIMENSION NPOIN3
-!| TRA02          |<->| WORK ARRAY
-!| TRAIN          |-->| VALUE OF TRACER IN RAIN
-!| TRAV10         |<->| WORK VECTOR
-!| VOLU           |-->| CONTROL VOLUME AT TIME N+1
-!| VOLUN          |-->| CONTROL VOLUME AT TIME N
-!| VOLU_SUB       |-->| CONTROL VOLUME AT TIME N+1 FOR SUB-ITERATION
-!| VOLUN_SUB      |-->| CONTROL VOLUME AT TIME N FOR SUB-ITERATION
-!| XB             |<->| NOT SYMMETRIC MURD MATRIX OPTION N
-!| ZN             |-->| Z SAVED AT TIME T(N)
-!| ZSUBN          |<->| ELEVATIONS AT BEGINNING OF SUB-ITERATIONS
-!| ZSUBP          |<->| ELEVATIONS AT END OF SUB-ITERATIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_PARALLEL
@@ -752,12 +695,12 @@
      &                                     *SOURCES%ADR(IIS)%P%R(IP)
                     ELSE
                       FLUX=FLUX-DDT*SOURCES%ADR(IIS)%P%R(IP)*
-     &               ((1.D0-TETAF_VAR(IP)*FNSUB(IP)
-     &                     +TETAF_VAR(IP)*FC(IP)))
+     &               ((1.D0-TETAF_VAR(IP))*FNSUB(IP)
+     &                     +TETAF_VAR(IP)*FC(IP))
                       FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &                                -DDT*SOURCES%ADR(IIS)%P%R(IP)
-     &                                   *((1.D0-TETAF_VAR(IP)*FNSUB(IP)
-     &                                          +TETAF_VAR(IP)*FC(IP)))
+     &                                  *((1.D0-TETAF_VAR(IP))*FNSUB(IP)
+     &                                         +TETAF_VAR(IP)*FC(IP))
                     ENDIF
                   ENDDO
                 ENDDO
@@ -776,12 +719,12 @@
      &                                     *SOURCES%ADR(IIS)%P%R(IP)
                     ELSE
                       FLUX=FLUX-DDT*SOURCES%ADR(IIS)%P%R(IP)*
-     &               ((1.D0-TETAF_VAR(IP)*FNSUB(IP)
-     &                     +TETAF_VAR(IP)*FC(IP)))
+     &               ((1.D0-TETAF_VAR(IP))*FNSUB(IP)
+     &                     +TETAF_VAR(IP)*FC(IP))
                       FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &                                -DDT*SOURCES%ADR(IIS)%P%R(IP)
-     &                                   *((1.D0-TETAF_VAR(IP)*FNSUB(IP)
-     &                                          +TETAF_VAR(IP)*FC(IP)))
+     &                                  *((1.D0-TETAF_VAR(IP))*FNSUB(IP)
+     &                                         +TETAF_VAR(IP)*FC(IP))
                     ENDIF
                   ENDIF
                 ENDDO
@@ -805,10 +748,10 @@
                 IF(BEDFLU%R(IP).LE.0.D0) THEN
 !                 FLUX EXITING THE DOMAIN
                   FLUX=FLUX-DDT*BEDFLU%R(IP)*
-     &            ((1.D0-TETAF_VAR(IP)*FNSUB(IP)+TETAF_VAR(IP)*FC(IP)))
+     &            ((1.D0-TETAF_VAR(IP))*FNSUB(IP)+TETAF_VAR(IP)*FC(IP))
                   FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)
      &                                -DDT*BEDFLU%R(IP)
-     &           *((1.D0-TETAF_VAR(IP)*FNSUB(IP)+TETAF_VAR(IP)*FC(IP)))
+     &           *((1.D0-TETAF_VAR(IP))*FNSUB(IP)+TETAF_VAR(IP)*FC(IP))
                 ENDIF
               ENDDO
             ENDIF

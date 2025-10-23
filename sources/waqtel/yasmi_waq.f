@@ -1,35 +1,8 @@
-!                       ***********************
-                        SUBROUTINE YASMI_WAQ
-!                       ***********************
+!> @brief tells which tracers will have implicit source terms
+!!
+!! @param[in,out] YASMI LOGICS FOR IMPLICIT SOURCE TERMS
+      SUBROUTINE YASMI_WAQ
      &  (YASMI)
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P0
-!***********************************************************************
-!
-!brieF tells which tracers will have implicit source terms
-!
-!
-!history  R.ATA
-!+        12/02/2016
-!+        V7P2
-!+        CREATION
-!
-!         R. ATA
-!+        07/07/2016
-!+        V7P3
-!+        ADAPTATION FOR THE NEW MANAGEMENT OF TRACERS
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/09/2017
-!+        V7P3
-!+        WAQPROCESS is now a prime number, so that multiple processes
-!+        can be called by multiplication of the prime numbers.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| YASMI          |<--| LOGICS FOR IMPLICIT SOURCE TERMS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
