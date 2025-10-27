@@ -335,8 +335,9 @@ program HOMERE_MASCARET
    integer :: phase_stock
    integer :: ul
    integer :: nb_pas
-   integer :: i,j,l,m, nb_Bief,nbap
-   real    :: T0,T1
+   integer :: i,j,l,m, nb_Bief, nbap
+   integer :: progress, progress_stored = 0
+   real    :: T0, T1, elapsed_time, remaining_time
    type(FICHIER_T) :: FichierCas
    type(FICHIER_T) :: FichierControle
    ! Casiers
@@ -2127,6 +2128,17 @@ program HOMERE_MASCARET
       ! write (*,"(a,f15.5,a)") " TEMPS COURANT : ",Temps,CR
       ! write (*,'(a,F15.5,a$)') ' TEMPS COURANT : ',Temps,CR ! le dernier a jour
       ! write (*,'(a,F15.5,a)') ' TEMPS COURANT : ',Temps,CR ! le dernier a jour
+      progress = anint(1000*Temps/TempsMaximum)
+      if (progress > progress_stored) then
+         call CPU_TIME(t1)
+         elapsed_time = t1 - t0
+         if (remaining_time > 3600) then
+            write(*,"(f5.1,a, f4.1, a)") progress/10.0, "% : elapsed time = ", elapsed_time/3600, " hours"
+         else
+            write(*,"(f5.1, a, f6.1, a)") progress/10.0, "% : elapsed time = ",  elapsed_time, " seconds"
+         end if
+         progress_stored = progress
+      end if
 
       select case( Noyau )
 
