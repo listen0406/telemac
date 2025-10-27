@@ -198,6 +198,7 @@ set(mascaret_sources
   ModelesQualEau/calcs_thermic.f90
   ModelesQualEau/lec_meteo.f90
   ModelesQualEau/lec_parphy.f90
+  Modules/m_global_var.f90
   Modules/m_abs_abs_s.f90
   Modules/m_algop_i.f90
   Modules/m_apport_t.f90
