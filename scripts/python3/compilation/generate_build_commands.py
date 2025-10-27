@@ -86,12 +86,15 @@ def main(binary_folder: str, compiler: str):
             prev_arg = ""
             for arg in current_command.split():
                 if prev_arg in ["-mdir", "-module"]:
-                    # Special case for nagfor and ifort
-                    compile_command += f" {prev_arg} {os.path.normpath(os.path.join(directory, arg))}"
+                    # For ifort, we need to convert -module <dir> to -I<dir>
+                    if prev_arg == "-module":
+                        compile_command += f" -I{os.path.normpath(os.path.join(directory, arg))}"
                     prev_arg = ""
                     continue
                 if arg.startswith("-J"):
-                    compile_command += f" -J{os.path.normpath(os.path.join(directory, arg[2:]))}"
+                    # Modules output directory for gfortran, replace it with -I
+                    # to only use it as an include directory
+                    compile_command += f" -I{os.path.normpath(os.path.join(directory, arg[2:]))}"
                 elif arg.startswith("-I.."):
                     compile_command += f" -I{os.path.normpath(os.path.join(directory, arg[2:]))}"
                 elif arg in ["-mdir", "-module"]:
