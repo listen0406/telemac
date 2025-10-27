@@ -102,9 +102,9 @@ Subroutine Sedimento (  &
   real(DOUBLE), dimension(:), allocatable :: dx                                       ! tableau des dxj
   real(DOUBLE)                            :: Kp, Kt, Tce, M, d50, Cf, W, Tcd, Ps      ! parametres sedimentaires de la couche affleurante
   real(DOUBLE)                            :: TaH, TauHMa, TauHMo                      ! variables intermediaires de calcul
-  real(DOUBLE)                            :: TaE, TauEMo, TauEMa                      ! variables intermediaires de calcul
+  real(DOUBLE)                            :: TaE                                      ! variables intermediaires de calcul
   real(DOUBLE)                            :: V2, F2, TAUFD ! froude et contrainte décalée
-  real(DOUBLE)                            :: Qs, Ce, CeqMo                            ! variables intermediaires de calcul
+  real(DOUBLE)                            :: Qs, Ce                                   ! variables intermediaires de calcul
   real(DOUBLE)                            :: Flux                                     ! variables intermediaires de calcul
   real(DOUBLE)                            :: Depo, HDepo, VolDep                      ! variables intermediaires de calcul (flux, volume, hauteur de depot)
   real(DOUBLE)                            :: Eros, HEros                              ! variables intermediaires de calcul (flux, hauteur d'erosion)
@@ -148,9 +148,6 @@ Subroutine Sedimento (  &
      ! Initialisations
      TauHMa = W0
      TauHMo = W0
-     TauEMa = W0
-     TauEMo = W0
-     CeqMo  = W0
 
      ! Allocation de memoire des tableaux locaux
      ! -----------------------------------------
@@ -289,28 +286,6 @@ Subroutine Sedimento (  &
         if (TaH > TauHMa) TauHMa = TaH
         TauHMo = TauHMo + TaH
 
-        !---NON-COHESIVE SEDIMENT
-        ! Flux (Engelund-Hansen)
-        if (d50.GT.0.0 .and. TaE > EPS8) then
-          Qs  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
-                Kt * Kt * Rh13 / (Rho*Gpes) * &
-                (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
-        else
-          Qs  = 0.0
-        end if
-        ! Equilibrium concentration
-        if (ABS(Sm * V) .LT. EPS8) then
-          Ce = 0.0
-        else
-          Ce = RhoS * Qs * (Xj(LimiteDepotD(i))-Xj(LimiteDepotG(i))) / (Sm*V)
-        end if
-
-        Ceq(j,i) = Ce
-        CeqMo = CeqMo + Ce
-        ! Effective friction stress for section/maximum/average
-        TauE(j,i) = TaE
-        if (TaE > TauEMa) TauEMa = TaE
-        TauEMo = TauEMo + TaE
 
         ! fin boucle sur les points du profil - calcul des contraintes
      Enddo
@@ -320,9 +295,30 @@ Subroutine Sedimento (  &
      TauHMoy(i) = TauHMo / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
      ! Fin MS2020
 
-     TauEMax(i) = TauEMa
-     TauEMoy(i) = TauEMo / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
-     CeqMoy(i)  = CeqMo  / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
+     !---NON-COHESIVE SEDIMENT
+     ! Flux (Engelund-Hansen)
+     if (d50 > 0.0 .and. TaE > EPS8) then
+       Qs  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
+         Kt * Kt * Rh13 / (Rho*Gpes) * &
+         (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
+     else
+       Qs  = 0.0
+     end if
+     ! Equilibrium concentration
+     if (ABS(Sm * V) .LT. EPS8) then
+       Ce = 0.0
+     else
+       Ce = RhoS * Qs * (Xj(LimiteDepotD(i))-Xj(LimiteDepotG(i))) / (Sm*V)
+     end if
+
+     do j = LimiteDepotG(i), LimiteDepotD(i)
+       Ceq(j,i) = Ce
+       TauE(j,i) = TaE
+     end do
+     ! dumb average and max value (uniform stress/concentration)
+     TauEMax(i) = TaE
+     TauEMoy(i) = TaE
+     CeqMoy(i)  = Ce
 
      ! Deposit processing
      ! -------------------
@@ -332,7 +328,6 @@ Subroutine Sedimento (  &
            ! 1- calcul de dx seulement sur les mailles où le depot a lieu
            dx(:) = W0 ! init
            lds   = W0 ! init
-           CeqMo = W0 ! init
 
            Do j = LimiteDepotG(i), LimiteDepotD(i)
               If (Cs > Ceq(j,i)) Then
@@ -346,7 +341,6 @@ Subroutine Sedimento (  &
 
                  dx(j) = dxj
                  lds   = lds + dxj
-                 CeqMo = CeqMo + dxj*Ceq(j,i)
 
               End If
            End Do
@@ -355,10 +349,8 @@ Subroutine Sedimento (  &
            W  = CoucheSed(2)%Wc
 
            If (lds > W0) Then
-              ! 2- implicitation du depot de
-              CeqMo = CeqMo / lds ! concentration critique en moyenne
               ! schema implicite
-              CSable(i) = ( Sm*Cs + Dt*W*lds*CeqMo ) / ( Sm + Dt*W*lds )
+              CSable(i) = ( Sm*Cs + Dt*W*CeqMoy(i)*lds ) / ( Sm + Dt*W*lds )
 
               ! 3- calcul du flux de depot sur les points du profil
               Cs = CSable(i) ! mise à jour de Cs après implicitation
