@@ -104,7 +104,7 @@ Subroutine Sedimento (  &
   real(DOUBLE)                            :: TaH, TauHMa, TauHMo                      ! variables intermediaires de calcul
   real(DOUBLE)                            :: TaE, TauEMo, TauEMa                      ! variables intermediaires de calcul
   real(DOUBLE)                            :: V2, F2, TAUFD ! froude et contrainte décalée
-  real(DOUBLE)                            :: Qv, Ce, CeqMo                            ! variables intermediaires de calcul
+  real(DOUBLE)                            :: Qs, Ce, CeqMo                            ! variables intermediaires de calcul
   real(DOUBLE)                            :: Flux                                     ! variables intermediaires de calcul
   real(DOUBLE)                            :: Depo, HDepo, VolDep                      ! variables intermediaires de calcul (flux, volume, hauteur de depot)
   real(DOUBLE)                            :: Eros, HEros                              ! variables intermediaires de calcul (flux, hauteur d'erosion)
@@ -292,17 +292,17 @@ Subroutine Sedimento (  &
         !---NON-COHESIVE SEDIMENT
         ! Flux (Engelund-Hansen)
         if (d50.GT.0.0 .and. TaE > EPS8) then
-          Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
+          Qs  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
                 Kt * Kt * Rh13 / (Rho*Gpes) * &
                 (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
         else
-          Qv  = 0.0
+          Qs  = 0.0
         end if
         ! Equilibrium concentration
         if (ABS(Sm * V) .LT. EPS8) then
           Ce = 0.0
         else
-          Ce = RhoS * Qv * (Xj(LimiteDepotD(i))-Xj(LimiteDepotG(i))) / (Sm*V)
+          Ce = RhoS * Qs * (Xj(LimiteDepotD(i))-Xj(LimiteDepotG(i))) / (Sm*V)
         end if
 
         Ceq(j,i) = Ce
