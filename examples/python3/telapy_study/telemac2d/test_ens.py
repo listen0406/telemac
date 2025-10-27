@@ -15,7 +15,7 @@ try:
 except:
     from config import CFGS, update_config
     update_config()
-    if 'mpi_cmdexec' in CFGS.config:
+    if CFGS.has_mpi():
         nproc = os.cpu_count()
     else:
         nproc = 1
