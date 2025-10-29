@@ -88,7 +88,7 @@ config_run = {
 }
 
 update_config()
-if 'mpi_cmdexec' in CFGS.config:
+if CFGS.has_mpi():
     config_run["2D"]["Bayonne"]["Parallel"] = "yes"
 
 models_configs = {

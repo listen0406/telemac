@@ -131,6 +131,12 @@ class Config():
         """
         return self.config.get('version', 'main')
 
+    def has_mpi(self):
+        """
+        Returns true if the MPI execution command is set, otherwise false.
+        """
+        return self.config.get('mpi_cmdexec', '') != ''
+
     def light_dump(self):
         """
         Light dump for a configuration
@@ -190,7 +196,7 @@ class Config():
         """
         self.config['MPI'] = {}
         mpi = self.config['MPI']
-        if 'mpi_cmdexec' in self.config:
+        if self.has_mpi():
             mpi['EXEC'] = self.config['mpi_cmdexec']
             if 'mpi_infile' in self.config:
                 mpi['INFILE'] = self.config['mpi_infile']
