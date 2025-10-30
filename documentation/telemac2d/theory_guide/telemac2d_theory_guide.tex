@@ -1,0 +1,143 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  Telemac2D Documentation
+%  Theory guide
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+\documentclass[Telemac2D]{../../data/TelemacDoc} % Default font size and left-justified equations
+
+%%---------------------------------------------------------------------------
+\usepackage{amsmath,amsfonts,amssymb}
+\newcommand{\code}[1]{\colorbox{light-gray}{\texttt{#1}}}
+\newcommand{\vecb}[1]{\boldsymbol{#1}}
+\renewcommand{\vec}[1]{\mathbf{#1}}
+\newcommand{\ten}[1]{\underline{\underline{\mathbf{#1}}}}
+\newcommand{\tenb}[1]{\underline{\underline{#1}}}
+%\newcommand{\telemacsystem}{{\scshape Telemac system}\xspace}
+%\newcommand{\telemac}[1]{{\scshape Telemac-#1}\xspace}
+%\definecolor{EdfLBlue}{RGB}{56,174,255}
+%\definecolor{EdfDGreen}{RGB}{196,214,47}
+%\definecolor{PantoneRed}{RGB}{232,17,45}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\let\cleardoublepage\clearpage
+%----------------------------------------------------------------------------------------
+%	TITLE PAGE
+%----------------------------------------------------------------------------------------
+\title{\telemac{2D}}
+\subtitle{Theory guide}
+\version{\telmaversion}
+\date{\today}
+\maketitle
+\clearpage
+
+%----------------------------------------------------------------------------------------
+%	AUTHORS PAGE
+%----------------------------------------------------------------------------------------
+
+\newpage
+
+\thispagestyle{empty}
+
+\chapter*{Abstract}\label{Abstract}
+This guide aims at providing a comprehensive overview of the theory behind \telemac{2D}.
+It includes contributions from EDF R\&D (LNHE) engineers and researchers as well as inputs from PhD students.
+It is organised into three chapters: 
+the first chapter describes the main equations solved by \telemac{2D}
+in a continuous framework, namely the 2-dimensional viscous Saint-Venant equations. 
+It also highlights the modeling choices available for the different source terms and the dispersion-diffusion tensor.
+The second chapter, 
+is dedicated to the finite volume kernel of \telemac{2D} with a detailed overview of the numerical schemes implemented in \telemac{2D}. 
+The third chapter 
+focuses on the finite element kernel of \telemac{2D}
+with a detailed overview of the algorithm of the NERD scheme (N Edge based Residual Distribution scheme). 
+It should be noted that the numerical options of \telemac{2D} are very rich and have been refined over the years and therefore not all methods are described in this guide.
+Nevertheless, we hope that these chapters will help users and developers of \telemac{2D} to better understand what is at the core of the module.
+
+\newpage
+
+\chapter*{Work under construction}\label{workunderconstruction}
+We would like to warn the reader that this document is still under construction
+and could be improved in many ways. Any remarks, suggestions, corrections, etc.
+are welcome and can be submitted to the \telemacsystem development team through
+the gitlab:
+\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret}.
+
+\newpage
+
+\chapter*{Authors and contributions}
+This theory guide was written by 
+Fabien Souillé (EDF R\&D, LNHE), 
+and was built upon the previous available \telemac{2D} documentation. 
+In particular, most of the material of chapter 1 is inspired by documents written by Jean-Michel Hervouet (EDF R\&D, LNHE), be it his book, Hydrodynamics of Free-Surface Flows \citep{hervouet}, which also lists a number of contributors, or the \telemac{2D} release notes.
+The finite volume kernel of \telemac{2D} as re-structured by Fabien Souillé and Florent Taccone
+is documented for the first time in this guide (chapter 3). Finite volume schemes were initially introduced into
+the \telemacsystem by Nicole Goutal \citep{gouta2002finite} and in \telemac{2D} thanks to the major contributions of
+INRIA, especially Emmanuel Audusse, Marie-Odile Bristeau and co-authors \citep{bristeau_2d_RR, kinetic_schemes, bristeau1} but also Riadh Ata \citep{telemac_fv}. 
+This guide, also benefited from the PhD of Abdessamad Moussaddak and his co-authors (chapter 4), who carried out a review of the NERD scheme (N Edge based Residual Distribution scheme) \citep{inproceedings}.
+
+
+
+%----------------------------------------------------------------------------------------
+%	COPYRIGHT PAGE
+%----------------------------------------------------------------------------------------
+
+\newpage
+
+\thispagestyle{empty}
+
+\TelemacCopyright{}
+
+
+%----------------------------------------------------------------------------------------
+%	TABLE OF CONTENTS
+%----------------------------------------------------------------------------------------
+
+\renewcommand{\contentsname}{Table of contents}
+
+\tableofcontents
+
+\pagestyle{fancy} % Print headers again
+
+%----------------------------------------------------------------------------------------
+% Hereafter all the chapters
+%----------------------------------------------------------------------------------------
+
+%======================================================================================
+\chapter{Governing equations and modeling choices}
+\label{Chapter1}
+\input{latex/Chapter1.tex}
+\newpage
+%======================================================================================
+%\chapter{Overview of numerical methods available in TELEMAC-2D}
+%\label{Chapter2}
+%\input{latex/Chapter2.tex}
+%\newpage
+%======================================================================================
+\chapter{Numerical approximation with the finite volume method}
+\label{Chapter3}
+\input{latex/Chapter3.tex}
+\newpage
+%======================================================================================
+\chapter{Numerical approximation with the finite elements method}
+\label{Chapter4}
+\input{latex/Chapter4.tex}
+\newpage
+
+%===========================================================================
+% Bibliography
+%===========================================================================
+
+%\addcontentsline{toc}{section}{References}
+\bibliographystyle{plainnat}
+\bibliography{latex/telemac2d.bib}
+
+
+\end{document}

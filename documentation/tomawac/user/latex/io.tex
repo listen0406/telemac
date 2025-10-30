@@ -458,8 +458,8 @@ are written for certain points in the domain of the simulation.
 This feature has been introduced since release 8.5.
 In this way, one can obtain results with a high time frequency, without using
 a large amount of disk space.
-The time series file module interpolates data (using linear interpolation
-even if using quasi-bubble or quadratic elements)
+The time series file module interpolates data (using linear interpolation,
+by default, even if using quasi-bubble or quadratic elements)
 to the required output coordinates.
 \begin{itemize}
 \item \telkey{TIME SERIES FILE} The name of the output file to write.
@@ -523,6 +523,15 @@ Description of the file
 4th-6th line: output points; x and y coordinates, unique ID, and station name
 \end{verbatim}
 
+The keyword \telkey{INTERPOLATION METHOD FOR TIME SERIES} will define the type
+of interpolation to be used for extracting time series data, at the locations
+defined in the time series coordinates file.
+The two possibilities are:
+\begin{itemize}
+\item 0: the nearest neighbor search (that will also work for points outside the
+domain),
+\item 1: linear interpolation inside the triangle (default value).
+\end{itemize}
 
 \subsection{ The punctual or spectrum results file}
 \label{se:SpeFile}

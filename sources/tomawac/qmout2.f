@@ -20,12 +20,6 @@
 !+        09/2010
 !+        V6P0
 !+
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !history  J-M HERVOUET (EDF/LNHE)
 !+        23/12/2012
 !+        V6P3
@@ -65,7 +59,9 @@
 !                                    IS EQUAL TO 0
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT3,CMOUT4, 
-     &           CMOUT5, CMOUT6, CIMPLI, PROINF, DEPTH, FREQ, BETAWC
+     &                       CMOUT5, CMOUT6, CIMPLI, PROINF, DEPTH,
+     &                       FREQ, BETAWC, LIMSINH
+      
 ! Variables in TOMAWAC MODULE
 ! CMOUT3         WESTHUYSEN WHITE CAPPING DISSIPATION COEFFICIENT
 ! CMOUT4         WESTHUYSEN SATURATION THRES. FOR THE DISSIPATION
@@ -167,9 +163,13 @@
           DO IP = 1,NPOIN2
 !
             CPHAS = XK(IP,IFF)*SURDEUPIFREQ
-            KD=MIN(XK(IP,IFF)*DEPTH(IP),350.D0)
-            DEUKD=KD+KD
-            CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
+            KD= XK(IP,IFF)*DEPTH(IP)
+            DEUKD=2.D0*KD
+            IF (DEUKD.GT.LIMSINH) THEN
+              CG1=0.5D0/CPHAS
+            ELSE
+              CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
+            ENDIF
             B = CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
 !           COMPUTES THE BREAK BETA

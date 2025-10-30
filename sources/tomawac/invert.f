@@ -17,13 +17,6 @@
 !+        04/12/2006
 !+        V5P5
 !+
-!
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2012
-!+        V6P2
-!+        Modification for V6P2
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| N              |-->| MATRIX DIMENSION
 !| NP             |-->| MATRIX PHYSICAL DIMENSION

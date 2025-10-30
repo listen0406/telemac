@@ -1468,20 +1468,20 @@
       INTERFACE
         SUBROUTINE MASK3D
      &(IFABOR3D,MASKEL,MASKPT,MASKBR,X,Y,ZF,ZFE,H,
-     & HMIN,AT,LT,ITRA01,NELBO3,NELMA2,NELEM2,NPOIN2,NELEB2D,
+     & HMIN,AT,LT,ITRA01,NELBO3,NELMA2,NELEM2,NPOIN2,NPTFR,
      & NPLAN,NETAGE,IELM3,MESH2D,MSKUSE,MSKOBS)
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NELEM2, NPOIN2, NETAGE, NPLAN
-      INTEGER, INTENT(IN)             :: NELMA2, NELEB2D
+      INTEGER, INTENT(IN)             :: NELMA2, NPTFR
       INTEGER, INTENT(INOUT)          :: IFABOR3D(NELEM2,5,NETAGE)
       DOUBLE PRECISION, INTENT(INOUT) :: MASKEL(NELEM2,NETAGE)
-      DOUBLE PRECISION, INTENT(INOUT) :: MASKBR(NELEB2D,NETAGE)
+      DOUBLE PRECISION, INTENT(INOUT) :: MASKBR(NPTFR,NETAGE)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN2), Y(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN2), H(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: ZFE(NELEM2)
-      INTEGER, INTENT(IN)             :: NELBO3(NELEB2D,NETAGE)
+      INTEGER, INTENT(IN)             :: NELBO3(NPTFR,NETAGE)
       INTEGER, INTENT(INOUT)          :: ITRA01(NELEM2)
       INTEGER, INTENT(IN)             :: LT, IELM3
       DOUBLE PRECISION, INTENT(IN)    :: HMIN, AT
@@ -2081,6 +2081,18 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        DOUBLE PRECISION FUNCTION SL3_NODE( AT , K , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: K
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE SMAGO3D
      &(U,V,W,TRAV1,TRAV2,TRAV3,TRAV4,TRAV5,TRAV6,
      & SVIDE,MESH3,IELM3,MSK,MASKEL)
@@ -2375,12 +2387,24 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        DOUBLE PRECISION FUNCTION TR3( I , ITRAC , N , AT , INFOGR )
+        DOUBLE PRECISION FUNCTION TR3( I , ITRAC , N , TIME , ENTET )
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
           INTEGER, INTENT(IN)          :: I,ITRAC,N
-          DOUBLE PRECISION, INTENT(IN) :: AT
-          LOGICAL, INTENT(IN)          :: INFOGR
+          DOUBLE PRECISION, INTENT(IN) :: TIME
+          LOGICAL, INTENT(IN)          :: ENTET
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION TR3_NODE( TIME , K, ITRAC, ENTET )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER, INTENT(IN)          :: K,ITRAC
+          DOUBLE PRECISION, INTENT(IN) :: TIME
+          LOGICAL, INTENT(IN)          :: ENTET
         END FUNCTION
       END INTERFACE
 !
@@ -2896,9 +2920,33 @@
           LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
-      !
-      !-----------------------------------------------------------------------
-      !
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION U3_NODE( AT , K , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: K
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION V3_NODE( AT , K , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: K
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE USER_VIT3( VIT3, I , AT , N , INFOGR )
           USE DECLARATIONS_SPECIAL

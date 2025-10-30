@@ -3,7 +3,7 @@
 !                     ***********
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Module containing TPXO variables and subroutines
@@ -110,7 +110,7 @@
 !+  AMPLITUDES, FREQUENCIES, ETC. FOR THE PRIMARY TIDAL CONSTITUENTS
 !+  (CURRENTLY 29)
 !
-      INTEGER, PARAMETER :: TPXO_NCMX = 32
+      INTEGER, PARAMETER :: TPXO_NCMX = 33
       CHARACTER(LEN=4) :: TPXO_CONSTID(TPXO_NCMX)
       PARAMETER ( TPXO_CONSTID = (
      &            /'m2  ','s2  ','k1  ','o1  ',
@@ -120,7 +120,8 @@
      &             'rho1','mf  ','mm  ','ssa ',
      &             'm4  ','ms4 ','mn4 ','m6  ',
      &             'm8  ','mk3 ','s6  ','2sm2',
-     &             '2mk3','s1  ','2q1 ','m3  '/) )
+     &             '2mk3','s1  ','2q1 ','m3  ',
+     &             'msf '/) )
 !
 ! Hamtide order
 ! 2n2 k1  k2  m2  n2  o1  p1  q1  s2
@@ -194,7 +195,8 @@
      &    5.620756103029198D-4,2.134400611225540D-4,
      &    4.363323129985824D-4,1.503693060899916D-4,
      &    2.081166445429299D-4,7.272205216643039D-5,
-     &    6.231933800932588D-5,2.107783538635950D-4/
+     &    6.231933800932588D-5,2.107783538635950D-4,
+     &    4.925201757130814D-6/
      & ) )
 !
 !brief   ASTRONOMICAL ARGUMENTS, OBTAINED WITH RICHARD RAY'S
@@ -236,7 +238,8 @@
      &    0.643044875526663D0, 1.90456121954902D0,
      &    0.00000000000000D0,  4.55162776150302D0,
      &    3.29011141748067D0,  0.00000000000000D0,
-     &    3.91369595917427D0,  2.59733631851484D0/
+     &    3.91369595917427D0,  2.59733631851484D0,
+     &    4.55162776150302D0/
      & ) )
 !
 !note I AM PUTTING 0 FOR MS2, MN4 ETC. FOR NOW: CORRECT LATER
@@ -260,7 +263,8 @@
 !         FOR 2Q1 USING VALUE FROM CONSTIT.H
 !         NOT A PROBLEM AS WHEN CALLING MAKE_A, 1ST ARGUMENT IS
 !         FALSE AND LAST IS TRUE => TPXO_BETA_SE NOT USED
-     &    0.9540D0,      0.9400D0,      0.9540D0,      0.9540D0/
+     &    0.9540D0,      0.9400D0,      0.9540D0,      0.9540D0,
+     &    0.9540D0/
      & ) )
 !      DATA BETA_SE/29*1./
 !
@@ -1104,7 +1108,7 @@
      &  CCIND,TIME_MJD,INTERP )
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Prescribes the free surface elevation, u or v-component
@@ -1154,11 +1158,21 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      DOUBLE PRECISION, ALLOCATABLE :: TMP_R(:),TMP_I(:)
+      INTEGER I
+!
+!------------------------------------------------------------------------
+!
       TPXO_PTIDE = 0.D0
       IF( TPXO_NFR(KFR).NE.0 ) THEN
-        TPXO_PTIDE = PTIDE( TPXO_BOR_R(IV,TPXO_NFR(KFR),:),
-     &                      TPXO_BOR_I(IV,TPXO_NFR(KFR),:),
-     &                      C_ID,NCON,CCIND,TIME_MJD,INTERP )
+!       MANUALLY CREATING CONTIGUOUS TEMPORARY ARRAYS
+        ALLOCATE(TMP_R(NCON), TMP_I(NCON))
+        DO I=1,NCON
+          TMP_R(I) = TPXO_BOR_R(IV,TPXO_NFR(KFR),I)
+          TMP_I(I) = TPXO_BOR_I(IV,TPXO_NFR(KFR),I)
+        ENDDO
+        TPXO_PTIDE = PTIDE(TMP_R,TMP_I,C_ID,NCON,CCIND,TIME_MJD,INTERP)
+        DEALLOCATE(TMP_R, TMP_I)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1173,7 +1187,7 @@
      &( IV,KFR,TPXO_NFR,TPXO_BOR_R,TPXO_BOR_I,C_ID,NCON,CCIND,TIME )
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Prescribes the free surface elevation, u or v-component
@@ -1222,11 +1236,21 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      DOUBLE PRECISION, ALLOCATABLE :: TMP_R(:),TMP_I(:)
+      INTEGER I
+!
+!------------------------------------------------------------------------
+!
       TPXO_PTIDE_SCHEM = 0.D0
       IF( TPXO_NFR(KFR).NE.0 ) THEN
-        TPXO_PTIDE_SCHEM = PTIDE_SCHEM( TPXO_BOR_R(IV,TPXO_NFR(KFR),:),
-     &                                  TPXO_BOR_I(IV,TPXO_NFR(KFR),:),
-     &                                  C_ID,NCON,CCIND,TIME )
+!       MANUALLY CREATING CONTIGUOUS TEMPORARY ARRAYS
+        ALLOCATE(TMP_R(NCON), TMP_I(NCON))
+        DO I=1,NCON
+          TMP_R(I) = TPXO_BOR_R(IV,TPXO_NFR(KFR),I)
+          TMP_I(I) = TPXO_BOR_I(IV,TPXO_NFR(KFR),I)
+        ENDDO
+        TPXO_PTIDE_SCHEM = PTIDE_SCHEM(TMP_R,TMP_I,C_ID,NCON,CCIND,TIME)
+        DEALLOCATE(TMP_R, TMP_I)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1332,7 +1356,7 @@
 !                  MS4,MN4,M6,M8,MK3,S6,2SM2,2MK3,S1,2Q1,M3
       PARAMETER ( INDEX = (/ 30,35,19,12,27,17,37,10,25,26,28,33,34,
      &                       23,14,24,11,5,3,2,45,46,44,50,54,42,51,40,
-     &                       55,18, 8,41 /) )
+     &                       55,18, 8,41,4 /) )
 !
       INTRINSIC ATAN
 !
@@ -1666,7 +1690,7 @@
      &( INTERP,IND,NC,TIME,PU,PF,W,A_R,A_I,L_SAL )
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    COMPUTES A MATRIX ELEMENTS FOR ONE DATA POINT
@@ -1732,6 +1756,9 @@
 !     &                    KIND(1.D0))
             C_R(J) = PF(I)*COS(OMEGA(I)*TIME+PHASE(I)+PU(I))
             C_I(J) = PF(I)*SIN(OMEGA(I)*TIME+PHASE(I)+PU(I))
+          ELSE
+            C_R(J) = 0.D0
+            C_I(J) = 0.D0
           ENDIF
         ENDDO
 !       REMOVE SOLID EARTH TIDE
@@ -2286,7 +2313,7 @@
      & PRESSBC,PATMOS,GRAV,ROEAU)
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -2358,7 +2385,7 @@
 !|  NPOIN         |-->| NUMBER OF 2D NODES IN THE MESH
 !|  NPTFR         |-->| NUMBER OF BOUNDARY POINTS
 !|  NUMZONE       |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!|  PATMOS        |-->| ATMOSPHERIC PRESSURE
+!|  PATMOS        |-->| ATMOSPHERIC PRESSURE IN PA
 !|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !|  PRESSBC       |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
 !|  ROEAU         |-->| WATER DENSITY
@@ -3259,7 +3286,7 @@
      & PRESSBC,PATMOS,GRAV,ROEAU)
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
@@ -3320,7 +3347,7 @@
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
 !| NUMZONE        |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!| PATMOS         |-->| ATMOSPHERIC PRESSURE
+!| PATMOS         |-->| ATMOSPHERIC PRESSURE IN PA
 !| PHI0           |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| PRESSBC        |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
 !| ROEAU          |-->| WATER DENSITY

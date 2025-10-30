@@ -17,24 +17,6 @@
 !+        07/02/95
 !+        V1P0
 !+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        20/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| B              |<--| JACOBIAN TO TRANSFORM N(KX,KY) INTO F(FR,TETA)
 !| CG             |<--| DISCRETIZED GROUP VELOCITY
@@ -49,7 +31,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,R2, DEPTH, FREQ,
-     &                                 COSF, PROINF, SPHE
+     &                                 COSF, PROINF, SPHE, LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_INIPHY => INIPHY
       IMPLICIT NONE
@@ -89,7 +71,7 @@
           DO IP=1,NPOIN2
             CALL WNSCOU(AUX1,FREQ(JF),DEPTH(IP))
             DEUKD=2.D0*AUX1*DEPTH(IP)
-            IF (DEUKD.GT.7.D2) THEN
+            IF(DEUKD.GT.LIMSINH) THEN
               AUX3=0.5D0*AUX2/AUX1
             ELSE
               AUX3=0.5D0*(1.D0+DEUKD/SINH(DEUKD))*AUX2/AUX1

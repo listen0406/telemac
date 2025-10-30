@@ -6,7 +6,7 @@
      &  LATIT,AT,MARDAT,MARTIM)
 !
 !***********************************************************************
-! WAQTEL   V8P2
+! WAQTEL
 !***********************************************************************
 !
 !brief   COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS COUPLED WITH T3D
@@ -37,24 +37,16 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
-!| DT             |-->| TIME STEP
-!| LONGIT         |-->| LONGITUTE OF ORIGIN POINT
-!| LATIT          |-->| LATITUDE OF ORIGIN POINT
-!| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
-!| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
+!| LATIT          |-->| LATITUDE TO COMPUTE SOLAR RADIATION
+!| LONGIT         |-->| LONGITUTE TO COMPUTE SOLAR RADIATION
+!| MARDAT         |-->| DATE (YEAR, MONTH, DAY)
+!| MARTIM         |-->| TIME (HOUR, MINUTE, SECOND)
 !| NPLAN          |-->| NUMBER OF VERTICAL PLANES
-!| NPOIN          |-->| NUMBER OF NODES IN THE MESH
-!| PATMOS         |-->| ATMOSPHERIC PRESSURE
+!| NPOIN2         |-->| NUMBER OF NODES IN THE 2D MESH
+!| NPOIN3         |-->| NUMBER OF NODES IN THE 3D MESH
 !| RHO            |-->| WATER DENSITY
-!| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
-!| TEXP           |-->| EXPLICIT SOURCE TERM.
-!| TN             |-->| TRACERS AT TIME N
-!| TSCE           |-->| PRESCRIBED VALUES OF TRACERS AT POINT SOURCES
-!| TSCEXP         |<--| EXPLICIT SOURCE TERM OF POINT SOURCES
-!|                |   | IN TRACER EQUATION, EQUAL TO:
-!|                |   | TSCE - ( 1 - TETAT ) TN
-!| VOLU2D         |-->| BASES AREA (NON ASSEMBLED)
-!| YASMI          |-->| IF YES, THERE ARE IMPLICIT SOURCE TERMS
+!| TA             |-->| TRACER
+!| TEXP           |<->| EXPLICIT SOURCE TERM.
 !| Z              |-->| Z COORDINATES FOR NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -71,8 +63,8 @@
 !
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
-      DOUBLE PRECISION, INTENT(IN)  :: RHO(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),RHO(NPOIN3),AT
+      DOUBLE PRECISION, INTENT(IN)  :: LATIT(NPOIN2),LONGIT(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP
 !
@@ -108,8 +100,8 @@
 !        SAL = 0.D0
       DO I=1,NPOIN2
         IF(.NOT.SOLRADMETEO) THEN
-          CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT,
-     &                LONGIT)
+          CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT(I),
+     &                LONGIT(I))
         ENDIF
         DO IPLAN=1,NPLAN
           J = I + (IPLAN-1)*NPOIN2

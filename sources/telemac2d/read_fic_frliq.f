@@ -5,7 +5,7 @@
      &( Q , WHAT , AT , NFIC , LISTIN , FOUND)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    READS AND INTERPOLATES VALUES FROM THE LIQUID BOUNDARY FILE.
@@ -69,26 +69,27 @@
      &                                   TL2_RFF,NVALUE_RFF,
      &                                   LASTWHAT_RFF,LASTAT_RFF,
      &                                   NLIG_RFF,MAXVALUE_RFF,DEJA_RFF,
-     &                                   LIQ_REF_DATE, LIQ_TEL_OFFSET
+     &                                   LIQ_REF_DATE, LIQ_TEL_OFFSET,
+     &                                   LIQTYP
       USE BIEF, ONLY : DATE_MJD2SEC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9), INTENT(IN)       :: WHAT
-      DOUBLE PRECISION, INTENT(IN)       :: AT
-      DOUBLE PRECISION, INTENT(INOUT)    :: Q
-      INTEGER         , INTENT(IN)       :: NFIC
-      LOGICAL         , INTENT(IN)       :: LISTIN
-      LOGICAL         , INTENT(OUT)      :: FOUND
+      CHARACTER(LEN=11), INTENT(IN)       :: WHAT
+      DOUBLE PRECISION , INTENT(IN)       :: AT
+      DOUBLE PRECISION , INTENT(INOUT)    :: Q
+      INTEGER          , INTENT(IN)       :: NFIC
+      LOGICAL          , INTENT(IN)       :: LISTIN
+      LOGICAL          , INTENT(OUT)      :: FOUND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
 !     MAXIMUM NUMBER OF CHARACTERS PER LIGN (MAY BE CHANGED)
 !
-      INTEGER, PARAMETER :: SIZELIGN = 3000
+      INTEGER, PARAMETER :: SIZELIGN = 50000
 !
       INTEGER IVALUE,ILIG,OK,J,IWHAT,IDEB,IFIN
       DOUBLE PRECISION TETA
@@ -170,7 +171,7 @@
           STOP
           ENDIF
         ELSEIF(NVALUE_RFF.LE.MAXVALUE_RFF) THEN
-          CHOIX_RFF(NVALUE_RFF)='         '
+          CHOIX_RFF(NVALUE_RFF)='            '
           CHOIX_RFF(NVALUE_RFF)(1:IFIN-IDEB+1)=LIGNE(IDEB:IFIN-1)
         ELSE
           WRITE(LU,*) 'INCREASE MAXVALUE_RFF IN READ_FIC_FRLIQ'
@@ -244,7 +245,7 @@
         TL1_RFF = TIME_RFF(1)
         TL2_RFF = TIME_RFF(2)
 !
-        LASTWHAT_RFF = '         '
+        LASTWHAT_RFF = '            '
         LASTAT_RFF = 0.D0
 !
         WRITE(LU,*) 'THE LIQUID BOUNDARIES FILE CONTAINS'
@@ -322,7 +323,7 @@
 !
 !     PRINTS ONLY IF NEW TIME_RFF OR NEW VALUE IS ASKED
 !
-      IF(LISTIN) THEN
+      IF(LISTIN.AND.LIQTYP.EQ.1) THEN
         IF(ABS(AT_DATE-LASTAT_RFF).GT.TOL.OR.LASTWHAT_RFF.NE.WHAT) THEN
           WRITE(LU,*) 'LIQUID BOUNDARY: ',WHAT,'=',Q
         ENDIF

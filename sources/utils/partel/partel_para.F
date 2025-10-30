@@ -3,7 +3,7 @@
 !                   *******************
 !
 !***********************************************************************
-! PARALLEL   V6P2                                   20/02/2012
+! PARALLEL   V9P0
 !***********************************************************************
 !
 !brief    PREPROCESSING STEP BEFORE A PARALLEL COMPUTATION
@@ -86,7 +86,7 @@
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
       USE BIEF, ONLY : BIEF_NCSIZE => NCSIZE, NBMAXNSHARE, IPID, FRONT2
-      USE INTERFACE_PARALLEL, ONLY : P_TIME, P_MAX_ARRAY
+      USE INTERFACE_PARALLEL, ONLY : P_TIME, P_MAX_ARRAY, P_SUM_ARRAY
       IMPLICIT NONE
 !
       ! MAX PARTITION NUMBER [00000..99999]
@@ -196,7 +196,7 @@
       INTEGER, ALLOCATABLE :: PART_P_TMP1(:),PART_P_TMP2(:)
       LOGICAL HALO
       INTEGER NOEUD,NBRE_NOEUD_INTERNE
-      INTEGER NBRE_EF_I,IER,NBRE_NPTIR
+      INTEGER NBRE_EF_I,NBRE_NPTIR
       LOGICAL INTERFACE
 !
 !   FOR SCOTCH
@@ -651,7 +651,7 @@
         CLOSE(ID_INPUT)
       ELSE
 !
-!       Choosing partitionning method
+!       Choosing partitioning method
 !       1 : METIS IF PARMETIS NOT INSTALLED PARMETIS OTHERWISE
 !       2 : PT SCOTCH
 !
@@ -797,7 +797,7 @@
           GELEGL(EF)=NELEM_P
         END IF
       END DO
-      CALL P_ISUM_ARRAY(GELEGL,GELEGL1,NELEM2,IER)
+      CALL P_SUM_ARRAY(GELEGL,NELEM2,GELEGL1)
       DEALLOCATE(GELEGL)
       DEALLOCATE(NPART)
       NPTFR_P=0
@@ -888,7 +888,7 @@
       NB_INTER_GLOB=0
       ! IF (IPID. EQ. 0) WRITE(89,*) SORT
       ! CUT=0
-      CALL P_MAX_ARRAY(SORT,CUT,NPOIN2,IER)
+      CALL P_MAX_ARRAY(SORT,NPOIN2,CUT)
 !
       DO J=1,NPOIN2
         IF (CUT(J) .NE. 0) THEN
@@ -923,8 +923,7 @@
           PART_P_TMP1(I)=I
           PART_P_TMP1(NPARTS+1)=PART_P_TMP1(NPARTS+1)+1
         END IF
-        CALL P_ISUM_ARRAY(PART_P_TMP1,PART_P_TMP2,NPARTS+1,
-     &        IER)
+        CALL P_SUM_ARRAY(PART_P_TMP1,NPARTS+1,PART_P_TMP2)
         DO K=1,NPARTS
           IF (PART_P_TMP2(K) .NE. 0 .AND. K .NE. I) THEN
             COMPT=COMPT+1

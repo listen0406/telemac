@@ -130,7 +130,7 @@
         WRITE(LU,*) '--------------------------------------------'
         IF(NP.NE.NPOIN2) THEN
           WRITE(LU,*) ' '
-          WRITE(LU,*) 'THE MESH OF THE CURRENTS FILE'
+          WRITE(LU,*) 'THE MESH OF THE WIND FILE'
           WRITE(LU,*) 'IS DIFFERENT FROM THE GEOMETRY FILE'
           WRITE(LU,*) ' '
           CALL PLANTE(1)

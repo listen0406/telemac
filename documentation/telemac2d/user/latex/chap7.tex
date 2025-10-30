@@ -114,6 +114,8 @@ linearization is to be performed, by using the keyword
 \section{Numerical schemes}
 
 \subsection{Finite elements}
+\label{FE_schemes}
+
 Finite elements resolution is based on the primitive equations.
 It is possible to replace the original equations by a generalized wave equation
 obtained by eliminating the velocity from the continuity equation using a value
@@ -271,8 +273,15 @@ of \telemac{2D} to select the conservative scheme for depth.
 
 The default value is kept for compatibility of old studies,
 but a recommended value is: 1;5;4 or 4;5;4 when there are no dry zones,
-and 1;5;14 or 14;5;14 when there are tidal flats.
-For dam break studies option 14;5 is recommended.
+and 14;5;14 when there are tidal flats.
+Other advection schemes can be used when there are tidal flats:
+ERIA (15), LIPS (4 or 5 + \telkey{SCHEME OPTION FOR ADVECTION OF...} = 4).
+It is reminded here that advection schemes 13 and 14 are the same in 2D
+(aka NERD).
+For dam break studies, NERD scheme (option 13 or 14) is recommended if using
+the Finite Elements method rather than using the method of characteristics
+(option 1).
+So is it when modelling tracer transport as option 1 is not mass-conservative.
 
 The keyword \telkey{TYPE OF ADVECTION} will be soon replaced
 by the following keywords (already active):
@@ -456,6 +465,7 @@ The bigger the number is, the more conservative the scheme is, but the higher th
 computational costs are.
 
 \subsection{Finite volumes}
+\label{FV_schemes}
 
 When using the finite volume scheme, the primitive equations written
 in conservative form are solved. The finite volume schemes use control volumes
@@ -498,12 +508,9 @@ The algorithm of finite volume schemes is explicit which means that
 the Courant number must be inferior or equal to 1 to ensure stability.
 It is however recommended to set the keyword \telkey{DESIRED COURANT NUMBER}
 to 0.9. This should be combined with the keyword \telkey{VARIABLE TIME-STEP}
-set to YES (default: NO).
-\telemac{2D} then adjusts the calculation time step so as to satisfy
+set to YES (default: NO), in which case
+\telemac{2D} adjusts the calculation time step so as to satisfy
 this Courant number criterion.
-The graphic printout is handled with the time step given in the steering file.
-However, it should be noted that this leads to irregular sampling
-from the control listing.
 
 The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
 enables to choose the option for hydrostatic reconstruction for the
@@ -605,7 +612,8 @@ set to YES (default: NO).
 
 \section{Solving the linear system}
 
-This section only concerns Finite Elements method.
+\textbf{This section only concerns the Finite Elements method.}
+
 \subsection{Solver}
 
 During some steps, the solver used for solving the systems of equations
@@ -884,34 +892,48 @@ It is not activated with the wave equation
 (\telkey{TREATMENT OF THE LINEAR SYSTEM} = 2).
 
 
-\section{Courant number management}
+\section{Time step management and Courant number}
 
-During a model simulation, the Courant number value (number of grid cells
+During a simulation, the Courant number value (number of grid cells
 crossed by a water particle during a time step) considerably influences
-the quality of the results.
-Irrespective of numerical schemes with a stability condition on the Courant
-number, experience shows that result quality decreases if the Courant number is
-above 7 or 8.
-Yet it is not so easy to estimate the value of the Courant number
-- especially in sea models with a large tidal range.
-To help, \telemac{2D} allows the user to check the Courant number during
-computation:
-the software automatically executes intermediate time steps
-so that the Courant number keeps below a given value.
+the quality of the results. As a consequence, the determination of the time step 
+must be done with great caution.
 
-This function is activated using the keyword \telkey{VARIABLE TIME-STEP}
-(default value = NO) and the maximum Courant number value can be specified using
-the keyword \telkey{DESIRED COURANT NUMBER} (default value = 1).
+\subsection{Finite elements}
 
-It should be stressed that when a variable time step is used,
+With \telkey{EQUATIONS='SAINT-VENANT FE'}, time step is constant and determined by
+the user via the \telkey{TIME STEP} keyword. Some FE numerical schemes (distributive schemes)
+perform sub-iterations in some cases to check numerical properties,
+such as the positivity of the water depth. See the section \ref{FE_schemes} for more info.
+However there are no guarantee that the CFL condition of the chosen numerical scheme is fullfilled.
+
+\subsection{Finite volumes}
+
+With \telkey{EQUATIONS='SAINT-VENANT FV'}, time step can either be defined as a constant (as with the
+FE schemes, althought not recommended) or variable by using \telkey{VARIABLE TIME-STEP}=YES 
+(default value = NO).
+In this case the time step is computed with the CFL condition and
+the Courant number value can be specified using 
+the keyword \telkey{DESIRED COURANT NUMBER} (default value = 1.).
+
+\
+
+It should be stressed that when \telkey{VARIABLE TIME-STEP}=YES,
 sampling from the results file and control listing is no longer regular in time,
 as it depends directly on the time step value.
-
+Note that specifying a \telkey{TIME STEP} is still usefull as
+the graphic printout is handled with the time step given in the steering file.
+The keyword \telkey{ADAPTATION OF TIME STEP TO GRAPHIC PRINTOUTS} (default value = YES)
+is used to specify the way the result are recorded.
+If set to YES the time step is adjusted to graphic printouts, in 
+which case $dt^n$ is modified so that $t^{n}+dt^n = t^{n+1} = t^{rec}$. This option is not
+recommended as the results may varry depending on the period of graphic printouts.
+If set to NO for a given record time $t^{rec}$, results at $t^{n+1}$ are written if $t^{n} < t^{rec} \leq t^{n+1}$. 
 
 \section{Tidal flats}
-This section mainly concerns Finite Elements schemes, indeed for Finite Volumes
-(\telkey{EQUATIONS} = 'SAINT-VENANT FV') no specific treatment for tidal flat
-is required.
+\textbf{This section mainly concerns the Finite Elements method.}
+Indeed for Finite Volumes (\telkey{EQUATIONS} = 'SAINT-VENANT FV') no specific
+treatment for tidal flat is required.
 All the options cited hereafter are then useless.\\
 
 \telemac{2D} offers several processing options for tidal flat areas
@@ -976,13 +998,18 @@ using distributive schemes (N, PSI, NERD, LIPS, ERIA, i.e.
 it allows to obtain a perfect mass balance. Value 0 means no treatment.
 
 The numerical advection schemes (keywords \telkey{TYPE OF ADVECTION}
-or \telkey{SCHEME FOR ADVECTION OF}...) for tidal flats are:
+or \telkey{SCHEME FOR ADVECTION OF}...) available for tidal flats are:
 \begin{itemize}
-\item 13 or 14: NERD scheme,
-\item 4 or 5 coupled with \telkey{OPTION FOR ADVECTION OF}... = 4:
-LIPS scheme,
-\item 15: ERIA scheme.
+\item \telkey{SCHEME FOR ADVECTION OF}... = 13 or 14: NERD scheme,
+\item \telkey{SCHEME FOR ADVECTION OF}... = 4 or 5 coupled with
+\telkey{SCHEME OPTION FOR ADVECTION OF}... = 4: LIPS scheme,
+\item \telkey{SCHEME FOR ADVECTION OF}... = 15: ERIA scheme.
 \end{itemize}
+
+The method of characteristics (\telkey{SCHEME FOR ADVECTION OF}... = 1) can be
+run with tidal flats but is not the recommended choice for velocities in case of
+dam break modelling with the Finite Elements method or for tracers transport
+either (as not mass-conservative).
 
 \begin{WarningBlock}{Note:}
 NERD schemes (= 13 or 14 as the same in 2D) require the keywords

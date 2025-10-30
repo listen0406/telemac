@@ -265,7 +265,11 @@
 !
 !       STANDARD MODE: ONE TELEMAC2D CALL
 !
-        CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ')
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+          CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ')
+        ELSE
+          CALL TELEMAC2D_FV(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ')
+        ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -294,8 +298,13 @@
         DO RLEVEL = 1,RLEVELS+1
 !
           WRITE(LU,*) 'CALL NUMBER ',RLEVEL,' TO TELEMAC2D'
-          CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ',
-     &                   CONVERGENCE_LEVEL=RLEVEL)
+          IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+            CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ',
+     &                     CONVERGENCE_LEVEL=RLEVEL)
+          ELSE
+            CALL TELEMAC2D_FV(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ',
+     &                        CONVERGENCE_LEVEL=RLEVEL)
+          ENDIF
 !
           IF(NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
@@ -310,9 +319,11 @@
           IF(RLEVEL.EQ.RLEVELS+1) EXIT
           CALL REFINE_MESH(1,MESH,MESH%NELMAX,MESH%NPTFRX,
      &                     NTRAC,.TRUE.,LIHBOR=LIHBOR%I,LIUBOR=LIUBOR%I,
-     &                     LIVBOR=LIVBOR%I,LITBOR=LITBOR,HBOR=HBOR%R,
-     &                     UBOR=UBOR%R,VBOR=VBOR%R,CHBORD=CHBORD%R,
-     &                     TBOR=TBOR,ATBOR=ATBOR,BTBOR=BTBOR,ZF=ZF)
+     &                     LIVBOR=LIVBOR%I,LITBOR=LITBOR%ADR(1)%P%I,
+     &                     HBOR=HBOR%R,UBOR=UBOR%R,VBOR=VBOR%R,
+     &                     CHBORD=CHBORD%R,TBOR=TBOR%ADR(1)%P%R,
+     &                     ATBOR=ATBOR%ADR(1)%P%R,
+     &                     BTBOR=BTBOR%ADR(1)%P%R,ZF=ZF)
 !         NEW SIZES OF ARRAYS
           !CALL DEALL_TELEMAC2D(DEALL_LECDON=.FALSE.)
           CALL POINT_TELEMAC2D

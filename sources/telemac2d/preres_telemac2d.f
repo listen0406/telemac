@@ -112,8 +112,6 @@
       IF(LT.EQ.0) THEN
         IMP=.TRUE.
         LEO=.TRUE.
-        COMPLEO=0
-        COMPLIS=0
       ELSE
         IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !         FEM
@@ -122,24 +120,19 @@
           LTT=(LT/LEOPRD)*LEOPRD
           IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
           IF(ABS(AT-(DUREE+AT0)).LT.1.E-14)LEO=.TRUE.
-!         FOR GRAPHICAL OUTPUTS
-          IF(LEO)COMPLEO=COMPLEO+1
         ELSE
 !         FVM
           IF(LT.GT.PTINIL)THEN
 !           LISTING OUTPUT
-            LPRDTIME=LISPRD*DTINI
+            LPRDTIME=LISPRD*DTCAS
             LTT=CEILING(AT/LPRDTIME)
             RESTE=(LTT*LPRDTIME-AT)/LPRDTIME
             IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
 !                                   CASE WHERE RESTE=1
      &        LT.EQ.NIT)THEN
               IMP=.TRUE.
-              COMPLIS=COMPLIS+1
             ENDIF
           ENDIF
-!         FOR GRAPHICAL OUTPUTS
-          IF(LEO)COMPLEO=COMPLEO+1
         ENDIF
       ENDIF
       
@@ -213,6 +206,62 @@
         ENDIF
       ENDIF
 !
+!=======================================================================
+! COMPUTES THE MAXIMUM WATER DEPTH AND ASSOCIATED TIME.
+! ASSOCIATED TIME SHOULD BE THE SAME AS FOR MAXIMUM ELEVATION
+! COMPUTED HERE IN CASE NOT COMPUTED WITH MAXIMUM ELEVATION
+!=======================================================================
+!
+      IF(SORLEO(43).OR.SORIMP(43)) THEN
+        IF(.NOT.DEJA3_PRERES) THEN
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(43).NE.1) THEN
+            CALL OS('X=0     ',X=MAXH)
+          ENDIF
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(28).NE.1) THEN
+            CALL OS('X=C     ',X=TMAXZ,C=AT)
+          ENDIF
+          DEJA3_PRERES=.TRUE.
+        ELSE
+          DO N=1,NPOIN
+            XMAX=H%R(N)
+!           DRY LAND EXCLUDED (TO AVOID RANDOM TIMES)
+            IF(XMAX.GT.MAXH%R(N).AND.H%R(N).GT.0.01D0) THEN
+              IF((SORLEO(28).OR.SORIMP(28)).AND.
+     &           .NOT.SORLEO(27).AND..NOT.SORIMP(27)) THEN
+                SEUIL=ABS(MAXH%R(N)-XMAX)/(ABS(MAXH%R(N))+ABS(XMAX))
+                IF(SEUIL.GT.EPSS) TMAXZ%R(N)=AT
+              ENDIF
+              MAXH%R(N)=XMAX
+            ENDIF
+          ENDDO
+        ENDIF
+      ENDIF
+!
+!=======================================================================
+! COMPUTES THE MAXIMUM FLOWRATE AND ASSOCIATED TIME
+!=======================================================================
+!
+      IF(SORLEO(44).OR.SORIMP(44)) THEN
+        IF(.NOT.DEJA4_PRERES) THEN
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(44).NE.1) THEN
+            CALL OS('X=0     ',X=MAXQ)
+          ENDIF
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(45).NE.1) THEN
+            CALL OS('X=C     ',X=TMAXQ,C=AT)
+          ENDIF
+          DEJA4_PRERES=.TRUE.
+        ELSE
+          DO N=1,NPOIN
+            XMAX=SQRT(U%R(N)**2+V%R(N)**2)*H%R(N)
+!           DRY LAND EXCLUDED (TO AVOID RANDOM TIMES)
+            IF(XMAX.GT.MAXQ%R(N).AND.H%R(N).GT.0.01D0) THEN
+              MAXQ%R(N)=XMAX
+              IF(SORLEO(45).OR.SORIMP(45)) TMAXQ%R(N)=AT
+            ENDIF
+          ENDDO
+        ENDIF
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       ELSE
@@ -230,6 +279,15 @@
         ENDIF
         IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(30).NE.1) THEN
           IF(SORLEO(30).OR.SORIMP(30)) CALL OS('X=C     ',X=TMAXV,C=AT)
+        ENDIF
+        IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(43).NE.1) THEN
+          IF(SORLEO(43).OR.SORIMP(43)) CALL OS('X=0     ',X=MAXH)
+        ENDIF
+        IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(44).NE.1) THEN
+          IF(SORLEO(44).OR.SORIMP(44)) CALL OS('X=0     ',X=MAXQ)
+        ENDIF
+        IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(45).NE.1) THEN
+          IF(SORLEO(45).OR.SORIMP(45)) CALL OS('X=C     ',X=TMAXQ,C=AT)
         ENDIF
 !
 !     ENDIF FOR : IF(LT.GE.PTINIG) THEN

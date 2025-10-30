@@ -2,7 +2,7 @@
                     SUBROUTINE QPOROS
 !                   *****************
 
-     &( TSTOT , TSDER , F , CG,  LT,XK,
+     &( TSTOT , F , CG,  LT,XK,
      &  NF    , NDIRE  , NPOIN2   , AMORP )
 
 !***********************************************************************
@@ -23,15 +23,13 @@
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| XK             |<--| WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY: DEUPI, GRAVIT, FREQ, DEPTH, X, Y,
-     &                                WAC_FILES, WACZON
+     &                                WAC_FILES, WACZON, LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_POROS => QPOROS
       USE DECLARATIONS_SPECIAL
@@ -40,7 +38,6 @@
       INTEGER, INTENT(IN)             :: NF, NDIRE, NPOIN2, LT
       DOUBLE PRECISION, INTENT(INOUT) :: AMORP(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CG(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
@@ -51,7 +48,7 @@
       COMPLEX(KIND=R8) FONC, DERFONC, SECONDFONC, DERTROIS
       EXTERNAL FONC, DERFONC, SECONDFONC, DERTROIS
 ! ALPHA MIGHT BE READ IN A FILE OR SET BY POLYNOME
-      DOUBLE PRECISION GAMMA, ALPHA, INIT
+      DOUBLE PRECISION GAMMA, ALPHA, INIT, XLIMIT
       COMPLEX(KIND=R8) X0, X1, X2, X3, PHI, PHI1
       COMPLEX(KIND=R8) LPRIM, INVLPRIM, LSECOND, LTIERCE
       COMPLEX(KIND=R8) TEMP
@@ -109,8 +106,13 @@
                 DO N=1,50
                   INIT=GAMMA/TANH(INIT)
                 ENDDO
-                CG(IP,JF)=0.5*(1+2*INIT/SINH(2*INIT))
-     &               *DEUPI*FREQ(JF)*HW/INIT
+                XLIMIT=2.D0*INIT
+                IF(XLIMIT.GT.LIMSINH) THEN
+                  CG(IP,JF)=0.5D0*DEUPI*FREQ(JF)*HW/INIT
+                ELSE
+                  CG(IP,JF)=0.5D0*(1.D0+2.D0*INIT/SINH(XLIMIT))
+     &                 *DEUPI*FREQ(JF)*HW/INIT
+                ENDIF
                 XK(IP,JF)=INIT/DEPTH(IP)
 
                 AMORP(IP,JF)=2.D0*CG(IP,JF)*AIMAG(X0+X1+X2+X3)
@@ -119,11 +121,10 @@
           ENDDO                 !POLY
         ENDDO                   !NPOIN2
       ENDIF                     !LT.LT.1
-      DO IP=1,NPOIN2
-        DO JF=1,NF
-          DO JP=1,NDIRE
+      DO JF=1,NF
+        DO JP=1,NDIRE
+          DO IP=1,NPOIN2
             TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+AMORP(IP,JF)*F(IP,JP,JF)
-            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+AMORP(IP,JF)
           ENDDO
         ENDDO
       ENDDO

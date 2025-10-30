@@ -367,7 +367,7 @@
                         SUBROUTINE GET_BDG_FLOWRATE
 !                       ***************************
 !
-     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
+     &( GEO,VAR,SMH,FU,FV,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !***********************************************************************
 ! BIEF   V9P1
@@ -387,6 +387,7 @@
 !| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
 !| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
 !| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!| SUMQ     |<->| SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
 !| GRAV     |-->| GRAVITATIONAL CONSTANT
 !| AT       |-->| CURRENT TIME IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
@@ -405,7 +406,7 @@
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN) :: AT,DT,GRAV
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN),SUMQ(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -461,7 +462,7 @@
                         SUBROUTINE GET_BDG_TRACRATE
 !                       ***************************
 !
-     &( GEO,VAR,TSCEXP,DT,HPROP,NPOIN,ENTET )
+     &( GEO,VAR,TSCEXP,DT,SUMQ,NPOIN,ENTET )
 !
 !***********************************************************************
 ! BIEF   V9P1
@@ -480,7 +481,7 @@
 !| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
 !| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
 !| DT       |-->| TIME STEP IN SECONDS
-!| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
+!| SUMQ     |-->| SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
 !| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -494,7 +495,7 @@
       INTEGER, INTENT(IN) :: NPOIN
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN)  :: DT
-      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)  :: SUMQ(NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

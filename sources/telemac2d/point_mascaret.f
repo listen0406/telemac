@@ -2,41 +2,38 @@
                         SUBROUTINE POINT_MASCARET
 !                       *************************
 !
-     &( MESH )
+     &( FILMCX,FILMCG,MCTIDY,MCTERR,MESH )
 !
 !***********************************************************************
-!  SWMM V8P5
+!  TELEMAC-MASCARET
 !***********************************************************************
 !
 !brief
 !+      Memory allocation of all arrays required to couple
-!+        TELEMAC and SWMM. It also calls SWMM_OPEN.
+!+        TELEMAC and MASCARET. It also calls MATCHUP.
 !+
-!+      SWMM is the open source software from the US-EPA
-!+        (Storm Water Management Model), which predicts runoff
-!+        quantity and quality from drainage systems
-!+      SWMM is written in C++. The TELEMAC module SWMM provides
-!+        Fortran interfaces to the main C++ function of SWMM.
 !
-!history  S.E.BOURBAN (EDF), D.TINGYU, Z.YUE, Z.LU (YUANSUAN)
-!+        20/01/2024
-!+        V8P5
-!+   First version for testing calls to SWMM in a stand alone mode.
+!history  S.E.BOURBAN, Z.LU (EDF), A.HUANG, L.LIAO (YUANSUAN)
+!+        21/08/2025
+!+        V9P0
+!+   First version for testing calls to MASCARET and additional mapping.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILSWI         |-->| SWMM STEERING FILE
-!| FILSWO         |-->| SWMM RESULT FILE
-!| FILSWR         |-->| SWMM REPORTING FILE
+!| FILMCX         |-->| MASCARET STEERING FILE
+!| FILMCG         |-->| MASCARET GEOMETRY FILE
 !| MESH           |-->| REFERENCE TO THE 2D MESH
+!| MCTIDY         |-->| MASCARET IDENTITY
+!| MCTERR         |-->| MASCARET RETURN ERROR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+#if defined HAVE_MCT
       USE M_MODELE_MASCARET_T   ! TYPE MODELE_MASCARET_T
       USE M_ETAT_MASCARET_T     ! TYPE ETAT_MASCARET_T
       USE M_APIMASCARET_STATIC
-
-      USE DECLARATIONS_TELEMAC2D, ONLY: MCTIDY, MCTERR
+#endif
+!
       USE BIEF_DEF, ONLY: BIEF_FILE, BIEF_MESH
       USE OBS_MASCARET
 !
@@ -44,10 +41,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      TYPE(BIEF_FILE), INTENT(INOUT) :: FILMCX,FILMCG
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
+      INTEGER, INTENT(INOUT) :: MCTIDY,MCTERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+#if defined HAVE_MCT
       character(LEN=255), allocatable  :: NAMEFILE(:)
       character(LEN=40),  allocatable  :: TYPEFILE(:)
       character(LEN=255)               :: FILEMASCARET,LIGFILE,LINE
@@ -197,5 +197,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+#endif
       RETURN
       END

@@ -252,7 +252,6 @@
           CPL_WAC_DATA%VSTW => VSTW
           CPL_WAC_DATA%WSTW => WSTW
           CPL_WAC_DATA%ZTELW => ZTELW
-!          CPL_WAC_DATA%NZW = NPLAN
           CPL_WAC_DATA%WIPW => WIPW
           CPL_WAC_DATA%FDXW => FDXW
           CPL_WAC_DATA%FDYW => FDYW
@@ -471,7 +470,8 @@
 
       CALL OUTHIST_PREPARE('WAC   ',WAC_FILES(WACCOO),
      &                     WAC_FILES(WACHI2),MESH,NELEM2,NPOIN2,
-     &                     DATE,TIME,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+     &                     DATE,TIME,MAXVAR,SORLEO,TEXTE,VARSOR,
+     &                     1,INTERPM,SPHE=SPHE)
 
       CALL HISTPERIOD('WAC   ',AT,IMPRES_HIS)
       IF(IMPRES.OR.IMPRES_HIS.OR.LT.EQ.0) THEN
@@ -492,7 +492,7 @@
 !
       IF(YAHIST) THEN
         CALL OUTHIST('WAC   ',WAC_FILES(WACHI2),AT,NPOIN2,1,MAXVAR,
-     &               SORLEO,VARSOR)
+     &               SORLEO,VARSOR,ISDIR_TOM)
       ENDIF
 ! ---------------------------------------------------------------------
 !

@@ -16,7 +16,7 @@
 
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, CFROT1, GRAVIT, COSTET,
-     &  DFREQ, FREQ, SINTET, DEPTH
+     &  DFREQ, FREQ, SINTET, DEPTH, LIMSINH
       USE INTERFACE_TOMAWAC, EX_FBOTT3D => FBOTT3D
     
       IMPLICIT NONE
@@ -50,8 +50,12 @@
         AUX1=DFREQ(JF)*DTETAR        
         DO JP=1,NDIRE
           DO IP=1,NPOIN2
-            DEUKD = MIN(2.D0*DEPTH(IP)*XK(IP,JF),7.D2)
-            BETAMJ = COEF*XK(IP,JF)/SINH(DEUKD)
+            DEUKD = 2.D0*DEPTH(IP)*XK(IP,JF)
+            IF(DEUKD.GT.LIMSINH) THEN
+              BETAMJ = 0.D0
+            ELSE
+              BETAMJ = COEF*XK(IP,JF)/SINH(DEUKD)
+            ENDIF
             FBX(IP)=FBX(IP)+((XK(IP,JF)/SIGMA)*SINTET(JP)
      &            *BETAMJ*FS(IP,JP,JF))*AUX1
             FBY(IP)=FBY(IP)+((XK(IP,JF)/SIGMA)*COSTET(JP)

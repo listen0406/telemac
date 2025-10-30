@@ -224,6 +224,74 @@ Further details on the WC-2003 formula and applications can be found in~\cite{Co
  \item Fortran subroutine {\ttfamily bedload\_engel.f}.
 \end{itemize}
 An exhaustive revision of some common bedload transport formulas and associated information presented in chronological order of development can be found in Table D-2 of~\cite{GarciaBook2006}.
+
+%-------------------------------------------------------------------------------
+\subsection{Hiding-exposure effects}
+%-------------------------------------------------------------------------------
+According to Einstein~\cite{Einstein}, in a sediment mix the finer grains are
+hidden behind and between the coarser grains and become less mobile than in a
+uniform sediment distribution. The coarser grains in a mixture are more exposed
+to the flow, ``feeling'' a larger drag force, and becoming more movable than in
+a uniform sediment distribution.
+
+\begin{figure}[H]%
+\begin{center}
+\includegraphics[scale=1.0]{./graphics/Fig_2_6_a.jpg}
+\end{center}
+\end{figure}
+
+Prediction of sediment transport rates can be corrected with the
+\emph{hiding-exposure} factor.
+The Meyer-Peter \& M\"uller formula with \emph{hiding-exposure} correction
+factor $\zeta_i$ is:
+\begin{equation}\label{eq:MPMhiding}
+\Phi_{b_i}  = 8 p_i \left(\zeta_i \theta_i' -\theta_{cr} \right)^{3/2} 
+\end{equation}
+with $p_i$ the fraction of class $i$ in the active layer, $\theta_i'$ the
+Shields parameter (corrected by skin friction), $\theta_{cr}$ the critical
+Shields parameter.
+
+In \gaia, the keyword {\ttfamily CLASSES HIDING FACTOR} (real type list, set to
+{\ttfamily = 1., 1.,...} by default) sets the value of hiding factor for a
+particular size class and the keyword {\ttfamily HIDING FACTOR FORMULA} (integer
+type, set to {\ttfamily = 0} by default) allows the user to choose among
+different formulations. 
+
+The Egiazaroff~\cite{Egiazaroff} and Ashida \& Michiue~\cite{Ashida}
+formulations modify the critical Shields parameter. The Karim and
+Kennedy~\cite{Karim} formula modifies the bedload transport rate
+\begin{itemize}
+\item \texttt{= 0}: ask for keyword {\ttfamily CLASSES HIDING FACTOR}
+\item \texttt{= 1}: formulation of Egiazaroff 
+  \begin{equation*}
+ \theta_{cr} = 0.047\zeta_i,\quad\text{with}\,\, \zeta_i = \left[\frac{\log (19)}{\log (19 D_i /D_m)} \right]^2 ,
+\end{equation*}
+with $D_i$ the grain size of class $i$ and $D_m$ the mean grain size of the
+surface layer.
+\item \texttt{= 2}: formulation of Ashida \& Michiue, see~\cite{Ashida}
+
+\item \texttt{= 4}: formulation of Karim and Kennedy, see~\cite{Karim}
+
+\end{itemize}
+
+The Hunziker's formula is an adaptation of the Meyer-Peter \& M\"{u}ller formula
+for fractional transport~\cite{Hunziker}.
+The volumetric sediment transport per sediment class is given by:
+\begin{equation}\label{eq:Hunziker}
+\Phi_{b_i}  = 5 p_i \left[\zeta_i\left( \theta_i' -\theta_{cm} \right) \right]^{3/2} \quad\text{if}\quad \theta_i' > \theta_{cm}, 
+\end{equation}
+with $p_i$ the fraction of class $i$ in the active layer, $\theta_i'$ the
+Shields parameter (corrected by skin friction), 
+$\theta_{cm} = \theta_{cr}\left(D_{mo}/D_m\right)^{0.33}$ the corrected critical
+Shields parameter, $\theta_{cr}$ the critical Shields parameter,
+$\zeta_{i} =\left(D_i/D_m\right)^{-\alpha_{hu}}$ the hiding factor, $\alpha_{hu}$
+a coefficient, $D_i$ the grain size of class $i$, $D_m$ the mean grain size of
+the surface layer, $D_{mo}$ the mean grain size of the under layer.
+
+According to Hunziker, stability problems may occur outside the parameter range
+$\alpha \leq 2.3$ and $D_i/D_m \geq 0.25$.
+
+
 %...............................................................................
 \subsection{Modification of the magnitude and direction of bedload}\label{sec:corrections}
 %...............................................................................

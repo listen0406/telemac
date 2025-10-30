@@ -34,9 +34,9 @@
 !| TIMES          |<--| List of times in the file
 !| KNOLG          |<--| Local to global numbering
 !| DATE           |<--| Date of the file
-!| NELEM_P        |<--| Number of elements in partitionned file
-!| NPOIN_P        |<--| Number of points in partitionned file
-!| NPTFR_P        |<--| Number of boundary points in partitionned file
+!| NELEM_P        |<--| Number of elements in the partitioned file
+!| NPOIN_P        |<--| Number of points in the partitioned file
+!| NPTFR_P        |<--| Number of boundary points in the partitioned file
 !| UBOR           |<--| U velocity on boundary points
 !| HBOR           |<--| Heigh on boundary points
 !| TBOR           |<--| Tracer values on boundary points
@@ -64,7 +64,7 @@
 !| F              |<--| Coordinates
 !| VARIABLE       |<--| List of variable names
 !| TYP_BND_ELEM   |<--| Type of boundary elements
-!| NPTIR_P        |<--| Number of Interface points in partitionned file
+!| NPTIR_P        |<--| Number of Interface points in the partitioned file
 !| NAMEINP        |<--| Name of input file
 !| NAMECLI        |<--| Name of boundary file
 !| COLOR          |<--| Colour for each boundary point

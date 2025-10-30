@@ -16,24 +16,6 @@
 !+        19/01/2004
 !+        V5P4
 !+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources.
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        14/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument.
-!
 !history  J-M HERVOUET (EDF-LNHE)
 !+        27/11/2012
 !+        V6P3
@@ -61,8 +43,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : RADDEG,DEUPI,SR,GRAVIT, PROINF,
-     &                    SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ,
-     & COSF  , TGF   , DZX   , DZY, TRA01
+     &        SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ,
+     &        COSF  , TGF   , DZX   , DZY, TRA01, LIMIT_REF_VEL, DIFFRA,
+     &        LIMSINH
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONWAC => CONWAC
@@ -134,11 +117,11 @@
 !
         DO IP=1,NPOIN2
           DEUKD=2.D0*XK(IP,JF)*DEPTH(IP)
-          IF(DEUKD.GT.7.D2) THEN
+          IF(DEUKD.GT.LIMSINH) THEN
             TRA01(IP)=0.D0
-          ELSE
+          ELSE   
             TRA01(IP)=DEUPI*FREQ(JF)/SINH(DEUKD)
-          ENDIF
+          ENDIF   
         ENDDO
 !
         IF(.NOT.SPHE) THEN
@@ -189,6 +172,11 @@
         ENDIF
 !
       ENDIF
+      IF (LIMIT_REF_VEL.GT.0.AND.DIFFRA.EQ.0) THEN
+        !note in case of diffraction, this is called in predif
+        CALL LIMIT_CELERITY(NPOIN2,NDIRE,CX,CY,CT)
+      ENDIF
+
 !
 !-----------------------------------------------------------------------
 !

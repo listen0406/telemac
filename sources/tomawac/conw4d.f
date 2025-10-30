@@ -18,24 +18,6 @@
 !+        01/02/95
 !+        V1P0
 !+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        14/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !history  J-M HERVOUET (EDF-LNHE)
 !+        27/11/2012
 !+        V6P3
@@ -87,7 +69,8 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,SR,RADDEG,GRAVIT,
      &PROINF, SPHE, COSF,TGF,DEPTH,DZHDT,DZY,DZX,FREQ,COSTET,SINTET,
-     &               UC,     VC,    DUX,  DUY,   DVX, DVY, TRA01
+     &   UC,     VC,    DUX,  DUY,   DVX, DVY, TRA01, LIMIT_REF_VEL,
+     & DIFFRA, LIMSINH
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONW4D => CONW4D
@@ -187,11 +170,11 @@
 !
           DO IPOIN=1,NPOIN2
             DEUKD=2.D0*XK(IPOIN,JF)*DEPTH(IPOIN)
-            IF(DEUKD.GT.7.D2) THEN
-              TRA01(IPOIN) = 0.D0
-            ELSE
-              TRA01(IPOIN) = DEUPI*FREQ(JF)/SINH(DEUKD)
-            ENDIF
+            IF(DEUKD.GT.LIMSINH) THEN
+              TRA01(IPOIN)=0.D0
+            ELSE   
+              TRA01(IPOIN)=DEUPI*FREQ(JF)/SINH(DEUKD)
+            ENDIF   
           ENDDO
 !
           DO IP=1,NDIRE
@@ -205,7 +188,7 @@
 !
           DO IPOIN=1,NPOIN2
             DEUKD=2.D0*XK(IPOIN,JF)*DEPTH(IPOIN)
-            IF(DEUKD.GT.7.D2) THEN
+            IF(DEUKD.GT.LIMSINH) THEN
               TRA01(IPOIN)=0.D0
             ELSE
               TRA01(IPOIN)=XK(IPOIN,JF)*DEUPI*FREQ(JF)/SINH(DEUKD)
@@ -239,7 +222,7 @@
 !
           DO IPOIN=1,NPOIN2
             DEUKD=2.D0*XK(IPOIN,JF)*DEPTH(IPOIN)
-            IF(DEUKD.GT.7.D2) THEN
+            IF(DEUKD.GT.LIMSINH) THEN
               TRA01(IPOIN) = 0.D0
             ELSE
               TRA01(IPOIN) = DEUPI*FREQ(JF)/SINH(DEUKD)
@@ -260,7 +243,7 @@
 !
           DO IPOIN=1,NPOIN2
             DEUKD=2.D0*XK(IPOIN,JF)*DEPTH(IPOIN)
-            IF(DEUKD.GT.7.D2) THEN
+            IF(DEUKD.GT.LIMSINH) THEN
               TRA01(IPOIN)=0.D0
             ELSE
               TRA01(IPOIN)=XK(IPOIN,JF)*DEUPI*FREQ(JF)/SINH(DEUKD)
@@ -291,6 +274,14 @@
 !
         ENDIF
 !
+      ENDIF
+      IF (LIMIT_REF_VEL.GT.0.AND.DIFFRA.EQ.0) THEN
+        !check for diffraction , is not needed now, because at the moment,
+        ! TOMAWAC cannot be run with diffraction and currents combined.
+        ! However, it is already implemented, in case this option will be
+        ! available
+        CALL LIMIT_CELERITY
+     &    (NPOIN2,NDIRE,CX(:,:,JF),CY(:,:,JF),CT(:,:,JF),CF(:,:,JF),JF)
       ENDIF
 !
 !-----------------------------------------------------------------------

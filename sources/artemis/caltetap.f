@@ -21,6 +21,12 @@
 !+        August 2017
 !+        V7P3
 !+   RADDEG now defined in DECLARATIONS_ARTEMIS
+
+!history  W.A.BREUGEM (IMDC)
+!+        August 2024
+!+        V9P0
+!+   BUGFIX calculation of TETAP
+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TETA           |-->| ANGLE BETWEEN WAVE DIRECTION AND BOUNDARY NORMAL
@@ -34,7 +40,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_ARTEMIS, ONLY : RADDEG
+      USE DECLARATIONS_ARTEMIS, ONLY : RADDEG, RP,ALFAP,PI
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -48,7 +54,7 @@
 !
       INTEGER I
 !
-      DOUBLE PRECISION PSCALA,XNA,YNA,XI,YI,PSCALB,XNB,YNB
+      DOUBLE PRECISION PSCALA,XNA,YNA,XI,YI,PSCALB,XNB,YNB,TMP,TMPDIR
 !
       INTRINSIC COS, SIN
 !
@@ -88,7 +94,19 @@
 !       =================================
 !       CHOOSE OF THE LOWER VALUE OF TETA (SEEMS BETTER AT CORNER CONSIDERING
 !       THE PHBOR ROUTINE RULES)
-        TETA(I)=MIN(ACOS(PSCALA)*RADDEG,ACOS(PSCALB)*RADDEG)
+
+        !check alfap values
+        IF(ALFAP%R(I).NE.0.0D0) THEN
+          WRITE (LU,*) 'CORRECTION ONLY POSSIBLE FOR ALFAP = 0'
+          CALL PLANTE(1)
+        ENDIF
+
+        !total teta (in rad)
+        TMPDIR = MIN(ACOS(PSCALA),ACOS(PSCALB))
+        TMP =  (1.0D0-RP%R(I))/(RP%R(I)+1.0D0)
+        !incoming teta (from reflection) in rad
+        ! final teta in deg
+        TETA(I)=RADDEG*ATAN(TMP/TAN(0.5D0*PI-TMPDIR))
       ENDDO
 !=======================================================================
 !

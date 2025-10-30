@@ -3,7 +3,7 @@
 !                   **********************
 !
 !***********************************************************************
-! TELEMAC3D   V8P5
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
@@ -116,7 +116,7 @@
      &   T3_09,T3_10,T3_11,T3_12,T3_13,
      &   T2_01,T2_02,T2_03,T2_04,
      &   PATMOS,3,NPLAN,
-     &   LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,DT,RHO)
+     &   MESH2D%LAT%R,MESH2D%LON%R,AT,MARDAT,MARTIM,ZPROP,DT,RHO)
         IF((2*INT(WAQPROCESS/2).EQ.WAQPROCESS).OR.
      &     (5*INT(WAQPROCESS/5).EQ.WAQPROCESS)) THEN
           CALL OS('X=Y     ', X=CSO2, Y=T3_01)
@@ -147,11 +147,9 @@
 !***********************************************************************
 !     DEALING WITH OSTACLES
 !***********************************************************************
-      IF(MSKOBS) THEN
+      IF(MSKOBS.AND.NTRAC.GT.0) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF GET_OBS_TRACRATE'
-!
-        CALL GET_OBS_TRACRATE(S0TA,NPOIN3,DT,ZPROP,INFOGR)
-!
+        CALL GET_OBS_TRACRATE(S0TA,NPOIN3,DT,INFOGR)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GET_OBS_TRACRATE'
       ENDIF
 !

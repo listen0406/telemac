@@ -5,7 +5,7 @@
      &(I)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   08/11/2011
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
@@ -58,7 +58,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9) FCT
+      CHARACTER(LEN=12) FCT
       DOUBLE PRECISION Q1,Q2
 !
 !-----------------------------------------------------------------------
@@ -70,7 +70,7 @@
       IF(OKQ(I).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
 !       FCT WILL BE Q(1), Q(2), ETC, Q(99), DEPENDING ON I
-        FCT='Q(       '
+        FCT='Q(          '
         IF(I.LT.10) THEN
           WRITE(FCT(3:3),FMT='(I1)') I
           FCT(4:4)=')'

@@ -135,7 +135,7 @@
       NEWDEP = 0.D0
       FULDEP = 0.D0
 #if defined HAVE_SWMM
-      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+      IF( IPID.EQ.0 ) THEN
         NEWDEP = GET_NEWDEPTH(OBS_SWM(J)%SID)/FT
         FULDEP = GET_FULLDEPTH(OBS_SWM(J)%SID)/FT
       ENDIF
@@ -366,7 +366,7 @@
 !     GET THE NUMBER OF SWMM NODES
 !
       N_CTRLJCTS = -1
-      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+      IF( IPID.EQ.0 ) THEN
 !       ________________________________________________________________
 !       READ THE FILE ONE TIME IN FULL TO SIZE UP ITS CONTENT
 !       ( TODO: REPLACE GOTO STATEMENTS BY WHILE STATEMENT )
@@ -413,7 +413,7 @@
         IF( LIGNE(1:1).NE.' ' ) GOTO 121
         N_CTRLJCTS = IFIN - IDEB
 !
-      ENDIF ! ( IPID.EQ.0 .OR. NCSIZE.LE.1 )
+      ENDIF ! ( IPID.EQ.0 )
       IF( NCSIZE.GE.1 ) N_CTRLJCTS = P_MAX( N_CTRLJCTS )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -421,7 +421,7 @@
 !     ALLOCATE MEMORY FOR TELEMAC
 !
       ALLOCATE(OBS_SWM(N_CTRLJCTS))
-      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+      IF( IPID.EQ.0 ) THEN
         WRITE(*,130) N_CTRLJCTS
  130    FORMAT(/,1X,'NUMBER OF JUNCTIONS FOUND: ',I8)
       ENDIF
@@ -438,7 +438,7 @@
 !
 !     PARSE THE FILE ANOTHER TIME TO STORE ITS COORDIATES
 !
-      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+      IF( IPID.EQ.0 ) THEN
 !       ________________________________________________________________
 !       SKIP HEADER FILE
 !
@@ -567,7 +567,7 @@
 !
  440    CONTINUE
 !
-      ENDIF ! ( IPID.EQ.0 .OR. NCSIZE.LE.1 )
+      ENDIF ! ( IPID.EQ.0 )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -811,7 +811,7 @@
                         SUBROUTINE GET_SWM_FLOWSRCE
 !                       ***************************
 !
-     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
+     &( GEO,VAR,SMH,FU,FV,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -832,6 +832,7 @@
 !| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
 !| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
 !| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!| SUMQ     |<->| SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
 !| GRAV     |-->| GRAVITATIONAL CONSTANT
 !| AT       |-->| CURRENT TIME IN SECONDS
 !| DT       |-->| TIME STEP IN SECONDS
@@ -850,7 +851,7 @@
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN) :: AT,DT, GRAV
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN),SUMQ(NPOIN)
 !
       INTEGER PC,NT,JPOIN,KPOIN,IMATE
       DOUBLE PRECISION HS,US,VS,UVS,QIJ, OVERFLW
@@ -865,6 +866,8 @@
 !
 !     ~~~> JUNCTION NODE LEVELS AND DYNAMIC LOADS
       PC = GEO%CTRLS%PC
+      IF( PC.EQ.0 .AND. GEO%PONDID(1).LE.0 ) RETURN
+!
       IF( PC.EQ.0 ) THEN
         HS = OBS_PND(GEO%PONDID(1))%WLVL
         US = 0.D0
@@ -894,17 +897,17 @@
       QIJ = MAX( QIJ,0.D0 )
 !
 !     ~~~> TEMPORAL RELAXATION
-      QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
+      IF( PC.GT.0 ) QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
 !
 !     ~~~> OVERFLOW DISCHARGE FROM SWMM
       OVERFLW = 0.D0
 #if defined HAVE_SWMM
-      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 )
+      IF( IPID.EQ.0 )
      &  OVERFLW = GET_OVERFLOW(OBS_SWM(GEO%OBJ)%SID)/(FT**3)
       IF( NCSIZE.GE.1 ) OVERFLW = P_SUM( OVERFLW )
 !
 !     ~~~> FINAL RETURN DISCHARGE TO SWMM
-      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+      IF( IPID.EQ.0 ) THEN
         CALL SET_INFLOW( OBS_SWM(GEO%OBJ)%SID,QIJ*(FT**3) )
       ENDIF
 #endif
@@ -938,8 +941,7 @@
       IF( ENTET ) THEN
         WRITE(LU,4020) GEO%NAME(1:8),QIJ
       ENDIF
-4020  FORMAT(10X,'DISCHAGE THROUGH ',A12,': ', G16.7 ,' M3/S')
-
+4020  FORMAT(10X,'DISCHARGE THROUGH ',A12,': ', G16.7 ,' M3/S')
 !
 !----------------------------------------------------------------------
 !

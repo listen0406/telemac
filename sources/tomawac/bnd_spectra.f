@@ -195,13 +195,8 @@
           TV1 = TV2
           IF (RECORD2.GT.BC_NT) THEN
             WRITE(LU,*)'*****************************************'
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*)'LA FIN DU FICHIER DE CONDITION LIMITE'
-              WRITE(LU,*)'EST ATTEINTE AU TEMPS : ',AT
-            ELSE
-              WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
-              WRITE(LU,*)'IS REACHED AT TIME: ',AT
-            ENDIF
+            WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
+            WRITE(LU,*)'IS REACHED AT TIME: ',AT
             WRITE(LU,*)'*****************************************'
             CALL PLANTE(1)
             STOP
@@ -302,6 +297,7 @@
         ENDDO
 ! 6.5/ CHECK NUMBER OF POINTS ON PROCESS
         NPTFR_LOC  = 0
+        IF(ALLOCATED(IND_PTFR)) DEALLOCATE(IND_PTFR)        
         ALLOCATE(IND_PTFR(NPTFR))
         DO IPTFR=1,NPTFR
           IF(LIFBOR(IPTFR).EQ.KENT)THEN
@@ -361,13 +357,8 @@
           IF(TV2.LT.AT) THEN
             IF (RECORD2.GT.BC_NT) THEN
               WRITE(LU,*)'*****************************************'
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*)'LA FIN DU FICHIER DE CONDITION LIMITE'
-                WRITE(LU,*)'EST ATTEINTE AU TEMPS : ',AT
-              ELSE
-                WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
-                WRITE(LU,*)'IS REACHED AT TIME: ',AT
-              ENDIF
+              WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
+              WRITE(LU,*)'IS REACHED AT TIME: ',AT
               WRITE(LU,*)'*****************************************'
               CALL PLANTE(1)
               STOP

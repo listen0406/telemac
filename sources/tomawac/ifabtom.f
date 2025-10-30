@@ -15,7 +15,6 @@
 !+        28/09/2012
 !+        V6P3
 !+
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFABOR         |<->| CORRESPONDENCE BOUNDARY FACE - 2D ELEMENT 2D
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D

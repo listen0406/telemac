@@ -239,7 +239,7 @@
 %----------------------------------------------------------------------------------------
 %	MATHEMATICAL SHORTCUT
 %----------------------------------------------------------------------------------------
-\input{../../../../documentation/data/TelemacDocMathematicalShortcut}
+\input{../../data/TelemacDocMathematicalShortcut}
 
 %----------------------------------------------------------------------------------------
 % SECTION LAYOUT
@@ -783,6 +783,34 @@
 \lstset{backgroundcolor=\color{ListingBackground}}
 }
 
+\newenvironment{ImplementationBlock}[1]
+{%before
+\renewcommand{\BlockTitle}{#1}
+\lstset{backgroundcolor=\color{EdfDGreen!20}}
+\vspace*{6pt}
+\begin{tikzpicture}
+\path (0,0) node [
+	draw=EdfDGreen,
+	fill=EdfDGreen!20,
+	very thick,
+	rectangle,
+	rounded corners,
+	minimum width=\BlockBoxWidth,
+	text width=\BlockTextWidth,
+	inner sep=10pt,% inner ysep=10pt
+	]
+	(box)
+		\bgroup
+}
+{%afer
+\egroup;
+\path (box.north west) node[
+	fill=EdfDGreen,
+	text=white,
+	right=10pt] {\BlockTitle};
+\end{tikzpicture}%
+\lstset{backgroundcolor=\color{ListingBackground}}
+}
 
 %----------------------------------------------------------------------------------------
 %	INDEX

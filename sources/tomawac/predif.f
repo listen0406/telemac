@@ -19,7 +19,6 @@
 !+        04/12/2006
 !+        V5P5
 !+
-!
 !history  G.MATTAROLO (EDF - LNHE)
 !+        23/06/2012
 !+        V6P2
@@ -71,7 +70,8 @@
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, STETA, SCT, DT, DEPTH, 
-     &             MESH3D, MESH  ,SSHP1, SSHZ, TB, IELM3, ISUB, MAXNSP
+     &             MESH3D, MESH  ,SSHP1, SSHZ, TB, IELM3, ISUB, MAXNSP, 
+     &             LIMIT_REF_VEL
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_PREDIF => PREDIF
       IMPLICIT NONE
@@ -132,6 +132,11 @@
             IF(DEPTH(I3).LT.PROMIN.AND.DEPTH(I1).LT.PROMIN.AND.
      &         IFABOR(IEL,3).GT.0) IFABOR(IEL,3)=-1
           ENDDO
+
+          IF (LIMIT_REF_VEL.GT.0) THEN
+            CALL LIMIT_CELERITY(NPOIN2,NDIRE,CX%R,CY%R,SCT%R)
+          ENDIF
+
 !
           WRITE(LU,*) 'FREQUENCE :',IFF
 !

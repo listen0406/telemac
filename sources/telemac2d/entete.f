@@ -53,29 +53,12 @@
 !
       INTEGER J,H,M,ORDRE,SCHEME
 !
-      CHARACTER(LEN=32) :: FR(14),GB(14)
-      CHARACTER(LEN=32) :: SCHEMEFR(9),SCHEMEGB(9)
-      CHARACTER(LEN=32) :: ORDERFR(6),ORDERGB(6)
+      CHARACTER(LEN=32) :: GB(14),SCHEMEGB(9),ORDERGB(6)
 !
       INTRINSIC INT
 !
 !-----------------------------------------------------------------------
 !
-      PARAMETER ( FR = (/
-     &     '                                ' ,
-     &     '                                ' ,
-     &     '     ETAPE DE CONVECTION        ' ,
-     &     '       MODELE K-EPSILON         ' ,
-     &     'ETAPE DE DIFFUSION DES TRACEURS ' ,
-     &     ' ETAPE DE DIFFUSION-PROPAGATION ' ,
-     &     '      BILAN DE VOLUME D''EAU     ' ,
-     &     ' BILAN FINAL DE VOLUME D''EAU    ' ,
-     &     '  TEMPS :                       ' ,
-     &     ' SECONDES                       ' ,
-     &     'ITERATION                       ' ,
-     &     '     DERIVE DE FLOTTEUR(S)      ' ,
-     &     '   DERIVE(S) LAGRANGIENNE(S)    ' ,
-     &     '   MODELE DE SPALART-ALLMARAS   '  /) )
       PARAMETER ( GB = (/
      &     '                                ' ,
      &     '                                ' ,
@@ -92,16 +75,6 @@
      &     '      LAGRANGIAN DRIFT(S)       ' ,
      &     '  SPALART-ALLMARAS TURB. MODEL  '  /) )
 !
-      PARAMETER ( SCHEMEFR = (/
-     &     '*                              *' ,
-     &     '*                              *' ,
-     &     '*        SCHEMA DE ROE         *' ,
-     &     '*       SCHEMA CINETIQUE       *' ,
-     &     '*   SCHEMA DE ZOKAGOA-TCHAMEN  *' ,
-     &     '*   SCHEMA DE ZOKAGOA-TCHAMEN  *' ,
-     &     '*        SCHEMA HLLC           *' ,
-     &     '*        SCHEMA WAF            *' ,
-     &     '********************************'  /) )
       PARAMETER ( SCHEMEGB = (/
      &     '*                              *' ,
      &     '*                              *' ,
@@ -111,13 +84,6 @@
      &     '*   ZOKAGOA-TCHAMEN SCHEME     *' ,
      &     '*        HLLC SCHEME           *' ,
      &     '*         WAF SCHEME           *' ,
-     &     '********************************'  /) )
-      PARAMETER ( ORDERFR = (/
-     &     '*                              *' ,
-     &     '*                              *' ,
-     &     '*   PREMIER ORDRE EN ESPACE    *' ,
-     &     '*   DEUXIEME ORRE EN ESPACE    *' ,
-     &     '*   TROISIEME ORDRE EN ESPACE  *' ,
      &     '********************************'  /) )
       PARAMETER ( ORDERGB = (/
      &     '*                              *' ,
@@ -155,39 +121,30 @@
         IF (IETAPE.EQ.1.OR.IETAPE.EQ.2) THEN
 !
           IF(J.NE.0) THEN
-            IF(LNG.EQ.LNG_FR) WRITE(LU,10) FR(11),LT,FR(9),J,H,M,S,AT
-            IF(LNG.EQ.LNG_EN) WRITE(LU,11) GB(11),LT,GB(9),J,H,M,S,AT
+            WRITE(LU,11) GB(11),LT,GB(9),J,H,M,S,AT
           ELSEIF(H.NE.0) THEN
-            IF(LNG.EQ.LNG_FR) WRITE(LU,20) FR(11),LT,FR(9),H,M,S,AT
-            IF(LNG.EQ.LNG_EN) WRITE(LU,20) GB(11),LT,GB(9),H,M,S,AT
+            WRITE(LU,20) GB(11),LT,GB(9),H,M,S,AT
           ELSEIF(M.NE.0) THEN
-            IF(LNG.EQ.LNG_FR) WRITE(LU,30) FR(11),LT,FR(9),M,S,AT
-            IF(LNG.EQ.LNG_EN) WRITE(LU,30) GB(11),LT,GB(9),M,S,AT
+            WRITE(LU,30) GB(11),LT,GB(9),M,S,AT
           ELSE
-            IF(LNG.EQ.LNG_FR) WRITE(LU,40) FR(11),LT,FR(9),S
-            IF(LNG.EQ.LNG_EN) WRITE(LU,40) GB(11),LT,GB(9),S
+            WRITE(LU,40) GB(11),LT,GB(9),S
           ENDIF
 !
 !       PRINTS TITLES FOR EACH STAGES
 !
         ELSE
 !
-          IF(LNG.EQ.LNG_FR) WRITE(LU,200) FR(IETAPE)
-          IF(LNG.EQ.LNG_EN) WRITE(LU,200) GB(IETAPE)
+          WRITE(LU,200) GB(IETAPE)
 !
         ENDIF
 !
       ELSE
-        IF(LNG.EQ.LNG_FR)WRITE(LU,400)SCHEMEFR(1),SCHEMEFR(SCHEME+3),
-     &                           ORDERFR (ORDRE +2),SCHEMEFR(1)
-        IF(LNG.EQ.LNG_EN)WRITE(LU,400)SCHEMEGB(1),SCHEMEGB(SCHEME+3),
-     &                           ORDERGB(ORDRE+2),SCHEMEGB(1)
+        WRITE(LU,400) SCHEMEGB(1),SCHEMEGB(SCHEME+3),ORDERGB(ORDRE+2),
+     &                SCHEMEGB(1)
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-10     FORMAT(/,80('='),/,1X,A10,I8,A10,
-     &     1I4,' J ',1I2,' H ',1I2,' MIN ',F8.4,' S',3X,'(',F14.4,' S)')
 11     FORMAT(/,80('='),/,1X,A10,I8,A10,
      &     1I4,' D ',1I2,' H ',1I2,' MN ',F8.4,' S',3X,'(',F14.4,' S)')
 20     FORMAT(/,80('='),/,1X,A10,I8,A10,1I2,' H ',1I2,' MIN ',F8.4,' S',

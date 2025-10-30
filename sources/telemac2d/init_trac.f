@@ -25,20 +25,26 @@
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: FLUER_ADV,FLUDPT_ADV,NSUSP_TEL
       USE DECLARATIONS_TELEMAC2D, ONLY: IND_SED,LITBOR,HN,U,V,TEXP,T1,S,
-     &                                  MARTIM,MARDAT,LAMBD0,TIMP,CF,T1,
+     &                                  MARTIM,MARDAT,LAMBD0,TIMP,CF,
      &                                  T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
      &                                  T12,PHI0,NPOIN,NSEG,LT,
-     &                                  NTRAC,NREJET,ISCE,NREG,
+     &                                  NTRAC,NREJET,ISCE,NREG,MSKOBS,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
      &                                  AT,V2DPAR,T,TN,TBOR,NBUSE,
-     &                                  ENTBUS,SORBUS,AK,EP,ITURB,DEBUG
+     &                                  ENTBUS,SORBUS,AK,EP,ITURB,DEBUG,
+     &                                  CSO2,IND_T
 
       USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
       USE METEO_TELEMAC, ONLY: PATMOS
-      USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA,IND_DCI,NC_FRA,IND_S
+      USE DECLARATIONS_KHIONE, ONLY: IND_FRA,IND_DCI,NC_FRA,IND_S
+      USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,KIN_MICROPOL,IND_SS,
+     &                               IND_CSF,IND_CSF2,IND_O2,IND_NH4,
+     &                               IND_NOR,IND_PHY,NWAQ_DEGRA,
+     &                               RANK_DEGRA
       USE INTERFACE_PARALLEL, ONLY : P_SUM
       USE INTERFACE_TELEMAC2D, EX_INIT_TRAC => INIT_TRAC
       USE INTERFACE_KHIONE
+      USE OBSTACLES, ONLY : GET_OBS_TRACRATE
 !
       IMPLICIT NONE
 !
@@ -53,7 +59,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,I,II,TTL,IREG,NSG,ITRAC,ISUSP,IR
+      INTEGER IS,I,II,TTL,IREG,NSG,ITRAC,ISUSP,IR,J
       DOUBLE PRECISION SMTRAC,EMPT
 !
       DO ITRAC=1,NTRAC
@@ -94,6 +100,13 @@
 !         INIT SOURCE TERM FOR TRACER
           SMTR%ADR(ITRAC)%P%R(IS)=0.D0
         ENDDO
+      ENDDO
+!
+      IF(MSKOBS.AND.NTRAC.GT.0) THEN
+        CALL GET_OBS_TRACRATE(SMTR,NPOIN,DT,.FALSE.)
+      ENDIF
+!
+      DO ITRAC=1,NTRAC
 !
 !       INIT SOURCE TERM FOR TRACER
 !       ***************************
@@ -150,16 +163,103 @@
      &      FLUDPT_ADV%R(IS)*TN%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)
           ENDDO
         ENDIF
+      ENDDO
 !
 !       COUPLING WITH WAQTEL
 !       ********************
-        IF(INCLUS(COUPLING,'WAQTEL')) THEN
-          CALL SOURCE_WAQ
-     &   (NPOIN,NPOIN,TEXP,TIMP,TN,HN,U,V,CF,
-     &    T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T1,T2,T3,T4,
-     &    PATMOS,2,1,
-     &    LAMBD0,PHI0,AT,MARDAT,MARTIM,MESH%X)
+      IF(INCLUS(COUPLING,'WAQTEL')) THEN
+        CALL CPSTVC(HN, T1)
+        CALL CPSTVC(HN, T2)
+        CALL CPSTVC(HN, T3)
+        CALL CPSTVC(HN, T4)
+        CALL CPSTVC(HN, T5)
+        CALL CPSTVC(HN, T6)
+        CALL CPSTVC(HN, T7)
+        CALL CPSTVC(HN, T8)
+        CALL CPSTVC(HN, T9)
+        CALL CPSTVC(HN, T10)
+        CALL CPSTVC(HN, T11)
+        CALL CPSTVC(HN, T12)
+        CALL SOURCE_WAQ
+     & (NPOIN,NPOIN,TEXP,TIMP,TN,HN,U,V,CF,
+     &  T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T1,T2,T3,T4,
+     &  PATMOS,2,1,
+     &  MESH%X%R,MESH%X%R,AT,MARDAT,MARTIM,MESH%X,DT)
+!
+        IF(2*INT(WAQPROCESS/2).EQ.WAQPROCESS) THEN
+          DO ITRAC=IND_O2,IND_NH4
+            DO IS=1,NPOIN
+              SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
+              SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TIMP%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)*TN%ADR(ITRAC)%P%R(IS)
+            ENDDO
+          ENDDO
+          CALL OS('X=Y     ', X=CSO2, Y=T2)
         ENDIF
+!
+        IF(3*INT(WAQPROCESS/3).EQ.WAQPROCESS) THEN
+          DO ITRAC=IND_PHY,IND_NOR
+            DO IS=1,NPOIN
+              SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
+            ENDDO
+          ENDDO
+        ENDIF
+!
+        IF(5*INT(WAQPROCESS/5).EQ.WAQPROCESS) THEN
+          DO ITRAC=IND_PHY,IND_O2
+            DO IS=1,NPOIN
+              SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
+              SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TIMP%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)*TN%ADR(ITRAC)%P%R(IS)
+            ENDDO
+          ENDDO
+          CALL OS('X=Y     ', X=CSO2, Y=T2)
+        ENDIF
+!
+        IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
+          IF(KIN_MICROPOL.EQ.1) THEN
+            DO ITRAC=IND_SS,IND_CSF
+              DO IS=1,NPOIN
+                SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &          TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
+                SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TIMP%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)*TN%ADR(ITRAC)%P%R(IS)
+              ENDDO
+            ENDDO
+          ELSEIF(KIN_MICROPOL.EQ.2) THEN
+            DO ITRAC=IND_SS,IND_CSF2
+              DO IS=1,NPOIN
+                SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &          TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
+                SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TIMP%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)*TN%ADR(ITRAC)%P%R(IS)
+              ENDDO
+            ENDDO
+          ENDIF
+        ENDIF
+        IF(11*INT(WAQPROCESS/11).EQ.WAQPROCESS) THEN
+          DO IS=1,NPOIN
+            SMTR%ADR(IND_T)%P%R(IS) = SMTR%ADR(IND_T)%P%R(IS) +
+     &      TEXP%ADR(IND_T)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
+          ENDDO
+        ENDIF
+        IF(17*INT(WAQPROCESS/17).EQ.WAQPROCESS) THEN
+          DO J=1,NWAQ_DEGRA
+            ITRAC=RANK_DEGRA(J)
+            DO IS=1,NPOIN
+              SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
+              SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TIMP%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)*TN%ADR(ITRAC)%P%R(IS)
+            ENDDO
+          ENDDO
+        ENDIF
+      ENDIF
+
+      DO ITRAC=1,NTRAC
 !
 !       COUPLING WITH KHIONE
 !       ********************

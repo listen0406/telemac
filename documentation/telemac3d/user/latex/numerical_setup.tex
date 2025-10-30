@@ -182,16 +182,20 @@ The default value for both
 \telkey{SCHEME FOR ADVECTION OF K-EPSILON}
 is 5 since release 8.1
 (old value until release 8.0 was 1 i.e. method of characteristics). 
-Combined with the new default values of the keywords
+Combined with the new default values (since release 9.1) of the keywords
 \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES} = 4
 and \telkey{SCHEME OPTION FOR ADVECTION OF K-EPSILON} = 4,
 that means that a LIPS scheme is used (see \ref{sec:MURD}).
 That value is advisable, since it is satisfactory in many instances.
 % and is by far the fastest.
 The default value for the tracers is still 5 and also with the default value of
-\telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} equal to 4. It is the
-most reliable scheme, since the "mass" conservation of the active tracers is a
-frequently essential point in \telemac{3D}.
+\telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} equal to 4 (since release 8.1).
+It is the most reliable scheme, since the "mass" conservation of the active
+tracers is a frequently essential point in \telemac{3D}.
+
+Note that if \telkey{SCHEME FOR ADVECTION OF...} is not equal to 4 or 5, default
+choice for \telkey{SCHEME OPTION FOR ADVECTION OF...} = 1 for velocities,
+tracers or $k-\epsilon$ variables, since release 9.1.
 
 Since release 6.0, the value concerning the water depth advection scheme is
 ignored by \telemac{3D}. The optimum advection scheme is automatically selected
@@ -270,11 +274,12 @@ It can be set to:
  \item 2: first order predictor-corrector scheme,
  \item 3: second order predictor-corrector scheme,
  \item 4: locally semi-implicit predictor-corrector scheme
-(for tidal flats): LIPS (default value since release 8.1).
+(for tidal flats): LIPS (default value since release 9.1).
 \end{itemize}
 The default value for \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES} is
-4 (i.e. LIPS) since release 8.1 which works with tidal flats (old value = 1
-i.e. explicit scheme until release 8.0).
+4 (i.e. LIPS) if \telkey{SCHEME FOR ADVECTION OF VELOCITIES} = 4 or 5 since
+release 9.1 which works with tidal flats (old value = 1 i.e. explicit scheme
+until release 9.0).
 If there are no tidal flats in the domain, using option 2 (first order
 predictor-corrector scheme) may accelerate the computation but it does not
 work with tidal flats.

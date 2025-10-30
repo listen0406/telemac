@@ -2,10 +2,10 @@
 \label{ch:constr:wm}
 
 The following 3 subsections describe the historic options available to users
- to model hydraulic structures, such as weirs, culverts and dam breaches. However,
- a new approach is now proposed that simplifies and generalises the setup of these
- hydraulic structures and many more, in 2D or in 3D, one based on a new framework
- called 'obstacles'.
+to model hydraulic structures, such as weirs, culverts and dam breaches. However,
+a new approach is now proposed that simplifies and generalises the setup of these
+hydraulic structures and many more, in 2D or in 3D, one based on a new framework
+called 'obstacles'.
 
 \section{Weirs}
 \label{sec:weirs}
@@ -862,7 +862,7 @@ presented at the TELEMAC User Conference in Karlsruhe, Germany, 11-13 October
 obstacles in TELEMAC-2D and 3D".
 
 \subsection{General overview}
-A very few hydraulic structures had been implemented within \telemac{2D} and
+Only a few hydraulic structures had been implemented within \telemac{2D} and
 \telemac{3D} so far, to represent either a weir, a dyke, or a culvert. These
 are described in the previous sections. Unfortunately, their usage requires
 the setup of complex input files defining their geometrical characteristics
@@ -871,8 +871,8 @@ node numbers and manually pairing nodes across or along obstacles. \\
 
 This section presents the implementation of a novel approach to modelling
 obstacles in the \telemacsystem, which defines an abstraction of "obstacle"
-capable of holding the characteristics of most types of hydraulic structures,
-if not all. The approach also includes a complete automatization of the search
+capable of holding the characteristics of most types of hydraulic structures. 
+The approach also includes a complete automatization of the search
 for mesh information given geometrical inputs, automatically connecting nodes,
 control locations and ponds where necessary. This approach is inspired from
 the work of the authors of the above cited article together with N. Durand and
@@ -1230,12 +1230,12 @@ closed polygon associated to the storage pond. \\
 \end{figure}
 
 Similar to the examples of weirs, the processing of these geometrical lines is
-done automatically by openTELEMAC. \\
+done automatically by \telemac{2D}. \\
 
 \subsubsection{Storage ponds}
 
-The fourth object programmed as an obstacle has been called a storage pond to
-represent just that. This type of obstacle groups all areas where water (and
+The fourth object programmed as an obstacle is the storage pond. 
+This type of obstacle groups all areas where water (and
 tracers) will be stored and connected to the simulation through obstacles. It
 can be used to either define a reservoir, a retention pond, a tidal barrage,
 or a flood plain, for which the geometry does not require to be meshed but
@@ -1433,4 +1433,4 @@ references.\\
 Finally, one could note that the pairing of nodes across obstacles,
 represented by one or more 1D segments also allows for the implementation of
 actual 1D models along these pairs, depending on the obstacle properties. This
-could be a future extension of the work on obstacles. \\
+could be a future extension of the work on obstacles.

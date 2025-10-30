@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P5
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -83,6 +83,11 @@
 !+        14/09/2023
 !+        V8P5
 !+   Soft boundary is implemented
+!
+!history  M.S.TURNBULL (HRW)
+!+        27/05/2025
+!+        V9P1
+!+   Node by node boundary is implemented
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
@@ -308,7 +313,11 @@
      &                    'IN THE ASCII FILE'
               DEJA = .TRUE.
             ENDIF
-            HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)
+            IF(LIQTYP.NE.2) THEN
+              HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)
+            ELSE
+              HBOR%R(K) = SL3_NODE(AT,K,INFOGR)-ZF%R(IPOIN2)
+            ENDIF
           ENDIF
           HBOR%R(K) = MAX(0.D0,HBOR%R(K))
         ELSE
@@ -455,13 +464,20 @@
      &                      ' IN THE ASCII FILE'
                 DEJA = .TRUE.
               ENDIF
-              IF(NCSIZE.GT.1) THEN
-                N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
+              IF(LIQTYP.NE.2) THEN
+                IF(NCSIZE.GT.1) THEN
+                  N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
+                ELSE
+                  N=NBOR3%I(IBORD)
+                ENDIF
+                UBORL%R(IBORD)=
+     &           -MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
+                VBORL%R(IBORD)=
+     &           -MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               ELSE
-                N=NBOR3%I(IBORD)
+                UBORL%R(IBORD)=U3_NODE(AT,K,INFOGR)
+                VBORL%R(IBORD)=V3_NODE(AT,K,INFOGR)
               ENDIF
-              UBORL%R(IBORD)=-MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
-              VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               WBORL%R(IBORD)=0.D0
             ENDIF
 !           CASE OF A VERTICAL PROFILE
@@ -555,13 +571,18 @@
                   WRITE(LU,*) INFOGR
                   DEJA = .TRUE.
                 ENDIF
-                IF(NCSIZE.GT.1) THEN
-                  N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
-                ELSE
-                  N=NBOR3%I(IBORD)
-                ENDIF
-                TABORL%ADR(ITRAC)%P%R(IBORD)= TR3(IFRLIQ,ITRAC,
+                IF(LIQTYP.NE.2) THEN
+                  IF(NCSIZE.GT.1) THEN
+                    N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
+                  ELSE
+                    N=NBOR3%I(IBORD)
+                  ENDIF
+                  TABORL%ADR(ITRAC)%P%R(IBORD)= TR3(IFRLIQ,ITRAC,
      &                                            N,AT,INFOGR)
+                ELSE
+                  TABORL%ADR(ITRAC)%P%R(IBORD)=
+     &            TR3_NODE(AT,K,ITRAC,INFOGR)
+                ENDIF
               ENDIF
             ELSE
               WRITE(LU,301) NUMLIQ%I(K)
@@ -582,8 +603,9 @@
               IF(IPROF.EQ.2.OR.IPROF.EQ.4.OR.IPROF.EQ.0) THEN
 !               Rouse concentrations profiles (IPROF=2 or 4) or given by user (IPROF=0)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=PROFZ
-              ELSEIF(IPROF.EQ.3) THEN
+              ELSEIF(IPROF.EQ.3.OR.IPROF.EQ.5) THEN
 !               Normalised concentrations profiles (IPROF=3)
+!               or normalised profiles given by user (IPROF=5)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=
      &          TABORL%ADR(ITRAC)%P%R(IBORD)*PROFZ
               ELSE

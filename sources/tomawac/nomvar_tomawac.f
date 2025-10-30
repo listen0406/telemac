@@ -11,29 +11,10 @@
 !brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
 !+                FILES (TEXTE).
 !+
-!+
 !history  MICHEL BENOIT (EDF R&D LNHE)
 !+        06/12/2004
 !+        V5P5
 !+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        20/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MAXVAR         |-->| MAXIMUM NUMBER OF OUTPUT VARIABLES
 !| MNEMO          |<--| ALIASES FOR THE VARIABLES IN THE STEERING FILE
@@ -44,11 +25,9 @@
       USE INTERFACE_TOMAWAC, EX_NOMVAR_TOMAWAC => NOMVAR_TOMAWAC
       IMPLICIT NONE
 !
-!
       INTEGER, INTENT(IN)         ::      MAXVAR
       CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(MAXVAR)
       CHARACTER(LEN=8) , INTENT(INOUT) :: MNEMO(MAXVAR)
-!
 !-----------------------------------------------------------------------
 !
 !  ENGLISH
@@ -94,6 +73,7 @@
         TEXTE (37) = 'SURFACE ROLLER EM3/S2           '
         TEXTE (38) = 'BREAKER DISSIP  M2/S            '
         TEXTE (39) = 'ROLLER DISSIP   M3/S3           '
+        TEXTE (40) = 'PEAK DIRECTION  DEG             '
 !-----------------------------------------------------------------------
 !
 !  FRENCH OR OTHER
@@ -139,6 +119,7 @@
         TEXTE (37) = 'ENERGIE ROULEAU M3/S2           '
         TEXTE (38) = 'DISSIP DEFERL   M2/S            '
         TEXTE (39) = 'DISSIP ROULEAU  M3/S3           '
+        TEXTE (40) = 'DIRECTION PIC   DEG             '
       ENDIF
 !-----------------------------------------------------------------------
 !
@@ -183,6 +164,8 @@
       MNEMO(37)   = 'SRE     '
       MNEMO(38)   = 'DBR     '
       MNEMO(39)   = 'DSR     '
+      MNEMO(40)   = 'DPIC    '
+
 !
 !-----------------------------------------------------------------------
 !

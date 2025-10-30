@@ -51,6 +51,7 @@
 !
       USE BIEF
       USE STREAMLINE, ONLY : ADD_PARTICLE,DEL_PARTICLE
+      USE DECLARATIONS_TELEMAC3D, ONLY : PROTYP,LONGIT,LATIT
       USE INTERFACE_TELEMAC3D, EX_USER_FLOT3D => USER_FLOT3D
 !
       IMPLICIT NONE
@@ -75,8 +76,22 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+!     DECLARATIONS FOR AN EXAMPLE TO GIVE COORDINATES OF DROGUES IN
+!     LONGITUDE/LATITUDE, NOT MERCATOR PROJECTION
+!
+!     DOUBLE PRECISION, PARAMETER :: R=6.37D6
+!     DOUBLE PRECISION PS4,TAN1,TAN2,LONGIRAD,LONG,LAT,XXX,YYY
+!
+!     INTRINSIC LOG,TAN,ATAN
 !
 !-----------------------------------------------------------------------
+!
+!
+!     EXAMPLE : AT ITERATION 1 AND EVERY 10 ITERATIONS BEFORE 600 S
+!               A PARTICLE IS RELEASED WITH COORDINATES
+!               X=-220.
+!               Y=400.D0+LT/3.D0
+!               AND TAG NUMBER LT (LT IS THE TIME STEP NUMBER)
 !
 !     IF(LT.LE.600.AND.(10*(LT/10).EQ.LT.OR.LT.EQ.1)) THEN
 !       CALL ADD_PARTICLE(-220.D0,400.D0+LT/3.D0,259.D0+LT/100.D0,
@@ -86,10 +101,44 @@
 !    &                    0.D0,0.D0,0.D0,0.D0,0,0)
 !     ENDIF
 !
+!     EXAMPLE : PARTICLE WITH TAG 20 REMOVED AT ITERATION 600
+!
 !     IF(LT.EQ.600) THEN
 !        CALL DEL_PARTICLE(20,NFLOT,NFLOT_MAX,
 !    &                     XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,SHZFLO,
 !    &                     ELTFLO,ETAFLO,MESH%TYPELM)
+!     ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     EXAMPLE : AT ITERATION 1 AND EVERY 10 ITERATIONS BEFORE 600 S
+!               A PARTICLE IS RELEASED WITH COORDINATES
+!               X = -7.5D0
+!               Y = 47.5D0+LT/3000.D0
+!               COORDINATES GIVEN IN LONGITUDE/LATITUDE
+!               AND TAG NUMBER LT (LT IS THE TIME STEP NUMBER)
+!               CONVERSION IN MERCATOR PROJECTION IS TO BE KEPT
+!               AS TELEMAC-3D WORKS IN THAT PROJECTION AT THAT TIME
+!
+!     PS4 = ATAN(1.D0)
+!     LONGIRAD = LONGIT*PS4/45.D0
+!     TAN2 = TAN(LATIT*PS4/90.D0+PS4)
+!
+!     IF(LT.LE.600.AND.(10*(LT/10).EQ.LT.OR.LT.EQ.1)) THEN
+!!      COORDINATES OF DROGUES TO BE RELEASED IN LONGITUDE/LATITUDE
+!       LONG = -7.5D0
+!       LAT  = 47.5D0+LT/3000.D0
+!!      CONVERSION FROM LONGITUDE/LATITUDE TO MERCATOR PROJECTION
+!!      DO NOT CHANGE THE 3 FOLLOWING LINES
+!       XXX  = R*(LONG*PS4/45.D0-LONGIRAD)
+!       TAN1 = TAN(LAT*PS4/90.D0+PS4)
+!       YYY  = R*(LOG(TAN1)-LOG(TAN2))
+!
+!       CALL ADD_PARTICLE(XXX,YYY,259.D0+LT/100.D0,
+!    &                    LT,1,NFLOT,
+!    &                    NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
+!    &                    SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH3D,NPLAN,
+!    &                    0.D0,0.D0,0.D0,0.D0,0,0)
 !     ENDIF
 !
 !-----------------------------------------------------------------------

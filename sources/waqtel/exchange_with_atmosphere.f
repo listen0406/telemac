@@ -3,7 +3,7 @@
 !                     *******************************
 !
 !***********************************************************************
-! WAQTEL   V8P2
+! WAQTEL
 !***********************************************************************
 !
 !brief    Module containing some subroutines to deal with heat exchange
@@ -436,7 +436,7 @@
      & C1_ATMOS,C2_ATMOS)
 !
 !***********************************************************************
-! WAQTEL   V8P2
+! WAQTEL
 !***********************************************************************
 !
 !brief    CALCULATES FLUX OF LATENT HEAT (W/M^2)
@@ -472,6 +472,12 @@
 !+   Otherwise, rain is read through files
 !+
 !
+!history  C.-T. PHAM (EDF-LNHE)
+!+        27/09/2024
+!+        V9P0
+!+   Change unit of atmospheric pressure (from hPa to Pa)
+!+
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| C_ATMOS        |-->| PARAMETER TO CALIBRATE (FWW = C_ATMOS*(1.D0+W2))
 !| C1_ATMOS       |-->| PARAMETER TO CALIBRATE (FWW = C1_ATMOS+C2_ATMOS*W)
@@ -480,7 +486,7 @@
 !| FLUX_EVAP      |<--| ENERGY FLUX DUE TO EVAPORATED WATER
 !| FLUX_SENS      |<--| HEAT FLUX BY CONVECTION
 !| HREL           |-->| RELATIVE HUMIDITY
-!| PATM           |-->| ATMOSPHERIC PRESSURE
+!| PATM           |-->| ATMOSPHERIC PRESSURE (IN PA)
 !| RO             |-->| DENSITY
 !| TAIR           |-->| AIR TEMPERATURE
 !| TREEL          |-->| REAL WATER TEMPERATURE
@@ -502,19 +508,20 @@
 !
 !-----------------------------------------------------------------------
 !
-!  SATURATION VAPOUR PRESSURE (MAGNUS TETENS)
+!  SATURATION VAPOUR PRESSURE (MAGNUS TETENS) IN HPA
       Q_SAT_EAU = EXP(LOG(10.D0)*(7.5D0*TREEL/(TREEL+237.3D0)+0.7858D0))
       Q_SAT_AIR = EXP(LOG(10.D0)*(7.5D0*TAIR/(TAIR+237.3D0)+0.7858D0))
 !
 !  AIR DENSITY : IDEAL GAZ LAW
-      ROAIR =    PATM*100.D0/(287.D0*(TAIR+273.15D0))
+      ROAIR = PATM/(287.D0*(TAIR+273.15D0))
      &      - 1.32D-3*HREL*Q_SAT_AIR/(TAIR+273.15D0)
 !
 !  HUMIDITY
 !  0.378D0 = 1.D0-0.622D0
-      HUMI_EAU  = 0.622D0*Q_SAT_EAU/(PATM-0.378D0*Q_SAT_EAU)
-      HUMI_AIR  =        0.622D0*(HREL/100.D0)*Q_SAT_AIR
-     &          / (PATM-(0.378D0*(HREL/100.D0)*Q_SAT_AIR))
+!  FORMULAE LET IN HPA BUT PATM NOW IN PA
+      HUMI_EAU  = 0.622D0*Q_SAT_EAU/(PATM*0.01D0-0.378D0*Q_SAT_EAU)
+      HUMI_AIR  = 0.622D0*(HREL/100.D0)*Q_SAT_AIR
+     &          / (PATM*0.01D0-0.378D0*(HREL/100.D0)*Q_SAT_AIR)
 !  HEAT FLUX BY EVAPORATION (SALENCON)
 !
       IF(N_C_ATMOS.EQ.2) THEN

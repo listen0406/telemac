@@ -9,7 +9,7 @@
      & NOMIMP)
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS
@@ -70,6 +70,11 @@
 !+        V8P5
 !+   Soft boundary is implemented
 !
+!history  M.S.TURNBULL (HRW)
+!+        27/05/2025
+!+        V9P1
+!+   Node by node boundary is implemented
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
 !| H              |-->| DEPTH AT TIME N
@@ -115,7 +120,7 @@
      &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
      &                                  TIDALTYPE,RELAX_STA_DIS,GRAV,
      &                                  SOFTFR,OPT_SOFT,COEF_SOFT,
-     &                                  SECCURRENTS
+     &                                  SECCURRENTS,LIQTYP
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
@@ -211,9 +216,13 @@
             HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
             H%R(NBOR(K))=HBOR(K)
           ELSEIF(NCOTE.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
-            N=NBOR(K)
-            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-            Z = SL(IFRLIQ,N)
+            IF(LIQTYP.NE.2) THEN
+              N=NBOR(K)
+              IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+              Z = SL(IFRLIQ,N)
+            ELSE
+              Z = SL_NODE(K)
+            ENDIF
             HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
             H%R(NBOR(K))=HBOR(K)
 !         ELSE HBOR TAKEN IN BOUNDARY CONDITIONS FILE
@@ -280,10 +289,15 @@
         IF(NUMLIQ(K).GT.0) THEN
           IFR=NUMLIQ(K)
           IF(PROVEL(IFR).EQ.1) THEN
-            N=NBOR(K)
-            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-            UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
-            VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
+            IF(LIQTYP.NE.2) THEN
+              N=NBOR(K)
+              IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+              UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
+              VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
+            ELSE
+              UBOR(K,1) = U_NODE(K)
+              VBOR(K,1) = V_NODE(K)
+            ENDIF
           ELSEIF(PROVEL(IFR).EQ.2) THEN
             UBOR(K,1) = UBOR(K,2)
             VBOR(K,1) = VBOR(K,2)
@@ -323,10 +337,14 @@
 !             INITIALLY DECLARED AS A SOLID BOUNDARY AND FOR WHICH
 !             TBOR IS FILLED IN CLHUVT
               IF(NUMLIQ(K).GT.0) THEN
-                N=NBOR(K)
-                IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-                Z = TR(NUMLIQ(K),ITRAC,N,IERR)
-                IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
+                IF(LIQTYP.NE.2) THEN
+                  N=NBOR(K)
+                  IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+                  Z = TR(NUMLIQ(K),ITRAC,N,IERR)
+                  IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
+                ELSE
+                  TBOR%ADR(ITRAC)%P%R(K) = TR_NODE(K,ITRAC)
+                ENDIF
               ENDIF
             ENDIF
           ENDDO

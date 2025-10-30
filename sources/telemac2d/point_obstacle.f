@@ -5,7 +5,7 @@
      &( FILOBS,FILOGE,FILOTS,FILOHY,MESH )
 !
 !***********************************************************************
-! TELEMAC-2D/3D   V9P1
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Allocate all there is to do with obstacles, whether
@@ -61,7 +61,7 @@
         CALL READ_FIC_OBS_SETTINGS(FILOBS%LU)
       ENDIF
 !
-!     MEMORY ALLCOATION FOR THOSE ARRAYS DEFINED ACROSS DOMAINS
+!     MEMORY ALLOCATION FOR THOSE ARRAYS DEFINED ACROSS DOMAINS
       ALLOCATE(MSK_OBS_ID(MESH%NELEM))
       CALL BIEF_ALLVEC(2,MSK_OBS_SIDE,'MSKOBS',MESH%NPOIN,1,0,MESH)
       CALL BIEF_ALLVEC(2,MSK_OBS_WAVE,'MSKOBW',MESH%NPOIN,1,0,MESH)

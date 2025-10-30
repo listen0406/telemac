@@ -387,6 +387,9 @@
       CALL BIEF_DEALLOBJ(TMAXZ)
       CALL BIEF_DEALLOBJ(MAXV )
       CALL BIEF_DEALLOBJ(TMAXV)
+      CALL BIEF_DEALLOBJ(MAXH )
+      CALL BIEF_DEALLOBJ(MAXQ )
+      CALL BIEF_DEALLOBJ(TMAXQ)
 !
 !     Deallocate some global variables allocated
 !     at some point in the code
@@ -727,10 +730,13 @@
         DEALLOCATE(OKDEBSCE)
         DEALLOCATE(OKTRSCE)
         DEALLOCATE(OKVIT)
+        DEALLOCATE(OK_U)
+        DEALLOCATE(OK_V)
         DEALLOCATE(OKQ)
         DEALLOCATE(OKSL)
         DEALLOCATE(OKTR)
         DEALLOCATE(ICONVFT)
+        DEALLOCATE(OPTOBS)
         DEALLOCATE(TRAIN)
         DEALLOCATE(OPTADV_TR)
         DEALLOCATE(SLVTRA)

@@ -401,7 +401,13 @@ The user has two options to place horizontally the various sources:
 \begin{enumerate}
 \item  using the keywords \telkey{ABSCISSAE OF SOURCES} and
 \telkey{ORDINATES OF SOURCES}. They are arrays of reals giving the co-ordinates
-of sources, in meters. Actually, \telemac{3D} will position a source at the
+of sources, in meters if the \telkey{GEOMETRY FILE} is defined in plane
+projection.
+Since release 9.1, if the \telkey{GEOMETRY FILE} is defined in
+longitude/latitude, the sources coordinates are to be given in
+longitude/latitude.
+
+Actually, \telemac{3D} will position a source at the
 closest mesh point to the point as specified by these keywords. The software
 will determine itself the number of sources according to the number of values
 given to each keyword,
@@ -631,7 +637,17 @@ the whole domain.
 Atmospheric pressure can be given through the formatted file
 \telkey{ASCII ATMOSPHERIC DATA FILE}.
 Shortname PATM is to be written in the headline of this file (see the section 3.1
-of the \waqtel user manual)
+of the \waqtel user manual).
+
+If atmospheric pressure is given through the formatted file
+\telkey{ASCII ATMOSPHERIC DATA FILE} or the binary file
+\telkey{BINARY ATMOSPHERIC DATA FILE}, the user can tell in which unit the
+atmospheric pressure is written by setting keyword \telkey{PRESSURE UNIT}
+since release 9.0:
+\begin{itemize}
+\item 1: Pa/pascal (SI) which is the default choice,
+\item 2: hPa/hectopascal or mbar/millibar.
+\end{itemize}
 
 \subsection{Rain or evaporation}
 
@@ -705,7 +721,8 @@ columns is free but the user has to use right shornames for every meteo variable
 \item WINDS and WINDD (resp. WINDX and WINDY) for wind velocity magnitude and
 direction (resp. $x$ and $y$ components of wind velocity),
 \item TAIR for air temperature (in $^{\circ}$C),
-\item PATM for atmospheric pressure (in hPa = mbar),
+\item PATM for atmospheric pressure (see keyword \telkey{PRESSURE UNIT} in this
+section),
 \item HREL for relative humidity (in \%),
 \item CLDC for cloud cover or nebulosity (in octas for \waqtel or tenths for
 \khione),

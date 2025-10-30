@@ -29,7 +29,8 @@
       USE INTERFACE_TELEMAC2D, EX_SOUMOM => SOURCE_MOMENT
       USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,NKFROT,SPHERI,
      &                            CORIOL,DT,FCOR,HN,QU,QV,
-     &                            MESH,FU,FV,NONNEWTMODEL
+     &                            MESH,FU,FV,NONNEWTMODEL,
+     &                            IMPCOR
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -39,91 +40,108 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS
-      DOUBLE PRECISION AKAP,SM1,SM2,DETER
-      DOUBLE PRECISION A,A2SUR4,ASUR2,PI,WROT
+      DOUBLE PRECISION, PARAMETER     :: PI = 4.D0*ATAN(1.D0)
+      INTEGER                         :: IS
+      DOUBLE PRECISION                :: WROT,CORIOLIS_PARAM
+      DOUBLE PRECISION                :: QUN,QVN
+      DOUBLE PRECISION                :: MATQ_II,MATQ_IJ,MATQ_DET    
 !
 !-----------------------------------------------------------------------
 !
-      SM1  = 0.D0
-      SM2  = 0.D0
-      A    = 0.D0
-      AKAP = 1.D0
+!     INITIALIZE LOCAL VARIABLES
+      QUN = 0.D0
+      QVN = 0.D0
+      MATQ_IJ = 0.D0
+      MATQ_II = 1.D0
 !
+!     CORIOLIS CONSTANT
       IF(CORIOL)THEN
-        A  = FCOR*DT
-        PI = 4.D0 * ATAN(1.D0)
+!       SPHERICAL COORDINATES = YES
         IF(SPHERI)THEN
           WROT = 2.D0*PI/86164.D0
-          A    = 2.D0*WROT*DT
+          CORIOLIS_PARAM = 2.D0*WROT
           IF(LT.EQ.1) THEN
             WRITE(LU,12)
           ENDIF
 12        FORMAT(1X,'SOURCE_MOMENT : IN SPHERICAL COORDINATES, THE ',/,
-     &           1X,'    CORIOLIS  PARAMETER DEPENDS ON THE LATITUDE',/,
+     &           1X,'    CORIOLIS PARAMETER DEPENDS ON THE LATITUDE',/,
      &           1X,'    THE KEY WORD ''CORIOLIS COEFFICIENT''',/,
      &           1X,'    IS CONSEQUENTLY IGNORED.')
-
+!       SPHERICAL COORDINATES = NO
+        ELSE
+          CORIOLIS_PARAM = FCOR
         ENDIF
       ENDIF
 !
-      A2SUR4    = 0.25D0*(A**2)
-      ASUR2     = 0.5D0 *A
+!     LOOP ON FINITE VOLUME CELLS
       DO IS =1,NPOIN
-!       INITIALIZE SM1 AND SM2
-        SM1 = UA(2,IS)
-        SM2 = UA(3,IS)
 !
-!       1-  FRICTION - AKAP WILL CONTAIN THE FRICTION SOURCE TERM
+!       INITIALIZE QUN AND QVN
+        QUN = UA(2,IS)
+        QVN = UA(3,IS)
 !
+!       1- EXTERNAL FORCES, EXPLICIT (FROM PROSOU)
+!       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!       TODO : SEE IF SOME OF THE REMAINING TERMS CAN BE IMPLICITED
+        IF(YASMO)THEN
+          QUN = QUN + 0.5D0*DT*(HN%R(IS)+UA(1,IS))*FU%R(IS)
+          QVN = QVN + 0.5D0*DT*(HN%R(IS)+UA(1,IS))*FV%R(IS)
+        ENDIF
+!
+!       2-  FRICTION, SEMI-IMPLICIT
+!       ~~~~~~~~~~~~~~~~~~~~~~~~~~~
         IF((HN%R(IS).LE.1.D-12).OR.
      &     (UA(1,IS).LE.1.D-12).OR.
      &     (CF%R(IS).LE.1.D-12)) THEN
-          AKAP = 1.D0
+          MATQ_II = 1.D0
         ELSE
+!         FILLING DIAGONAL TERM OF THE KRAMER SYSTEM MATRIX I.E. MATQ_II
           IF(NKFROT%I(IS).NE.0) THEN
-            AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU%R(IS)**2+QV%R(IS)**2)/
+            MATQ_II = 1.D0 + CF%R(IS)*DT*SQRT(QU%R(IS)**2+QV%R(IS)**2)/
      &           (2.D0*HN%R(IS)*UA(1,IS))
           ELSE
-            AKAP = 1.D0
+            MATQ_II = 1.D0
             CF%R(IS) = 0.D0
           ENDIF
         ENDIF
 !
-!       1-B NON NEWTONIAN
+!       3- NON NEWTONIAN, SEMI-IMPLICIT
+!       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         IF(NONNEWTMODEL.NE.0) THEN
-          CALL NONNEWT_FV(IS,UA,AKAP)
+          CALL NONNEWT_FV(IS,UA,MATQ_II)
         ENDIF
 !
-!       2- CORIOLIS
-!
+!       4- CORIOLIS, IMPLICIT OR SEMI-IMPLICIT
+!       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         IF(CORIOL)THEN
+!         FILLING EXTRA DIAGONAL TERM OF THE KRAMER MATRIX
+          MATQ_IJ  = CORIOLIS_PARAM*DT
           IF(SPHERI)THEN
-            SM1 = UA(2,IS) + A*MESH%SINLAT%R(IS)*QV%R(IS)
-            SM2 = UA(3,IS) - A*MESH%SINLAT%R(IS)*QU%R(IS)
-          ELSE
-            SM1 = UA(2,IS) + A*QV%R(IS)
-            SM2 = UA(3,IS) - A*QU%R(IS)
+            MATQ_IJ = MATQ_IJ*MESH%SINLAT%R(IS)
+          ENDIF
+          IF (IMPCOR.EQ.0) THEN
+!           SEMI-IMPLICIT           
+            QUN = QUN + 0.5D0*MATQ_IJ*QU%R(IS)
+            QVN = QVN - 0.5D0*MATQ_IJ*QV%R(IS) 
           ENDIF
         ENDIF
 !
-!       3- REMAINNING FORCES
+!       5- UPDATE OF HU AND HV
+!       ~~~~~~~~~~~~~~~~~~~~~~
+!       - SOLUTION OF THE LINEAR SYSTEM: MATQ*QN+1 = QN
+!       - IF NO CORIOLIS REDUCES TO : QN+1 = QN/MATQ_II
 !
-!       warning: not consistant with semi implicit in time
-!                to adapt if not satisfactory
-        IF(YASMO)THEN
-          SM1 = SM1 + 0.5D0*DT*(HN%R(IS)+UA(1,IS))*FU%R(IS)
-          SM2 = SM2 + 0.5D0*DT*(HN%R(IS)+UA(1,IS))*FV%R(IS)
+        IF(IMPCOR.EQ.0) THEN
+!         SEMI-IMPLICIT FRICTION + SEMI-IMPLICIT CORIOLIS
+          MATQ_DET = (0.5D0*MATQ_IJ)**2 + MATQ_II**2
+          UA(2,IS) = (MATQ_II*QUN - 0.5D0*MATQ_IJ*QVN)/MATQ_DET
+          UA(3,IS) = (MATQ_II*QVN + 0.5D0*MATQ_IJ*QUN)/MATQ_DET
+        ELSE
+!         SEMI-IMPLICIT FRICTION + IMPLICIT CORIOLIS
+          MATQ_DET = MATQ_IJ**2 + MATQ_II**2
+          UA(2,IS) = (MATQ_II*QUN - MATQ_IJ*QVN)/MATQ_DET
+          UA(3,IS) = (MATQ_II*QVN + MATQ_IJ*QUN)/MATQ_DET
         ENDIF
-!
-!       DETERMINANT OF THE CRAMER SYSTEM
-!
-        DETER= A2SUR4+AKAP**2
-!
-!       FINAL VALUES OF HU AND HV
-!
-        UA(2,IS)= (AKAP*SM1 + ASUR2*SM2)/DETER
-        UA(3,IS)= (AKAP*SM2 - ASUR2*SM1)/DETER
 !
       ENDDO
 !

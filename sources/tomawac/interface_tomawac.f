@@ -58,6 +58,19 @@
       DOUBLE PRECISION, INTENT(INOUT) :: X0 , X1
         END SUBROUTINE
       END INTERFACE
+
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE BREAKFREQ(F,NF,NDIRE,NPOIN2,TAUX3)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NPOIN2,NDIRE,NF
+      DOUBLE PRECISION, INTENT(INOUT) :: TAUX3(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
+        END SUBROUTINE
+      END INTERFACE
+
 !
 !-----------------------------------------------------------------------
 !
@@ -270,7 +283,7 @@
       DOUBLE PRECISION, INTENT(IN) :: FS(NPOIN2, NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2, NF)
       DOUBLE PRECISION, INTENT(INOUT) :: FDX(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: FDY(NPOIN2)  
+      DOUBLE PRECISION, INTENT(INOUT) :: FDY(NPOIN2)
         END SUBROUTINE
       END INTERFACE
 !
@@ -671,6 +684,19 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE LIMIT_CELERITY
+     &   (NPOIN2,NDIRE,CX,CY,CT,CF,IFF)
+        INTEGER, INTENT(IN)   ::NPOIN2,NDIRE
+        DOUBLE PRECISION, DIMENSION(NPOIN2,NDIRE), INTENT(IN)  :: CX,CY
+        DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NDIRE)
+        DOUBLE PRECISION, INTENT(INOUT),OPTIONAL   :: CF(NPOIN2,NDIRE)
+        INTEGER, INTENT(IN), OPTIONAL   :: IFF
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE LIMITE( F , FREQ  , NPOIN2, NDIRE , NF    )
         IMPLICIT NONE
         INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2
@@ -678,6 +704,18 @@
         DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
         END SUBROUTINE
       END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE LIMIT_BY_DEP(F,NF,NDIRE,NPOIN2, TAUX3)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: NPOIN2,NDIRE,NF
+      DOUBLE PRECISION, INTENT(INOUT) :: TAUX3(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
+        END SUBROUTINE
+      END INTERFACE
+
 !
 !-----------------------------------------------------------------------
 !
@@ -969,8 +1007,22 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE QBREK10(F,FCAR,VARIAN,NF,NDIRE,NPOIN2,DT)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)            :: NF, NDIRE, NPOIN2
+      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2),FCAR(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: DT
+        END SUBROUTINE
+      END INTERFACE
+
+!
+!-----------------------------------------------------------------------
+!
+
+      INTERFACE
         SUBROUTINE QDSCUR
-     &( TSTOT , TSDER , F     , CF    , XK    , USOLD , USNEW ,
+     &( TSTOT ,  F     , CF    , XK    , USOLD , USNEW ,
      &  NF    , NDIRE , NPOIN2, F_INT , BETOTO, BETOTN)
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2
@@ -980,7 +1032,23 @@
       DOUBLE PRECISION, INTENT(INOUT) :: BETOTO(NPOIN2,NDIRE)
       DOUBLE PRECISION, INTENT(INOUT) :: BETOTN(NPOIN2,NDIRE)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN2,NDIRE,NF)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE QDSCUR20
+     &( F     ,TSTOT  ,  CF    , XK    , USOLD ,USNEW,
+     &  NF    , NDIRE , NPOIN2, F_INT ,  DT)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    :: USOLD(NPOIN2),USNEW(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF),DT
+      DOUBLE PRECISION, INTENT(INOUT) :: F_INT(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN2,NDIRE,NF)
         END SUBROUTINE
@@ -1106,13 +1174,12 @@
 !-----------------------------------------------------------------------
 !
         SUBROUTINE QPOROS
-     &( TSTOT , TSDER , F , CG, LT,  XK,
+     &( TSTOT , F , CG, LT,  XK,
      &  NF    , NDIRE  , NPOIN2   , AMORP  )
 !
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2,LT
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CG(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: AMORP(NPOIN2,NF)
@@ -1148,20 +1215,34 @@
       END INTERFACE
 !
 !-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE QTRIA10(F,XK,NF,NDIRE,NPOIN2,FTOT,FMOY,DT)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             ::  NF, NDIRE, NPOIN2
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF), DT
+      DOUBLE PRECISION, INTENT(IN)    :: FTOT(NPOIN2) , FMOY(NPOIN2)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+!
+!-----------------------------------------------------------------------
 !=======================================================================
 !VBA AJOUT SUBROUTINE QVEG1 12/09/2014
 !=======================================================================
 !
       INTERFACE
         SUBROUTINE QVEG
-     &( TSTOT , TSDER , F , VARIAN , FMOY , XKMOY , NF    , NDIRE  ,
+     &( TSTOT , F , VARIAN , FMOY , XKMOY , NF    , NDIRE  ,
      &  NPOIN2   )
 !
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2),VARIAN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF),FMOY(NPOIN2)
         END SUBROUTINE
       END INTERFACE
@@ -1369,6 +1450,19 @@
       INTEGER, INTENT(IN) :: MDIA, IANMDI(*)
       DOUBLE PRECISION, INTENT(IN) ::  COEMDI(*)
       DOUBLE PRECISION, INTENT(IN)   :: FBOR(NPTFR,NDIRE,NF)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE SMALLSCALEBWC(F,NF,NDIRE,NPOIN2,TAUX3,DT,LIMIT_DEP)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NPOIN2,NDIRE,NF
+      DOUBLE PRECISION, INTENT (IN)   :: DT
+      LOGICAL, INTENT(IN)             :: LIMIT_DEP
+      DOUBLE PRECISION, INTENT(INOUT) :: TAUX3(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
         END SUBROUTINE
       END INTERFACE
 !

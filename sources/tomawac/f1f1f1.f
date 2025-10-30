@@ -17,11 +17,6 @@
 !+        V6P1
 !+   CREATED
 !
-!history  G.MATTAROLO (EDF - LNHE)
-!+        15/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !history  E. GAGNAIRE-RENOU
 !+        12/03/2013
 !+        V6P3

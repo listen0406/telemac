@@ -47,6 +47,11 @@
 !+        V9P1
 !+        Wave-spotting to mimic mesh resolution-dependent thickness
 !
+!history  S.E. BOURBAN (EDF R&D), M.S. TURNBULL (HRW)
+!+        20/06/2025
+!+        V9P1
+!+        Correction to the balance of tracers in 2D/3D and FE/FV.
+!
 !details
 !+       One polyline can be used by multiple obstacle definitions
 !+         for instance if weirs of different crests are placed
@@ -173,7 +178,7 @@
 !
       INTEGER OLAW,DLAW
       DOUBLE PRECISION YS,ALPHA,LENGTH,HP,THETA,GAMMA,C,Q,SLUP,SLDW,
-     &  LDUP,LDDW,CD,PI
+     &  LDUP,CD,PI
 !
 !-----------------------------------------------------------------------
 !
@@ -193,13 +198,13 @@
         SLUP = SL1-YS
         SLDW = SL2-YS
         LDUP = LD1
-        LDDW = LD2
+!        LDDW = LD2
         C = 1.D0
       ELSE
         SLUP = SL2-YS
         SLDW = SL1-YS
         LDUP = LD2
-        LDDW = LD1
+!        LDDW = LD1
         C = -1.D0
       ENDIF
 !
@@ -503,7 +508,7 @@
                         SUBROUTINE GET_WEI_FLOWRATE
 !                       ***************************
 !
-     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
+     &( GEO,VAR,SMH,FU,FV,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !***********************************************************************
 ! BIEF   V9P1
@@ -528,6 +533,7 @@
 !| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
 !| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
 !| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!| SUMQ     |<->| SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
 !| GRAV     |-->| GRAVITATIONAL CONSTANT
 !| AT       |-->| CURRENT TIME IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
@@ -546,7 +552,7 @@
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN) :: AT,DT,GRAV
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN),SUMQ(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -554,16 +560,12 @@
       INTEGER JPOIN,KPOIN,WAVE,PU,PD,IPU,IPD
       LOGICAL COMPUTE
       DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD,ZU,ZD
-      DOUBLE PRECISION QIJ,YP,SUMQ
+      DOUBLE PRECISION QIJ,YP,QT
 !
 !-----------------------------------------------------------------------
 !
       NT = GEO%NPOIN
-      SUMQ = 0.D0
-!
-      DO K=1,GEO%NPOIN
-        GEO%SOURCQ(K) = 0.D0
-      ENDDO
+      QT = 0.D0
 !
       DO JPAIR=1,GEO%NPAIRS
         WAVE = GEO%PAIRS(JPAIR)%WAVE
@@ -638,10 +640,12 @@
               KPOIN = GEO%MATES(IPU)%S(K)
               IF(GEO%IPID(KPOIN).EQ.IPID) THEN
                 JPOIN = GEO%IPOIN(KPOIN)
-                SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%MATES(IPU)%SUMA
-                IF(QIJ.LT.0.D0) GEO%SOURCQ(KPOIN) =
-     &            GEO%SOURCQ(KPOIN) - QIJ
+                SMH(JPOIN) = SMH(JPOIN) - QIJ/GEO%MATES(IPU)%W(K)
+                SUMQ(JPOIN) = SUMQ(JPOIN) - QIJ
+     &            * GEO%SURFAC(KPOIN)/GEO%MATES(IPU)%W(K)
               ENDIF
+              GEO%MATES(IPU)%Q(K) = - QIJ
+     &          * GEO%SURFAC(KPOIN)/GEO%MATES(IPU)%SUMA
             ENDDO
           ENDIF
         ENDIF
@@ -658,10 +662,12 @@
               KPOIN = GEO%MATES(IPD)%S(K)
               IF(GEO%IPID(KPOIN).EQ.IPID) THEN
                 JPOIN = GEO%IPOIN(KPOIN)
-                SMH(JPOIN) = SMH(JPOIN) + QIJ / GEO%MATES(IPD)%SUMA
-                IF(QIJ.GT.0.D0) GEO%SOURCQ(KPOIN) =
-     &            GEO%SOURCQ(KPOIN) + QIJ
+                SMH(JPOIN) = SMH(JPOIN) + QIJ/GEO%MATES(IPD)%W(K)
+                SUMQ(JPOIN) = SUMQ(JPOIN) - QIJ
+     &            * GEO%SURFAC(KPOIN)/GEO%MATES(IPD)%W(K)
               ENDIF
+              GEO%MATES(IPD)%Q(K) = - QIJ
+     &          * GEO%SURFAC(KPOIN)/GEO%MATES(IPD)%SUMA
             ENDDO
           ENDIF
         ENDIF
@@ -671,13 +677,13 @@
 !       ~~~> SUMS UP FOR WRITE UP
 !
         IF(ENTET) THEN
-          SUMQ = SUMQ + QIJ ! NO ABS HERE = NET FLUX
+          QT = QT + QIJ ! NO ABS HERE = NET FLUX
         ENDIF
 !
       ENDDO ! JPAIR = 1,NPAIRS
 !
       IF(ENTET) THEN
-        WRITE(LU,4020) GEO%NAME(1:8),SUMQ
+        WRITE(LU,4020) GEO%NAME(1:8),QT
       ENDIF
 4020  FORMAT(10X,'DISCHAGE THROUGH ',A12,': ', G16.7 ,' M3/S')
 !
@@ -692,7 +698,7 @@
                         SUBROUTINE GET_WEI_TRACRATE
 !                       ***************************
 !
-     &( GEO,VAR,TSCEXP,DT,HPROP,NPOIN,ENTET )
+     &( GEO,VAR,TSCEXP,DT,SUMQ,NPOIN,ENTET )
 !
 !***********************************************************************
 ! BIEF   V9P1
@@ -716,7 +722,7 @@
 !| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
 !| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
 !| DT       |-->| TIME STEP IN SECONDS
-!| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
+!| SUMQ     |-->| SUM OF ALL DISCHANRGES INTO ONE NODE, FOR EACH NODE
 !| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -730,7 +736,7 @@
       INTEGER, INTENT(IN) :: NPOIN
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN)  :: DT
-      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)  :: SUMQ(NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -791,13 +797,14 @@
      &        OBS_PND(GEO%PONDID(IA))%T(ITRAC)*ABS(QIJ)*DT
           ENDDO
         ELSEIF(PD.EQ.0) THEN
-!       > DOWNSTREAM IS A POND
+!       > DOWNSTREAM IS A POND AND UPSTREAM IS NOT
           IPU = 0
           DO K=1,GEO%NMATES
             IF(GEO%MATES(K)%PM.EQ.PU) IPU = K
           ENDDO
           IF( IPU.NE.0 ) THEN
             DO ITRAC=1,VAR%NTRAC
+              TIJ = 0.D0
               DO JPOIN=1,GEO%MATES(IPU)%DIMS
                 IMATE = GEO%MATES(IPU)%S(JPOIN)
                 IF(VAR%NPLAN.EQ.1 .OR. VAR%H(IMATE).LT.1.D-13) THEN
@@ -812,11 +819,19 @@
                   TIK = 0.5D0 * TIK / MAX(1.D-13,
      &              (VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1)))
                 ENDIF
-                OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
-     &            OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
-     &            TIK*ABS(QIJ)*DT * GEO%SURFAC(IMATE) /
-     &            GEO%MATES(IPU)%SUMA
+                TIJ = TIJ + TIK * ABS(GEO%MATES(IPU)%Q(JPOIN))
+                IF( MOD(VAR%C(ITRAC),7).EQ.0 ) THEN
+!               > FV MASSES UPSTREAM IN 2D ONLY
+                  IF(GEO%IPID(IMATE).EQ.IPID) THEN
+                    KPOIN = GEO%IPOIN(IMATE)
+                    TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN)
+     &                - TIK * ABS(GEO%MATES(IPU)%Q(JPOIN))
+                  ENDIF
+                ENDIF
               ENDDO
+              OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
+     &          OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) + TIJ * DT
             ENDDO
           ENDIF
         ELSEIF(PU.EQ.0) THEN
@@ -833,19 +848,27 @@
               DO JPOIN=1,GEO%MATES(IPD)%DIMS
                 IMATE = GEO%MATES(IPD)%S(JPOIN)
                 IF(GEO%IPID(IMATE).EQ.IPID) THEN
+                  TIK = TIJ
                   IF(VAR%NPLAN.EQ.1) THEN
+                    IF( MOD(VAR%C(ITRAC),3).EQ.0 )
+     &                TIK = TIJ - VAR%T(ITRAC,IMATE,1)
+                    IF( MOD(VAR%C(ITRAC),7).EQ.0 )
+     &                TIK = TIJ * ABS(GEO%MATES(IPD)%Q(JPOIN))
                     KPOIN = GEO%IPOIN(IMATE)
                     TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
-     &                * ABS(QIJ) / GEO%SOURCQ(IMATE)
+     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIK
                   ELSE
                     DO IPLAN=1,VAR%NPLAN
                       KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
                       TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
      &                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
-     &                  (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) *
-     &                  ABS(QIJ) / VAR%M(IMATE) *
-     &                  GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
+     &                  ( TIK-VAR%T(ITRAC,IMATE,IPLAN) )
+!>     &                   /( VAR%M(IMATE) + SUMQ(KPOIN)*DT )
+!     &                  (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) *
+!     &                  ABS(QIJ) / VAR%M(IMATE) *
+!!     &                  (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) * ABS(QIJ)
+!!     &                  / (VAR%M(IMATE) + GEO%SOURCQ(IMATE)*DT) *
+!     &                  GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
                     ENDDO
                   ENDIF
                 ENDIF
@@ -879,25 +902,42 @@
                   TIK = 0.5D0 * TIK / MAX(1.D-13,
      &              (VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1)))
                 ENDIF
-                TIJ = TIJ + TIK * GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
+                TIJ = TIJ + TIK * ABS(GEO%MATES(IPU)%Q(JPOIN))
+                IF( MOD(VAR%C(ITRAC),7).EQ.0 ) THEN
+!               > FV MASSES UPSTREAM IN 2D ONLY
+                  IF(GEO%IPID(IMATE).EQ.IPID) THEN
+                    KPOIN = GEO%IPOIN(IMATE)
+                    TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN)
+     &                - TIK * ABS(GEO%MATES(IPU)%Q(JPOIN))
+                  ENDIF
+                ENDIF
               ENDDO
+              TIK = TIJ
 !             > APPLIES THE CONCENTRATION COMING OUT OF THE PAIR
               DO JPOIN=1,GEO%MATES(IPD)%DIMS
                 IMATE = GEO%MATES(IPD)%S(JPOIN)
                 IF(GEO%IPID(IMATE).EQ.IPID) THEN
                   IF(VAR%NPLAN.EQ.1) THEN
+                    IF( MOD(VAR%C(ITRAC),7).NE.0 ) TIK = TIJ/ABS(QIJ)
+                    IF( MOD(VAR%C(ITRAC),3).EQ.0 )
+     &                TIK = TIJ/ABS(QIJ) - VAR%T(ITRAC,IMATE,1)
                     KPOIN = GEO%IPOIN(IMATE)
                     TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
-     &                * ABS(QIJ) / GEO%SOURCQ(IMATE)
+     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIK
                   ELSE
+                    TIK = TIJ/ABS(QIJ)
                     DO IPLAN=1,VAR%NPLAN
                       KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
                       TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
      &                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
-     &                  (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) *
-     &                  ABS(QIJ) / VAR%M(IMATE) *
-     &                  GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
+     &                  ( TIK-VAR%T(ITRAC,IMATE,IPLAN) )
+!>     &                   /( VAR%M(IMATE) + SUMQ(KPOIN)*DT )
+!     &                  (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) *
+!     &                  ABS(QIJ) / VAR%M(IMATE) *
+!!     &                  (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) * ABS(QIJ)
+!!     &                  / (VAR%M(IMATE) + GEO%SOURCQ(IMATE)*DT) *
+!     &                  GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
                     ENDDO
                   ENDIF
                 ENDIF

@@ -5,7 +5,7 @@
      &(TETA,ZF,HN,MESH,AT,LT,MSKOBS)
 !
 !***********************************************************************
-! TELEMAC2D   V9P0
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    IDENTIFIES TIDAL FLATS.
@@ -96,7 +96,7 @@
 !     2) COMPUTES POROSITY THROUGH OBSTACLE
 !
       IF(MSKOBS) THEN
-        CALL GET_OBS_BLOCKAGE( TETA%R,MESH%NELEM,AT,LT )
+        CALL GET_OBS_BLOCKAGE(TETA%R,MESH%NELEM,AT,LT)
       ENDIF
 !
 !     3) CORRECTED BY A USER SUBROUTINE

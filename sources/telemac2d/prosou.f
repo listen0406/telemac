@@ -197,7 +197,6 @@
      &  T2DFO2,ZF,ZFSLOP,FAIRACCU,KS,PROSOU_DEJALU,KFROT,T4,T5,T6,
      &  ACCINF,T8,T9,T10,T11,MSKOBS,ENTET
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
-      USE M_COUPLING_ESTEL3D
       USE INTERFACE_HERMES
       USE OBSTACLES, ONLY : GET_OBS_FLOWRATE
 !
@@ -836,23 +835,22 @@
       IF(MSKOBS) THEN
         YASMH = .TRUE.
 !        YASMO = .TRUE.
-        CALL GET_OBS_FLOWRATE(SMH,FU,FV,GRAV,NPOIN,AT,LT,DT,ENTET)
+        DO I = 1,NPOIN
+          T1%R(I)=0.D0
+        ENDDO
+        CALL GET_OBS_FLOWRATE(T1,FU,FV,GRAV,NPOIN,AT,LT,DT,ENTET)
         IF(NCSIZE.GT.1) THEN
-          CALL PARCOM(SMH,2,MESH)
-!         TODO: CALL PARCOM(FU,2,MESH)
-!         TODO: CALL PARCOM(FU,2,MESH)
+          CALL PARCOM(T1,2,MESH)
+          IF(OPTSOU.EQ.2) THEN
+            DO I = 1,NPOIN
+              T1%R(I)=T1%R(I)*MESH%IFAC%I(I)
+            ENDDO
+          ENDIF
         ENDIF
+        DO I = 1,NPOIN
+          SMH%R(I)=SMH%R(I)+T1%R(I)
+        ENDDO
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!     TAKES SEEPAGE IN THE SOIL INTO ACCOUNT
-!     COMMUNICATES WITH ESTEL-3D
-!
-!     GETS SOURCE TERM FROM ESTEL-3D TO ACCOUNT FOR SEEPAGE
-!     CALLS THE INFILTRATION ROUTINE
-!
-      CALL INFILTRATION_GET(SMH%R,UNSV2D%R,YASMH)
 !
 !-----------------------------------------------------------------------
 !

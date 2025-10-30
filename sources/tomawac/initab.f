@@ -14,34 +14,15 @@
 !+        23/05/96
 !+        V1P2
 !+
-!
 !history  DC
 !+
-!+
 !+   ADDED ARG NPOIN2 TO DIMENSION THE ARRAYS
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
 !
 !history  G.MATTAROLO (EDF)
 !+        05/2011
 !+        V6P1
 !+   Modification for direct coupling with TELEMAC
 !+   Initialisation of the variabel BETA
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        20/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
 !
 !history  J-M HERVOUET (EDF - LNHE)
 !+        07/12/2012
