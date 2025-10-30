@@ -552,10 +552,10 @@ files: bief_def.f
   addtracer.f
   check_sortgai.f
   couple_mod.F
-  somme.f
-  bief_sum.f
   dots.f
   bilant.f
+  somme.f
+  bief_sum.f
   global_to_local_point.f
   proxim.f
   cflp11.f
@@ -1023,7 +1023,7 @@ files: friction_def.f
   read_sections_telemac2d.f
   point_telemac2d.f
   entete.f
-  bilan.f
+  bilan_telemac2d.f
   debimp.f
   dis_sta_cur.f
   read_fic_frliq.f
@@ -1174,7 +1174,7 @@ files: friction_def.f
   cornor.f
   user_def_zones.f
   def_zones.f
-  intersect.f
+  intersect_telemac2d.f
   intersect_seg.f
   field_rec_seg.f
   user_href.f
@@ -1226,7 +1226,7 @@ files: friction_def.f
   flux_zokagoa.f
   flux_choice.f
   cdl_fv.f
-  flusrc.f
+  flusrc_telemac2d.f
   hyd_fv.f
   flux_fv.f
   exlim.f

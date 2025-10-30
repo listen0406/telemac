@@ -1610,10 +1610,10 @@
 !
       IF(BILMAS) THEN
 !
-        CALL BILAN(MESH,H,T1,AT,DT,LT,TOTAL_ITER,ENTET,
-     &             MASSES,MSK,MASKEL,EQUA,TE5,OPTBAN,
-     &             MESH%NPTFR,FLBOR,
-     &             FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
+        CALL BILAN_TELEMAC2D(MESH,H,T1,AT,DT,LT,TOTAL_ITER,ENTET,
+     &                       MASSES,MSK,MASKEL,EQUA,TE5,OPTBAN,
+     &                       MESH%NPTFR,FLBOR,
+     &                       FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
 !
 !
       ENDIF

@@ -53,7 +53,7 @@
       BBY = X_B2 - X_B1           ! COEFFICIENT  "B" OF LINE B1B2
       BBC = X_B2*Y_B1 - X_B1*Y_B2 ! COEFFICIENT  "C" OF LINE B1B2
 !
-      CALL INTERSECT( AAX,AAY,AAC, BBX,BBY,BBC, X_S,Y_S, INFO)
+      CALL INTERSECT_TELEMAC2D( AAX,AAY,AAC, BBX,BBY,BBC, X_S,Y_S, INFO)
 !
 !-----------------------------------------------------------------------
 !
