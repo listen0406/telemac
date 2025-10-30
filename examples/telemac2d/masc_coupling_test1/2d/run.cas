@@ -2,9 +2,9 @@
 /			COMPUTATION_ENVIRONMENT
 /------------------------------------------------------------------/
 GEOMETRY FILE =
-'geo_siphon.slf'
+'geo_test.slf'
 BOUNDARY CONDITIONS FILE =
-'geo_siphon.cli'
+'geo_test.cli'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'S,H,B,U,V'
 MASS-BALANCE = YES
 /------------------------------------------------------------------/
@@ -37,10 +37,10 @@ INITIAL CONDITIONS = 'ZERO DEPTH'
 
 RESULTS FILE =
 'result.slf'
-TIME STEP = 1
+TIME STEP = 2
 
-
-NUMBER OF TIME STEPS = 3600
+DURATION = 10800
+/NUMBER OF TIME STEPS = 8640
 GRAPHIC PRINTOUT PERIOD = 60
 LISTING PRINTOUT PERIOD = 60
 SOLVER =1
