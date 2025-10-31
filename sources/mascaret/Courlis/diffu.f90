@@ -35,6 +35,7 @@ Subroutine Diffu (  &
   use M_TRAITER_ERREUR_I ! Traitement de l'errreur
   use M_BISSDL_I
   use M_CONSTANTES_TRACER_T ! Paramètres pour le transport (Convection/Diffusion)
+  use M_MY_GLOBAL_VAR_SED, only: implicit_deposit
 
   !=========================================================================
   ! DECLARATIONS
@@ -166,9 +167,19 @@ Subroutine Diffu (  &
     A(i) =            - Cdisp(i) * Ai * Cst2 + DPi * APi / Hi
     B(i) = Alpha * Ai - Cdisp(i)  * Ai * Cst3 - DPi * APi / Hi
     C(i) =            - Cdisp(i)  * Ai * Cst1
-    D(i) = T2(i) * Alpha + Flux(i)
+    D(i) = T2(i) * Alpha
 
   Enddo
+
+  if (implicit_deposit) then
+    do i = 2, NbProf-1
+      D(i) = D(i) + max(Flux(i), 0.0)
+    end do
+  else
+    do i = 2, NbProf-1
+      D(i) = D(i) + Flux(i)
+    end do
+  end if
 
   deallocate(Cdisp)
 

@@ -365,7 +365,7 @@ Subroutine Sedimento (  &
                     ProfilCourlis(i)%Z(2,j) = ProfilCourlis(i)%Z(2,j) + HDepo
                     ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) + HDepo
                     DeltaH(j,i) = DeltaH(j,i) + HDepo
-                    ! NON: QSableCouche(2,i) = QSableCouche(2,i) + Depo
+                    QSableCouche(2,i) = QSableCouche(2,i) + Depo
                  Endif
                  ! fin boucle cas des sables
               Enddo
@@ -412,7 +412,7 @@ Subroutine Sedimento (  &
 
                  ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) + HDepo
                  DeltaH(j,i) = DeltaH(j,i) + HDepo
-                 ! NON: QVaseCouche(1,i) = QVaseCouche(1,i) + Depo
+                 QVaseCouche(1,i) = QVaseCouche(1,i) + Depo
               End If
               ! Fin boucle - cas des vases
            Enddo
