@@ -111,10 +111,19 @@ if(BUILD_TELAPY OR BUILD_HERMES_WRAPPING)
     OUTPUT_VARIABLE F2PY_INCLUDE_DIR
     OUTPUT_STRIP_TRAILING_WHITESPACE
   )
+  execute_process(
+    COMMAND "${Python_EXECUTABLE}"
+    -c "import numpy.f2py; print(numpy.get_include())"
+    OUTPUT_VARIABLE NUMPY_INCLUDE_DIR
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+  )
 
   # Normalize paths to CMake path style
   if(WIN32)
     string(REPLACE "\\" "/" F2PY_INCLUDE_DIR ${F2PY_INCLUDE_DIR})
+  endif()
+  if(WIN32)
+    string(REPLACE "\\" "/" NUMPY_INCLUDE_DIR ${NUMPY_INCLUDE_DIR})
   endif()
 endif()
 

@@ -66,7 +66,7 @@ if(BUILD_TELAPY)
     "${F2PY_INCLUDE_DIR}/fortranobject.c"
   )
 
-  target_include_directories(_api PRIVATE ${F2PY_INCLUDE_DIR} ${CMAKE_Fortran_MODULE_DIRECTORY})
+  target_include_directories(_api PRIVATE ${NUMPY_INCLUDE_DIR} ${F2PY_INCLUDE_DIR} ${CMAKE_Fortran_MODULE_DIRECTORY})
   target_link_libraries(_api PRIVATE Python::NumPy api)
  
   install(TARGETS _api DESTINATION lib) 
