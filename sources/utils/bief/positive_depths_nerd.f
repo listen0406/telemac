@@ -323,8 +323,6 @@
           ENDDO
         ENDIF
 !
-
-!
         C=0.D0
         NEWREMAIN=1
 !
