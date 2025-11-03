@@ -126,7 +126,7 @@ if(BUILD_HERMES_WRAPPING)
     "set_endianess.f90"
   )
 
-  target_include_directories(_hermes PRIVATE ${F2PY_INCLUDE_DIR} ${CMAKE_Fortran_MODULE_DIRECTORY})
+  target_include_directories(_hermes PRIVATE ${NUMPY_INCLUDE_DIR} ${F2PY_INCLUDE_DIR} ${CMAKE_Fortran_MODULE_DIRECTORY})
   target_link_libraries(_hermes PRIVATE Python::NumPy hermes)
 
   install(TARGETS _hermes DESTINATION lib)
