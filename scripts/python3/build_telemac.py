@@ -8,7 +8,7 @@ Environment variables (all optional):
   - BUILD_TYPE: CMake build type (Release/Debug/RelWithDebInfo/MinSizeRel)
                 Default: Release
   - <DEP>_ROOT: root directory of optional dependencies (MED, MPI, METIS,
-                MUMPS, AED2, GOTM)
+                MUMPS, AED2, GOTM, PETSC)
 
 Examples
 --------
@@ -68,6 +68,7 @@ ALLOWED_DEPS: List[str] = [
     "aed2",
     "gotm",
     "metis",
+    "petsc",
     "all",
 ]
 
@@ -76,6 +77,7 @@ DEP_TO_CMAKE_OPTION: Dict[str, str] = {
     "mpi": "USE_MPI",
     "mumps": "USE_MUMPS",
     "aed2": "USE_AED2",
+    "petsc": "USE_PETSC",
     "gotm": "USE_GOTM",
     # "metis" is handled implicitly with MPI in the project's CMake
 }
@@ -85,7 +87,7 @@ def gather_roots_from_env() -> Dict[str, str]:
     """Collect allowed *_ROOT variables from the environment.
 
     We pick up (if present): MED_ROOT, MPI_ROOT, METIS_ROOT, MUMPS_ROOT,
-    AED2_ROOT, GOTM_ROOT. Other *_ROOT variables are ignored.
+    AED2_ROOT, GOTM_ROOT, PETSC_ROOT. Other *_ROOT variables are ignored.
     """
     roots = {}
     for k, v in os.environ.items():
@@ -337,7 +339,7 @@ def main(argv: List[str]) -> int:
     # Dependencies
     requested_deps = set(args.deps)
     if "all" in requested_deps:
-        requested_deps = {"med", "mpi", "mumps", "aed2", "gotm"}
+        requested_deps = {"med", "mpi", "mumps", "aed2", "gotm", "petsc"}
     if "mumps" in requested_deps:
         requested_deps.add("mpi")  # consistency with CMake
 

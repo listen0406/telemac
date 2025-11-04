@@ -93,6 +93,12 @@ if(USE_GOTM)
   find_package(GOTM 5.3.0 REQUIRED COMPONENTS turbulence util)
 endif()
 
+option(USE_PETSC "Enable PETSc support" OFF)
+if(USE_PETSC)
+  find_package(PETSC 3.22 EXACT REQUIRED COMPONENTS petsc)
+endif()
+
+
 option(BUILD_TELAPY "Build TelApy Python extension module" OFF)
 option(BUILD_HERMES_WRAPPING "Build HERMES Python extension module" OFF)
 
