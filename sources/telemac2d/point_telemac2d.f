@@ -1707,7 +1707,7 @@
         ENDIF
         !TODO ADD PETSC FILE TO CAS FILE
         PETSCFILE = '../petscconfig.txt'
-        CALL COUPLE_PETSC_INIT(PETSCFILE,MESH,NPOINGLB)
+        CALL COUPLE_PETSC_INIT(PETSCFILE,MESH,NPOINGLB,SLVPRO)
       ENDIF
 !
 !=======================================================================

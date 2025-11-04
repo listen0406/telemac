@@ -35,12 +35,12 @@
       
       
       LOGICAL :: IS_INIT = .FALSE.
-      !todo: make counter for resuing pc
-      PetscBool :: REUSE_PC = .TRUE.
-      PetscScalar,ALLOCATABLE :: MATVALS(:)      
       
       !petsc data structures
 #ifdef HAVE_PETSC      
+      !todo: make counter for resuing pc
+      PetscBool :: REUSE_PC = .TRUE.
+      PetscScalar,ALLOCATABLE :: MATVALS(:)      
       TYPE(TVEC) :: XX,BB,UU
       TYPE(TMAT) :: AA,PP
       TYPE(TKSP) :: MYKSP
