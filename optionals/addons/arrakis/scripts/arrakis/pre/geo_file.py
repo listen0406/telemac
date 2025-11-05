@@ -335,7 +335,8 @@ def read_courlis_geoC(file, verbose=True, no_data_value=-9999.):
     return x, nprof, ny, profiles
 
 def convert_profile(y, zb_in, zf_in=None, zs_in=None, h_in=None, 
-                    option=1, eps=1.e-8, verbose=False):
+                    option=3, option_z=2, eps=1.e-6, 
+                    verbose=False, plot_profile=False):
     """
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     Convert arbitrary profile into rectangular profile
@@ -345,12 +346,16 @@ def convert_profile(y, zb_in, zf_in=None, zs_in=None, h_in=None,
     @param zf_in (np.array[ny], float): non erodible bed elevation
     @param zs_in (float): free surface elevation
     @param option (int): option for convertion into rectangular cross-section
-        option=1 : B = A/(zs-zb)
-        option=2 : B = B(zs-zb>0)
-        option=3 : B = As/(zb-zf) (requires zf_in)
-        option=4 : B = B(zb-zf>0) (requires zf_in)
-        (default: 1)
+        option=1 : zb=Zb, zs=Zs and B=A/(Zs-Zb) 
+        option=2 : zb=Zb, B=B(Mascaret) computed where Z_s-Z_b>0
+        option=3 : zb=Zb, zs=Zb+A/B, B such that Rh=Rh(Mascaret) (default)
+    @param option_z (int): option for vertical position of rectangular profile
+        option_z=1 : zb=min(Zb(y))
+        option_z=2 : zb=mean(Zb(y)) (default)
+        option_z=3 : zs=Zs
     @param eps (float): epsilon to define wet area (default: 1.e-8)
+    @param verbose (bool): verbose mode (default: False)
+    @param plot_profile (bool): plot profile (default: False)
 
     @return B (float): profile width
     @return zb_out (float): profile bed elevation
@@ -372,12 +377,15 @@ def convert_profile(y, zb_in, zf_in=None, zs_in=None, h_in=None,
         else:
             zs_out = zs_in
 
+    zs0 = zs_out
     zb_out = np.min(zb_in)
-    max_width = np.max(y) - np.min(y)
     mean_width = np.mean(y)
 
-    A  = 0. # wet area
+    A = 0. # wet area
+    P = 0. # wetted perimeter
     As = 0. # sediment area
+    mean_zby = 0. # mean bed elevation over wet area
+    leng_zby = 0
 
     y0_surf = -999. # first wet point of a pond
     y1_surf = -999. # last wet point of a pond
@@ -394,8 +402,6 @@ def convert_profile(y, zb_in, zf_in=None, zs_in=None, h_in=None,
     else:
         zf_out = zb_out
         sediments = False
-        if option > 2:
-            raise ValueError("option > 2 requires zf_in")
 
     ny = len(y) # number of points in profile
 
@@ -403,21 +409,39 @@ def convert_profile(y, zb_in, zf_in=None, zs_in=None, h_in=None,
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # -> compute wet width and area A
     # -> compute erodible width and area As
+    # -> compute mean zb over wet area
+    for j in range(ny-1):
+        zb = zb_in[j]
+        condition = (zs_out-zb_in[j+1]>eps) or (zs_out-zb_in[j]>eps)
+
+        # increment mean zb
+        if condition:
+            mean_zby += zb*(y[j+1]-y[j])
+            leng_zby += y[j+1]-y[j]
+
+        # Compute A_in
+        if condition:
+            A += (y[j+1]-y[j])*max(0., (0.5*(max(zs_out, zb_in[j+1]) \
+                                            +max(zs_out, zb_in[j])) \
+                                       -0.5*(zb_in[j+1]+zb_in[j])))
+        # Compute P_in
+        if condition:
+            P += np.sqrt((y[j+1]-y[j])**2 + (zb_in[j+1]-zb_in[j])**2)
+
+        # Compute As_in
+        if sediments==True:
+            As += (y[j+1]-y[j])*max(0.,(0.5*(zb_in[j+1]+zb_in[j]) \
+                                       -0.5*(zf_in[j+1]+zf_in[j])))
+
+    # finalize mean zb
+    if leng_zby>0:
+        mean_zby /= leng_zby
+
     for j in range(ny):
         zb = zb_in[j]
         zs = max(zs_out, zb)
 
-        # y coordinate and space step dy for integral
-        yjm1 = y[max(0, j-1)]
-        yj   = y[j]
-        yjp1 = y[min(j+1, ny-1)]
-        dy0 = yj - yjm1
-        dy1 = yjp1 - yj
-
-        # Compute A from Zs-Zb
-        A += 0.5*(dy0+dy1)*max(0., zs-zb)
-
-        # Compute width from Zs-Zb ~> B(\eta-Zb>0)
+        # Compute B_in
         if zs-zb > eps:
             if is_wet == False:
                 is_wet = True
@@ -436,10 +460,7 @@ def convert_profile(y, zb_in, zf_in=None, zs_in=None, h_in=None,
         if sediments==True:
             zf = zf_in[j]
 
-            # Compute As from Zb-Zf
-            As += 0.5*(dy0+dy1)*max(0., zb-zf)
-
-            # Compute width of erodible bed from Zb-Zf ~> B(Zb-Zf>0)
+            # Compute Bs_in
             if zb-zf > eps:
                 if is_mobile == False:
                     is_mobile = True
@@ -456,11 +477,14 @@ def convert_profile(y, zb_in, zf_in=None, zs_in=None, h_in=None,
                     y0_bed = -999.
     
     if verbose:
-        print("A =", A)
-        print("wet_width =", wet_width)
+        print("Input cross section properties: ")
+        print("A  =", A)
+        print("P  =", P)
+        print("B  =", wet_width)
+        print("Zb =", min(zb_in))
         if sediments==True:
             print("As =", As)
-            print("erodible_width =", erodible_width)
+            print("Bs =", erodible_width)
 
     # Compute rectangular profile
     # ***************************
@@ -471,27 +495,23 @@ def convert_profile(y, zb_in, zf_in=None, zs_in=None, h_in=None,
         else:
             B = mean_width
 
-    # B = B(zs-zb>0)
-    if option==2:
+    # B = B
+    elif option==2:
         if wet_width > eps:
             B = wet_width
         else:
             B = mean_width
 
-    if sediments==True:
-        # B = As/(zb-zf)
-        if option==3:
-            if erodible_width > eps:
-                B = As/max(eps, zb_out-zf_out)
+    # B such that Rh=Rh
+    elif option==3:
+        Delta = P**2 - 8.*A 
+        if wet_width > eps:
+            if Delta>=0.:
+                B = 0.5*(P + np.sqrt(Delta))
             else:
-                B = mean_width
-
-        # B = B(zb-zf>0)
-        if option==4:
-            if erodible_width > eps:
-                B = erodible_width
-            else:
-                B = mean_width
+                B = A/max(eps, zs_out-zb_out)
+        else:
+            B = mean_width
 
     # Compute zs and zf to conserve A and As
     # **************************************
@@ -499,6 +519,48 @@ def convert_profile(y, zb_in, zf_in=None, zs_in=None, h_in=None,
 
     if sediments==True:
         zf_out = zb_out - As/max(eps, B)
+
+    # Vertical translation of profile
+    # *******************************
+    if option_z==1:
+        dz = 0.
+    elif option_z==2:
+        dz = mean_zby - zb_out
+    elif option_z==3:
+        dz = zs0 - zs_out
+
+    zf_out += dz
+    zb_out += dz
+    zs_out += dz
+
+    # debug print
+    if verbose:
+        print("Rectangular cross section properties: ")
+        print("A  =", B*(zs_out-zb_out))
+        print("P  =", B + 2.*(zs_out-zb_out))
+        print("B  =", B)
+        print("zb =", zb_out)
+        print("zs =", zs_out)
+        print("z shift of zb =", zb_out - min(zb_in))
+        print("z shift of zs =", zs_out - zs_in)
+
+    # plot 
+    if plot_profile:
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(1, 1, figsize=(9., 4.5))
+        y_shift = 0.5*(max(y)-min(y)) - 0.5*B
+        ax.plot(y, [max(zs_in, zb_in[j]) for j in range(len(y))], 
+                marker='s', label='$Z_s$ (In)', c='b', markersize=3)
+        ax.plot(y, zb_in, marker='s', label='$Z_b$ (In)', c='r', markersize=3)
+        ax.fill_between(y, zb_in, zs_in, where=zs_in-zb_in>0, color='steelblue', alpha=0.25)
+        ax.plot(y_shift+[0., B], [zs_out, zs_out], marker='o', label='$z_s$ (out)', 
+                c='b', ls='--', markersize=3)
+        ax.plot(y_shift+[0., B], [zb_out, zb_out], marker='o', label='$z_b$ (out)', 
+                c='r', ls='--', markersize=3)
+        ax.fill_between(y_shift+[0., B], zb_out, zs_out, color='grey', alpha=0.25)
+        plt.legend()
+        ax.grid()
+        plt.show()
 
     return B, zb_out, zf_out, zs_out
 
@@ -508,8 +570,10 @@ def convert_geo_mascaret_to_arrakis(
         xs_in=None,
         zs_in=None,
         h_in=None,
-        option=1,
-        verbose=False):
+        option=3,
+        option_z=2,
+        verbose=False,
+        plot_profile=False):
     """ 
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     Convert Mascaret .geo file into Arrakis .geo file
@@ -526,10 +590,15 @@ def convert_geo_mascaret_to_arrakis(
     @param zs_in (np.array[nx], float): free surface elevation
     @param h_in (float): water depth
     @param option (int): option for convertion into rectangular cross-section
-        option=1 : B = A/(zs-zb)
-        option=2 : B = B(zs-zb>0)
-        (default: 1)
+        option=1 : zb=Zb, zs=Zs and B=A/(Zs-Zb)
+        option=2 : zb=Zb, B=B(Mascaret) computed where Z_s-Z_b>0
+        option=3 : zb=Zb, zs=Zb+A/B, B such that Rh=Rh(Mascaret) (default)
+    @param option_z (int): option for vertical position of rectangular profile
+        option_z=1 : zb=min(Zb(y))
+        option_z=2 : zb=mean(Zb(y)) (default)
+        option_z=3 : zs=Zs
     @param verbose (bool): verbose mode (default: False)
+    @param plot_profile (bool): plot profile (default: False)
 
     @ return x (np.array[nx], float): x abscissa of profiles
     @ return zb_arr (np.array[nx], float): bed elevation
@@ -571,7 +640,9 @@ def convert_geo_mascaret_to_arrakis(
             zs_in=zs_i,
             h_in=h_in,
             option=option,
-            verbose=verbose)
+            option_z=option_z,
+            verbose=verbose,
+            plot_profile=plot_profile)
 
     # write Arrakis .geo file
     write_geo_file(arrakis_file, x, zb_arr, ZF=None, L=Bx_arr)
@@ -584,8 +655,10 @@ def convert_geo_courlis_to_arrakis(
         xs_in=None,
         zs_in=None,
         h_in=None,
-        option=1,
-        verbose=False):
+        option=3,
+        option_z=2,
+        verbose=False,
+        plot_profile=False):
     """ 
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     Convert Courlis .geoC file into Arrakis .geo file
@@ -602,12 +675,15 @@ def convert_geo_courlis_to_arrakis(
     @param zs_in (np.array[nx], float): free surface elevation
     @param h_in (float): water depth
     @param option (int): option for convertion into rectangular cross-section
-        option=1 : B = A/(zs-zb)
-        option=2 : B = B(zs-zb>0)
-        option=3 : B = As/(zb-zf) (requires zf_in)
-        option=4 : B = B(zb-zf>0) (requires zf_in)
-        (default: 1)
+        option=1 : zb=Zb, zs=Zs and B=A/(Zs-Zb)
+        option=2 : zb=Zb, B=B(Mascaret) computed where Z_s-Z_b>0
+        option=3 : zb=Zb, zs=Zb+A/B, B such that Rh=Rh(Mascaret) (default)
+    @param option_z (int): option for vertical position of rectangular profile
+        option_z=1 : zb=min(Zb(y))
+        option_z=2 : zb=mean(Zb(y)) (default)
+        option_z=3 : zs=Zs
     @param verbose (bool): verbose mode (default: False)
+    @param plot_profile (bool): plot profile (default: False)
 
     @return x (np.array[nx], float): x abscissa of profiles
     @return zb_arr (np.array[nx], float): bed elevation
@@ -651,7 +727,9 @@ def convert_geo_courlis_to_arrakis(
             zs_in=zs_i,
             h_in=h_in,
             option=option,
-            verbose=verbose)
+            option_z=option_z,
+            verbose=verbose,
+            plot_profile=plot_profile)
 
     # write Arrakis .geo file
     write_geo_file(arrakis_file, x, zb_arr, ZF=zf_arr, L=Bx_arr)
@@ -702,11 +780,14 @@ def refine_geo(geo_file="MESH.geo", new_file=None, dx=0.5, option=1):
 
     return 0
 
-def smooth_geo(geo_file="MESH.geo", new_file=None, 
-               span_list=[4], array_list=["ZB"]):
+def modify_geo(geo_file="MESH.geo", new_file=None, 
+               array_list=["ZB"],
+               span_list=None,  
+               scaling_list=None,
+               translation_list=None):
     """
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Smooth geo file
+    Modify geo file
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     @param geo_file (str): geometry file (default: "MESH.geo")
     @param new_file (str): new geometry file (default: None -> overwrite geo_file)
@@ -715,38 +796,80 @@ def smooth_geo(geo_file="MESH.geo", new_file=None,
         possible values: "ZB", "ZF", "L"
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
     """
-    assert len(span_list)==len(array_list)
-
     # read geo file
     # ~~~~~~~~~~~~~
     X, ZB, ZF, L = read_geo_file(geo_file)
+    ZB_new = ZB
+    ZF_new = ZF
+    L_new = L
 
     # smooth data
     # ~~~~~~~~~~~
-    if "ZB" in array_list:
-        index = array_list.index("ZB")
-        span = span_list[index]
-        ZB_new = smooth_data(ZB, span)
-    else:
-        ZB_new = ZB
+    if span_list is not None:
+        assert len(span_list)==len(array_list)
 
-    if "ZF" in array_list:
-        if ZF is None:
-            raise ValueError("no ZF in geo file")
-        index = array_list.index("ZF")
-        span = span_list[index]
-        ZF_new = smooth_data(ZF, span)
-    else:
-        ZF_new = ZF
+        if "ZB" in array_list:
+            index = array_list.index("ZB")
+            span = span_list[index]
+            ZB_new = smooth_data(ZB, span)
 
-    if "L" in array_list:
-        if L is None:
-            raise ValueError("no L in geo file")
-        index = array_list.index("L")
-        span = span_list[index]
-        L_new = smooth_data(L, span)
-    else:
-        L_new = L
+        if "ZF" in array_list:
+            if ZF is None:
+                raise ValueError("no ZF in geo file")
+            index = array_list.index("ZF")
+            span = span_list[index]
+            ZF_new = smooth_data(ZF, span)
+
+        if "L" in array_list:
+            if L is None:
+                raise ValueError("no L in geo file")
+            index = array_list.index("L")
+            span = span_list[index]
+            L_new = smooth_data(L, span)
+
+    # scale data
+    # ~~~~~~~~~~
+    if scaling_list is not None:
+        assert len(scaling_list)==len(array_list)
+
+        if "ZB" in array_list:
+            index = array_list.index("ZB")
+            scaling = scaling_list[index]
+            ZB_new *= scaling
+
+        if "ZF" in array_list:
+            if ZF is None:
+                raise ValueError("no ZF in geo file")
+            index = array_list.index("ZF")
+            scaling = scaling_list[index]
+            ZF_new *= scaling
+
+        if "L" in array_list:
+            index = array_list.index("L")
+            scaling = scaling_list[index]
+            L_new *= scaling
+
+    # translate data
+    # ~~~~~~~~~~~~~~
+    if translation_list is not None:
+        assert len(translation_list)==len(array_list)
+
+        if "ZB" in array_list:
+            index = array_list.index("ZB")
+            translation = translation_list[index]
+            ZB_new += translation
+
+        if "ZF" in array_list:
+            if ZF is None:
+                raise ValueError("no ZF in geo file")
+            index = array_list.index("ZF")
+            translation = translation_list[index]
+            ZF_new += translation
+
+        if "L" in array_list:
+            index = array_list.index("L")
+            translation = translation_list[index]
+            L_new += translation
 
     # write geo file
     # ~~~~~~~~~~~~~~

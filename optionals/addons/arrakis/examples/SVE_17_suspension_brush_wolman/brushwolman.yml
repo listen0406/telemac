@@ -93,8 +93,8 @@ TRACER PARAMETERS:
 SEDIMENT PARAMETERS:
 #====================================================#
   BED POROSITY                                       : 0.25
-  SEDIMENT DENSITY                                   : 1590.
-  SEDIMENT D50                                       : 0.67E-3
+  SEDIMENT DENSITY                                   : 2120.
+  SEDIMENT D50                                       : 0.45E-3
   ACTIVATE SUSPENSION                                : yes
   SUSPENSION FORMULA                                 : 2
   SUSPENSION CALIBRATION COEFFICIENT                 : 1.

@@ -46,7 +46,7 @@ subroutine allocation
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! Tables allocation
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: nx, h, u, q, t, ht,  &
+use module_data, only: nx, h, u, q, t, ht, time_scheme, &
                        ntrac, ordre, aux1, aux2, fric, difu, &
                        fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
                        fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
@@ -63,16 +63,18 @@ implicit none
 allocate(h          (0:nx+1))
 allocate(u          (0:nx+1))
 allocate(q          (0:nx+1))
-allocate(fluh_l     (0:nx))
-allocate(fluh_r     (0:nx))
-allocate(fluq_l     (0:nx))
-allocate(fluq_r     (0:nx))
-allocate(fluh_src_l (0:nx))
-allocate(fluh_src_r (0:nx))
-allocate(fluq_src_l (0:nx))
-allocate(fluq_src_r (0:nx))
 allocate(fric       (0:nx+1))
 allocate(difu       (0:nx+1))
+if (time_scheme.ne.0) then
+  allocate(fluh_l     (0:nx))
+  allocate(fluh_r     (0:nx))
+  allocate(fluq_l     (0:nx))
+  allocate(fluq_r     (0:nx))
+  allocate(fluh_src_l (0:nx))
+  allocate(fluh_src_r (0:nx))
+  allocate(fluq_src_l (0:nx))
+  allocate(fluq_src_r (0:nx))
+endif
 
 ! auxiliary arrays
 ! ----------------
@@ -84,15 +86,17 @@ allocate(aux2       (0:nx+1))
 if (ntrac.gt.0) then
   allocate(t          (0:nx+1,ntrac))
   allocate(ht         (0:nx+1,ntrac))
-  allocate(flut_l     (0:nx,ntrac))
-  allocate(flut_r     (0:nx,ntrac))
-  allocate(flut_src_l (0:nx,ntrac))
-  allocate(flut_src_r (0:nx,ntrac))
+  if (time_scheme.ne.0) then
+    allocate(flut_l     (0:nx,ntrac))
+    allocate(flut_r     (0:nx,ntrac))
+    allocate(flut_src_l (0:nx,ntrac))
+    allocate(flut_src_r (0:nx,ntrac))
+  endif
 endif
 
 ! hydro second order
 ! ------------------
-if (ordre.ge.2) then
+if ((ordre.ge.2).and.((time_scheme.ne.0))) then
   allocate(corr_bp    (0:nx+1))
   allocate(corr_bm    (0:nx+1))
   allocate(corr_hp    (0:nx+1))
@@ -141,7 +145,7 @@ use module_data, only: x, ci, dx, zb, h, u, q, t, ht, Lx, dLx, Rh, ntrac,  &
                        corr_up, corr_um, corr_tp, corr_tm, &
                        exner, zf, qsed, fluqsed_l, fluqsed_r, &
                        fluqsed_src_l, fluqsed_src_r, taub, taus, &
-                       fluz_susp, flut_susp, Ceq_susp, Czr_susp
+                       fluz_susp, flut_susp, Ceq_susp, Czr_susp, time_scheme
 implicit none
 ! -----------------------------------------------------------------------------
 ! Geometry
@@ -164,16 +168,18 @@ endif
 deallocate(h)
 deallocate(u)
 deallocate(q)
-deallocate(fluh_l)
-deallocate(fluh_r)
-deallocate(fluq_l)
-deallocate(fluq_r)
-deallocate(fluh_src_l)
-deallocate(fluh_src_r)
-deallocate(fluq_src_l)
-deallocate(fluq_src_r)
 deallocate(fric)
 deallocate(difu)
+if (time_scheme.ne.0) then
+  deallocate(fluh_l)
+  deallocate(fluh_r)
+  deallocate(fluq_l)
+  deallocate(fluq_r)
+  deallocate(fluh_src_l)
+  deallocate(fluh_src_r)
+  deallocate(fluq_src_l)
+  deallocate(fluq_src_r)
+endif
 
 ! auxiliary arrays
 ! ----------------
@@ -185,10 +191,12 @@ deallocate(aux2)
 if (ntrac.gt.0) then
   deallocate(t)
   deallocate(ht)
-  deallocate(flut_l)
-  deallocate(flut_r)
-  deallocate(flut_src_l)
-  deallocate(flut_src_r)
+  if (time_scheme.ne.0) then
+    deallocate(flut_l)
+    deallocate(flut_r)
+    deallocate(flut_src_l)
+    deallocate(flut_src_r)
+  endif
 endif
 
 ! hydro second order
