@@ -399,13 +399,13 @@ real(kind=dp)                           :: smpm_b
 real(kind=dp), pointer                  :: flut_susp    (:)
 real(kind=dp), pointer                  :: fluz_susp    (:)
 real(kind=dp), pointer                  :: Ceq_susp     (:)
-real(kind=dp), pointer                  :: Czr_susp     (:)
+real(kind=dp), pointer                  :: Csratio      (:)
 real(kind=dp)                           :: suspension_formula
 real(kind=dp)                           :: suspension_coef
 real(kind=dp)                           :: ws_susp
 logical                                 :: susp_critdiff
 logical                                 :: rouse_profile
-integer, parameter                      :: rouse_profile_opt = 1
+integer, parameter                      :: rouse_profile_opt = 2
 real(kind=dp)                           :: susp_nu_u
 integer                                 :: susp_taus_scheme
 integer                                 :: susp_trac_scheme

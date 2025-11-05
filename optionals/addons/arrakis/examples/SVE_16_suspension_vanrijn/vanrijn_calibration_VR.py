@@ -13,7 +13,7 @@ class vanrijn(Study):
         self.cases = []
 
         # Final Time
-        self.tf = 180
+        self.tf = 18000
 
         # Friction
         #  3: Strickler (1981): ks/h in [0.007;0.1]
@@ -27,7 +27,7 @@ class vanrijn(Study):
         friction_coef = 3.2e-2 # eq. Strickler = 46 (Ramette)
         
         # toggle rouse profile
-        use_rouse_profile = False
+        use_rouse_profile = True
 
         # Van Rijn (1984)
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
@@ -45,40 +45,40 @@ class vanrijn(Study):
         # Van Rijn (1984)
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
         case_inputs['TIME PARAMETERS']['DURATION'] = self.tf
-        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'VR-1p5-1p1'
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'VR-ws*1p5-ks*0p8'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = friction
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = friction_coef
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 3
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 1.5
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION USE ROUSE PROFILE'] = use_rouse_profile
-        case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 1.1
+        case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 0.8
         self.cases.append(case_inputs)
 
         # Van Rijn (1984)
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
         case_inputs['TIME PARAMETERS']['DURATION'] = self.tf
-        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'VR-2p0-1p2'
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'VR-ws*2p0-ks*0p6'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = friction
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = friction_coef
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 3
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 2.
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION USE ROUSE PROFILE'] = use_rouse_profile
-        case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 1.2
+        case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 0.6
         self.cases.append(case_inputs)
 
         # Van Rijn (1984)
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
         case_inputs['TIME PARAMETERS']['DURATION'] = self.tf
-        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'VR-2p5-1p3'
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'VR-ws*2p5-ks*0p4'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = friction
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = friction_coef
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 3
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 2.5
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION USE ROUSE PROFILE'] = use_rouse_profile
-        case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 1.3
+        case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 0.4
         self.cases.append(case_inputs)
 
 
