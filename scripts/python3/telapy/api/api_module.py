@@ -6,7 +6,6 @@
 
     Copyright EDF 2016
 """
-import ctypes
 import logging
 import os
 import shutil
@@ -15,7 +14,6 @@ from collections import OrderedDict
 from importlib import reload
 
 import numpy as np
-
 from compilation.user_fortran_manager import UserFortranManager
 from configuration.cfg import get_config
 from execution.get import get_file_format
@@ -86,42 +84,35 @@ class ApiModule():
             i_log = logging.CRITICAL
         logging.basicConfig(level=i_log)
 
-        config = get_config()
-
         # User Fortran MUST be loaded before API library import
         if comm is not None:
             self.rank = comm.Get_rank()
             self.parallel_run = comm.Get_size() > 1
         # Compiling API with User Fortran if needed
         if user_fortran is not None:
+            user_fortran_manager = UserFortranManager(
+                module_short_names[name], os.getcwd()
+            )
             if recompile:
                 # Compile user fortran
                 if self.rank == 0:
-                    user_fortran_manager = UserFortranManager(
-                        module_short_names[name], config.get_build()
-                    )
                     self.logger.debug(
                         '%d: starting compilation: %s', self.rank, user_fortran
                     )
                     fortran_dir = os.path.join(os.getcwd(), user_fortran)
-                    user_fortran_manager.build_library(
-                        fortran_dir, os.getcwd()
-                    )
+                    user_fortran_manager.build_library(fortran_dir)
 
             # Waiting for proc 0 to finish recompiling API
             if comm is not None:
                 comm.barrier()
 
             # Load the library (Linux and macOS only)
-            if sys.platform != 'win32':
-                user_fortran_lib_path = os.path.join(
-                    os.getcwd(), 'libuser_fortran.so'
-                )
-                ctypes.cdll.LoadLibrary(user_fortran_lib_path)
+            user_fortran_manager.load_library()
 
         # Load api
         try:
             if ApiModule._api is None:
+                _ = get_config() # Ensure configuration is loaded
                 import _api
             else:
                 reload(ApiModule._api)
