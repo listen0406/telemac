@@ -33,8 +33,8 @@ def run_local_cas(my_study, options):
         if options.split:
             print('\n\n'+'~'*72+'\n')
             print('... Your simulation is almost ready for launch. '
-                  'You need to compile your executable with the option '
-                  '-x (--compileonly)\n')
+                  'You may need to compile your User Fortran library with the '
+                  'option -x (--compileonly)\n')
             return
 
     if options.compileonly or full_run:
