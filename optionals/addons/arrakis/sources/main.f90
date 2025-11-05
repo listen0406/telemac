@@ -7,7 +7,8 @@
 program main
 use module_data
 use module_alloc,   only: allocation, deallocation
-use module_io,      only: read_inputs, check_inputs, display, write_result
+use module_io,      only: read_inputs, display, write_result
+use module_checks,  only: check_inputs
 use module_init,    only: init_geometry, init_variables
 use module_forward, only: forward
 ! -----------------------------------------------------------------------------

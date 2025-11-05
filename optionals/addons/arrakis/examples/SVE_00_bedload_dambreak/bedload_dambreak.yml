@@ -30,6 +30,7 @@ MESH PARAMETERS:
   MESH FILE                                          : yes
   MESH FILE NAME                                     : MESH
   VARIABLE CHANNEL WIDTH                             : no
+  HYDRAULIC RADIUS APPROXIMATION                     : 0
 
 
 #====================================================#

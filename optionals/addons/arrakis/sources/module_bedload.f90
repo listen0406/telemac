@@ -48,7 +48,7 @@ do i=0,nx+1
 
   ! non-erodible bed layer damping zone
   if (eps_b_damping.eq.1) then
-    b = max(zb(i)-zf(i), 0d0)  
+    b = max(zb(i)-zf(i), 0d0)
     if (b.le.eps_b) then
       rb = b/eps_b
       qsed(i) = qsed(i)*damping_coef(rb)

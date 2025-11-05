@@ -29,21 +29,24 @@ subroutine compute_suspension_ceq(h, u, t)
 use module_data, only: rho, g, Lx, fric, rhos, eps_num, Ceq_susp, Czr_susp, &
                        suspension_formula, tau_adim, difu, susp_critdiff, &
                        nu_u, susp_nu_u, susp_taus_scheme, bed_fric_coef, &
-                       ws_susp, ntrac
+                       ws_susp, ntrac, rouse_profile, rouse_profile_opt
 use module_bedload, only: qs, damping_coef
 use module_friction, only: tau
 implicit none
 real(kind=dp), intent(in) :: h  (0:nx+1)
 real(kind=dp), intent(in) :: u  (0:nx+1)
 real(kind=dp), intent(in) :: t  (0:nx+1,ntrac)
-real(kind=dp)             :: qsed, taus, tau0, taup, taum, fr
+real(kind=dp)             :: qsed, taus, taub, taup, taum, fr
 real(kind=dp)             :: ustar, Ro, B, csratio, aux
 real(kind=dp)             :: zref = 0d0
+real(kind=dp)             :: term0, term1, term2, term3, term4
+real(kind=dp)             :: poly0, poly1, poly2, poly3, poly4
+real(kind=dp)             :: hb, Rob, coefconv
 integer                   :: i
-logical                   :: rouse_profile = .False.
+logical, parameter        :: debug = .False.
 ! -----------------------------------------------------------------------------
 !$OMP parallel do  &
-!$OMP private(qsed, taus, fr, tau0, taup, taum) &
+!$OMP private(qsed, taus, fr, taub, taup, taum) &
 !$OMP shared(suspension_formula, Ceq_susp, h, u, Lx, fric, tau_adim, &
 !$OMP        rhos, difu, nu_u, susp_nu_u, susp_critdiff, &
 !$OMP        susp_taus_scheme)
@@ -52,19 +55,19 @@ do i=1,nx
   ! compute shear stress
   ! ********************
   if (suspension_formula.gt.1) then
+    taub = tau(h(i), u(i), Lx(i), 0d0, fric(i)*bed_fric_coef)
     ! centered scheme
     if (susp_taus_scheme.eq.0) then
-      taus = tau(h(i), u(i), Lx(i), 0d0, fric(i)*bed_fric_coef)*tau_adim
+      taus = taub*tau_adim
     ! upwind scheme
     else if (susp_taus_scheme.eq.1) then
       taup = tau(h(i+1), u(i+1), Lx(i+1), 0d0, fric(i+1)*bed_fric_coef)
-      tau0 = tau(h(i)  , u(i)  , Lx(i)  , 0d0, fric(i)*bed_fric_coef)
       taum = tau(h(i-1), u(i-1), Lx(i-1), 0d0, fric(i-1)*bed_fric_coef)
       fr = u(i)/max(sqrt(g*h(i)), eps_num)
       if (fr.ge.1) then
-        taus = 0.5d0*(tau0 + taup)*tau_adim
+        taus = 0.5d0*(taub + taup)*tau_adim
       else
-        taus = 0.5d0*(taum + tau0)*tau_adim
+        taus = 0.5d0*(taum + taub)*tau_adim
       endif
     else
       write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
@@ -73,6 +76,7 @@ do i=1,nx
       stop
     endif
   endif
+
   ! ****************************************
   ! additional diffusivity for critical flow
   ! ****************************************
@@ -80,6 +84,7 @@ do i=1,nx
     fr = u(i)/max(sqrt(g*h(i)), eps_num)
     difu(i) = nu_u + susp_nu_u*fr**2d0
   endif
+
   ! ***********
   ! compute Ceq
   ! ***********
@@ -94,45 +99,97 @@ do i=1,nx
   else if (suspension_formula.eq.2) then
     call compute_ceq_eh(h(i), u(i), Lx(i), fric(i)*bed_fric_coef, &
                         taus, Ceq_susp(i))
-    rouse_profile = .False. ! False in Courlis
   ! Van Rijn (1984)
   ! ---------------
   else if (suspension_formula.eq.3) then
     call compute_ceq_vr(fric(i), taus, Ceq_susp(i), zref)
-    rouse_profile = .True. ! True in Gaia
   ! Zyserman and Fredsoe (1994)
   ! ---------------------------
   else if (suspension_formula.eq.4) then
     call compute_ceq_zf(taus, Ceq_susp(i), zref)
-    rouse_profile = .True. ! True in Gaia
   else
     write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
     write(*,*) ' Unknown SUSPENSION FORMULA                 '
     write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
     stop
   endif
+
   ! ***************
   ! compute C(zref)
   ! ***************
+  ! Rouse number
+  ustar = sqrt(taub/rho)
+  Ro = ws_susp/(0.4d0*max(ustar, eps_num))
+  Ro = min(Ro, 4d0)
+  ! Rouse profile -> csratio
   if (rouse_profile.eqv..True.) then
-    ! Rouse number
-    ustar = sqrt(tau(h(i), u(i), Lx(i), 0d0, fric(i))/rho)
-    Ro = min(ws_susp/(0.4d0*ustar), 4d0)
-    ! Rouse profile -> csratio
-    B = zref/max(h(i), zref)
-    aux = Ro-1.d0
-    if(abs(aux).gt.1.d-4) then
-      aux = min(aux, 3.d0)
-      csratio = B*(1.d0-B**aux)/aux
-    else
-      csratio = -B*log(B)
+    ! Option 1: 
+    ! ~~~~~~~~~
+    if (rouse_profile_opt.eq.1) then
+      hb = max(h(i), zref)
+      term0 = hb-zref
+      term1 = hb*log(hb/zref)
+      term2 = (hb/zref)*(hb-zref)
+      term3 = (0.5D0*hb)*((hb**2-zref**2)/zref**2)
+      term4 = (hb/3.0)  *((hb**3-zref**3)/zref**3)
+      poly0 = term0
+      poly1 = term1 - term0
+      poly2 = term2 - 2.D0*term1 + term0
+      poly3 = term3 - 3.D0*term2 + 3.D0*term1 - term0
+      poly4 = term4 - 4.D0*term3 + 6.D0*term2 - 4.D0*term1 + term0
+      Rob = int(Ro)
+      coefconv = Ro-Rob
+      poly0 = (hb-zref)/max(poly0,eps_num)
+      poly1 = ((hb-zref)**2/zref)/max(poly1,eps_num)
+      poly2 = ((hb-zref)**3/zref**2)/max(poly2,eps_num)
+      poly3 = ((hb-zref)**4/zref**3)/max(poly3,eps_num)
+      poly4 = ((hb-zref)**5/zref**4)/max(poly4,eps_num)
+      if(Rob.eq.0) then
+        csratio = (1-coefconv)*poly0+coefconv*poly1
+      elseif(Rob.eq.1) then
+        csratio = (1-coefconv)*poly1+coefconv*poly2
+      elseif(Rob.eq.2) then
+        csratio = (1-coefconv)*poly2+coefconv*poly3
+      elseif(Rob.eq.3) then
+        csratio = (1-coefconv)*poly3+coefconv*poly4
+      elseif(Rob.eq.4) then
+        csratio = poly4
+      endif
+    ! Option 2:
+    ! ~~~~~~~~~ 
+    else if (rouse_profile_opt.eq.2) then
+      B = zref/max(h(i), zref)
+      aux = Ro-1.d0
+      if(abs(aux).gt.1.d-4) then
+        aux = min(aux, 3.d0)
+        csratio = B*(1.d0-B**aux)/aux
+      else
+        csratio = -B*log(B)
+      endif
+      csratio = max(1.d0/max(csratio, eps_num),1.d0)
     endif
-    csratio = max(1.d0/max(csratio, eps_num),1.d0)
   else
     csratio = 1d0
   endif
+
   ! C(zref) = C/profile
   Czr_susp(i) = t(i,1)*csratio
+
+  ! *****
+  ! debug
+  ! *****
+  if (debug.eqv..True.) then
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+    write(*,*) "+++++++++++ Compute_suspension +++++++++++++"
+    write(*,*) "taub    = ", taub
+    write(*,*) "taus    = ", taus
+    write(*,*) "Ceq     = ", Ceq_susp(i)
+    write(*,*) "Ro      = ", Ro
+    write(*,*) "csratio = ", csratio
+    write(*,*) "C       = ", t(i,1)
+    write(*,*) "C(zref) = ", Czr_susp(i)
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+  endif
 enddo
 !$OMP end parallel do
 ! -----------------------------------------------------------------------------
@@ -255,16 +312,28 @@ subroutine compute_ceq_vr(fc, taus, ceq_vr, zref)
 ! van Rijn L.C. Sediment transport - Part II : suspended load. 
 ! J. of Hydraulic Division, HY11:1631–1641, 1984.
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: rhos, rho, d50, g, nu_w, eps, tau_c, eps_num
+use module_data, only: rhos, rho, d50, g, nu_w, eps, tau_c, eps_num, frict_law
 implicit none
 real(kind=dp), intent(in)    :: fc, taus
 real(kind=dp), intent(inout) :: ceq_vr, zref
 real(kind=dp)                :: R, Ds, ks, aux
 ! -----------------------------------------------------------------------------
+! check friction formula and get correct ks value
+if ((frict_law.ge.0).and.(frict_law.le.2)) then
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+  write(*,*) ' Friction law not compatible with Van Rijn  '
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+  stop
+else if (frict_law.eq.3) then
+  ! converting Strickler coefficient to roughness heigth
+  ks = (8.3d0*dsqrt(g)/fc)**6d0
+else if (frict_law.gt.3) then
+  ks = fc
+endif
+! compute Ceq
 if (abs(taus).gt.tau_c) then
   R = (rhos-rho)/rho
   Ds = d50*(R*g/(nu_w**2d0))**(1d0/3d0)
-  ks = (8.3d0*dsqrt(g)/fc)**6d0
   zref = 0.5d0*ks
   aux = (taus-tau_c)/tau_c
   ceq_vr = 0.015*d50*sqrt(aux**3d0)/(zref*Ds**0.3d0)
