@@ -481,15 +481,12 @@
         
         
         !finalize PETSC
+        !TODO: solve issue with this
         CALL PETSCFinalize(IERR)
         CALL COUPLE_PETSC_CHECK(IERR,'PETSCFINALIZE')
         IS_INIT = .FALSE.
       ENDIF
       
-#else
-        WRITE(LU,*) 'TRYING TO USE PETSC, WHILE NOT COMPILED WITH PETSC'
-        WRITE(LU,*) 'RECOMPILE USING -DPETSC'
-        CALL PLANTE(1)
 #endif    
       
       END SUBROUTINE

@@ -1,12 +1,3 @@
-
-# https://mofem.eng.gla.ac.uk/FindPETSC_8cmake_source.html
-# - Try to find MOAB
-# Once done this will define
-#
-#  PETSC_DIR - directory in which PETSc resides
-#  PETSC_ARCH - build architecture
-#
- 
 # If unset, try environment
 if(NOT PETSC_DIR)
   set(PETSC_DIR $ENV{PETSC_DIR})
@@ -14,25 +5,55 @@ endif(NOT PETSC_DIR)
 if(NOT PETSC_ARCH)
   set(PETSC_ARCH $ENV{PETSC_ARCH})
 endif(NOT PETSC_ARCH)
- 
-find_file(PETSC_VARIABLES_FILE petscvariables
-  HINTS
-  ${PETSC_DIR}/${PETSC_ARCH}/conf
-  ${PETSC_DIR}/${PETSC_ARCH}/lib/petsc/conf
-  ${PETSC_DIR}/${PETSC_ARCH}/lib/petsc-conf
-)
-if(NOT PETSC_VARIABLES_FILE)
-  message(FATAL_ERROR ${PETSC_VARIABLES_FILE})
-endif(NOT PETSC_VARIABLES_FILE)
- 
-file(STRINGS ${PETSC_VARIABLES_FILE} PETSC_VARIABLES)
-foreach(LINE ${PETSC_VARIABLES})
-  string(REGEX REPLACE " = " ";" FIELDS ${LINE})
-  list(LENGTH FIELDS LISTLEN)
-  if(LISTLEN EQUAL 2)
-    list(GET FIELDS 0 VAR)
-    list(GET FIELDS 1 VAL)
-    set("PETSCVAR_${VAR}" ${VAL} CACHE INTERNAL "petsc varible")
-    #message(STATUS PETSCVAR_${VAR})
-  endif(LISTLEN EQUAL 2)
-endforeach(LINE ${PETSC_VARIABLES})
+
+
+find_library(PETSC_LIBRARY
+  NAMES petsc
+  HINTS ${PETSC_DIR}/${PETSC_ARCH}/lib)
+
+find_path(PETSC_FORTRAN_INCLUDE_DIR
+  NAMES petsc.mod
+  HINTS ${PETSC_DIR}/${PETSC_ARCH}/include)
+
+find_path(PETSC_INCLUDE_DIR
+  NAMES petsc/finclude/petsc.h
+  HINTS ${PETSC_DIR}/include)
+
+if(PETSC_FORTRAN_INCLUDE_DIR)
+  # Check the availability of Fortran interfaces
+  if(NOT EXISTS "${PETSC_FORTRAN_INCLUDE_DIR}/petsc.mod")
+    message(${PETSC_FORTRAN_INCLUDE_DIR})
+    message(FATAL_ERROR "PETSC found, but the Fortran interface petsc.mod is missing")
+  endif()
+  # Get PETSC version
+  execute_process(COMMAND "${PETSC_DIR}/lib/petsc/bin/petscversion" OUTPUT_VARIABLE PETSC_VERSION)
+endif()
+
+if(PETSC_INCLUDE_DIR)
+  # Check the availability of  interfaces
+  if(NOT EXISTS "${PETSC_INCLUDE_DIR}/petsc/finclude/petsc.h")
+    message(${PETSC_INCLUDE_DIR})
+    message(FATAL_ERROR "PETSC found, but the interface petsc/finclude/petsc.h is missing")
+  endif()
+endif()
+
+include(FindPackageHandleStandardArgs)
+find_package_handle_standard_args(PETSC
+    REQUIRED_VARS PETSC_LIBRARY PETSC_INCLUDE_DIR
+    VERSION_VAR PETSC_VERSION
+    HANDLE_COMPONENTS)
+    
+if(PETSC_FOUND)
+
+  set(PETSC_LIBRARIES ${PETSC_LIBRARY})
+  set(PETSC_INCLUDE_DIRS ${PETSC_INCLUDE_DIR} ${PETSC_FORTRAN_INCLUDE_DIR})
+
+  if(NOT TARGET PETSC::PETSC)
+    add_library(PETSC::PETSC INTERFACE IMPORTED)
+    set_property(TARGET PETSC::PETSC PROPERTY INTERFACE_LINK_LIBRARIES "${PETSC_LIBRARIES}")
+    set_property(TARGET PETSC::PETSC PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${PETSC_FORTRAN_INCLUDE_DIR}" "${PETSC_INCLUDE_DIR}")
+  endif()
+endif(PETSC_FOUND)
+
+mark_as_advanced(PETSC_INCLUDE_DIR PETSC_LIBRARY PETSC_VERSION)
+

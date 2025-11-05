@@ -95,7 +95,7 @@ endif()
 
 option(USE_PETSC "Enable PETSc support" OFF)
 if(USE_PETSC)
-  find_package(PETSC 3.22 EXACT REQUIRED COMPONENTS petsc)
+  find_package(PETSC 3.22 EXACT REQUIRED)
 endif()
 
 

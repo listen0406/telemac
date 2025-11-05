@@ -541,4 +541,11 @@ if(USE_MUMPS)
   target_compile_definitions(bief PRIVATE HAVE_MUMPS)
 endif()
 
+
+if(USE_PETSC)
+	target_link_libraries(bief PRIVATE PETSC::PETSC)
+	target_compile_definitions(bief PRIVATE HAVE_PETSC)
+endif()
+
+
 install(TARGETS bief DESTINATION lib)
