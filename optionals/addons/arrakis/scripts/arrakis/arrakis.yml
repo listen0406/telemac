@@ -160,4 +160,4 @@ ADVANCED NUMERICAL PARAMETERS:
   NON ERODIBLE BED FLUX LIMITER                      : 1
   NON ERODIBLE BED DAMPING REGION                    : 1
   SUSPENSION TAU SCHEME                              : 1
-  SUSPENSION TRACER TIME SCHEME                      : 1
+  SUSPENSION TRACER TIME SCHEME                      : 0

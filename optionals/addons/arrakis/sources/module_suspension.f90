@@ -22,22 +22,21 @@ contains
 
 
 ! *****************************************************************************
-subroutine compute_suspension_ceq(h, u, t)
+subroutine compute_suspension_ceq(h, u)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! Compute suspended sediment equilirbium concentration
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: rho, g, Lx, fric, rhos, eps_num, Ceq_susp, Czr_susp, &
+use module_data, only: rho, g, Lx, fric, rhos, eps_num, Ceq_susp, Csratio, &
                        suspension_formula, tau_adim, difu, susp_critdiff, &
                        nu_u, susp_nu_u, susp_taus_scheme, bed_fric_coef, &
-                       ws_susp, ntrac, rouse_profile, rouse_profile_opt
+                       ws_susp, rouse_profile, rouse_profile_opt
 use module_bedload, only: qs, damping_coef
 use module_friction, only: tau
 implicit none
 real(kind=dp), intent(in) :: h  (0:nx+1)
 real(kind=dp), intent(in) :: u  (0:nx+1)
-real(kind=dp), intent(in) :: t  (0:nx+1,ntrac)
 real(kind=dp)             :: qsed, taus, taub, taup, taum, fr
-real(kind=dp)             :: ustar, Ro, B, csratio, aux
+real(kind=dp)             :: ustar, Ro, B, csr, aux
 real(kind=dp)             :: zref = 0d0
 real(kind=dp)             :: term0, term1, term2, term3, term4
 real(kind=dp)             :: poly0, poly1, poly2, poly3, poly4
@@ -114,13 +113,14 @@ do i=1,nx
     stop
   endif
 
-  ! ***************
-  ! compute C(zref)
-  ! ***************
+  ! ***************************************
+  ! compute Csrtaio (for C(zref)=C*Csratio)
+  ! ***************************************
   ! Rouse number
   ustar = sqrt(taub/rho)
   Ro = ws_susp/(0.4d0*max(ustar, eps_num))
   Ro = min(Ro, 4d0)
+
   ! Rouse profile -> csratio
   if (rouse_profile.eqv..True.) then
     ! Option 1: 
@@ -145,16 +145,17 @@ do i=1,nx
       poly3 = ((hb-zref)**4/zref**3)/max(poly3,eps_num)
       poly4 = ((hb-zref)**5/zref**4)/max(poly4,eps_num)
       if(Rob.eq.0) then
-        csratio = (1-coefconv)*poly0+coefconv*poly1
+        csr = (1-coefconv)*poly0+coefconv*poly1
       elseif(Rob.eq.1) then
-        csratio = (1-coefconv)*poly1+coefconv*poly2
+        csr = (1-coefconv)*poly1+coefconv*poly2
       elseif(Rob.eq.2) then
-        csratio = (1-coefconv)*poly2+coefconv*poly3
+        csr = (1-coefconv)*poly2+coefconv*poly3
       elseif(Rob.eq.3) then
-        csratio = (1-coefconv)*poly3+coefconv*poly4
+        csr = (1-coefconv)*poly3+coefconv*poly4
       elseif(Rob.eq.4) then
-        csratio = poly4
+        csr = poly4
       endif
+      csr = max(csr, eps_num)
     ! Option 2:
     ! ~~~~~~~~~ 
     else if (rouse_profile_opt.eq.2) then
@@ -162,18 +163,17 @@ do i=1,nx
       aux = Ro-1.d0
       if(abs(aux).gt.1.d-4) then
         aux = min(aux, 3.d0)
-        csratio = B*(1.d0-B**aux)/aux
+        csr = B*(1.d0-B**aux)/aux
       else
-        csratio = -B*log(B)
+        csr = -B*log(B)
       endif
-      csratio = max(1.d0/max(csratio, eps_num),1.d0)
+      csr = max(1.d0/max(csr, eps_num),1.d0)
     endif
   else
-    csratio = 1d0
+    csr = 1d0
   endif
-
-  ! C(zref) = C/profile
-  Czr_susp(i) = t(i,1)*csratio
+  
+  Csratio(i) = csr
 
   ! *****
   ! debug
@@ -185,9 +185,7 @@ do i=1,nx
     write(*,*) "taus    = ", taus
     write(*,*) "Ceq     = ", Ceq_susp(i)
     write(*,*) "Ro      = ", Ro
-    write(*,*) "csratio = ", csratio
-    write(*,*) "C       = ", t(i,1)
-    write(*,*) "C(zref) = ", Czr_susp(i)
+    write(*,*) "Csratio = ", Csratio(i)
     write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
   endif
 enddo
@@ -199,7 +197,7 @@ end subroutine
 
 
 ! *****************************************************************************
-subroutine source_suspension(zb, zf, h, Ceq, Czr, ht, EmD)
+subroutine source_suspension(zb, zf, h, Ceq, Csr, t, ht, EmD)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! Compute suspended sediment erosion-deposition source term;
 ! time schemes for Tracer: explicit or implicit
@@ -207,33 +205,46 @@ subroutine source_suspension(zb, zf, h, Ceq, Czr, ht, EmD)
 use module_data, only: eps_num, dt, susp_trac_scheme, suspension_coef, ws_susp,&
                        eps_b_damping, eps_b
 use module_bedload, only: qs, damping_coef
-real(kind=dp), intent(in)    :: zf, zb, h, Ceq, Czr
+real(kind=dp), intent(in)    :: zf, zb, h, Ceq, Csr, t
 real(kind=dp), intent(inout) :: ht, EmD
 real(kind=dp)                :: aux, b, rb
 ! -----------------------------------------------------------------------------
 ! Erosion-Deposition source term
-EmD = suspension_coef*ws_susp*(Ceq-Czr)
+! Here: Czref = t*Csratio
+EmD = suspension_coef*ws_susp*(Ceq-t*Csr)
 
 ! Non-erodible bed layer damping zone
 if (eps_b_damping.eq.1) then
   b = max(zb-zf, 0d0)
   if (b.le.eps_b) then
     rb = b/eps_b
-    if (EmD.gt.0d0) then !if erosion
-      EmD = EmD*damping_coef(rb)
-    endif
+  else
+    rb = 1d0
   endif
 endif
 
-! Update tracer
+! Explicit time scheme with limiter
+! *********************************
 if (susp_trac_scheme.eq.0) then
-  ! Explicit time scheme with limiter
+  ! erosion limiter  
+  if (EmD.gt.0d0) then 
+    EmD = EmD*damping_coef(rb)
+  endif
+  ! deposition limiter
   EmD = max(EmD, -ht/dt)
+  ! Update tracer
   ht = ht + dt*EmD
+
+! Implicit time scheme
+! ********************
 else
-  ! Implicit time scheme
   aux = dt*suspension_coef*ws_susp
-  ht = (ht + aux*Ceq)/(1d0 + aux/max(h, eps))
+  ! erosion limiter
+  if (EmD.gt.0d0) then 
+    aux = aux*damping_coef(rb)
+  endif
+  ! Update tracer
+  ht = (ht + aux*Ceq)/(1d0 + aux*Csr/max(h, eps))
 endif
 ! -----------------------------------------------------------------------------
 end subroutine

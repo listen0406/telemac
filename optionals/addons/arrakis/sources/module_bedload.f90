@@ -70,14 +70,14 @@ function damping_coef(r)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! Coefficient to reduce solid flux if zb < zf + eps_b
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: eps, pi
+use module_data, only: eps_num, pi
 implicit none
 real(kind=dp), intent(in) :: r
 real(kind=dp)             :: damping_coef
 ! -----------------------------------------------------------------------------
 if (r.ge.1d0) then
   damping_coef = 1.d0
-else if ((r.gt.eps).and.(r.lt.1d0)) then
+else if ((r.gt.eps_num).and.(r.lt.1d0)) then
   damping_coef = 0.5d0*(1d0 + sin(pi*(r-0.5d0)))
 else 
   damping_coef = 0.d0

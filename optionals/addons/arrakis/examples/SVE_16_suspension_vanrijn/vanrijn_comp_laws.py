@@ -12,7 +12,7 @@ class vanrijn(Study):
         self.name = "vanrijn_comp_laws"
         self.cases = []
 
-        self.tf = 10
+        self.tf = 180
 
         # Engelund and Hansen (1967)
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
@@ -32,7 +32,7 @@ class vanrijn(Study):
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 3
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 2.5
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
-        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION USE ROUSE PROFILE'] = False
+        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION USE ROUSE PROFILE'] = True
         case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 1.3
         self.cases.append(case_inputs)
 
@@ -43,31 +43,9 @@ class vanrijn(Study):
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 4
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 2.5
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
-        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION USE ROUSE PROFILE'] = False
+        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION USE ROUSE PROFILE'] = True
         case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 1.3
         self.cases.append(case_inputs)
-
-#        # Van Rijn (1984) with Rouse profile
-#        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
-#        case_inputs['TIME PARAMETERS']['DURATION'] = self.tf
-#        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'VR-Ro'
-#        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 3
-#        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 2.5
-#        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
-#        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION USE ROUSE PROFILE'] = True
-#        case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 1.3
-#        self.cases.append(case_inputs)
-
-#        # Zyserman-Fredsoe (1994) with Rouse profile
-#        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
-#        case_inputs['TIME PARAMETERS']['DURATION'] = self.tf
-#        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'ZF-Ro'
-#        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 4
-#        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 2.5
-#        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
-#        case_inputs['SEDIMENT PARAMETERS']['SUSPENSION USE ROUSE PROFILE'] = True
-#        case_inputs['SEDIMENT PARAMETERS']['BED FRICTION SCALING COEFFICIENT'] = 1.3
-#        self.cases.append(case_inputs)
 
 
     def post(self, show=True):

@@ -31,7 +31,7 @@ class vanrijn(Study):
         # Engelund and Hansen (1967)
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
         case_inputs['TIME PARAMETERS']['DURATION'] = self.tf
-        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'EH-1p5-1p1'
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'EH-ws*1p5-Ks*1p1'
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 2
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 1.5
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
@@ -42,7 +42,7 @@ class vanrijn(Study):
         # Engelund and Hansen (1967)
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
         case_inputs['TIME PARAMETERS']['DURATION'] = self.tf
-        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'EH-2p0-1p2'
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'EH-ws*2p0-Ks*1p2'
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 2
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 2.
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
@@ -53,7 +53,7 @@ class vanrijn(Study):
         # Engelund and Hansen (1967)
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "vanrijn.yml"))
         case_inputs['TIME PARAMETERS']['DURATION'] = self.tf
-        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'EH-2p5-1p3'
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'EH-ws*2p5-Ks*1p3'
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION FORMULA'] = 2
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION CALIBRATION COEFFICIENT'] = 2.5
         case_inputs['SEDIMENT PARAMETERS']['SUSPENSION SETTLING VELOCITY'] = 0.065
