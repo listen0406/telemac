@@ -86,7 +86,7 @@ subroutine  PRETRAIT                                       ( &
 !**********************************************************************
 
    !=========================== Declarations ================================
-   use M_GLOBAL_VAR, only: log_progress
+   use M_GLOBAL_VAR, only: log_progress, progress_steps
    use M_PRECISION
    use M_APPORT_T            ! Type APPORT_T
    use M_BARRAGE_T           ! Type BARRAGE_T
@@ -506,6 +506,11 @@ subroutine  PRETRAIT                                       ( &
      log_progress = .false.
    else
      read(unit=line, fmt=*) log_progress
+     pathNode = 'parametresGeneraux/nbAvancementLog'
+     line = xcasReader(unitNum, pathNode)
+     if(len(trim(line)) /= 0) then
+        read(unit=line, fmt=*) progress_steps
+     end if
    endif
 
    ! Perte de charge automatique due aux confluents

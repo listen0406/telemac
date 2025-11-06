@@ -38,7 +38,7 @@ program HOMERE_MASCARET
    !======================== Declarations =============================
 
    !--------------- global variables ---------------
-   use M_GLOBAL_VAR, only: log_progress
+   use M_GLOBAL_VAR, only: log_progress, progress_steps
    use M_MY_GLOBAL_VAR_SED
    !------------------------------------------------
 
@@ -2130,14 +2130,14 @@ program HOMERE_MASCARET
       ! write (*,'(a,F15.5,a$)') ' TEMPS COURANT : ',Temps,CR ! le dernier a jour
       ! write (*,'(a,F15.5,a)') ' TEMPS COURANT : ',Temps,CR ! le dernier a jour
       if (log_progress) then
-         progress = anint(1000*Temps/TempsMaximum)
+         progress = anint(progress_steps*Temps/TempsMaximum)
          if (progress > progress_stored) then
             call CPU_TIME(t1)
             elapsed_time = t1 - t0
             if (remaining_time > 3600) then
-               write(*,"(f5.1,a, f4.1, a)") progress/10.0, "% : elapsed time = ", elapsed_time/3600, " hours"
+               write(*,"(f6.2,a, f4.1, a)") progress*100.0/progress_steps, "% : elapsed time = ", elapsed_time/3600, " hours"
             else
-               write(*,"(f5.1, a, f6.1, a)") progress/10.0, "% : elapsed time = ",  elapsed_time, " seconds"
+               write(*,"(f6.2, a, f6.1, a)") progress*100.0/progress_steps, "% : elapsed time = ",  elapsed_time, " seconds"
             end if
             progress_stored = progress
          end if

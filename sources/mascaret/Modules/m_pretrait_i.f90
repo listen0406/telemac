@@ -91,7 +91,7 @@ module M_PRETRAIT_I
    !**********************************************************************
 
    !=========================== Declarations ================================
-   use M_GLOBAL_VAR, only: log_progress
+   use M_GLOBAL_VAR, only: log_progress, progress_steps
    use M_PRECISION
    use M_APPORT_T            ! Type APPORT_T
    use M_BARRAGE_T           ! Type BARRAGE_T
