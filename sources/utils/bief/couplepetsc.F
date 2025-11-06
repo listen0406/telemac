@@ -32,6 +32,8 @@
       INTEGER, ALLOCATABLE,TARGET  :: INV_GLOSEG(:,:),INV_GLOPOIN(:,:)
       INTEGER, ALLOCATABLE         :: NR_INV_GLOSEG(:)
       INTEGER, PARAMETER           :: MAXCONNECT = 20
+      PetscInt,ALLOCATABLE         :: IND(:)
+      
       
       
       LOGICAL :: IS_INIT = .FALSE.
@@ -41,10 +43,10 @@
       !todo: make counter for resuing pc
       PetscBool :: REUSE_PC = .TRUE.
       PetscScalar,ALLOCATABLE :: MATVALS(:)      
-      TYPE(TVEC) :: XX,BB,UU
+      TYPE(TVEC) :: XX,BB!,UU
       TYPE(TMAT) :: AA,PP
       TYPE(TKSP) :: MYKSP
-      TYPE(TPC)  :: MYPC 
+      !TYPE(TPC)  :: MYPC 
 #endif
        
        !todo think how to use multiple in a single run
@@ -88,10 +90,9 @@
 
 #ifdef HAVE_PETSC
       PetscErrorCode   IERR   
-      PetscInt,ALLOCATABLE    :: IND(:)
-      PetscInt,POINTER        :: ICOL(:)
+!      PetscInt,POINTER        :: ICOL(:)
       PetscScalar,ALLOCATABLE :: VALS(:)
-      PetscInt                :: NCOL
+!      PetscInt                :: NCOL
       !for some reason, this parameter is not found in petsc. 
       !seems like a bug
       !PetscReal,PARAMETER     :: PETSC_UNLIMITED_REAL=1.D4
@@ -101,6 +102,11 @@
 !
 !======================================================================!
       
+      !initialize petsc
+      CALL PetscInitialize(PETSCFILE,IERR)
+      CALL COUPLE_PETSC_CHECK(IERR,'PetscInitialize')
+      !initialize matrices and vectors
+      NPOIN = MESH%NPOIN
       ALLOCATE(MATVALS(MAXCONNECT),STAT=IERR) 
       CALL CHECK_ALLOCATE(IERR,'MATVALS')
       MATVALS = 0.D0
@@ -110,26 +116,24 @@
       CALL CHECK_ALLOCATE(IERR,'VALS')
       
       
-      !initialize petsc
-      CALL PetscInitialize(PETSCFILE,IERR)
-      CALL COUPLE_PETSC_CHECK(IERR,'PetscInitialize')
-      !initialize matrices and vectors
-                 
-      NPOIN = MESH%NPOIN
-      
       !make vector structure
       CALL VecCreate(COMM,BB,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'VecCreate BB')
-      CALL VecSetSizes(XX,NPOINGLB,NPOIN,IERR)      
+      CALL VecSetSizes(BB,NPOINGLB,NPOIN,IERR)      
       CALL COUPLE_PETSC_CHECK(IERR,'VecSetSizes BB')      
       CALL VecSetFromOptions(BB,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'VecSetFromOptions BB')
-      ALLOCATE(IND(NPOIN),STAT=IERR)
-      ALLOCATE(VALS(NPOIN),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'IND')
-      !addd numbering
+      !add numbering
+      IF (NCSIZE.GT.1)THEN
+        DO IPOIN=1,NPOIN
+          IND(IPOIN)  = MESH%KNOLG%I(IPOIN)-1
+        ENDDO
+      ELSE
+        DO IPOIN=1,NPOIN
+          IND(IPOIN)  = IPOIN-1
+        ENDDO      
+      ENDIF      
       DO IPOIN=1,NPOIN
-        IND(IPOIN)  = MESH%KNOLG%I(IPOIN)-1
         VALS(IPOIN) = 0.D0
       ENDDO
       CALL VecSetValues(BB,NPOIN,IND,VALS,INSERT_VALUES,IERR) 
@@ -140,7 +144,6 @@
       CALL COUPLE_PETSC_CHECK(IERR,'VecAssemblyEnd BB')
       
       !does it need to be here
-      DEALLOCATE(IND)
       DEALLOCATE(VALS)
 
       ! copy to other vector
@@ -161,6 +164,9 @@
       CALL COUPLE_PETSC_INV_GLOSEG  (MESH)
       
       !this probably need to go to the time stepping loop
+      ! and it will depend on the type of the matrix. to check
+      CALL MatSetOption(AA,MAT_STRUCTURALLY_SYMMETRIC ,.TRUE.,IERR)
+      CALL COUPLE_PETSC_CHECK(IERR,'MatSetOption AA')      
       CALL MatSetOption(AA,MAT_STRUCTURAL_SYMMETRY_ETERNAL,.TRUE.,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'MatSetOption AA')
       
@@ -240,19 +246,20 @@
 !
 !     LOCAL VARIABLES
       INTEGER :: NCOL,IPOIN,IPOINGLB,J,IERR
-      INTEGER,POINTER  :: ICOL(:)
+      INTEGER,POINTER  :: ICOL(:),IPOIN_PETSC(:)
 
 !
 !======================================================================!        
         
       !add diagonal
       DO IPOIN = 1,MESH%NPOIN
-        IPOINGLB = MESH%KNOLG%I(IPOIN)-1
+        IPOINGLB = IND(IPOIN)-1
         CALL MatSetValues(AA,1,[IPOINGLB],
      &    1,[IPOINGLB],[A%D%R(IPOIN)],INSERT_VALUES,IERR)
         CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA')
         !todo: rethink error check.
       ENDDO      
+
       
       !add off diagonal 1 (symmetric)
       DO IPOIN = 1,MESH%NPOIN
@@ -261,7 +268,7 @@
         DO J = 1,NCOL
           MATVALS(J) = A%X%R(INV_GLOSEG(J,IPOIN))
         ENDDO  
-        CALL MatSetValues(AA,1,[MESH%KNOLG%I(IPOIN)-1],
+        CALL MatSetValues(AA,1,[IND(IPOIN)-1],
      &    NCOL,ICOL,MATVALS(1:NCOL),INSERT_VALUES,IERR)
         CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA')
       ENDDO
@@ -315,7 +322,7 @@
 !======================================================================!        
         
         IF (IERR.NE.0) THEN
-          WRITE (LU) 'ERROR ',IERR, ' WHEN CALLING ', MESSAGE,
+          WRITE (LU,*) 'ERROR ',IERR, ' WHEN CALLING ', MESSAGE,
      &     'IN COUPLEPETSC'
           !standard petsc error message    
           !call PetscErrorF(ierr,__LINE__,__FILE__);
@@ -477,7 +484,8 @@
         DEALLOCATE(INV_GLOSEG)
         DEALLOCATE(INV_GLOPOIN)
         DEALLOCATE(NR_INV_GLOSEG)
-        DEALLOCATE(MATVALS)      
+        DEALLOCATE(MATVALS)  
+        DEALLOCATE(IND)        
         
         
         !finalize PETSC

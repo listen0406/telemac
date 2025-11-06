@@ -18,6 +18,7 @@
       USE INTERFACE_KHIONE
       USE INITIAL_DROGUES, ONLY : NDRG_CLSS
       USE OUT_HISTORY
+      USE COUPLEPETSC, ONLY : COUPLE_PETSC_INIT      
 
 !     ALGAE MODEL
       USE ALGAE_TRANSP
@@ -49,6 +50,11 @@
       INTRINSIC MAX,ACOS,LOG,TAN,ATAN
 !
       DOUBLE PRECISION, PARAMETER :: RAD2DEG = 90.0D0/ACOS(0.0D0)
+!
+      !petscsupport
+      INTEGER NPOINGLB
+      CHARACTER(LEN=80) PETSCFILE
+      
 !
 !=======================================================================
 !
@@ -142,6 +148,20 @@
      &                MESH%IKLBOR%I,MESH%NELEB,MESH%NELEBX)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM COMPLIM'
       ENDIF
+
+      !Petsc initialization.
+      !Done here, because it needs gloseg, which is determined in inbief      
+      IF(SLVPRO%SLV.EQ.10) THEN
+        IF (NCSIZE.GT.1) THEN
+          NPOINGLB = P_MAX(MAXVAL(MESH%KNOLG%I))
+        ELSE
+          NPOINGLB = NPOIN
+        ENDIF
+        !TODO ADD PETSC FILE TO CAS FILE
+        PETSCFILE = '../petscconfig.txt'
+        CALL COUPLE_PETSC_INIT(PETSCFILE,MESH,NPOINGLB,SLVPRO)
+      ENDIF      
+      
 !
 !-----------------------------------------------------------------------
 !  DEFINITION OF ZONES BY THE USER
