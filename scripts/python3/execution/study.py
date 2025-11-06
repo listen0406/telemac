@@ -7,7 +7,6 @@ from pathlib import Path
 from shutil import copy2, rmtree
 from time import localtime, strftime
 
-from compilation.user_fortran_manager import UserFortranManager
 from configuration.cfg import get_config
 from execution.get import (get_glogeo, get_gretel_cmd, get_hpc_cmd,
                            get_hpc_depend, get_mpi_cmd, get_partel_cmd,
@@ -19,6 +18,7 @@ from execution.process import (check_para_tilling, process_artnim,
 from execution.run import run_code, run_partition, run_recollection
 from execution.run_mascaret import create_mascaret_files
 from execution.telemac_cas import TelemacCas, get_dico
+from execution.user_fortran_manager import UserFortranManager
 from postel.parser_output import get_latest_output_files
 from utils.exceptions import TelemacException
 from utils.files import get_file_content, put_file_content, zipsortie
