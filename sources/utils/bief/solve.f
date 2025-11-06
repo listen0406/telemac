@@ -293,7 +293,9 @@
 !
       ELSEIF(CFG%SLV.EQ.10) THEN 
         !use petsc package to solve
-        CALL COUPLE_PETSC_SOLVE(A,X,B,INFOGR,MESH)
+        CALL COUPLE_PETSC_SOLVE(A,B,X,INFOGR,MESH)
+        !switch off bief precondioner.
+        RETURN
       ENDIF
 !
 !-----------------------------------------------------------------------
