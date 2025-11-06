@@ -51,10 +51,8 @@
 !
       DOUBLE PRECISION, PARAMETER :: RAD2DEG = 90.0D0/ACOS(0.0D0)
 !
-      !petscsupport
+      !petsc
       INTEGER NPOINGLB
-      CHARACTER(LEN=80) PETSCFILE
-      
 !
 !=======================================================================
 !
@@ -157,9 +155,7 @@
         ELSE
           NPOINGLB = NPOIN
         ENDIF
-        !TODO ADD PETSC FILE TO CAS FILE
-        PETSCFILE = '../petscconfig.txt'
-        CALL COUPLE_PETSC_INIT(PETSCFILE,MESH,NPOINGLB,SLVPRO)
+        CALL COUPLE_PETSC_INIT(T2D_FILES(T2DPSC),MESH,NPOINGLB,SLVPRO)
       ENDIF      
       
 !

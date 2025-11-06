@@ -78,7 +78,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     INPUT VARIABLES
-      CHARACTER(*), INTENT(IN)    :: PETSCFILE
+      TYPE(BIEF_FILE), INTENT(IN) :: PETSCFILE
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
       TYPE(SLVCFG), INTENT(IN)    :: CFG 
       INTEGER, INTENT(IN)         :: NPOINGLB
@@ -103,7 +103,7 @@
 !======================================================================!
       
       !initialize petsc
-      CALL PetscInitialize(PETSCFILE,IERR)
+      CALL PetscInitialize(PETSCFILE%TELNAME,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'PetscInitialize')
       !initialize matrices and vectors
       NPOIN = MESH%NPOIN
@@ -246,14 +246,14 @@
 !
 !     LOCAL VARIABLES
       INTEGER :: NCOL,IPOIN,IPOINGLB,J,IERR
-      INTEGER,POINTER  :: ICOL(:),IPOIN_PETSC(:)
+      INTEGER,POINTER  :: ICOL(:)
 
 !
 !======================================================================!        
         
       !add diagonal
       DO IPOIN = 1,MESH%NPOIN
-        IPOINGLB = IND(IPOIN)-1
+        IPOINGLB = IND(IPOIN)
         CALL MatSetValues(AA,1,[IPOINGLB],
      &    1,[IPOINGLB],[A%D%R(IPOIN)],INSERT_VALUES,IERR)
         CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA')
@@ -268,7 +268,7 @@
         DO J = 1,NCOL
           MATVALS(J) = A%X%R(INV_GLOSEG(J,IPOIN))
         ENDDO  
-        CALL MatSetValues(AA,1,[IND(IPOIN)-1],
+        CALL MatSetValues(AA,1,[IND(IPOIN)],
      &    NCOL,ICOL,MATVALS(1:NCOL),INSERT_VALUES,IERR)
         CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA')
       ENDDO
@@ -546,7 +546,7 @@
       !INVERSE LOOKUP TABLE
       ALLOCATE(NR_INV_GLOSEG(MESH%NPOIN),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'NR_INV_GLOSEG')
-      ALLOCATE(INV_GLOSEG(MAXCONNECT,MESH%NPOIN),STAT=IERR)
+      ALLOCATE(INV_GLOSEG(MAXCONNECT,MESH%NSEG),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'INV_GLOSEG')
       ALLOCATE(INV_GLOPOIN(MAXCONNECT,MESH%NPOIN),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'INV_GLOPOIN')

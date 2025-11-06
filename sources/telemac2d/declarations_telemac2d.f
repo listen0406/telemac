@@ -762,7 +762,7 @@
 !     09/10/2020: 53   output weirs discharge
 !     19/11/2020: 64   time series files
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 69
+      INTEGER, PARAMETER :: MAXLU_T2D = 70
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -976,6 +976,10 @@
 !     TIME SERIES FILE NUMBER 2
 !
       INTEGER, TARGET :: T2DHI2
+!
+!     PETSC INPUT FILE
+!
+      INTEGER, TARGET :: T2DPSC
 !
 !     GRAPHIC PRINTOUT PERIOD
 !
