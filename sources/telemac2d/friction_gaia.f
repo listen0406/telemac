@@ -97,6 +97,8 @@
      &                 GRAV,XMVE,XMVS,VCE,
      &                 H,ACLADM,Temp,UW,TW,NPOIN)
           KFROTGA = 5
+          CALL OV('X=Y     ', X=CHESTR%R, Y=CHESTRGA%R, 
+     &             DIM1=CHESTR%DIM1)
         ELSE
 !          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
           DO I =1,NPOIN
@@ -120,9 +122,6 @@
         ELSEIF (CODE(1:9).EQ.'TELEMAC3D') THEN
           CALL COEFRO(CFGA,H,U,V,KARMAN,KFROTGA,CHESTRGA,GRAV,MESH,
      &              Temp,.FALSE.)
-        ENDIF
-        IF (KSCALC) THEN 
-          CALL OV('X=Y     ', X=CF%R, Y=CFGA%R, DIM1=CF%DIM1)
         ENDIF
       ELSE
         CALL OV('X=Y     ', X=CFGA%R, Y=CF%R, DIM1=CF%DIM1)
