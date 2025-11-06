@@ -176,7 +176,7 @@ if("${CMAKE_GENERATOR}" MATCHES "Makefile")
   add_custom_command(
     OUTPUT build_commands.json
     COMMAND "${Python_EXECUTABLE}"
-    ${CMAKE_SOURCE_DIR}/scripts/python3/compilation/generate_build_commands.py
+    ${CMAKE_SOURCE_DIR}/scripts/python3/build/generate_build_commands.py
     ${CMAKE_BINARY_DIR} ${COMPILER_NAME}
     DEPENDS ${CMAKE_BINARY_DIR}/compile_commands.json
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}

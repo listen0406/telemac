@@ -7,6 +7,7 @@ from os import getcwd, listdir, mkdir, path
 
 from configuration.cfg import get_config
 from data_manip.computation.amp2wave import amp2wave
+from execution.user_fortran_manager import UserFortranManager
 from utils.exceptions import TelemacException
 from utils.files import is_newer, put_file_content, symlink_file
 from utils.messages import Messages

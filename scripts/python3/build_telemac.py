@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from compilation.check_code import check_code
+from build.check_code import check_code
 
 ALLOWED_MODULES: List[str] = [
     "api",
