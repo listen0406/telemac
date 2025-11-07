@@ -1,53 +1,40 @@
-!                   ************************
-                    SUBROUTINE FRICTION_GAIA
-!                   ************************
-!
+!> @brief SETS THE FRICTION COEFFICIENT FOR GAIA.
+!!
+!! @param[in]     ACLADM    Mean diametr of active layer
+!! @param[out]    CF        ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[out]    CFGA      GAIA ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     CFGACALC  SPECIFIC GAIA FRICTION COMPUTATION OPTION
+!! @param[in]     CHESTRGA  FRICTION LAW COEFFICIENTS
+!! @param[in]     FFONGA    USER DEFINED INPUT FOR CHESTRGA
+!! @param[in]     YAFV      IF YES FINITE VOLUMES
+!! @param[in]     GRAV      GRAVITY
+!! @param[in]     H         WATER DEPTH
+!! @param[in]     HOULE     Logical, wave effect or not
+!! @param[in]     IKS       Flag, choice of bed roughness predictor
+!! @param[in,out] KSP       Bed skin roughness
+!! @param[in,out] KSR       Ripple bed roughness
+!! @param[in]     KSPRATIO  Ratio between skin bed roughness and grain diameter
+!! @param[in]     KARMAN    VON KARMAN CONSTANT
+!! @param[in]     KFROTGA   FRICTION LAW ON BOTTOM
+!! @param[in]     NPOIN     NUMBER OF POINTS
+!! @param[in]     MESH      MESH STRUCTURE
+!! @param[in,out] Temp      WORK BIEF_OBJ STRUCTURE
+!! @param[in]     TW        Wave period
+!! @param[in]     U         X-COMPONENT OF VELOCITY
+!! @param[in]     UW        Orbital wave velocity
+!! @param[in]     V         Y-COMPONENT OF VELOCITY
+!! @param[in]     VCE       WATER VISCOSITY
+!! @param[in]     XMVE      Fluid density
+!! @param[in]     XMVS      Sediment density
+!! @param[in]     CODE      CALLED PROGRAM IN COUPLING
+      SUBROUTINE FRICTION_GAIA
      & (H,U,V,
      & CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      & IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
      & HOULE,XMVE,XMVS,VCE,GRAV,KARMAN,UW,TW,NSAND,
      & NPOIN,NOMBLAY,Temp,MESH,CODE,ZERO_GA,ES,
      & CFGA)
-!
-!***********************************************************************
-! TELEMAC2D   V9P0
-!***********************************************************************
-!
-!brief    SETS THE FRICTION COEFFICIENT FOR GAIA.
-!code
 
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ACLADM         |-->| Mean diametr of active layer
-!| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
-!| CFGA           |<--| GAIA ADIMENSIONAL FRICTION COEFFICIENT
-!| CFGACALC       |-->| SPECIFIC GAIA FRICTION COMPUTATION OPTION
-!| CHESTRGA       |-->| FRICTION LAW COEFFICIENTS
-!| FFONGA         |-->| USER DEFINED INPUT FOR CHESTRGA
-!| YAFV           |-->| IF YES FINITE VOLUMES
-!| GRAV           |-->| GRAVITY
-!| H              |-->| WATER DEPTH
-!| HOULE          |-->| Logical, wave effect or not
-!| IKS            |-->| Flag, choice of bed roughness predictor
-!| KSP            |<->| Bed skin roughness
-!| KSR            |<->| Ripple bed roughness
-!| KSPRATIO       |-->| Ratio between skin bed roughness and grain diameter
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| KFROTGA        |-->| FRICTION LAW ON BOTTOM
-!| NPOIN          |-->| NUMBER OF POINTS
-!| MESH           |-->| MESH STRUCTURE
-!| Temp           |<->| WORK BIEF_OBJ STRUCTURE
-!| TW             |-->| Wave period
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| UW             |-->| Orbital wave velocity
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| VCE            |-->| WATER VISCOSITY
-!| XMVE           |-->| Fluid density
-!| XMVS           |-->| Sediment density
-!| CODE           |-->| CALLED PROGRAM IN COUPLING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
       USE BIEF
       USE INTERFACE_GAIA, ONLY: KS_GAIA
       IMPLICIT NONE
