@@ -31,7 +31,7 @@
 !
       TIERS = 1.D0/3.D0
       DO I=1,NPOIN
-        CFGA%R(I) = 2.D0*GRAV/85.D0**2/H%R(I)**TIERS
+        CFGA%R(I) = 2.D0*GRAV/85.D0**2/HN%R(I)**TIERS
       ENDDO
       RETURN
       END
