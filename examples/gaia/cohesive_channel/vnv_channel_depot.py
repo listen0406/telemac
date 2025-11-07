@@ -160,10 +160,10 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_6:GAIRES',
                             eps=[1.E-5])
         
-        # Comparison between specific gaai friction and corresponding user defined friction coefficient
-        self.check_epsilons('vnv_7:GAIRES',
-                            'vnv_9:GAIRES',
-                            eps=[1.E-5])
+        # Comparison between custom bottom stress and specific gaia friction
+        self.check_epsilons('vnv_1:GAIRES',
+                            'vnv_7:GAIRES',
+                            eps=[1.E-10])
 
         # Comparison seq/par
         self.check_epsilons('vnv_7:GAIRES',
