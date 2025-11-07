@@ -31,7 +31,7 @@ MESH PARAMETERS:
   MESH FILE NAME                                     : MESH
   VARIABLE CHANNEL WIDTH                             : no
   CHANNEL WIDTH                                      : 10.
-  HYDRAULIC RADIUS APPROXIMATION                     : 0
+  HYDRAULIC RADIUS APPROXIMATION                     : 1
 
 
 #====================================================#

@@ -40,9 +40,9 @@ void save_etat_mascaret_(int *, int *, int *);
 void set_etat_mascaret_(int *, int *, int *, int *);
 void free_all_save_etat_mascaret_(int *, int *);
 void free_save_etat_mascaret_(int *, int *);
-void get_erreur_mascaret_(int *, int *, char *, int);
-void import_modele_mascaret_(int *, int *, char[], char[], int *, int *, char *, int, int, int);
-void init_etat_mascaret_(int *, int *, char *, int *, int);
+void get_erreur_mascaret_(int *, int *, char *, size_t);
+void import_modele_mascaret_(int *, int *, char[], char[], int *, int *, char *, size_t, size_t, size_t);
+void init_etat_mascaret_(int *, int *, char *, int *, size_t);
 void init_ligne_mascaret_(int *, int *, double[], double[], int *);
 void init_ligne_tracer_(int *, int *, double[], int *, int *, int *);
 void init_etat_tracer_(int *, int *, int *);
@@ -50,30 +50,30 @@ void get_ligne_(int *, int *, double[], double[]);
 void get_ligne_tracer_(int *, int *, double[]);
 void calcul_mascaret_(int *, int *, double *, double *, double *, int *);
 void get_nb_condition_limite_mascaret_(int *, int *, int *);
-void get_nom_condition_limite_mascaret_(int *, int *, int *, char *, int *, int);
+void get_nom_condition_limite_mascaret_(int *, int *, int *, char *, int *, size_t);
 void calcul_mascaret_condition_limite_(int *, int *, double *, double *, double *, double[], int *, double *, double *, int *);
 void get_nb_var_mascaret_(int *);
-void get_desc_var_mascaret_(int *, int *, char[], char[], int *, int, int);
-void get_type_var_mascaret_(int *, int *, char *, char *, char *, int *, int *, int, int, int);
-void get_taille_var_mascaret_(int *, int *, char *, int *, int *, int *, int *, int);
-void set_taille_var_mascaret_(int *, int *, char *, int *, int *, int *, int *, int);
-void get_double_mascaret_(int *, int *, char *, int *, int *, int *, double *, int);
-void get_int_mascaret_(int *, int *, char *, int *, int *, int *, int *, int);
-void get_bool_mascaret_(int *, int *, char *, int *, int *, int *, int *, int);
-void get_string_mascaret_(int *, int *, char *, int *, int *, int *, char *, int, int);
-void set_double_mascaret_(int *, int *, char *, int *, int *, int *, double *, int);
-void set_int_mascaret_(int *, int *, char *, int *, int *, int *, int *, int);
-void set_bool_mascaret_(int *, int *, char *, int *, int *, int *, int *, int);
-void set_string_mascaret_(int *, int *, char *, int *, int *, int *, char *, int, int);
+void get_desc_var_mascaret_(int *, int *, char[], char[], int *, size_t, size_t);
+void get_type_var_mascaret_(int *, int *, char *, char *, char *, int *, int *, size_t, size_t, size_t);
+void get_taille_var_mascaret_(int *, int *, char *, int *, int *, int *, int *, size_t);
+void set_taille_var_mascaret_(int *, int *, char *, int *, int *, int *, int *, size_t);
+void get_double_mascaret_(int *, int *, char *, int *, int *, int *, double *, size_t);
+void get_int_mascaret_(int *, int *, char *, int *, int *, int *, int *, size_t);
+void get_bool_mascaret_(int *, int *, char *, int *, int *, int *, int *, size_t);
+void get_string_mascaret_(int *, int *, char *, int *, int *, int *, char *, size_t, size_t);
+void set_double_mascaret_(int *, int *, char *, int *, int *, int *, double *, size_t);
+void set_int_mascaret_(int *, int *, char *, int *, int *, int *, int *, size_t);
+void set_bool_mascaret_(int *, int *, char *, int *, int *, int *, int *, size_t);
+void set_string_mascaret_(int *, int *, char *, int *, int *, int *, char *, size_t, size_t);
 void set_frot_zone_(int *, int *, int *, int *, double *, double *);
 void version_mascaret_(int *, int *, int *);
-void import_xml_(int *, int *, char *, int *, int);
-void export_xml_(int *, int *, char *, int *, int *, int);
-void export_xml_saint_venant_(int *, int *, char *, int);
-void ouverture_balise_xml_(int *, int *, char *, int *, char *, int, int);
-void export_var_xml_(int *, int *, int *, char *, int *, int);
-void export_uservar_xml_(int *, int *, int *, char *, char *, char *, char *, int, int, int, int);
-void fermeture_balise_xml_(int *, int *, int *, char *, int);
+void import_xml_(int *, int *, char *, int *, size_t);
+void export_xml_(int *, int *, char *, int *, int *, size_t);
+void export_xml_saint_venant_(int *, int *, char *, size_t);
+void ouverture_balise_xml_(int *, int *, char *, int *, char *, size_t, size_t);
+void export_var_xml_(int *, int *, int *, char *, int *, size_t);
+void export_uservar_xml_(int *, int *, int *, char *, char *, char *, char *, size_t, size_t, size_t, size_t);
+void fermeture_balise_xml_(int *, int *, int *, char *, size_t);
 
 //.................................................................................................................................
 // Initialise les ressources associees a une instance de Mascaret (Modele et Etat)
@@ -199,7 +199,8 @@ int C_GET_ERREUR_MASCARET(int *Identifiant, char **Message)
 int C_IMPORT_MODELE_MASCARET(int Identifiant, char *TabNomFichier[], char *TypeNomFichier[], int Taille, int Impression)
 {
    int erreurFortran;
-   int i, strsize;
+   int i;
+   size_t strsize;
    char *tabNomFichierFortran = NULL;
    char *typeNomFichierFortran = NULL;
 
@@ -237,7 +238,7 @@ int C_IMPORT_MODELE_MASCARET_ONEFILE(int *Identifiant, int *Impression, char **M
 {
    int erreurFortran;
    int Taille = 0;
-   int strsize;
+   size_t strsize;
    char *tabNomFichierFortran = NULL;
    char *typeNomFichierFortran = NULL;
    char FichierMascaret[255];
@@ -259,7 +260,8 @@ int C_IMPORT_MODELE_MASCARET_ONEFILE(int *Identifiant, int *Impression, char **M
 // .................................................................................................................................
 int C_INIT_ETAT_MASCARET(int *Identifiant, char **NomFichier, int *Impression)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomFichierFortran[255];
 
    taille = strlen(NomFichier[0]);
@@ -528,7 +530,8 @@ int C_GET_DESC_VAR_MASCARET(int Identifiant, char **TabNom[], char **TabDesc[], 
 // .................................................................................................................................
 int C_GET_TYPE_VAR_MASCARET(int *Identifiant, char **NomVar, char **TypeVar, char **Categorie, int *Modifiable, int *dimVar)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
    char typeVarFortran[10], categorieFortran[10];
 
@@ -565,7 +568,8 @@ int C_GET_TYPE_VAR_MASCARET(int *Identifiant, char **NomVar, char **TypeVar, cha
 // .................................................................................................................................
 int C_GET_TAILLE_VAR_MASCARET(int *Identifiant, char **NomVar, int *index1, int *taille1, int *taille2, int *taille3)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
 
    taille = strlen(NomVar[0]);
@@ -591,7 +595,8 @@ int C_GET_TAILLE_VAR_MASCARET(int *Identifiant, char **NomVar, int *index1, int 
 int C_SET_TAILLE_VAR_MASCARET(int Identifiant, char *NomVar, int index1,
                               int taille1, int taille2, int taille3)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
 
    taille = strlen(NomVar);
@@ -605,11 +610,11 @@ int C_SET_TAILLE_VAR_MASCARET(int Identifiant, char *NomVar, int index1,
 }
 
 /*********************************************************************************************************************************
-    *
-    *  Accesseurs permettant d'acceder aux valeurs des variables d'une instance du modele ou de l'etat
-    * RQ : Depend de l'instance du modele ou de l'etat
-    *
-    *********************************************************************************************************************************/
+ *
+ *  Accesseurs permettant d'acceder aux valeurs des variables d'une instance du modele ou de l'etat
+ * RQ : Depend de l'instance du modele ou de l'etat
+ *
+ *********************************************************************************************************************************/
 // Lecture d'une variable de type reel
 // Arguments en entree :
 //        Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
@@ -620,7 +625,8 @@ int C_SET_TAILLE_VAR_MASCARET(int Identifiant, char *NomVar, int index1,
 //        valeur      : valeur de la variable pour les indexes specifies
 int C_GET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, double *valeur)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
 
    taille = strlen(NomVar[0]);
@@ -642,7 +648,8 @@ int C_GET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *ind
 //        valeur      : valeur de la variable pour les indexes specifies
 int C_GET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
 
    taille = strlen(NomVar[0]);
@@ -663,7 +670,8 @@ int C_GET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2
 //        valeur      : valeur de la variable pour les indexes specifies
 int C_GET_BOOL_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
 
    taille = strlen(NomVar[0]);
@@ -685,7 +693,8 @@ int C_GET_BOOL_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index
 //        valeur      : valeur de la variable pour les indexes specifies
 int C_GET_STRING_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, char **valeur)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
    char valeurFortran[256];
 
@@ -704,11 +713,11 @@ int C_GET_STRING_MASCARET(int *Identifiant, char **NomVar, int *index1, int *ind
 }
 
 /*********************************************************************************************************************************
-    *
-    * Mutateurs permettant de modifier une valeur d'une variable d'une instance du modele ou de l'etat
-    * RQ : Depend de l'instance du modele ou de l'etat
-    *
-    *********************************************************************************************************************************/
+ *
+ * Mutateurs permettant de modifier une valeur d'une variable d'une instance du modele ou de l'etat
+ * RQ : Depend de l'instance du modele ou de l'etat
+ *
+ *********************************************************************************************************************************/
 // Modification d'une variable de type reel
 // Arguments en entree :
 //        Identifiant : Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
@@ -719,7 +728,8 @@ int C_GET_STRING_MASCARET(int *Identifiant, char **NomVar, int *index1, int *ind
 //        valeur      : nouvelle valeur de la variable pour les indexes specifies
 int C_SET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, double *valeur)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
 
    taille = strlen(NomVar[0]);
@@ -740,7 +750,8 @@ int C_SET_DOUBLE_MASCARET(int *Identifiant, char **NomVar, int *index1, int *ind
 //        valeur      : nouvelle valeur de la variable pour les indexes specifies
 int C_SET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
 
    taille = strlen(NomVar[0]);
@@ -761,7 +772,8 @@ int C_SET_INT_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2
 //        valeur      : nouvelle valeur de la variable pour les indexes specifies
 int C_SET_BOOL_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, int *valeur)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
 
    taille = strlen(NomVar[0]);
@@ -783,7 +795,8 @@ int C_SET_BOOL_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index
 //        valeur      : nouvelle valeur de la variable pour les indexes specifies
 int C_SET_STRING_MASCARET(int *Identifiant, char **NomVar, int *index1, int *index2, int *index3, char **valeur)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
    char valeurFortran[256];
 
@@ -849,7 +862,8 @@ int C_VERSION_MASCARET(int *Majeur, int *Mineur, int *Micro)
 //.................................................................................................................................
 int C_IMPORT_XML(int Identifiant, char *NomFichier, int importModele)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomFichierFortran[255];
 
    taille = strlen(NomFichier);
@@ -871,7 +885,8 @@ int C_IMPORT_XML(int Identifiant, char *NomFichier, int importModele)
 //.................................................................................................................................
 int C_EXPORT_XML(int Identifiant, char *NomFichier, int AvecDesc, int exportModele)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomFichierFortran[255];
 
    taille = strlen(NomFichier);
@@ -893,7 +908,8 @@ int C_EXPORT_XML(int Identifiant, char *NomFichier, int AvecDesc, int exportMode
 //.................................................................................................................................
 int C_EXPORT_XML_SAINT_VENANT(int Identifiant, char *NomFichier)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomFichierFortran[255];
 
    taille = strlen(NomFichier);
@@ -916,7 +932,8 @@ int C_EXPORT_XML_SAINT_VENANT(int Identifiant, char *NomFichier)
 //-------------------------------------------------------------------------------
 int C_OUVERTURE_BALISE_XML(int Identifiant, char *NomFichier, int uniteLogique, char *balise)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomFichierFortran[255];
    char baliseFortran[255];
 
@@ -946,7 +963,8 @@ int C_OUVERTURE_BALISE_XML(int Identifiant, char *NomFichier, int uniteLogique, 
 //-----------------------------------------------------------------------------------
 int C_EXPORT_VAR_XML(int Identifiant, int uniteLogique, char *nomVar, int avecDesc)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
 
    taille = strlen(nomVar);
@@ -974,7 +992,8 @@ int C_EXPORT_VAR_XML(int Identifiant, int uniteLogique, char *nomVar, int avecDe
 //-----------------------------------------------------------------------------------
 int C_EXPORT_USERVAR_XML(int Identifiant, int uniteLogique, char *nomUserVar, char *typeVar, char *descVar, char *valeurVar)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char nomVarFortran[40];
    char typeVarFortran[20];
    char descVarFortran[110];
@@ -1011,7 +1030,8 @@ int C_EXPORT_USERVAR_XML(int Identifiant, int uniteLogique, char *nomUserVar, ch
 //-----------------------------------------------------------------------------------
 int C_FERMETURE_BALISE_XML(int Identifiant, int uniteLogique, char *balise)
 {
-   int erreurFortran, taille;
+   int erreurFortran;
+   size_t taille;
    char baliseFortran[255];
 
    taille = strlen(balise);

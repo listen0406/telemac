@@ -117,30 +117,57 @@ $A=\frac{0.1}{c_f}\left[\left( s-1\right)gd^3 \right]^{1/2}\left[\frac{c_f}{2g\l
 
 The bottom friction is described by the Stricker law, with a coefficient equal to $50~m^{1/3}s^{-1}$. The turbulence is modelled by a constant viscosity law with a diffusion coefficient equal to $\nu=10^{-6}~m^2s^{-1}$.
 
-The bed is composed of sediments with a constant median diameter $d_m=0.15~$ mm and a porosity equal to $0.375$.
-
-
+The bed is composed of sediments with a constant median diameter $d_m$ = 0.15~mm
+and a porosity equal to 0.375.
+Additionally, a multi-grain test case is provided with 5 sediment classes and
+the following diameters $d_{m_1}$ = 0.05, $d_{m_2}$ = 0.1, $d_{m_3}$ = 0.15,
+$d_{m_4}$ = 0.18, $d_{m_5}$ = 0.2~mm.
+The initial bed is equally distributed with each class of 20~\%.
+The active layer thickness is set to 2~cm.
 %
 %
 \subsection{Numerical parameters}
 
-The time step is set to $\Delta t=0.1~$s and the duration is equal to $35000~$s.
-The sediment transport capacity is computed with the Engelund and Hansen formula. Bedload is modeled with two different schemes:
+The time step is set to $\Delta t$ = 0.1~s and the duration is equal to 35,000~s.
+The sediment transport capacity is computed with the Engelund and Hansen formula.
+Bedload is modeled with three different schemes:
 \begin{itemize}
-\item a finite element method (default option)
-\item an upwind finite volume method
+\item a finite element method (default option),
+\item an upwind finite volume method,
+\item a finite volume method using a local Lax-Friedrichs scheme.
 \end{itemize}
-Note that to choose an upwind finite volume method, user must use \telkey{FINITE VOLUMES = YES} and \telkey{UPWINDING FOR BEDLOAD = 1}.
+Note that to choose an upwind finite volume method, user must use
+\telkey{FINITE VOLUMES = YES}, \telkey{BEDLOAD FLUX SCHEME = 0}
+and \telkey{UPWINDING FOR BEDLOAD = 1.}.
+For the local Lax-Friedrichs scheme the user must use
+\telkey{FINITE VOLUMES = YES} and \telkey{BEDLOAD FLUX SCHEME = 1}.
+With the keyword \telkey{COEFFICIENT FOR BEDLOAD FLUX} the results can be calibrated.
+In this study the value is calibrated to 1.2 which is just stable.
+Higher values show a more diffusive behaviour.
 % - Results:
 %     We comment in this part the numerical results against the reference ones,
 %     giving understanding keys and making assumptions when necessary.
 %
 %
 \section{Results}
-The results obtained for the two schemes are compared to the exact solution computed with the method of characteristics. Comparisons are shown at two differents times in figure \ref{fig:bosse-t2d:solution}.
+The results obtained for the three schemes are compared to the exact solution
+computed with the method of characteristics. Comparisons are shown at two
+different times in figure \ref{fig:bosse-t2d:solution}.
+The results for the multi-grain case are shown for two time steps in figure
+\ref{fig:bosse-multi-t2d:solution}.
 
-The figure on the left shows the solution before shock formation. In this case, numerical results show that the bedform moves with the same celerity for finite element and finite volume scheme, which is slightly faster than the one given by the exact solution.
-The figure on the right shows the solution once shock appears. In this case the finite element scheme shows some oscillations, while finite volume scheme presents a smooth solution.
+The figure on the left shows the solution before shock formation.
+In this case, numerical results show that the bedform moves with the same
+celerity for finite element and finite volume schemes, which is slightly faster
+than the one given by the exact solution.
+The figure on the right shows the solution once shock appears.
+In this case the finite element scheme shows some oscillations, while the two
+finite volume schemes presents a smooth solution. But the local Lax-Friedrichs
+scheme shows less diffusive results with the used
+\telkey{COEFFICIENT FOR BEDLOAD FLUX = 1.2}.
+The upwind scheme and the local Lax-Friedrichs scheme show nearly the same
+results with the \telkey{COEFFICIENT FOR BEDLOAD FLUX = 3} which is the default
+value (not presented in a figure).
 \begin{figure}[H]
  \begin{minipage}[t]{0.5\textwidth}
   \centering
@@ -154,22 +181,19 @@ The figure on the right shows the solution once shock appears. In this case the 
  \label{fig:bosse-t2d:solution}
 \end{figure}
 
+\begin{figure}[H]
+ \begin{minipage}[t]{0.5\textwidth}
+  \centering
+  \includegraphicsmaybe{[width=\textwidth]}{../img/bottom_multi10.png}
+ \end{minipage}%
+ \begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/bottom_multi35.png}
+ \end{minipage}
+ \caption{Bed elevation with multi-grain: comparison between numerical solutions at different times.}
+ \label{fig:bosse-multi-t2d:solution}
+\end{figure}
 
 %TO DO: Add error computation between analytical and numerical solution?
 \section{Conclusion}
 This test shows that \gaia{} can reproduce the evolution of a bedform, subject to unidirectional flow, capturing shocks formation.
-%
-%
-%
-%
-
-
-% Here is an example of how to include the graph generated by validateTELEMAC.py
-% They should be in test_case/img
-%\begin{figure} [!h]
-%\centering
-%\includegraphics[scale=0.3]{../img/mygraph.png}
-% \caption{mycaption}\label{mylabel}
-%\end{figure}
-
-

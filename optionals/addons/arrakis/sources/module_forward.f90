@@ -32,10 +32,15 @@ implicit none
 ! Solver for Saint-Venant equations
 ! -----------------------------------------------------------------------------
 if (exner.eqv..False.) then
+  ! *************
+  ! Steady kernel
+  ! *************
+  if (time_scheme.eq.0) then
+    call update_sv_steady
   ! ************
   ! Euler scheme
   ! ************
-  if (time_scheme.eq.1) then
+  elseif (time_scheme.eq.1) then
     call update_sv_euler
   ! ***********
   ! Heun scheme
@@ -62,10 +67,15 @@ if (exner.eqv..False.) then
 ! Solver for Saint-Venant-Exner equations
 ! -----------------------------------------------------------------------------
 else
+  ! *************
+  ! Steady kernel
+  ! *************
+  if (time_scheme.eq.0) then
+    call update_sve_steady
   ! ************
   ! Euler scheme
   ! ************
-  if (time_scheme.eq.1) then
+  elseif (time_scheme.eq.1) then
     call update_sve_euler
   ! ***********
   ! Heun scheme
@@ -145,7 +155,7 @@ real(kind=dp), intent(inout) :: Rh
 if (variable_width.eqv..True.) then
   Rh = max((h*Lx)/(Lx + 2.d0*h), eps)
 else
-  if (Rh_approx.ne.0) then
+  if (Rh_approx.eq.0) then
       Rh = max(h, eps)
   else
       Rh = max((h*Lcst)/(Lcst + 2.d0*h), eps)
@@ -153,6 +163,189 @@ else
 endif
 ! -----------------------------------------------------------------------------
 end subroutine
+! *****************************************************************************
+
+
+
+! *****************************************************************************
+! *****************************************************************************
+!                               STEADY KERNEL
+! *****************************************************************************
+! *****************************************************************************
+
+
+
+! *****************************************************************************
+subroutine update_sv_steady
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! Update step - Steady kernel
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+use module_data,     only: ntrac, Rh, Lx, zb, h, u, q, t, ht, dx, &
+                           ha0, hb0, qa0, qb0
+use module_timestep, only: init_time_step
+use module_steady,   only: compute_water_line, compute_tracers
+use module_bc,       only: compute_cdl_steady
+implicit none
+integer            :: i
+real(kind=dp)      :: hd, qd, zd, hcri, dxgd
+logical            :: upstream_control, skip_update, critical_flag, conv_flag
+! -----------------------------------------------------------------------------
+call init_time_step(h, u)
+call compute_cdl_steady(upstream_control, skip_update, ha0, hb0, qa0, qb0)
+! update of h, q
+if (skip_update.eqv..False.) then
+  ! compute flowrate
+  do i=1,nx+1
+    q(i) = q(0)*Lx(0)/Lx(i)
+  enddo
+  ! ---------------------------------------------------------------------------
+  ! compute water line
+  critical_flag = .False.
+  hd = h(nx+1)
+  qd = q(nx+1)
+  zd = zb(nx+1)
+  dxgd = dx(nx)
+  do i=nx,1,-1
+    call compute_water_line(i, h(i), q(i), zb(i), hd, qd, zd, dxgd, conv_flag)
+    ! check for critical depth
+    hcri = (q(i)/sqrt(g))**(2d0/3d0)
+    if ((h(i).le.hcri).or.(conv_flag.eqv..False.)) then
+      h(i) = hcri + eps
+      dxgd = dxgd + dx(i-1)
+      critical_flag = .True.
+    else
+      hd = h(i)
+      qd = q(i)
+      zd = zb(i)
+      dxgd = dx(i-1)
+    endif
+  enddo
+  if (critical_flag) then
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+    write(*,*) ' WARNING : CRITICAL FLOW DETECTED IN THE DOMAIN '
+    write(*,*) '           CONSIDER SWITCHING TO UNSEADY SOLVER '
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  endif
+  ! ---------------------------------------------------------------------------
+  ! update of Rh and u
+  do i=1,nx
+    call update_Rh(h(i), Lx(i), Rh(i))
+    call update_u(h(i), q(i), u(i))
+  enddo
+endif
+! update of ht
+if (ntrac>0) then
+  call compute_tracers(h, u, q, t, ht)
+endif
+! -----------------------------------------------------------------------------
+end subroutine  
+! *****************************************************************************
+
+
+
+! *****************************************************************************
+subroutine update_sve_steady
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! Update step - Steady kernel
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+use module_data, only: ntrac, Rh, Lx, zf, zb, h, u, q, t, ht, dx, qsed, &
+                       bedload, suspension, porosite, rhos, flut_susp, &
+                       fluz_susp, Ceq_susp, Csratio, flut_susp, &
+                       ha0, hb0, qa0, qb0
+use module_timestep,   only: init_time_step
+use module_steady,     only: compute_water_line, compute_tracers
+use module_bc,         only: compute_cdl_steady
+use module_bedload,    only: compute_bedload_solidfluxes
+use module_suspension, only: compute_suspension_ceq, source_suspension
+use module_fluxes_sve, only: compute_slope_effect, init_fluxes_exner, &
+                             compute_flused_limiter
+implicit none
+integer            :: i, k 
+real(kind=dp)      :: fact
+real(kind=dp)      :: fluz_lim(1:nx)
+real(kind=dp)      :: hd, qd, zd, hcri, dxgd
+logical            :: upstream_control, skip_update, critical_flag, conv_flag
+! -----------------------------------------------------------------------------
+call init_time_step(h, u)
+call init_fluxes_exner()
+! bedload solid flux
+if (bedload.eqv..True.) then
+  call compute_bedload_solidfluxes(zf, zb, h, u)
+endif
+! If suspension, compute fluz_susp
+if (suspension.eqv..True.) then
+  call compute_suspension_ceq(h, u)
+endif
+! slope effect
+call compute_slope_effect(zb)
+! boundary condition
+call compute_cdl_steady(upstream_control, skip_update, ha0, hb0, qa0, qb0)
+call compute_flused_limiter(zf, zb, fluz_lim)
+! -----------------------------------------------------------------------------
+! update of h, q
+if (skip_update.eqv..False.) then
+  ! compute flowrate
+  do i=1,nx+1
+    q(i) = q(0)*Lx(0)/Lx(i)
+  enddo
+  ! ---------------------------------------------------------------------------
+  ! compute water line
+  hd = h(nx+1)
+  qd = q(nx+1)
+  zd = zb(nx+1)
+  dxgd = dx(nx)
+  do i=nx,1,-1
+    call compute_water_line(i, h(i), q(i), zb(i), hd, qd, zd, dxgd, conv_flag)
+    ! check for critical depth
+    hcri = (q(i)/sqrt(g))**(2d0/3d0)
+    if ((h(i).le.hcri).or.(conv_flag.eqv..False.)) then
+      h(i) = hcri + eps
+      dxgd = dxgd + dx(i-1)
+      critical_flag = .True.
+    else
+      hd = h(i)
+      qd = q(i)
+      zd = zb(i)
+      dxgd = dx(i-1)
+    endif
+  enddo
+  if (critical_flag) then
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+    write(*,*) ' WARNING : CRITICAL FLOW DETECTED IN THE DOMAIN '
+    write(*,*) '           CONSIDER SWITCHING TO UNSEADY SOLVER '
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  endif
+  ! ---------------------------------------------------------------------------
+  ! update of Rh and u
+  do i=1,nx
+    call update_Rh(h(i), Lx(i), Rh(i))
+    call update_u(h(i), q(i), u(i))
+  enddo
+endif
+! update of ht
+if (ntrac>0) then
+  call compute_tracers(h, u, q, t, ht)
+  do i=1,nx
+    do k=1,ntrac
+        ! erosion-deposition source term for tracer
+      if (k.eq.1) then
+        call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), &
+                               Csratio(i), t(i,k), ht(i,k), flut_susp(i))
+      endif
+    enddo
+  enddo
+endif
+! Exner update (upwind)
+do i=1,nx
+  fact = dt/(Lx(i)*ci(i))
+  ! erosion-deposition bed flux
+  fluz_susp(i) = ci(i)*flut_susp(i)/((1.d0 - porosite)*rhos)
+  ! update of zb
+  zb(i) = zb(i) - fact*(min(qsed(i)*Lx(i) - qsed(i-1)*Lx(i-1) &
+                     + fluz_susp(i)*Lx(i), fluz_lim(i)*Lx(i)))
+enddo
+! -----------------------------------------------------------------------------
+end subroutine  
 ! *****************************************************************************
 
 
@@ -179,7 +372,7 @@ use module_timestep,   only: init_time_step, adjust_time_step
 use module_high_order, only: compute_reconstructions
 use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
 use module_bc,         only: compute_cdl, update_gc
-use module_friction,    only: source_friction
+use module_friction,   only: source_friction
 implicit none
 real(kind=dp) :: fact
 integer       :: i, k
@@ -689,7 +882,7 @@ use module_data, only: Rh, Lx, zf, zb, h, u, q, t, ht, fric, ntrac, ordre, &
                        fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
                        flut_l, flut_src_l, flut_r, flut_src_r, &
                        fluqsed_l, fluqsed_r, fluqsed_src_l, fluqsed_src_r, &
-                       fluz_susp, Ceq_susp, Czr_susp, flut_susp
+                       fluz_susp, Ceq_susp, Csratio, flut_susp
 use module_timestep,   only: init_time_step, adjust_time_step
 use module_high_order, only: compute_reconstructions
 use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
@@ -724,7 +917,7 @@ else
 endif
 ! If suspension, compute fluz_susp
 if (suspension.eqv..True.) then
-  call compute_suspension_ceq(h, u, t)
+  call compute_suspension_ceq(h, u)
 endif
 ! Slope effect
 call compute_slope_effect(zb)
@@ -756,7 +949,7 @@ do i=1,nx
       ! erosion-deposition source term for tracer
       if (k.eq.1) then
         call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), &
-                               Czr_susp(i), ht(i,k), flut_susp(i))
+                               Csratio(i), t(i,k), ht(i,k), flut_susp(i))
       endif
       call update_t(h(i), ht(i,k), t(i,k))
     enddo
@@ -792,7 +985,7 @@ use module_data, only: Rh, Lx, zf, zb, h, u, q, t, ht, fric, ntrac, ordre, &
                        fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
                        flut_l, flut_src_l, flut_r, flut_src_r, &
                        fluqsed_l, fluqsed_r, fluqsed_src_l, fluqsed_src_r, &
-                       fluz_susp, Ceq_susp, Czr_susp, flut_susp
+                       fluz_susp, Ceq_susp, Csratio, flut_susp
 use module_timestep,   only: init_time_step, adjust_time_step
 use module_high_order, only: compute_reconstructions
 use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
@@ -851,7 +1044,7 @@ do iord=1,mord
   endif
   ! If suspension, compute fluz_susp
   if (suspension.eqv..True.) then
-    call compute_suspension_ceq(h, u, t)
+    call compute_suspension_ceq(h, u)
   endif
   ! Slope effect
   call compute_slope_effect(zb)
@@ -886,7 +1079,7 @@ do iord=1,mord
         ! erosion-deposition source term for tracer
         if (k.eq.1) then
           call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), &
-                                 Czr_susp(i), ht(i,k), flut_susp(i))
+                                 Csratio(i), t(i,k), ht(i,k), flut_susp(i))
         endif
       enddo
     endif
