@@ -31,7 +31,8 @@
 !
       USE INTERFACE_GAIA, EX_BEDLOAD_SOLVS_VF => BEDLOAD_SOLVS_VF
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY : HN,HMIN_BEDLOAD,DVF
+      USE DECLARATIONS_GAIA, ONLY : HN,HMIN_BEDLOAD,DVF,ZF,XKV0,GRASSM,
+     &    BEDFLUX_SCHEME
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -54,6 +55,10 @@
       DOUBLE PRECISION :: QSMOY1,QSMOY2,QSP,VNOIN1,VNOIN2,RNORM,XN,YN
       DOUBLE PRECISION :: EVCL_MDIR,PROD_SCAL
       LOGICAL, ALLOCATABLE :: YESNO(:)
+!
+!     NEW VARIABLES FOR LOCAL LAX FRIEDRICHS SCHEME
+      DOUBLE PRECISION :: ALPHABL,ALPHABR,ALPHAB,HL,ZL,HR,ZR,QSEDL,QSEDR
+      DOUBLE PRECISION :: XNN,YNN
 !
       NELEM = MESH%NELEM
       ALLOCATE(YESNO(NSEG),STAT=ERR)
@@ -101,28 +106,73 @@
 !
 !           4 - UPWIND SCHEME OR CENTRED SCHEME
 !
-            IF(QSP.GT.0.D0) THEN
-!             NODE WITH A "PROBLEM": UPWIND
-              IF(BREACH%I(IEL1).EQ.1) THEN
-                QSMOY1 = QSX%R(IEL1)
-                QSMOY2 = QSY%R(IEL1)
-              ELSE
-!             UPWIND OR CENTRED ACCORDING TO DVF
-                QSMOY1 = DVF*QSX%R(IEL1) + (1.D0-DVF)*QSX%R(IEL2)
-                QSMOY2 = DVF*QSY%R(IEL1) + (1.D0-DVF)*QSY%R(IEL2)
-              ENDIF
-            ELSE !QSP.LE.0.D0
-!             NODES WITH A "PROBLEM": UPWIND
-              IF(BREACH%I(IEL2).EQ.1) THEN
-                QSMOY1 = QSX%R(IEL2)
-                QSMOY2 = QSY%R(IEL2)
-              ELSE
+            IF(BEDFLUX_SCHEME.EQ.0) THEN
+              IF(QSP.GT.0.D0) THEN
+!               NODE WITH A "PROBLEM": UPWIND
+                IF(BREACH%I(IEL1).EQ.1) THEN
+                  QSMOY1 = QSX%R(IEL1)
+                  QSMOY2 = QSY%R(IEL1)
+                ELSE
 !               UPWIND OR CENTRED ACCORDING TO DVF
-                QSMOY1 = (1.D0-DVF)*QSX%R(IEL1) + DVF*QSX%R(IEL2)
-                QSMOY2 = (1.D0-DVF)*QSY%R(IEL1) + DVF*QSY%R(IEL2)
+                  QSMOY1 = DVF*QSX%R(IEL1) + (1.D0-DVF)*QSX%R(IEL2)
+                  QSMOY2 = DVF*QSY%R(IEL1) + (1.D0-DVF)*QSY%R(IEL2)
+                ENDIF
+              ELSE !QSP.LE.0.D0
+!               NODES WITH A "PROBLEM": UPWIND
+                IF(BREACH%I(IEL2).EQ.1) THEN
+                  QSMOY1 = QSX%R(IEL2)
+                  QSMOY2 = QSY%R(IEL2)
+                ELSE
+!                 UPWIND OR CENTRED ACCORDING TO DVF
+                  QSMOY1 = (1.D0-DVF)*QSX%R(IEL1) + DVF*QSX%R(IEL2)
+                  QSMOY2 = (1.D0-DVF)*QSY%R(IEL1) + DVF*QSY%R(IEL2)
+                ENDIF
               ENDIF
+              QSP = VNOIN1*QSMOY1 + VNOIN2*QSMOY2
+!
+            ELSEIF(BEDFLUX_SCHEME.EQ.1) THEN
+!
+!           4.1 - LOCAL LAX FRIEDRICHS SCHEME
+!
+!             NORMALIZED NORMAL
+!             XNN=MESH%XNEBOR%R(K)
+!             YNN=MESH%YNEBOR%R(K)
+              XNN=VNOIN1
+              YNN=VNOIN2
+!
+!             SWES AT INTERFACE
+              HL = HN%R(IEL1)
+              HR = HN%R(IEL2)
+              ZL = ZF%R(IEL1)
+              ZR = ZF%R(IEL2)
+!
+!             NORMAL SEDIMENT FLUX
+              QSEDL = XNN*QSX%R(IEL1) + YNN*QSY%R(IEL1)
+              QSEDR = XNN*QSX%R(IEL2) + YNN*QSY%R(IEL2)
+!
+!             ESTIMATE THE BEDLOAD WAVE SPEED BY THE UNCONSTRUCTED WATER
+!             DEPTH TO CALCULATE ALPHA
+              IF(HL.GT.0.D0) THEN
+                ALPHABL = GRASSM*QSEDL/HL !/XMVS
+              ELSE
+                ALPHABL = 0.D0
+              ENDIF
+              IF(HR.GT.0.D0) THEN
+                ALPHABR = GRASSM*QSEDR/HR !/XMVS
+              ELSE
+                ALPHABR = 0.D0
+              ENDIF
+!
+              ALPHAB = MAX(ABS(ALPHABL),ABS(ALPHABR))
+!
+              QSP = 0.5D0*(QSEDL+QSEDR)
+     &             -0.5D0*ALPHAB*(ZR-ZL)/(1.D0-XKV0(1))
+!
+            ELSEIF(BEDFLUX_SCHEME.GT.1) THEN
+              WRITE(LU,*) 'BEDLOAD FLUX SCHEME =',BEDFLUX_SCHEME,
+     &                    'NOT ALLOWED, ONLY 0 AND 1 IS POSSIBLE'
+              CALL PLANTE(1)
             ENDIF
-            QSP = VNOIN1*QSMOY1 + VNOIN2*QSMOY2
 !
 !           5 - INTEGRATES BY THE SEGMENT LENGTH:
 !           ONLY IF NODE IS WET

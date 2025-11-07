@@ -765,6 +765,10 @@
 !
       INTEGER OPTROUSE
 !
+!>    BEDLOAD FLUX SCHEME FOR EXNER EQUATION
+!
+      INTEGER BEDFLUX_SCHEME
+!
 ! NON-EQUILIBRIUM BEDLOAD AND NON-UNIFORM BED MATERIA (BMD AND MGDL)
 ! --------
 !
@@ -1357,6 +1361,10 @@
 !>    Upwinding for Exner FV
 !
       DOUBLE PRECISION :: DVF
+!
+!>    Grass coefficient for bedload flux stabilisation with Lax-Friedrichs flux
+!
+      DOUBLE PRECISION :: GRASSM
 !
 !>    Flocculation coefficient
 !

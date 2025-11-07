@@ -1,6 +1,11 @@
 Latest changes
 ==============
 
+GAIA: local Lax-Friedrichs flux for stabilising the Exner equation
+2 new keywords: BEDLOAD FLUX SCHEME (option 1 to choose new Grass formula,
+option 0 for centered or upwind scheme = default)
+COEFFICIENT FOR BEDLOAD FLUX: calibration parameter from Grass formula
+
 TELEMAC-3D: fix mass balance diagnostics for sink terms when using 
 the LIPS scheme.
 
