@@ -85,7 +85,7 @@
 !     -set from gaia parameter file
 !     -recomputed from bed features (KSCALC only when sand)
 !     -or (with sand) recomputed to match friction (Nikuradse) and passed to hydro
-!     -else (mud) unchanged                                
+!     -else (mud) unchanged
       IF (CFGACALC) THEN
           CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
       ELSEIF (NSAND.GT.0) THEN
@@ -113,12 +113,11 @@
       ENDIF     
 !     Then determination the friction coefficient:
 !     - for set or KSCALC computed parameter -> applying friction law
-!     - in KSCALC then coefficient is sent back to hydro    
-      IF ((KSCALC).OR.(CFGACALC)) THEN        
+      IF ((KSCALC).OR.(CFGACALC)) THEN
         IF (CODE(1:9).EQ.'TELEMAC2D') THEN
           CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
           CALL FRICTION_CALC(1, CF%DIM1, KFROTGA, VCE, GRAV,
-     &                   KARMAN, CHESTRGA, H, H, Temp, CFGA)     
+     &                   KARMAN, CHESTRGA, H, H, Temp, CFGA)
         ELSEIF (CODE(1:9).EQ.'TELEMAC3D') THEN
           CALL COEFRO(CFGA,H,U,V,KARMAN,KFROTGA,CHESTRGA,GRAV,MESH,
      &              Temp,.FALSE.)
