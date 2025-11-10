@@ -444,7 +444,7 @@
 #ifdef HAVE_PETSC
       PetscErrorCode   IERR
       PetscInt         ITER
-      PetscReal        NORM_X
+      PetscReal        NORM_X,BB2
       PetscScalar, POINTER :: BR(:),XR(:)
       INTEGER IPOIN,IP
 
@@ -532,8 +532,10 @@
         !It seems the norm in PETSc is the absolute one (not normalized by B).
         !So different from TELEMAC.
         !To think about
+        CALL VecNorm(BB,NORM_2,BB2,IERR)
+        CALL COUPLE_PETSC_CHECK(IERR,'VecNorm BB')
         WRITE (LU,*) 'PETSC: ',ITER, ' ITERATIONS;  RES = ',
-     &   NORM_X
+     &   NORM_X/BB2
       ENDIF
 
 #else
