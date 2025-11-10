@@ -37,6 +37,7 @@ set(parallel_sources
   p_sync.F
   p_time.F
   p_wait_paraco.F
+  p_allgather_i.F
 )
 
 add_library(parallel SHARED ${parallel_sources})

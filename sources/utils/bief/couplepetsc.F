@@ -20,6 +20,7 @@
 
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_PARALLEL
+      USE INTERFACE_PARALLEL, ONLY:P_SUM
       USE BIEF_DEF
 
       IMPLICIT NONE
@@ -28,18 +29,26 @@
       SAVE
       PUBLIC :: COUPLE_PETSC_INIT, COUPLE_PETSC_SOLVE, COUPLE_PETSC_END
 
+      !Mask used to convert arrays in PETSc numbering to TELEMAC number and vice versa.
+      LOGICAL, ALLOCATABLE         :: MASK(:)
       !LOOKUP TABLES
       INTEGER, ALLOCATABLE,TARGET  :: INV_GLOSEG(:,:),INV_GLOPOIN(:,:)
       INTEGER, ALLOCATABLE         :: NR_INV_GLOSEG(:)
-      INTEGER, PARAMETER           :: MAXCONNECT = 20
-      PetscInt,ALLOCATABLE         :: IND(:)
+      INTEGER                      :: NPOINSTART   
 
-
-
+      !Variable to see whether PETSc is used. 
       LOGICAL :: IS_INIT = .FALSE.
 
       !petsc data structures
 #ifdef HAVE_PETSC
+      !the arrays ind and indall are both indices to convert TELEMAC numbering to PETSC numbering
+      !IND (size npoinloc) contains only nodes that are based on a certain processor (which measn the lowest processid a certain node occurs). 
+      !It is used for vectors as well as the diagonal of a matrix
+      !INDALL (size npoin)  is only used for the matrix diagonal. it contains the local number for each node on the processor
+      !
+      PetscInt,ALLOCATABLE         :: IND(:)
+      TYPE(BIEF_OBJ)                  INDALL
+
       !todo: make counter for resuing pc
       PetscBool :: REUSE_PC = .TRUE.
       PetscScalar,ALLOCATABLE :: MATVALS(:)
@@ -97,46 +106,113 @@
       !seems like a bug
       !PetscReal,PARAMETER     :: PETSC_UNLIMITED_REAL=1.D4
       DOUBLE PRECISION ,PARAMETER     :: PETSC_UNLIMITED_REAL=1.D4
-      INTEGER :: IPOIN,NPOIN
-
+      INTEGER :: IPOIN,NPOIN,INB,ICOM,IP,NPOINLOC,IER,NPLOC
+      INTEGER,POINTER :: NHCOM(:,:)
+      INTEGER, ALLOCATABLE :: NPOINALL(:)
 !
 !======================================================================!
+      NPOIN = MESH%NPOIN
+      ALLOCATE(MASK(NPOIN),STAT=IER)
+      CALL CHECK_ALLOCATE(IER,'COUPLEPETSC::MASK')
+      MASK = .TRUE.
+        
+      IF (NCSIZE.GT.1) THEN
+        NHCOM(1:MESH%NH_COM%DIM1,1:MESH%NB_NEIGHB) =>MESH%NH_COM%I
+        NPOINLOC = NPOIN
+        ALLOCATE(NPOINALL(NCSIZE),STAT=IER)
+        CALL CHECK_ALLOCATE(IER,'COUPLEPETSC::NPOINALL')
+        ! Determine mask which points to use in PETSc
+        ! In PETSc there are no halos.
+        ! Listen very carefully, each point is only added once.
+        ! Therefore as mask is made excuding boundary points that 
+        DO INB = 1,MESH%NB_NEIGHB
+          ICOM = MESH%LIST_SEND%I(INB)
+          IF (ICOM.LT.IPID) THEN
+            NPLOC = MESH%NB_NEIGHB_PT%I(INB)
+            DO IP=1,NPLOC
+              IPOIN = NHCOM(IP,INB)
+              IF (MASK(IPOIN)) THEN
+                MASK(IPOIN) = .FALSE.
+                NPOINLOC = NPOINLOC-1
+              ENDIF
+            ENDDO
+          ENDIF
+        ENDDO
+        !Determine startnumber of the index 
+        CALL P_ALLGATHER_I([NPOINLOC],1,NPOINALL,1,IER)
+        CALL CHECK_CALL(IER,'COUPLEPETSC::ALLGATHER')
+        NPOINSTART = 0
+        DO IP = 1,IPID
+          NPOINSTART=NPOINSTART+NPOINALL(IP)
+        ENDDO
+!        write (lu,*) 'NPOIN ',npoin,npoinloc,sum(mesh%ifac%i),
+!     &   p_sum(npoinloc),npoinglb
+!        write (lu,*) 'npoinall: ',npoinall 
+      ELSE
+        NPOINSTART = 0
+        NPOINLOC = NPOIN
+      ENDIF
 
       !initialize petsc
       CALL PetscInitialize(PETSCFILE%TELNAME,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'PetscInitialize')
       !initialize matrices and vectors
-      NPOIN = MESH%NPOIN
-      ALLOCATE(MATVALS(MAXCONNECT),STAT=IERR)
+      ALLOCATE(MATVALS(MESH%MXPTVS),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'MATVALS')
       MATVALS = 0.D0
-      ALLOCATE(IND(NPOIN),STAT=IERR)
+      ALLOCATE(IND(NPOINLOC),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'IND')
-      ALLOCATE(VALS(NPOIN),STAT=IERR)
+      ALLOCATE(VALS(NPOINLOC),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'VALS')
-
-
+      CALL BIEF_ALLVEC(2,INDALL,'INDALL',NPOIN,1,0,MESH)
+           
       !make vector structure
       CALL VecCreate(COMM,BB,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'VecCreate BB')
-      CALL VecSetSizes(BB,NPOIN,NPOINGLB,IERR)
+      CALL VecSetSizes(BB,NPOINLOC,NPOINGLB,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'VecSetSizes BB')
       CALL VecSetFromOptions(BB,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'VecSetFromOptions BB')
       !add numbering
+      
       IF (NCSIZE.GT.1)THEN
+        !Initialize indall to a small negattive value.
+        !Then, give it a value on the lowest occuring processor
+        !Later, the maximum over all processors is taken such 
+        ! that each processor gets the correct index        
+        IP = 0 
         DO IPOIN=1,NPOIN
-          IND(IPOIN)  = MESH%KNOLG%I(IPOIN)-1
+          IF(MASK(IPOIN)) THEN
+            IP = IP+1
+            IND(IP) = IP+NPOINSTART-1
+            INDALL%I(IPOIN) = IND(IP)
+         ELSE   
+           INDALL%I(IPOIN) = -99         
+         ENDIF   
         ENDDO
+        CALL PARCOM2I(INDALL%I,INDALL%I,INDALL%I,NPOIN,1,3,1,MESH)
       ELSE
+        !ind and indall are the same in serial
         DO IPOIN=1,NPOIN
           IND(IPOIN)  = IPOIN-1
+          INDALL%I(IPOIN) = IPOIN-1
         ENDDO
       ENDIF
-      DO IPOIN=1,NPOIN
+      do ip=1,npoin
+        if (ncsize.gt.1) then
+          write(lu,*) ip,mask(ip),mesh%knolg%i(ip),indall%i(ip)
+        else
+          write(lu,*) ip,mask(ip),ipoin,indall%i(ip)
+        endif
+        !
+      enddo
+
+      
+      IF (NCSIZE.GT.1) DEALLOCATE(NPOINALL)
+      DO IPOIN=1,NPOINLOC
         VALS(IPOIN) = 0.D0
       ENDDO
-      CALL VecSetValues(BB,NPOIN,IND,VALS,INSERT_VALUES,IERR)
+      CALL VecSetValues(BB,NPOINLOC,IND,VALS,INSERT_VALUES,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'VecSetValues BB')
       CALL VecAssemblyBegin(BB,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'VecAssemblyBegin BB')
@@ -147,19 +223,18 @@
       DEALLOCATE(VALS)
 
       ! copy to other vector
-      ! todo: check if dupplicate dupplicates the structure
+      ! todo: check if duplicate duplicates the structure
       CALL VecDuplicate(BB,XX,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'VecDuplicate XX')
 
       !make matrix structure
       CALL MatCreate(COMM,AA,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'PetscInitialize')
-      CALL MatSetSizes(AA,NPOIN,NPOIN,NPOINGLB,NPOINGLB,IERR)
+      CALL MatSetSizes(AA,NPOINLOC,NPOINLOC,NPOINGLB,NPOINGLB,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'MatSetSizes AA')
       !CALL MatSetType(AA, MatType matype,IERR)
       CALL MatSetFromOptions(AA,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'MatSetFromOptions AA')
-
 
       CALL COUPLE_PETSC_INV_GLOSEG  (MESH)
 
@@ -169,8 +244,6 @@
       CALL COUPLE_PETSC_CHECK(IERR,'MatSetOption AA')
       CALL MatSetOption(AA,MAT_STRUCTURAL_SYMMETRY_ETERNAL,.TRUE.,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'MatSetOption AA')
-
-
 
 
       !CALL MatCreate(COMM,PP,IERR)
@@ -202,7 +275,6 @@
       CALL KSPSetFromOptions(MYKSP,IERR)
       CALL COUPLE_PETSC_CHECK(IERR,'KSPSetFromOptions')
 
-
 #else
       WRITE(LU,*) 'TRYING TO USE PETSC, WHILE NOT COMPILED WITH PETSC'
       WRITE(LU,*) 'RECOMPILE USING -DPETSC'
@@ -213,7 +285,8 @@
 
       END SUBROUTINE
 
-!----------------------------------------------------------------------
+!-----------------------------------------------------------------------
+
 
 #ifdef HAVE_PETSC
 !     *******************************************
@@ -245,46 +318,50 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
-      INTEGER :: NCOL,IPOIN,IPOINGLB,J,IERR
+      INTEGER :: NCOL,IPOIN,IPOINGLB,J,IERR,IP
       INTEGER,POINTER  :: ICOL(:)
 
 !
 !======================================================================!
 
       !add diagonal
+      IP = 0
+      IF (NCSIZE.GT.1) CALL PARCOM(A%D,2,MESH)
       DO IPOIN = 1,MESH%NPOIN
-        IPOINGLB = IND(IPOIN)
-        CALL MatSetValues(AA,1,[IPOINGLB],
+        IF(MASK(IPOIN))THEN
+          IP = IP+1
+          IPOINGLB = IND(IP)
+          CALL MatSetValues(AA,1,[IPOINGLB],
      &    1,[IPOINGLB],[A%D%R(IPOIN)],INSERT_VALUES,IERR)
-        CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA')
-        !todo: rethink error check.
+          CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA ')
+        ENDIF
       ENDDO
-
+      
 
       !add off diagonal 1 (symmetric)
+      !Note 
       DO IPOIN = 1,MESH%NPOIN
         NCOL = NR_INV_GLOSEG(IPOIN)
         ICOL =>INV_GLOPOIN(1:NCOL,IPOIN)
         DO J = 1,NCOL
           MATVALS(J) = A%X%R(INV_GLOSEG(J,IPOIN))
         ENDDO
-        CALL MatSetValues(AA,1,[IND(IPOIN)],
-     &    NCOL,ICOL,MATVALS(1:NCOL),INSERT_VALUES,IERR)
-        CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA')
+        CALL MatSetValues(AA,1,[INDALL%I(IPOIN)],
+     &      NCOL,ICOL,MATVALS(1:NCOL),INSERT_VALUES,IERR)
+        CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA ')
       ENDDO
 
       !add off diagonal 2 (non-symmetric)
       !todo:
+      !todo: block matrix
 
       CALL MatAssemblyBegin(AA,MAT_FINAL_ASSEMBLY,IERR);
-      CALL COUPLE_PETSC_CHECK(IERR,'MatAssemblyBegin AA')
+      CALL COUPLE_PETSC_CHECK(IERR,'MatAssemblyBegin AA ')
       CALL MatAssemblyEnd  (AA,MAT_FINAL_ASSEMBLY,IERR);
-      CALL COUPLE_PETSC_CHECK(IERR,'MatAssemblyEnd AA')
+      CALL COUPLE_PETSC_CHECK(IERR,'MatAssemblyEnd AA ')
 
       END SUBROUTINE
 #endif
-
-!----------------------------------------------------------------------
 
 !----------------------------------------------------------------------
 
@@ -369,11 +446,11 @@
       PetscInt         ITER
       PetscReal        NORM_X
       PetscScalar, POINTER :: BR(:),XR(:)
-      INTEGER :: IPOIN
+      INTEGER IPOIN,IP
 
 !
 !======================================================================!
-
+ 
       IF (.NOT.IS_INIT) THEN
         WRITE (LU,*) 'COUPLE_PETSC IS NOT INITIALIZED'
         CALL PLANTE(1)
@@ -382,16 +459,25 @@
       !add data to vectors
       CALL VecGetArrayF90(XX,XR,IERR);
       CALL COUPLE_PETSC_CHECK(IERR,'VecGetArrayF90 XX')
+      IP = 0
       DO IPOIN=1,MESH%NPOIN
-        XR(IPOIN) = X%R(IPOIN)
+        IF (MASK(IPOIN)) THEN
+          IP = IP+1        
+          XR(IP) = X%R(IPOIN)
+         ENDIF 
       ENDDO
       CALL VecRestoreArrayF90(XX, XR,IERR);
       CALL COUPLE_PETSC_CHECK(IERR,'VecRestoreArray XX')
 
       CALL VecGetArrayF90(BB,BR,IERR);
       CALL COUPLE_PETSC_CHECK(IERR,'VecGetArrayF90 BB')
+      IF (NCSIZE.GT.1) CALL PARCOM(B,2,MESH)
+      IP = 0
       DO IPOIN=1,MESH%NPOIN
-        BR(IPOIN) = B%R(IPOIN)
+        IF (MASK(IPOIN)) THEN
+          IP = IP+1
+          BR(IP) = B%R(IPOIN)
+        ENDIF
       ENDDO
       CALL VecRestoreArrayF90(BB, BR,IERR);
       CALL COUPLE_PETSC_CHECK(IERR,'VecRestoreArray BB')
@@ -412,12 +498,31 @@
       !copy data back
       CALL VecGetArrayReadF90(XX,XR,IERR);
       CALL COUPLE_PETSC_CHECK(IERR,'VecGetArrayReadF90 XX')
+      IP = 0
       DO IPOIN=1,MESH%NPOIN
-        X%R(IPOIN)=XR(IPOIN)
+        IF (MASK(IPOIN)) THEN
+          IP = IP+1
+          X%R(IPOIN)=XR(IP)
+        ELSE
+          X%R(IPOIN)=0.D0
+        ENDIF        
       ENDDO
+      !using petsc, one  and only one of the nodes has a value, 
+      !the others were initialized to zero, 
+      !so adding them gives back the corrcet value at all pont
+      IF (NCSIZE.GT.1) CALL PARCOM(X,2,MESH)
+      
+      do ipoin = 1,mesh%NPOIN
+        if (ncsize.gt.1) then
+          write (lu,*) ipoin, mesh%knolg%i(ipoin),x%r(ipoin)
+        ELSE
+          write (lu,*) ipoin, ipoin,x%r(ipoin)
+        endif
+      enddo
+      
+      
       CALL VecRestoreArrayReadF90(XX, XR,IERR);
       CALL COUPLE_PETSC_CHECK(IERR,'VecRestoreArrayRead XX')
-
 
       IF (INFOGR) THEN
         CALL KSPGetIterationNumber(MYKSP,ITER,IERR)
@@ -492,7 +597,9 @@
         DEALLOCATE(NR_INV_GLOSEG)
         DEALLOCATE(MATVALS)
         DEALLOCATE(IND)
+        DEALLOCATE(MASK)
 
+        CALL BIEF_DEALLOBJ(INDALL)
 
         !finalize PETSC
         !TODO: solve issue with this
@@ -518,8 +625,8 @@
 !***********************************************************************
 !
 !brief    INVERSE LOOKUP TABLE for segments. There are to tables
-!         -glopoin_inv (maxconnect,npoin), list of connected nodes to a node
-!         -gloseg_inv (maxconnect,npoin),  list of connected segments to a node
+!         -glopoin_inv (mxptvs,npoin), list of connected nodes to a node
+!         -gloseg_inv  (mxptvs,npoin),  list of connected segments to a node
 !         -nr gloseg
 !
 !note    1.)
@@ -552,9 +659,9 @@
       !INVERSE LOOKUP TABLE
       ALLOCATE(NR_INV_GLOSEG(MESH%NPOIN),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'NR_INV_GLOSEG')
-      ALLOCATE(INV_GLOSEG(MAXCONNECT,MESH%NPOIN),STAT=IERR)
+      ALLOCATE(INV_GLOSEG(MESH%MXPTVS,MESH%NPOIN),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'INV_GLOSEG')
-      ALLOCATE(INV_GLOPOIN(MAXCONNECT,MESH%NPOIN),STAT=IERR)
+      ALLOCATE(INV_GLOPOIN(MESH%MXPTVS,MESH%NPOIN),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'INV_GLOPOIN')
 
 
@@ -574,11 +681,10 @@
         I2 = GLOSEG(ISEG,2)
         NR_INV_GLOSEG(I1) = NR_INV_GLOSEG(I1)+1
         NR_INV_GLOSEG(I2) = NR_INV_GLOSEG(I2)+1
-        IF (NR_INV_GLOSEG(I1).GT.MAXCONNECT.OR.
-     &      NR_INV_GLOSEG(I2).GT.MAXCONNECT) THEN
+        IF (NR_INV_GLOSEG(I1).GT.MESH%MXPTVS.OR.
+     &      NR_INV_GLOSEG(I2).GT.MESH%MXPTVS) THEN
            WRITE (LU,*) 'TOO MUCH CONNECTIONS IN THE MESH.'
-           WRITE (LU,*) 'YOU MADE A CRAPPY MESH.'
-           WRITE (LU,*) 'MAKE A BETTER ONE'
+           WRITE (LU,*) 'THIS SHOULD BNEVER HAPPEN.'
            CALL PLANTE(1)
         ENDIF
         INV_GLOPOIN(NR_INV_GLOSEG(I1),I1) = I2
@@ -589,19 +695,11 @@
 
       !PARALLEL CONVERSION
       !INCLUDING CONVERSION TO ZERO BASED COUTING IN PETSC
-      IF (NCSIZE.GT.1) THEN
-        DO IPOIN = 1,MESH%NPOIN
-          DO J=1,NR_INV_GLOSEG(IPOIN)
-            INV_GLOPOIN(J,IPOIN) = MESH%KNOLG%I(INV_GLOPOIN(J,IPOIN))-1
-          ENDDO
+      DO IPOIN = 1,MESH%NPOIN
+        DO J=1,NR_INV_GLOSEG(IPOIN)
+          INV_GLOPOIN(J,IPOIN) = INDALL%I(INV_GLOPOIN(J,IPOIN))
         ENDDO
-      ELSE
-        DO IPOIN = 1,MESH%NPOIN
-          DO J=1,NR_INV_GLOSEG(IPOIN)
-            INV_GLOPOIN(J,IPOIN) = INV_GLOPOIN(J,IPOIN)-1
-          ENDDO
-        ENDDO
-      ENDIF
+      ENDDO
 
       END SUBROUTINE
 
