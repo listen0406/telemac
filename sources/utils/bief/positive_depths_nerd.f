@@ -329,10 +329,9 @@
 !            ELSE
 !              TET = 10
 !            ENDIF
-!            TET = HSEG1/(MAX(HFL1,HSEG1))
-!            TET=HSEG1/HFL1
+            TET = HSEG1/(MAX(HFL1,HSEG1))
             IF(HFL1.GT.HSEG1) THEN
-              TET=HSEG1/HFL1
+!              TET=HSEG1/HFL1
               INDIC_SUP = MIN(FLOOR(HSEG1/(MAX(HFL1,HSEG1))),1)
               INDIC_INF = MAX(1-FLOOR(HSEG1/(MAX(HFL1,HSEG1))),0)
               IF ((INDIC_SUP.NE.0).OR.(INDIC_INF.NE.1)) THEN
@@ -353,11 +352,6 @@
                 WRITE(LU,*) 'HFL LT HSEG'
                 WRITE(LU,*) 'HFL', HFL1
                 WRITE(LU,*) 'HSEG', HSEG1
-!              WRITE(LU,*) 'FLOOR', FLOOR(TET)
-!              WRITE(LU,*) 'INDIC_SUP', INDIC_SUP
-!              WRITE(LU,*) 'INDIC_INF', INDIC_INF
-!                WRITE(LU,*) 'cond1', (INDIC_SUP.NE.1)
-!                WRITE(LU,*) 'cond2', (INDIC_INF.NE.0)
               ENDIF
               H%R(I1)=H%R(I1)+HSEG1-HFL1
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
