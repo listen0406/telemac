@@ -354,7 +354,7 @@
                 WRITE(LU,*) 'HFL', HFL1
                 WRITE(LU,*) 'HSEG', HSEG1
               ENDIF
-              H%R(I1)=H%R(I1)+HSEG1-HFL1
+              H%R(I1)=(H%R(I1)+HSEG1-HFL1)*INDIC_SUP
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*
      &                (TET*INDIC_INF+INDIC_SUP)
               FLODEL%R(I)=0.D0
