@@ -340,7 +340,8 @@
                 WRITE(LU,*) 'INDIC_SUP', INDIC_SUP
                 WRITE(LU,*) 'INDIC_INF', INDIC_INF
               ENDIF
-              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
+              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*
+     &                (TET*INDIC_INF+INDIC_SUP)
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
@@ -354,7 +355,8 @@
                 WRITE(LU,*) 'HSEG', HSEG1
               ENDIF
               H%R(I1)=H%R(I1)+HSEG1-HFL1
-              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
+              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*
+     &                (TET*INDIC_INF+INDIC_SUP)
               FLODEL%R(I)=0.D0
             ENDIF
           ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN
