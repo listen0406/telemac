@@ -6,6 +6,7 @@ import numpy as np
 import matplotlib.tri as mtri
 from data_manip.extraction.telemac_file import TelemacFile
 from utils.polygon import points_in_poly, import_poly_from_i2sfile
+from utils.polygon import points_in_multi_poly, import_multi_poly_from_i2sfile
 from scipy.spatial import cKDTree
 
 def interp_triangle_area(xtri, ytri, x, y):
@@ -105,10 +106,10 @@ def connect_tel2tom(tel_file, tom_file,
     t2d = TelemacFile(tel_file, bnd_file=tel_bnd)
     tom = TelemacFile(tom_file, bnd_file=tom_bnd)
 
-    x_t2d = t2d.meshx
-    y_t2d = t2d.meshy
-    x_tom = tom.meshx
-    y_tom = tom.meshy
+    x_t2d = t2d.meshx + t2d.x_orig
+    y_t2d = t2d.meshy + t2d.y_orig
+    x_tom = tom.meshx + tom.x_orig
+    y_tom = tom.meshy + tom.y_orig
     xy_t2d = np.vstack((x_t2d, y_t2d)).T
     xy_tom = np.vstack((x_tom, y_tom)).T
 
@@ -117,7 +118,15 @@ def connect_tel2tom(tel_file, tom_file,
     if contour_tom is not None:
         # Select points within contour
         poly_tom = import_poly_from_i2sfile(contour_tom)
-        maskzone = np.logical_not(points_in_poly(xy_tom, poly_tom))
+        print('import_poly')
+        print(poly_tom)
+        polys_tom = import_multi_poly_from_i2sfile(contour_tom)
+        print('import_polys')
+        print(polys_tom)
+        maskzonea = np.logical_not(points_in_poly(xy_tom, poly_tom))
+        maskzoneb = np.logical_not(points_in_multi_poly(xy_tom, polys_tom))
+        maskzone=maskzonea
+#        print(maskzone)
     else:
         maskzone = np.zeros(len(x_tom), dtype=bool)
         maskzone[:] = False
@@ -145,8 +154,10 @@ def connect_tel2tom(tel_file, tom_file,
     print("  ~> Building tel2tom")
     if contour_tel is not None:
         # Select points within contour
-        poly_tel = import_poly_from_i2sfile(contour_tel)
-        maskzone = points_in_poly(xy_t2d, poly_tel)
+        # poly_tel = import_poly_from_i2sfile(contour_tel)
+        polys_tel = import_multi_poly_from_i2sfile(contour_tel)
+        # maskzone = points_in_poly(xy_t2d, poly_tel)
+        maskzone = points_in_multi_poly(xy_t2d, polys_tel)
     else:
         maskzone = np.zeros(len(x_t2d), dtype=bool)
         maskzone[:] = False

@@ -108,6 +108,32 @@ def import_poly_from_i2sfile(filename):
         poly.append((float(x_val), float(y_val)))
     return poly
 
+def import_multi_poly_from_i2sfile(filename):
+    """
+    import multiple polygons coordinates from file i2S
+
+    param filename File which contains the polygon coordinates
+    param polys List of polygons where each polygon is represnted by a list of points
+    """
+    # Building polygon from i2s file
+    polys = []
+    filepol = open(filename, 'r')
+    line = filepol.readline()
+    while 'EndHeader' not in line: 
+        line = filepol.readline()
+    while True:
+        line = filepol.readline()
+        if not line:
+            break
+        else:
+            npoint=int(line.split(' ')[0])
+        poly = []
+        for point in range(npoint):
+            x_val, y_val = filepol.readline().split(' ')
+            poly.append((float(x_val), float(y_val)))
+        polys.append(poly)
+    return polys
+
 def points_in_poly(points, polyline, epsilon=0.0):
     """
     Test if points are in polyline using matplotlib path
@@ -122,6 +148,24 @@ def points_in_poly(points, polyline, epsilon=0.0):
     from matplotlib.path import Path
     poly_path = Path(polyline)
     inside_poly = poly_path.contains_points(points, radius=epsilon)
+    return inside_poly
+
+
+def points_in_multi_poly(points, polylines, epsilon=0.0):
+    """
+    Test if points are in one of polylines using matplotlib path
+
+    @param points (np.array of shape (n,2)) contains x,y coordinates of points
+    @param polylines (np.array of shape (np,m,2)) contains x,y coordinates of
+    points in the np polylines
+    @param epsilon tolerance on distance for point to be inside the polyline. 
+    @ return inside_poly (list of bool of shape (n)) true if point is in one of the
+    polylines
+    """
+    inside_poly = [False] * len(points)
+    for poly in polylines:
+        inside_p = points_in_poly(points, poly, epsilon)
+        inside_poly = (inside_poly | inside_p)
     return inside_poly
 
 
