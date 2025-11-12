@@ -10,9 +10,8 @@ DEBUGGER = 0
 BOUNDARY CONDITIONS FILE  = 'geo_breach.cli'
 GEOMETRY FILE             = 'geo_breach.slf'
 LIQUID BOUNDARIES FILE    = 't2d_breach.liq'
-RESULTS FILE              = 'r2d_breach.slf'
+RESULTS FILE              = 'r2d_without_breach.slf'
 PREVIOUS COMPUTATION FILE = 'ini_breach.slf'
-BREACHES DATA FILE        = 'breach_seepage.txt'
 /
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, GENERALITES
@@ -28,11 +27,11 @@ TITLE='TELEMAC 2D : rupture digue  - Qinitial'
 / ENTREES-SORTIES, GRAPHIQUES ET LISTING
 /---------------------------------------------------------------------
 /
-MASS-BALANCE             = YES
+MASS-BALANCE             = NO
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = U,V,S,H,B,L,D,W
-GRAPHIC PRINTOUT PERIOD  = 1800
-LISTING PRINTOUT PERIOD  = 1800
+GRAPHIC PRINTOUT PERIOD  = 14400
+LISTING PRINTOUT PERIOD  = 14400
 /
 /---------------------------------------------------------------------
 / EQUATIONS
@@ -62,8 +61,8 @@ OPTION FOR LIQUID BOUNDARIES = 1;1
 / PARAMETRES NUMERIQUES
 /---------------------------------------------------------------------
 /
-TIME STEP                           = 2
-NUMBER OF TIME STEPS                = 129600
+TIME STEP                           = 0.5
+NUMBER OF TIME STEPS                = 864000
 /
 TREATMENT OF THE LINEAR SYSTEM      = 2
 FREE SURFACE GRADIENT COMPATIBILITY = 0.8

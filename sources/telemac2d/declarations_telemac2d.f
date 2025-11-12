@@ -546,6 +546,16 @@
       TYPE(BIEF_OBJ),TARGET :: PROB_CRIT_PIPE
 !     Probability piping
       TYPE(BIEF_OBJ),TARGET :: PROB_PIPE
+!     Probability rupture
+      TYPE(BIEF_OBJ),TARGET :: PROB_RUPTURE
+!     Probability of seepage core
+      TYPE(BIEF_OBJ),TARGET :: PROB_SEEP_CORE
+
+!     Intergral depth for geohydraulic breach model
+      TYPE(BIEF_OBJ),TARGET :: int_depth
+!     Time for geohydraulic breach model
+      TYPE(BIEF_OBJ),TARGET :: time_breach
+              
       
       DOUBLE PRECISION, ALLOCATABLE  :: air_filled_porosity(:,:)
       DOUBLE PRECISION, ALLOCATABLE  :: crest_height(:,:)

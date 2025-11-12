@@ -19,6 +19,7 @@
       DOUBLE PRECISION HHH,HIH,HAH,XMAX
       DOUBLE PRECISION, PARAMETER :: EPSS=1.E-10
       DOUBLE PRECISION LPRDTIME,RESTE,SEUIL
+      DOUBLE PRECISION PROB_TOTAL
       
       LOGICAL LEOHIS,LEOCALC
 !
@@ -271,13 +272,26 @@
 !   
       IF (LEOCALC) THEN
         DO I = 1, NBRECH
-          WRITE(LU,78) I, PROB_SEEP%R(I)
-          WRITE(LU,77) I, PROB_CRIT_PIPE%R(I)
-          WRITE(LU,76) I, PROB_PIPE%R(I)
+          IF (DEBU) WRITE(LU,78) I, PROB_SEEP%R(I)
+          IF (DEBU) WRITE(LU,77) I, PROB_CRIT_PIPE%R(I)
+          IF (DEBU) WRITE(LU,76) I, PROB_PIPE%R(I)
+          IF (DEBU) WRITE(LU,75) I, PROB_RUPTURE%R(I)
+          IF (DEBU) WRITE(LU,74) I, PROB_SEEP_CORE%R(I)
+          PROB_TOTAL = (1.D0 - (1.D0 - PROB_SEEP%R(I)) *
+     &                   (1.D0 - PROB_CRIT_PIPE%R(I)) *
+     &                   (1.D0 - PROB_PIPE%R(I)) *
+     &                   (1.D0 - PROB_RUPTURE%R(I)) *
+     &                   (1.D0 - PROB_SEEP_CORE%R(I)) ) *
+     &                   100.D0
+          WRITE(LU,73) I, PROB_TOTAL
         END DO
-78      FORMAT(1X,'DIKE : ',I4,' PROB OF SEEPAGE         : ',G16.7)
-77      FORMAT(1X,'DIKE : ',I4,' PROB OF CRITICAL PIPING : ',G16.7)
-76      FORMAT(1X,'DIKE : ',I4,' PROB OF PIPING          : ',G16.7)
+
+78      FORMAT(1X,'DIKE : ',I4,' PROB OF SEEPAGE FUNDATION : ',G16.7)
+77      FORMAT(1X,'DIKE : ',I4,' PROB OF CRITICAL PIPING   : ',G16.7)
+76      FORMAT(1X,'DIKE : ',I4,' PROB OF PIPING            : ',G16.7)
+75      FORMAT(1X,'DIKE : ',I4,' PROB OF RUPTURE           : ',G16.7)
+74      FORMAT(1X,'DIKE : ',I4,' PROB OF SEEPAGE CORE      : ',G16.7)
+73      FORMAT(1X,'DIKE : ',I4,' TOTAL PROBABILITY OF BREACH: ',F6.2)
       ENDIF
 
 !

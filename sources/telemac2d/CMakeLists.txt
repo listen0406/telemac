@@ -11,7 +11,8 @@ set(telemac2d_sources
   bord_tidal_bc.f
   bord_tide.f
   bord_tide_misc.f
-  breach.f
+  breach.f90
+  breach_development.f90
   breach_geohydraulic.f90
   breach_geohydraulic_mod.f90
   buse.f

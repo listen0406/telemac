@@ -27,6 +27,14 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+! TODO: USE F90
+! TODO: remove allocate
+! TODO ADD BREACH%I(N) =1 
+! TODO ADD BREACH_DEVELOPEMENT
+! TODO VECTORIALIZE
+! TODO MEASURE IMPACT ON TIME CALCULATION OF THESE MODIFICATIONS
+! TODO RENDRE LISIBLE LE CODE ?
+
       PI = 4.D0*ATAN(1.D0)
       DEUXG = 2.D0*GRAV
 !
@@ -52,6 +60,7 @@
       ENDIF
 !
       DO I = 1, NBRECH
+
         IF((OPTNBR%I(I).EQ.5).OR.(OPTERO%I(I).EQ.9)) THEN
           ALLOCATE(HAA(NBLS(I)))
           ALLOCATE(HVV(NBLS(I)))
