@@ -361,8 +361,8 @@
                 WRITE(LU,*) 'NEW', H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
      &                           *REAL(INDIC_SUP, KIND=16)
               ENDIF
-!              H%R(I1)=H%R(I1)+(HSEG1-HFL1)*REAL(INDIC_SUP, KIND=8)
-              H%R(I1)=H%R(I1)+HSEG1-HFL1
+              H%R(I1)=H%R(I1)+(HSEG1-HFL1)*REAL(INDIC_SUP, KIND=16)
+!              H%R(I1)=H%R(I1)+HSEG1-HFL1
               IF (INDIC_SUP.NE.1) WRITE(LU,*) INDIC_SUP
 !              H%R(I1)=H%R(I1)+HSEG1-HFL1
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*
