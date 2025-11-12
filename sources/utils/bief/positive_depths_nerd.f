@@ -365,21 +365,22 @@
 !                  When HSEG<HFL 0<TET<1 -> TET_INF=1        
           TET_SUP = MIN(FLOOR(TET),1)
 !         TET_SUP: When HSEG>HFL TET=1 ->TET_SUP=1
-!                  When HSEG<HFL 0<TET<1 -> TET_SUP=0      
+!         Remplacement FLDLPOS par FLX_SUP
+          FLX_SUP = MIN(INT(MIN(ABS(FLODEL%R(I))/EPS_FLUX,10.0)),1)
+!         FLX_SUP: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 ->FLX_SUP=1
+!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 ->FLX_SUP=0
           H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+DT*UNSV2D%R(FLDLAV%I(I))
-     &                      *ABS(FLODEL%R(I))*TET*FLDLPOS%R(I)
-          FLODEL%R(I)=(FLODEL%R(I)*(1.D0-TET))*FLDLPOS%R(I)
-     &               +FLODEL%R(I)*(1.D0-FLDLPOS%R(I))
+     &                      *ABS(FLODEL%R(I))*TET*FLX_SUP
+          FLODEL%R(I)=(FLODEL%R(I)*(1.D0-TET))*FLX_SUP
+     &               +FLODEL%R(I)*(1.D0-FLX_SUP)
           H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)
-     &                             *TET_SUP*FLDLPOS%R(I)
-          C=C+ABS(FLODEL%R(I))*TET_INF*FLDLPOS%R(I)
+     &                             *TET_SUP*FLX_SUP
+          C=C+ABS(FLODEL%R(I))*TET_INF*FLX_SUP
+
           FLX_INF = MAX(1.D0-DBLE(FLOOR(ABS(FLODEL%R(I))/EPS_FLUX,
      &      KIND= 8)),0.D0)
 !         FLX_INF: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 -> 1-FLOOR<0 -> FLX_INF =0
 !                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 -> 1-FLOOR=1 -> FLX_INF = 1
-!!          FLX_SUP = MIN(FLOOR(ABS(FLODEL%R(I))/EPS_FLUX),1)
-!!         FLX_SUP: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 ->FLX_SUP=1
-!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 ->FLX_SUP=0
           NEWREMAIN = NEWREMAIN+(1-MAX(TET_SUP,FLX_INF))
 !         NEWREMAIN UPDATED IFF Flux still significant and no more water height                
           WRITE_INDX = NEWREMAIN*(1-MAX(TET_SUP,FLX_INF))
