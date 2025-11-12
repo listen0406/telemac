@@ -72,6 +72,7 @@
 !
       INTEGER I,I1,I2,IPTFR,REMAIN,NEWREMAIN,IR,NITER
       INTEGER NELEM,NELMAX,NSEG
+      INTEGER INDIC_SUP, INDIC_INF
       DOUBLE PRECISION C,CPREV,CINIT,HFL1
       DOUBLE PRECISION HSEG1,HSEG2,TET,HFL2
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
@@ -323,14 +324,41 @@
             HSEG1=T4%R(I1)*FLODEL%R(I)/T1%R(I1)
 !           END OF SHARING ON DEMAND
             HFL1= DT*UNSV2D%R(I1)*FLODEL%R(I)
+!            IF (HFL1.GT.1.D-16) THEN 
+!              TET=HSEG1/HFL1
+!            ELSE
+!              TET = 10
+!            ENDIF
+!            TET = HSEG1/(MAX(HFL1,HSEG1))
+!            TET=HSEG1/HFL1
             IF(HFL1.GT.HSEG1) THEN
               TET=HSEG1/HFL1
+              INDIC_SUP = MIN(FLOOR(HSEG1/(MAX(HFL1,HSEG1))),1)
+              INDIC_INF = MAX(1-FLOOR(HSEG1/(MAX(HFL1,HSEG1))),0)
+              IF ((INDIC_SUP.NE.0).OR.(INDIC_INF.NE.1)) THEN
+                WRITE(LU,*) 'HFL GT HSEG'
+                WRITE(LU,*) 'HFL', HFL1, 'HSEG', HSEG1, 'TET', TET
+                WRITE(LU,*) 'INDIC_SUP', INDIC_SUP
+                WRITE(LU,*) 'INDIC_INF', INDIC_INF
+              ENDIF
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_PDEPT_NERD(NEWREMAIN)=I
             ELSE
+              INDIC_SUP = MIN(FLOOR(HSEG1/(MAX(HFL1,HSEG1))),1)
+              INDIC_INF = MAX(1-FLOOR(HSEG1/(MAX(HFL1,HSEG1))),0)
+              IF ((INDIC_SUP.NE.1).OR.(INDIC_INF.NE.0)) THEN
+                WRITE(LU,*) 'HFL LT HSEG'
+                WRITE(LU,*) 'HFL', HFL1
+                WRITE(LU,*) 'HSEG', HSEG1
+!              WRITE(LU,*) 'FLOOR', FLOOR(TET)
+!              WRITE(LU,*) 'INDIC_SUP', INDIC_SUP
+!              WRITE(LU,*) 'INDIC_INF', INDIC_INF
+!                WRITE(LU,*) 'cond1', (INDIC_SUP.NE.1)
+!                WRITE(LU,*) 'cond2', (INDIC_INF.NE.0)
+              ENDIF
               H%R(I1)=H%R(I1)+HSEG1-HFL1
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
               FLODEL%R(I)=0.D0
