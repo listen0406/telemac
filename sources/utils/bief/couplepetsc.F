@@ -145,9 +145,6 @@
         DO IP = 1,IPID
           NPOINSTART=NPOINSTART+NPOINALL(IP)
         ENDDO
-!        write (lu,*) 'NPOIN ',npoin,npoinloc,sum(mesh%ifac%i),
-!     &   p_sum(npoinloc),npoinglb
-!        write (lu,*) 'npoinall: ',npoinall 
       ELSE
         NPOINSTART = 0
         NPOINLOC = NPOIN
@@ -198,15 +195,6 @@
           INDALL%I(IPOIN) = IPOIN-1
         ENDDO
       ENDIF
-      do ip=1,npoin
-        if (ncsize.gt.1) then
-          write(lu,*) ip,mask(ip),mesh%knolg%i(ip),indall%i(ip)
-        else
-          write(lu,*) ip,mask(ip),ipoin,indall%i(ip)
-        endif
-        !
-      enddo
-
       
       IF (NCSIZE.GT.1) DEALLOCATE(NPOINALL)
       DO IPOIN=1,NPOINLOC
@@ -324,6 +312,10 @@
 !
 !======================================================================!
 
+
+      !Reset matrix
+      CALL MatZeroEntries(AA,IERR)
+      CALL COUPLE_PETSC_CHECK(IERR,'MatZeroEntries AA ')
       !add diagonal
       IP = 0
       IF (NCSIZE.GT.1) CALL PARCOM(A%D,2,MESH)
@@ -332,7 +324,7 @@
           IP = IP+1
           IPOINGLB = IND(IP)
           CALL MatSetValues(AA,1,[IPOINGLB],
-     &    1,[IPOINGLB],[A%D%R(IPOIN)],INSERT_VALUES,IERR)
+     &    1,[IPOINGLB],[A%D%R(IPOIN)],ADD_VALUES,IERR)
           CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA ')
         ENDIF
       ENDDO
@@ -347,7 +339,7 @@
           MATVALS(J) = A%X%R(INV_GLOSEG(J,IPOIN))
         ENDDO
         CALL MatSetValues(AA,1,[INDALL%I(IPOIN)],
-     &      NCOL,ICOL,MATVALS(1:NCOL),INSERT_VALUES,IERR)
+     &      NCOL,ICOL,MATVALS(1:NCOL),ADD_VALUES,IERR)
         CALL COUPLE_PETSC_CHECK(IERR,'MatSetValues AA ')
       ENDDO
 
@@ -512,15 +504,6 @@
       !so adding them gives back the corrcet value at all pont
       IF (NCSIZE.GT.1) CALL PARCOM(X,2,MESH)
       
-      do ipoin = 1,mesh%NPOIN
-        if (ncsize.gt.1) then
-          write (lu,*) ipoin, mesh%knolg%i(ipoin),x%r(ipoin)
-        ELSE
-          write (lu,*) ipoin, ipoin,x%r(ipoin)
-        endif
-      enddo
-      
-      
       CALL VecRestoreArrayReadF90(XX, XR,IERR);
       CALL COUPLE_PETSC_CHECK(IERR,'VecRestoreArrayRead XX')
 
@@ -534,8 +517,8 @@
         !To think about
         CALL VecNorm(BB,NORM_2,BB2,IERR)
         CALL COUPLE_PETSC_CHECK(IERR,'VecNorm BB')
-        WRITE (LU,*) 'PETSC: ',ITER, ' ITERATIONS;  RES = ',
-     &   NORM_X/BB2
+        WRITE (LU,*) 'PETSC: ',ITER, ' ITERATIONS;  REL RES = ',
+     &   NORM_X/BB2,'; ABS RES = ',NORM_X
       ENDIF
 
 #else
