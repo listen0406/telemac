@@ -5,7 +5,6 @@ from os import path, remove
 import numpy as np
 import matplotlib.tri as mtri
 from data_manip.extraction.telemac_file import TelemacFile
-from utils.polygon import points_in_poly, import_poly_from_i2sfile
 from utils.polygon import points_in_multi_poly, import_multi_poly_from_i2sfile
 from scipy.spatial import cKDTree
 
@@ -86,7 +85,7 @@ def interp_triangle_prepare(connection, xtri, ytri, x, y,
 
     coord_index[maskzone, :] = [-1, -1, -1]
     interp_coef[maskzone, :] = [1., 0., 0.]
-        
+
     return coord_index, interp_coef
 
 
@@ -117,16 +116,8 @@ def connect_tel2tom(tel_file, tom_file,
     print("  ~> Building tom2tel")
     if contour_tom is not None:
         # Select points within contour
-        poly_tom = import_poly_from_i2sfile(contour_tom)
-        print('import_poly')
-        print(poly_tom)
         polys_tom = import_multi_poly_from_i2sfile(contour_tom)
-        print('import_polys')
-        print(polys_tom)
-        maskzonea = np.logical_not(points_in_poly(xy_tom, poly_tom))
-        maskzoneb = np.logical_not(points_in_multi_poly(xy_tom, polys_tom))
-        maskzone=maskzonea
-#        print(maskzone)
+        maskzone = np.logical_not(points_in_multi_poly(xy_tom, polys_tom))
     else:
         maskzone = np.zeros(len(x_tom), dtype=bool)
         maskzone[:] = False
