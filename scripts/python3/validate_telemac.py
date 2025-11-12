@@ -43,7 +43,8 @@ TAGS = ["telemac2d",
         "med",
         "fv",
         "mascaret_cas",
-        "api"]
+        "api",
+        "tel2tom"]
 
 
 def check_python_rank_tags(py_file, options):
