@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import sys
+from ctypes import wintypes
 
 from configuration.cfg import get_config
 from utils.exceptions import TelemacException
@@ -16,8 +17,8 @@ class UserFortranManager:
 
     @details On Linux and macOS systems, the built library can be either loaded
     directly, or using the OS library preloading technique. On Windows, the
-    library is built as a drop-in replacement dynamic library combining all
-    dependent modules into a single one, and including the user-modified code.
+    library is injected at runtime by the executable using DLL injection and
+    function hooking.
     """
 
     def __init__(
@@ -33,10 +34,10 @@ class UserFortranManager:
         """
         self._code_name = code_name
 
+        build_dir = get_config().get_build()
+
         # Load the build commands file
-        build_commands_file = os.path.join(
-            get_config().get_build(), "build_commands.json"
-        )
+        build_commands_file = os.path.join(build_dir, "build_commands.json")
         if not os.path.exists(build_commands_file):
             raise TelemacException(
                 "\nNot able to find the build commands file: "
@@ -47,18 +48,26 @@ class UserFortranManager:
             self._build_commands = json.load(f)
 
         # Set the User Fortran library path
-        lib_name = code_name if sys.platform == "win32" else "user_fortran"
         lib_file = self._build_commands[self._code_name]["output_file"].replace(
-            "<libname>", lib_name
+            "<libname>", "user_fortran"
         )
         self._lib_path = os.path.join(working_dir, lib_file)
+        if sys.platform == "win32":
+            lib_path = os.path.join(
+                build_dir, "bin", "libuser_lib_injector.dll"
+            )
+            self._injector = ctypes.WinDLL(lib_path)
+            self._injector.InjectUserLibrary.argtypes = [wintypes.LPCWSTR]
+            self._injector.InjectUserLibrary.restype = wintypes.BOOL
 
     def load_library(self):
-        """Load the User Fortran library.
+        """Load the User Fortran library."""
+        if not os.path.exists(self._lib_path):
+            return
 
-        @note Not effective on Windows.
-        """
-        if sys.platform != "win32" and os.path.exists(self._lib_path):
+        if sys.platform == "win32":
+            self._injector.InjectUserLibrary(self._lib_path)
+        else:
             ctypes.cdll.LoadLibrary(self._lib_path)
 
     def preload_library(self):
@@ -72,7 +81,7 @@ class UserFortranManager:
         if sys.platform == "darwin":
             os.environ["DYLD_INSERT_LIBRARIES"] = self._lib_path
         elif sys.platform == "win32":
-            # On Windows, the library will be loaded by the executable
+            # On Windows, the library is loaded by the executable
             pass
         else:
             # Assume that we are running on Linux or another Unix-like OS
@@ -204,9 +213,8 @@ class UserFortranManager:
         link_cmd = link_cmd.replace(
             "[build]", os.path.normpath(config.get_build())
         )
-        lib_name = code_name if sys.platform == "win32" else "user_fortran"
         link_cmd = link_cmd.replace("<objs>", " ".join(object_files)).replace(
-            "<libname>", lib_name
+            "<libname>", "user_fortran"
         )
         tail, code = mes.run_cmd(link_cmd, False)
         if code != 0:
