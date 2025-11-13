@@ -52,10 +52,6 @@ endif()
 # Include TELEMACUtils to get useful functions
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/TELEMACUtils.cmake)
 
-# Create a directory to store object files needed for User FORTRAN
-set(OBJECT_DIRECTORY ${CMAKE_BINARY_DIR}/obj)
-file(MAKE_DIRECTORY ${OBJECT_DIRECTORY})
-
 # Export compile commands (needed to compile User FORTRAN files)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 

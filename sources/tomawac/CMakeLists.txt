@@ -149,11 +149,5 @@ add_executable(homere_tomawac homere_tomawac.F)
 set_property(TARGET homere_tomawac PROPERTY OUTPUT_NAME tomawac)
 target_link_libraries(homere_tomawac PRIVATE tomawac)
 
-add_custom_command(TARGET homere_tomawac
-  POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-  $<TARGET_OBJECTS:homere_tomawac> ${OBJECT_DIRECTORY}
-)
-
 install(TARGETS tomawac DESTINATION lib)
 install(TARGETS homere_tomawac DESTINATION bin)

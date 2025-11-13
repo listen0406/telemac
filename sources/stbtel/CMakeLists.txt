@@ -58,11 +58,5 @@ add_executable(homere_stbtel homere_stbtel.f)
 set_property(TARGET homere_stbtel PROPERTY OUTPUT_NAME stbtel)
 target_link_libraries(homere_stbtel PRIVATE stbtel)
 
-add_custom_command(TARGET homere_stbtel
-  POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-  $<TARGET_OBJECTS:homere_stbtel> ${OBJECT_DIRECTORY}
-)
-
 install(TARGETS stbtel DESTINATION lib)
 install(TARGETS homere_stbtel DESTINATION bin)

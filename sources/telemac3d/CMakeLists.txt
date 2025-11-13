@@ -200,11 +200,5 @@ add_executable(homere_telemac3d homere_telemac3d.f)
 set_property(TARGET homere_telemac3d PROPERTY OUTPUT_NAME telemac3d)
 target_link_libraries(homere_telemac3d PRIVATE telemac3d)
 
-add_custom_command(TARGET homere_telemac3d
-  POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-  $<TARGET_OBJECTS:homere_telemac3d> ${OBJECT_DIRECTORY}
-)
-
 install(TARGETS telemac3d DESTINATION lib)
 install(TARGETS homere_telemac3d DESTINATION bin)
