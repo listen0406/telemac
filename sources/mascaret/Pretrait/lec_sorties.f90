@@ -170,8 +170,9 @@ subroutine LEC_SORTIES( &
    VarSto(VAR_QVRAI) = .false.
 
    pathNode = 'parametresGeneraux/validationCode'
+   reponse_logique = .false.
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) reponse_logique
+   if(len(trim(line)).ne.0) read(unit=line, fmt=*) reponse_logique
 
    if(reponse_logique) then
        VarSto(VAR_YVRAI) = .true.

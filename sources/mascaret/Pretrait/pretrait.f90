@@ -384,21 +384,20 @@ subroutine  PRETRAIT                                       ( &
    !----------------
    pathNode = 'parametresGeneraux/versionCode'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) VersionCode
+    ! Default value 3
+   VersionCode = 3
+   if (len(trim(line)).ne.0) read(unit=line, fmt=*) VersionCode
 
    call DATE_S(chaine_date)
 
-   if( VersionCode == 3 ) then
-      write(UniteListing,10000) ' V8P4R0 ', chaine_date
-   endif
-
-   if( VersionCode == 2 ) then
+   select case (VersionCode)
+   case (3)
+      write(UniteListing,10000) ' V9P1R0 ', chaine_date
+   case (2)
       write(UniteListing,10000) ' 6.1 ', chaine_date
-   endif
-
-   if( VersionCode == 1 ) then
+   case (1)
       write(UniteListing,10000) ' 5.1 ', chaine_date
-   endif
+   end select
 
    write(UniteListing,10005)
 
@@ -435,7 +434,8 @@ subroutine  PRETRAIT                                       ( &
    !----------------
    pathNode = 'parametresGeneraux/progPrincipal'
    nom_fortran = xcasReader(unitNum, pathNode)
-
+   ! nom_fortran = 'princi.f'
+   ! if(len(trim(line)).ne.0) read(unit=line, fmt=*) nom_fortran
    write(UniteListing,10030) trim(nom_fortran)
 
    ! Nom du fichier des bibliotheques
@@ -452,7 +452,8 @@ subroutine  PRETRAIT                                       ( &
    !---------------------
    pathNode = 'parametresGeneraux/sauveModele'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) sauvegarde_modele
+   sauvegarde_modele = .false.
+   if(len(trim(line)).ne.0) read(unit=line, fmt=*) sauvegarde_modele
 
    if( sauvegarde_modele ) then
       write(UniteListing,10037) 'OUI'
@@ -467,7 +468,8 @@ subroutine  PRETRAIT                                       ( &
    ! ------------------------------------------------------
    pathNode = 'parametresGeneraux/presenceCasiers'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) OptionCasier
+   OptionCasier=.false.
+   if(len(trim(line)).ne.0) read(unit=line, fmt=*) OptionCasier
    if( OptionCasier ) then
       write(UniteListing, 10044) 'OUI'
    else
@@ -498,9 +500,15 @@ subroutine  PRETRAIT                                       ( &
    ! ----------------------------------------------
    pathNode = 'parametresModelePhysique/perteChargeConf'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) PerteChargeConfluent
+   
+   PerteChargeConfluent = .false.
+   if(len(trim(line)).ne.0) read(unit=line, fmt=*) PerteChargeConfluent
    if( PerteChargeConfluent ) then
-      write(UniteListing,10045) 'OUI'
+      if (NOYAU==NOYAU_MASCARET) then
+         write(UniteListing,10710) 'perteChargeConf'
+      else 
+         write(UniteListing,10045) 'OUI'
+      endif
    else
       write(UniteListing,10045) 'NON'
    endif
@@ -509,9 +517,18 @@ subroutine  PRETRAIT                                       ( &
    ! --------------------------------------------------
    pathNode = 'parametresNumeriques/perteChargeAutoElargissement'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) PerteElargissementTrans
+   if (Noyau==NOYAU_MASCARET) then
+      PerteElargissementTrans = .TRUE.
+   else
+      PerteElargissementTrans = .FALSE.
+   endif
+   if(len(trim(line)).ne.0) read(unit=line, fmt=*) PerteElargissementTrans
    if( PerteElargissementTrans ) then
-      write(UniteListing,10046) 'OUI'
+      if (Noyau==NOYAU_MASCARET) then
+         write(UniteListing,10046) 'OUI'
+      else
+         write(UniteListing,10710) 'perteChargeAutoElargissement'
+      endif
    else
       write(UniteListing,10046) 'NON'
    endif
@@ -562,7 +579,8 @@ subroutine  PRETRAIT                                       ( &
    !---------------------
    pathNode = 'parametresGeneraux/validationCode'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) CalculValidation
+   CalculValidation=.false.
+   if (len(trim(line)).ne.0) read(unit=line, fmt=*) CalculValidation
    if( CalculValidation ) then
       write(UniteListing,10060)
    endif
@@ -571,7 +589,8 @@ subroutine  PRETRAIT                                       ( &
    !-------------------
    pathNode = 'parametresGeneraux/typeValidation'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) typeValidation
+   typeValidation=1
+   if (len(trim(line)).ne.0) read(unit=line, fmt=*) typeValidation
    if( typeValidation.ne.0 ) then
       write(UniteListing,10070) TypeValidation
    endif
@@ -2635,6 +2654,10 @@ subroutine  PRETRAIT                                       ( &
    10600 format ('Mode d''entree de la ligne d''eau         : ',A)
    10610 format ('Nom du fichier de la ligne d''eau        : ',A)
    10620 format ('Format du fichier de la ligne d''eau     : ',A)
+
+   10700 format (/,'OPTIONS DESACTIVEES',/, &
+                &  '--------------------',/)
+   10710 format('Option non prise en charge', A)             
 
    contains
    !========================================================
