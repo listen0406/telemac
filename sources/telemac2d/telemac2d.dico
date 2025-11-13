@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-125 OUT OF 125
+/ INTEGER INDEX USED: 1-126 OUT OF 126
 / REAL INDEX USED: 1-99 OUT OF  99
 / LOGICAL INDEX USED: 3-40,46-51,53-58,60-64,66-68 OUT OF  58
 / STRING INDEX USED: 1-4,6-11,13-43,48-56,58-61,63-98,100-114 OUT OF 104
@@ -5408,6 +5408,25 @@ l''espace de Krylov (valeurs conseillees entre 2 et 15).'
 AIDE1 =
 'When GMRES (7) is chosen for solver, dimension of the Krylov space.
 Try values between 2 and 15.'
+/
+NOM = 'INTERVALLE DE MISE A JOUR DU PRECONDITIONNEUR'
+NOM1 = 'INTERVAL TO UPDATE PRECONDITIONER'
+TYPE = INTEGER
+INDEX = 126
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 
+MNEMO = 'SLVPRO\%NPREC'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'INFO SOLVEUR';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'SOLVER INFO';''
+NIVEAU = 0
+AIDE =
+'Please translate'
+AIDE1 =
+'The number of time steps after which the
+preconditioner is updated, when using PETSc as matrix solver.'
 /
 NOM = 'PRECISION DU SOLVEUR'
 NOM1 = 'SOLVER ACCURACY'

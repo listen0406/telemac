@@ -49,8 +49,10 @@
       PetscInt,ALLOCATABLE         :: IND(:)
       TYPE(BIEF_OBJ)                  INDALL
 
-      !todo: make counter for resuing pc
+      !todo: make counter for reusing pc
       PetscBool :: REUSE_PC = .TRUE.
+      INTEGER   NSTEP,NPREC
+
       PetscScalar,ALLOCATABLE :: MATVALS(:)
       TYPE(TVEC) :: XX,BB!,UU
       TYPE(TMAT) :: AA,PP
@@ -112,6 +114,8 @@
 !
 !======================================================================!
       NPOIN = MESH%NPOIN
+      NSTEP = 0
+      NPREC = CFG%NPREC
       ALLOCATE(MASK(NPOIN),STAT=IER)
       CALL CHECK_ALLOCATE(IER,'COUPLEPETSC::MASK')
       MASK = .TRUE.
@@ -477,11 +481,11 @@
       !add data to matrix
       CALL COUPLE_PETSC_MAKEMAT(A,AA,MESH)
 
-      !todo add counter for this
-      !todo make it work
-!      CALL KSPSetReusePreconditioner(MYKSP,REUSE_PC,IERR)
-!      CALL COUPLE_PETSC_CHECK(IERR,'KSPSetReusePreconditioner')
-
+      !only update preconditioner every nprec steps
+      REUSE_PC = MOD(NSTEP,NPREC).NE.0
+      NSTEP = NSTEP+1
+      CALL KSPSetReusePreconditioner(MYKSP,REUSE_PC,IERR)
+      CALL COUPLE_PETSC_CHECK(IERR,'KSPSetReusePreconditioner')
 
       !solve the matrix
       CALL KSPSolve(MYKSP,BB,XX,IERR)
@@ -591,6 +595,7 @@
         CALL PETSCFinalize(IERR)
         CALL COUPLE_PETSC_CHECK(IERR,'PETSCFINALIZE')
         IS_INIT = .FALSE.
+        NSTEP = 0
       ENDIF
 
 #endif

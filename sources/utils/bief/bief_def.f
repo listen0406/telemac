@@ -515,6 +515,10 @@
 !         NIT: NUMBER OF ITERATIONS IF PRECISION REACHED
           INTEGER NIT
 !
+!         NPREC: THE NUMBER OF TIME STEPS AFTER WHICH THE PRECONDITIONER
+!         IS UPDATED
+          INTEGER NPREC
+!
         END TYPE SLVCFG
 !
 !=======================================================================
