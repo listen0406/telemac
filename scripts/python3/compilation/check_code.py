@@ -83,26 +83,24 @@ def check_encoding(ffile):
 
 def check_file(root, ffiles, code_errors):
     """
-    Check coding convention for a file
+    Check the coding conventions for all files in a given directory.
 
-    @params root path of file directory
-    @params ffile name of the file
-
+    @params root   The parent directory of the files to be checked.
+    @params ffiles The list of files to be checked.
     """
-    tel_root = CFGS.get_root()
-    # modules to skip
+    # Modules to skip
     skip = False
     for ignored in IGNORES_MODULES:
-        if ignored in path.relpath(root, tel_root):
+        if ignored in root:
             skip = True
     if skip:
         return
     # Checking files
     for ffile in ffiles:
-        file_path = path.join(path.relpath(root, tel_root), ffile)
+        file_path = path.join(root, ffile)
         if ffile.lower().endswith(".f"):
             with open(path.join(root, ffile)) as myfile:
-                # check regex errors
+                # Check regex errors
                 lines = myfile.readlines()
                 for name, regex in REGEXS:
                     errors = check_regex(regex, lines)
@@ -115,10 +113,11 @@ def check_file(root, ffiles, code_errors):
                 code_errors["windows character"].append(win_nl)
 
 
-def check_code():
+def check_code(root_dir: str = ""):
     """ Apply check of convention on Fortran files """
 
-    tel_root = CFGS.get_root()
+    if not root_dir:
+        root_dir = CFGS.get_root()
 
     code_errors = OrderedDict()
     for name, _ in REGEXS:
@@ -126,17 +125,15 @@ def check_code():
     code_errors["encoding"] = []
     code_errors["windows character"] = []
 
-
     # Checking source files
-    print(" ~> Checking sources files")
-    for root, _, ffiles in walk(path.join(tel_root, "sources")):
+    print(" ~> Checking source files")
+    for root, _, ffiles in walk(path.join(root_dir, "sources")):
         check_file(root, ffiles, code_errors)
 
-    # Checking examples files
-    print(" ~> Checking user fortran in examples")
-    for root, _, ffiles in walk(path.join(tel_root, "examples")):
+    # Checking user Fortran source files
+    print(" ~> Checking user Fortran source files in examples")
+    for root, _, ffiles in walk(path.join(root_dir, "examples")):
         check_file(root, ffiles, code_errors)
-
 
     # Summary of the checks
     has_errors = False
@@ -155,7 +152,7 @@ def check_code():
 
     if has_errors:
         print()
-        print("Some errors were detected")
+        print("Errors were found:")
         print("See check_code.log for list of lines with errors")
     else:
         print("Check code OK")
