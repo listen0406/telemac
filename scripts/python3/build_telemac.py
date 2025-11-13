@@ -289,7 +289,7 @@ def main(argv: List[str]) -> int:
     # Check mode only
     if args.check:
         try:
-            rc = check_code()
+            rc = check_code(root_dir)
             return rc if isinstance(rc, int) else 0
         except Exception as e:
             logging.error(f"check_code() failed: {e}")
