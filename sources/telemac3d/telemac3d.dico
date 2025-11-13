@@ -23,10 +23,10 @@
 / AIDE1 : Help in English (LaTeX syntax)
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
-/ INTEGER INDEX USED: 1-87,89-92,95-101,103-127 OUT OF 123
+/ INTEGER INDEX USED: 1-92,95-101,103-127 OUT OF 123
 / REAL INDEX USED: 1-46,51-107 OUT OF 103
 / LOGICAL INDEX USED: 2-2,5-18,21-21,23-28,31-34,51-51,58-61,68-72,76-76,81-84,86-87,90-93 OUT OF  47
-/ STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-96,98-98,100-108 OUT OF  94
+/ STRING INDEX USED: 1-11,13-14,16-23,28-53,55-60,62-79,83-96,98-98,100-108 OUT OF  94
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -439,6 +439,25 @@ AIDE1 =
 'Indicates if the number of potential smoothings on bottom topography
 is done after (or before otherwise) the topography modifications
 implemented by the user.'
+/
+NOM = 'FICHIER DE PETSC'
+NOM1 = 'PETSC STEERING FILE'
+TYPE = STRING
+INDEX = 5
+TAILLE = 1
+SUBMIT = 'T3DPSC-READ;T3DPSC;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DPSC)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'INITIALISATION';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INITIALIZATION';''
+NIVEAU = 1
+AIDE =
+'Somehting in french.'
+AIDE1 =
+'File with settings for PETSc (solver 10)'
 /
 NOM = 'FICHIER DE DONNEES FORMATE 1'
 NOM1 = 'FORMATTED DATA FILE 1'
@@ -5006,6 +5025,25 @@ Possible choices are:
 \item 10: uses the PETSc package.
 \end{itemize}
 Old default value = 1 (conjugate gradient) until version V8P0.'
+/
+NOM = 'INTERVALLE DE MISE A JOUR DU PRECONDITIONNEUR'
+NOM1 = 'INTERVAL TO UPDATE PRECONDITIONER'
+TYPE = INTEGER
+INDEX = 88
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 
+MNEMO = 'SLVPRO\%NPREC'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'INFO SOLVEUR';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'SOLVER INFO';''
+NIVEAU = 0
+AIDE =
+'Please translate'
+AIDE1 =
+'The number of time steps after which the
+preconditioner is updated, when using PETSc as matrix solver.'
 /
 NOM = 'PRECISION POUR LA PROPAGATION'
 NOM1 = 'ACCURACY FOR PROPAGATION'

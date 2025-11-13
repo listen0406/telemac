@@ -19,6 +19,7 @@
       USE INTERFACE_WAQTEL
       USE COUPLE_MOD
       USE INTERFACE_TOMAWAC
+      USE COUPLEPETSC, ONLY : COUPLE_PETSC_END
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -192,6 +193,7 @@
 !
 !-----------------------------------------------------------------------
 !
+      CALL COUPLE_PETSC_END()
       CALL BIEF_CLOSE_FILES(T3D_FILES,MAXLU_T3D,.TRUE.)
 !
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN
