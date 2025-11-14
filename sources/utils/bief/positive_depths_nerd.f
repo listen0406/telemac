@@ -324,12 +324,11 @@
 !           END OF SHARING ON DEMAND
             HFL1= DT*UNSV2D%R(I1)*FLODEL%R(I)
             IF(HFL1.GT.HSEG1) THEN
-              TET=HSEG1/HFL1
+              TET=HSEG1/MAX(HFL1,HSEG1)
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
      &                               *REAL(TET,KIND=16)
               FLODEL%R(I)=FLODEL%R(I)*(1.0_16-REAL(TET,KIND=16))
               C=C+REAL(FLODEL%R(I),KIND=16)
-!              C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_PDEPT_NERD(NEWREMAIN)=I
             ELSE
@@ -343,17 +342,18 @@
 !           END OF SHARING ON DEMAND
             HFL2=-DT*UNSV2D%R(I2)*FLODEL%R(I)
             IF(HFL2.GT.HSEG2) THEN
-              TET=HSEG2/HFL2
+              TET=HSEG2/MAX(HFL2,HSEG2)
 !             GATHERING DEPTHS
-              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)*TET
-              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
-              C=C-FLODEL%R(I)
+              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*REAL(FLODEL%R(I),KIND=16)
+     &                               *REAL(TET,KIND=16)
+              FLODEL%R(I)=FLODEL%R(I)*(1.0_16-REAL(TET,KIND=16))
+              C=C-REAL(FLODEL%R(I),KIND=16)              
               NEWREMAIN=NEWREMAIN+1
               INDIC_PDEPT_NERD(NEWREMAIN)=I
             ELSE
 !             GATHERING DEPTHS
-              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)
-              H%R(I2)=H%R(I2)+HSEG2-HFL2
+              H%R(I2) = H%R(I2)+REAL(HSEG2-HFL2,KIND=16)
+              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*REAL(FLODEL%R(I),KIND=16)
               FLODEL%R(I)=0.D0
             ENDIF
           ENDIF
