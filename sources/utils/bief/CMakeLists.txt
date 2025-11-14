@@ -29,6 +29,7 @@ set(bief_sources
   assve1.f
   assve1i8.f
   assvec.f
+  assvecplane.f
   bief.f
   bief_allmat.f
   bief_allvec.f
