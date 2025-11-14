@@ -325,27 +325,37 @@
 !           END OF SHARING ON DEMAND
             HFL1= DT*UNSV2D%R(I1)*FLODEL%R(I)
             TET = HSEG1/(MAX(HFL1,HSEG1))
+!            H%R(I1)=H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
+!     &                     *REAL(INDIC_SUP, KIND=16)
+!            H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
+!     &                     *(REAL(TET,KIND=16)*REAL(INDIC_INF,KIND=16)
+!     &                     +REAL(INDIC_SUP,KIND=16))
             IF(HFL1.GT.HSEG1) THEN
               INDIC_SUP = MIN(FLOOR(HSEG1/(MAX(HFL1,HSEG1))),1)
               INDIC_INF = MAX(1-FLOOR(HSEG1/(MAX(HFL1,HSEG1))),0)
               IF ((INDIC_SUP.NE.0).OR.(INDIC_INF.NE.1)) THEN
                 WRITE(LU,*) 'HFL GT HSEG'
+                WRITE(LU,*) 'FLODEL', FLODEL%R(I), 'T4', T4%R(I), 
+     &                      'T1', T1%R(I)
                 WRITE(LU,*) 'HFL', HFL1, 'HSEG', HSEG1, 'TET', TET
                 WRITE(LU,*) 'INDIC_SUP', INDIC_SUP
                 WRITE(LU,*) 'INDIC_INF', INDIC_INF
               ENDIF
-              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
-!              H%R(I1)=H%R(I1)+(HSEG1-HFL1)*INDIC_SUP
-!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*
-!     &                (TET*INDIC_INF+INDIC_SUP)
+!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
+              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
+     &                     *(REAL(TET,KIND=16)*REAL(INDIC_INF,KIND=16)
+     &                     +REAL(INDIC_SUP,KIND=16))
+ 
+              H%R(I1)=H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
+     &                     *REAL(INDIC_SUP, KIND=16)
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_PDEPT_NERD(NEWREMAIN)=I
             ELSE
               INDIC_SUP = MIN(FLOOR(HSEG1/(MAX(HFL1,HSEG1))),1)
-              IF (INDIC_SUP.NE.1) WRITE(LU,*) INDIC_SUP
               INDIC_INF = MAX(1-FLOOR(HSEG1/(MAX(HFL1,HSEG1))),0)
+              IF (INDIC_SUP.NE.1) WRITE(LU,*) INDIC_SUP
               IF ((INDIC_SUP.NE.1).OR.(INDIC_INF.NE.0)) THEN
                 WRITE(LU,*) 'HFL LT HSEG'
                 WRITE(LU,*) 'HFL', HFL1
@@ -357,11 +367,13 @@
                 WRITE(LU,*) 'NEW', H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
      &                           *REAL(INDIC_SUP, KIND=16)
               ENDIF
-              H%R(I1)=H%R(I1)+HSEG1-HFL1
-              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
-!              H%R(I1)=H%R(I1)+(HSEG1-HFL1)*REAL(INDIC_SUP, KIND=16)
-!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*
-!     &                (TET*INDIC_INF+INDIC_SUP)
+!              H%R(I1)=H%R(I1)+HSEG1-HFL1
+              H%R(I1)=H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
+     &                     *REAL(INDIC_SUP, KIND=16)
+              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
+     &                     *(REAL(TET,KIND=16)*REAL(INDIC_INF,KIND=16)
+     &                     +REAL(INDIC_SUP,KIND=16))
+!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
               FLODEL%R(I)=0.D0
             ENDIF
           ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN
