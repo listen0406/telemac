@@ -328,7 +328,8 @@
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
      &                               *REAL(TET,KIND=16)
 !              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
-              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
+              FLODEL%R(I)=FLODEL%R(I)*(1.0_16-REAL(TET,KIND=16))
+!              C=C+REAL(FLODEL%R(I),KIND=16)
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_PDEPT_NERD(NEWREMAIN)=I
