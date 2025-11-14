@@ -352,7 +352,16 @@
                 WRITE(LU,*) 'INDIC_SUP', INDIC_SUP
                 WRITE(LU,*) 'INDIC_INF', INDIC_INF
               ENDIF
-              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
+!              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
+              FLODEL%R(I)=(REAL(FLODEL%R(I),KIND=16)*(1.0_16
+     &               -REAL(TET,KIND=16)))*REAL(FLX_SUP,KIND=16)
+              IF (FLODEL%R(I)*(1.0_16-REAL(TET,KIND=16)).NE.
+     &           (REAL(FLODEL%R(I),KIND=16)*(1.0_16
+     &           -REAL(TET,KIND=16)))*REAL(FLX_SUP,KIND=16)) THEN
+                WRITE(LU,*) 'INIT', FLODEL%R(I)*REAL(1.D0-TET,KIND=16)
+                WRITE(LU,*) 'NEW', (REAL(FLODEL%R(I),KIND=16)*(1.0_16
+     &           -REAL(TET,KIND=16)))*REAL(FLX_SUP,KIND=16)
+              ENDIF
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_PDEPT_NERD(NEWREMAIN)=I
