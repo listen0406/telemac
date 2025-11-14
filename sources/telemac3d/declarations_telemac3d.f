@@ -1736,7 +1736,6 @@
 !
       INTEGER NZSTAR
 !
-<<<<<<< HEAD
 !     RECIRCULATION DATA FILE NUMBER
 !
       INTEGER T3DREC
@@ -1744,7 +1743,7 @@
 !     CHOICE OF FORMULA TO COMPUTE COEFFICIENT OF WIND INFLUENCE
 !
       INTEGER FAIROPT
-=======
+!
 !     SUBSTEPS FOR CHARACTERISTIC METHOD
 !
       INTEGER NSTEPS_CHAR       
@@ -1765,7 +1764,6 @@
 !      
       INTEGER, POINTER :: ISUB(:)
 
->>>>>>> 1cd35d281 (introduce substeps for advection. compiling version)
 !
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
