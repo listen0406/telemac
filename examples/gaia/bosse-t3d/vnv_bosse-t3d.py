@@ -1,4 +1,3 @@
-
 """
 Validation script for bosse-t3d
 """
@@ -50,12 +49,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_bosse-t3d.slf',
-                            eps=[1.e-3])
+                            eps=[1.e-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:GAIRES',
                             'gai_ref_bosse-t3d.slf',
-                            eps=[1.e-3])
+                            eps=[1.e-6])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:GAIRES',
@@ -81,9 +80,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot1d
         from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
-        import matplotlib.pyplot as plt
         # Getting files
         vnv_1_gaires = self.get_study_file('vnv_1:GAIRES')
         res_vnv_1_gaires = TelemacFile(vnv_1_gaires)
@@ -107,14 +104,14 @@ class VnvStudy(AbstractVnvStudy):
         # Plotting bed evolution
         records = [0, 3, 6, 9, 12]
         for idx, record in enumerate(records):
-            time_label = 't={:.2f}'.format(res_vnv_1_gaires.times[record])
+            time_label = '$t$ = {:.1f} s'.format(res_vnv_1_gaires.times[record])
             vnv_plot1d_polylines(
                 'BOTTOM',
                 res_vnv_1_gaires,
                 legend_labels='bottom',
                 record=record,
-                y_label='b (m)',
-                x_label='x (m)',
+                y_label='$b$ (m)',
+                x_label='$x$ (m)',
                 poly=[[0., 0.], [16., 0.]],
                 poly_number=[100],
                 fig_name='img/bottom{}'.format(record),
@@ -128,6 +125,7 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    fig_size=(12, 2),
                    plot_mesh=True,
+                   cbar_label='Bottom (m)',
                    fig_name='img/bathy_mesh')
 
         res_vnv_1_gaires.close()
