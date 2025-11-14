@@ -72,7 +72,7 @@
 !
       INTEGER I,I1,I2,IPTFR,REMAIN,NEWREMAIN,IR,NITER
       INTEGER NELEM,NELMAX,NSEG
-      INTEGER INDIC_SUP, INDIC_INF
+      INTEGER INDIC_SUP, INDIC_INF, FLX_SUP,FLX_INF
       DOUBLE PRECISION C,CPREV,CINIT,HFL1
       DOUBLE PRECISION HSEG1,HSEG2,TET,HFL2
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
@@ -319,6 +319,14 @@
           I=INDIC_PDEPT_NERD(IR)
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
+!         FLX_SUP: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 ->FLX_SUP=1
+!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 ->FLX_SUP=0
+          FLX_SUP = MIN(FLOOR(ABS(FLODEL%R(I))
+     &            /(MAX(ABS(FLODEL%R(I)),EPS_FLUX))),1)
+!         FLX_INF: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 -> 1-FLOOR<0 -> FLX_INF =0
+!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 -> 1-FLOOR=1 -> FLX_INF = 1
+          FLX_INF = MAX(1-FLOOR(ABS(FLODEL%R(I))
+     &            /(MAX(ABS(FLODEL%R(I)),EPS_FLUX))),0)
           IF(FLODEL%R(I).GT.EPS_FLUX) THEN
 !           SHARING ON DEMAND
             HSEG1=T4%R(I1)*FLODEL%R(I)/T1%R(I1)
@@ -342,12 +350,21 @@
                 WRITE(LU,*) 'INDIC_INF', INDIC_INF
               ENDIF
 !              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
-              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
+!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
+!     &                     *(REAL(TET,KIND=16)*REAL(INDIC_INF,KIND=16)
+!     &                     +REAL(INDIC_SUP,KIND=16))
+              H%R(I2) =H%R(I2)
+     &                     +DT*REAL(UNSV2D%R(I2),KIND=16)
+     &                     *REAL(ABS(FLODEL%R(I)),KIND=16)
      &                     *(REAL(TET,KIND=16)*REAL(INDIC_INF,KIND=16)
      &                     +REAL(INDIC_SUP,KIND=16))
- 
-              H%R(I1)=H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
-     &                     *REAL(INDIC_SUP, KIND=16)
+     &                     *REAL(FLX_SUP,KIND=16)
+
+!              H%R(I1)=H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
+!     &                     *REAL(INDIC_SUP, KIND=16)
+              H%R(I1)=H%R(I1)+REAL((HSEG1-HFL1),KIND=16)
+     &                       *REAL(INDIC_SUP,KIND=16)
+     &                       *REAL(FLX_SUP,KIND=16)
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
@@ -368,8 +385,9 @@
      &                           *REAL(INDIC_SUP, KIND=16)
               ENDIF
 !              H%R(I1)=H%R(I1)+HSEG1-HFL1
-              H%R(I1)=H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
-     &                     *REAL(INDIC_SUP, KIND=16)
+              H%R(I1)=H%R(I1)+REAL((HSEG1-HFL1),KIND=16)
+     &                       *REAL(INDIC_SUP,KIND=16)
+     &                       *REAL(FLX_SUP,KIND=16)
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
      &                     *(REAL(TET,KIND=16)*REAL(INDIC_INF,KIND=16)
      &                     +REAL(INDIC_SUP,KIND=16))
