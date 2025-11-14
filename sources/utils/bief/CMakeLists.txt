@@ -186,6 +186,7 @@ set(bief_sources
   initial_drogues.f
   inpoly.f
   integer_to_double.f
+  interp_tri.f90
   invmtx.f
   jultim.f
   kspg11.f
