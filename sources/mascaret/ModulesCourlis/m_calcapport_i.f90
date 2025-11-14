@@ -14,7 +14,7 @@ Subroutine CalcApport  (  &
     LoiHydrau       ,  & ! Lois hydrauliques
     LoiConc         ,  & ! Lois de concentration
     Temps           ,  & ! Temps
-    Absc            ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+    ProfilCourlis   ,  & !
     Erreur          )    ! Erreur
 
 
@@ -45,6 +45,7 @@ use M_SOURCE_TRACER_T  ! Donnees des sources d'un traceur
 use M_CL_COURLIS_T     ! Definition du type CL_COURLIS_T
 use M_LOI_T            ! Definition du type LOI_T
 use M_LOI_CONC_T       ! Definition du type LOI_T
+use M_PROFIL_COURLIS_T ! Definition du type PROFIL_COURLIS
 
 use M_Qcl_Courlis_I    ! Sous-programme QCL_COURLIS
 
@@ -66,8 +67,7 @@ use M_TRAITER_ERREUR_I ! Traitement de l'errreur
 ! Variables d'entree
   real(DOUBLE), intent(in) :: Temps
 
-  real(DOUBLE)    , dimension(:), intent(in) :: Absc
-
+  type(PROFIL_COURLIS_T), dimension(:)  , intent(inout)  :: ProfilCourlis
   type(LOI_T)     , dimension(:), intent(in) :: LoiHydrau
   type(LOI_CONC_T), dimension(:), intent(in) :: LoiConc
 

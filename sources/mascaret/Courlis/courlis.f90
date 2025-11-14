@@ -77,7 +77,7 @@ use M_PRECISION                 ! Definition de la precision DOUBLE ou SIMPLE
 use M_PARAMETRE_C               ! Definition des constante tq EPS*, W0, ...
 use M_CONSTANTES_CALCUL_C       ! Constantes num, phys et info
 
-use M_PROFIL_COURLIS_T          ! Definition du type PROFIL_COURLIS
+use M_PROFIL_COURLIS_T          ! PROFIL_COURLIS_T type definition
 use M_COUCHE_T                  ! Definition du type COUCHE_T
 use M_APPORT_T                  ! Definition du type APPORT_T
 use M_SOURCE_TRACER_T           ! Donnees des sources d'un traceur
@@ -311,7 +311,7 @@ use M_MY_GLOBAL_VAR_SED
         LoiHydrau         ,  & ! Lois hydrauliques
         LoiConc           ,  & ! Lois de concentration
         TempsCourlis      ,  & ! Temps
-        ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+        ProfilCourlis     ,  & ! Abscisse des sections de calcul
         Erreur            )    ! Erreur
 
     If (Erreur%Numero /= 0) Then
