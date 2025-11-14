@@ -325,7 +325,9 @@
             HFL1= DT*UNSV2D%R(I1)*FLODEL%R(I)
             IF(HFL1.GT.HSEG1) THEN
               TET=HSEG1/HFL1
-              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
+              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
+     &                               *REAL(TET,KIND=16)
+!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
@@ -333,7 +335,8 @@
             ELSE
 !              H%R(I1)=H%R(I1)+HSEG1-HFL1
               H%R(I1) = H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
-              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
+              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
+!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
               FLODEL%R(I)=0.D0
             ENDIF
           ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN
