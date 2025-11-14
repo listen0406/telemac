@@ -74,7 +74,7 @@
       INTEGER I,I1,I2,IPTFR,REMAIN,NEWREMAIN,IR,NITER
       INTEGER NELEM,NELMAX,NSEG
       INTEGER WRITE_INDX
-      REAL(KIND=16) TET_SUP, TET_INF, FLX_SUP,FLX_INF
+      REAL(KIND=16) INDIC_SUP, INDIC_INF, FLX_SUP,FLX_INF
       DOUBLE PRECISION C,CPREV,CINIT,HFL1
       DOUBLE PRECISION HSEG,HFL,TET
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
@@ -357,43 +357,43 @@
 !$omp parallel do
 	DO IR=2,REMAIN 
           I=INDIC_PDEPT_NERD(IR)
+!         FLX_SUP: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 ->FLX_SUP=1
+!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 ->FLX_SUP=0
+          FLX_SUP = MIN(FLOOR(ABS(FLODEL%R(I))
+     &            /(MAX(ABS(FLODEL%R(I)),EPS_FLUX))),1)
+!         FLX_INF: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 -> 1-FLOOR<0 -> FLX_INF =0
+!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 -> 1-FLOOR=1 -> FLX_INF = 1
+          FLX_INF = MAX(1-FLOOR(ABS(FLODEL%R(I))
+     &            /(MAX(ABS(FLODEL%R(I)),EPS_FLUX))),0)
           HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))/
      &                MAX(T1%R(FLDLAM%I(I)),EPS_FLUX)
           HFL = DT*UNSV2D%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
           TET=HSEG/MAX(HFL,HSEG) 
-!         Potentielle divergence avec le code précédent car le large de l'inégalité n'est pas du bon côté          
-          TET_INF = REAL(MAX(1.D0-FLOOR(TET),0.D0),KIND=16)
-!         TET_INF: When HSEG>HFL TET=1 ->TET_INF=0
-!                  When HSEG<HFL 0<TET<1 -> TET_INF=1        
-          TET_SUP = REAL(MIN(FLOOR(TET),1),KIND=16)
-!         TET_SUP: When HSEG>HFL TET=1 ->TET_SUP=1
-!         Remplacement FLDLPOS par FLX_SUP
-          FLX_SUP = REAL(MIN(INT(MIN(ABS(FLODEL%R(I))/
-     &                   EPS_FLUX,10.0)),1),KIND=16)
-!          FLX_INF = MAX(1.D0-REAL(FLOOR(
-!     &      ABS(FLODEL%R(I))/EPS_FLUX,KIND= 16)),0.D0)
-!         FLX_SUP: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 ->FLX_SUP=1
-!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 ->FLX_SUP=0
-          FLX_INF = MAX(1.0_16 - REAL(FLOOR(
-     &                 MIN(ABS(FLODEL%R(I)) / EPS_FLUX,10.0)),
-     &                 KIND=16), 0.0_16)
-!         FLX_INF: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 -> 1-FLOOR<0 -> FLX_INF =0
-!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 -> 1-FLOOR=1 -> FLX_INF = 1
-          H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+DT*UNSV2D%R(FLDLAV%I(I))
-     &                      *ABS(FLODEL%R(I))*(TET*TET_INF+TET_SUP)
-     &                      *FLX_SUP
-          FLODEL%R(I)=(FLODEL%R(I)*(1.D0-TET))*FLX_SUP
-     &               +FLODEL%R(I)*(1.D0-FLX_SUP)
-!          H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)
-!     &                             *TET_SUP*FLX_SUP
+          INDIC_SUP = MIN(FLOOR(HSEG/(MAX(HFL,HSEG))),1)
+!         INDIC_SUP: When HSEG>HFL FLOOR(HSEG/HFL)>=1 ->INDIC_SUP=1
+!                    When HSEG<HFL FLOOR(HSEG/HFL)<1 ->INDIC_SUP=0          
+          INDIC_INF = MAX(1-FLOOR(HSEG/(MAX(HFL,HSEG))),0)
+!         INDIC_INF: When HSEG>HFL FLOOR(HSEG/HFL)>=1 -> 1-FLOOR<0 -> INDIC_INF =0
+!                    When HSEG<HFL FLOOR(HSEG/HFL)<1 -> 1-FLOOR=1 -> INDIC_INF =0     
+          H%R(FLDLAV%I(I)) =H%R(FLDLAV%I(I))
+     &                     +DT*REAL(UNSV2D%R(FLDLAV%I(I)),KIND=16)
+     &                     *REAL(ABS(FLODEL%R(I)),KIND=16)
+     &                     *(REAL(TET,KIND=16)*REAL(INDIC_INF,KIND=16)
+     &                     +REAL(INDIC_SUP,KIND=16))
+     &                     *REAL(FLX_SUP,KIND=16)
           H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+REAL((HSEG-HFL),KIND=16)
-     &                             *REAL(TET_SUP*FLX_SUP,KIND=16)
-
-          C=C+ABS(FLODEL%R(I))*TET_INF*FLX_SUP
-          NEWREMAIN = NEWREMAIN+(1-MAX(TET_SUP,FLX_INF))
+     &                                     *REAL(INDIC_SUP,KIND=16)
+     &                                     *REAL(FLX_SUP,KIND=16)
+          FLODEL%R(I)=(REAL(FLODEL%R(I),KIND=16)*(1.0_16
+     &               -REAL(TET,KIND=16)))*REAL(FLX_SUP,KIND=16)
+     &               +REAL(FLODEL%R(I),KIND=16)
+     &               *(1.0_16-REAL(FLX_SUP,KIND=16))
+          C=C+REAL(ABS(FLODEL%R(I)),KIND=16)*REAL(INDIC_INF,KIND=16)
+     &                                      *REAL(FLX_SUP,KIND=16)
+          NEWREMAIN = NEWREMAIN+(1-MAX(INDIC_SUP,FLX_INF))
 !         NEWREMAIN UPDATED IFF Flux still significant and no more water height                
-          WRITE_INDX = NEWREMAIN*(1-MAX(TET_SUP,FLX_INF))
-     &                          +MAX(TET_SUP,FLX_INF)
+          WRITE_INDX = NEWREMAIN*(1-MAX(INDIC_SUP,FLX_INF))
+     &                          +MAX(INDIC_SUP,FLX_INF)
           INDIC_PDEPT_NERD(WRITE_INDX)=I
 	ENDDO
 !$ end parallel do
