@@ -341,6 +341,8 @@
             H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*REAL(FLODEL%R(I),KIND=16)
      &                     *(REAL(TET,KIND=16)*REAL(INDIC_INF,KIND=16)
      &                     +REAL(INDIC_SUP,KIND=16))
+            FLODEL%R(I)=(REAL(FLODEL%R(I),KIND=16)*(1.0_16
+     &               -REAL(TET,KIND=16)))*REAL(FLX_SUP,KIND=16)
             IF(HFL1.GT.HSEG1) THEN
 !              INDIC_SUP = MIN(FLOOR(HSEG1/(MAX(HFL1,HSEG1))),1)
 !              INDIC_INF = MAX(1-FLOOR(HSEG1/(MAX(HFL1,HSEG1))),0)
@@ -351,16 +353,6 @@
                 WRITE(LU,*) 'HFL', HFL1, 'HSEG', HSEG1, 'TET', TET
                 WRITE(LU,*) 'INDIC_SUP', INDIC_SUP
                 WRITE(LU,*) 'INDIC_INF', INDIC_INF
-              ENDIF
-!              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
-              FLODEL%R(I)=(REAL(FLODEL%R(I),KIND=16)*(1.0_16
-     &               -REAL(TET,KIND=16)))*REAL(FLX_SUP,KIND=16)
-              IF (FLODEL%R(I)*(1.0_16-REAL(TET,KIND=16)).NE.
-     &           (REAL(FLODEL%R(I),KIND=16)*(1.0_16
-     &           -REAL(TET,KIND=16)))*REAL(FLX_SUP,KIND=16)) THEN
-                WRITE(LU,*) 'INIT', FLODEL%R(I)*REAL(1.D0-TET,KIND=16)
-                WRITE(LU,*) 'NEW', (REAL(FLODEL%R(I),KIND=16)*(1.0_16
-     &           -REAL(TET,KIND=16)))*REAL(FLX_SUP,KIND=16)
               ENDIF
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
@@ -373,12 +365,6 @@
                 WRITE(LU,*) 'HFL LT HSEG'
                 WRITE(LU,*) 'HFL', HFL1
                 WRITE(LU,*) 'HSEG', HSEG1
-              ENDIF
-              IF (H%R(I1)+REAL(HSEG1-HFL1,KIND=16).NE.H%R(I1)+
-     &        REAL(HSEG1-HFL1,KIND=16)*REAL(INDIC_SUP, KIND=16)) THEN
-                WRITE(LU,*) 'INIT', H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
-                WRITE(LU,*) 'NEW', H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
-     &                           *REAL(INDIC_SUP, KIND=16)
               ENDIF
               FLODEL%R(I)=0.D0
             ENDIF
