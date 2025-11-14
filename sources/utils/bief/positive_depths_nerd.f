@@ -386,8 +386,6 @@
      &                                     *REAL(FLX_SUP,KIND=16)
           FLODEL%R(I)=(REAL(FLODEL%R(I),KIND=16)*(1.0_16
      &               -REAL(TET,KIND=16)))*REAL(FLX_SUP,KIND=16)
-!     &               +REAL(FLODEL%R(I),KIND=16)
-!     &               *(1.0_16-REAL(FLX_SUP,KIND=16))
           C=C+REAL(ABS(FLODEL%R(I)),KIND=16)*REAL(INDIC_INF,KIND=16)
      &                                      *REAL(FLX_SUP,KIND=16)
           NEWREMAIN = NEWREMAIN+(1-MAX(INDIC_SUP,FLX_INF))
