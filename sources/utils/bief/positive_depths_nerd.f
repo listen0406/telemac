@@ -331,8 +331,8 @@
               NEWREMAIN=NEWREMAIN+1
               INDIC_PDEPT_NERD(NEWREMAIN)=I
             ELSE
-              H%R(I1)=H%R(I1)+HSEG1-HFL1
-!              H%R(I1) = H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
+!              H%R(I1)=H%R(I1)+HSEG1-HFL1
+              H%R(I1) = H%R(I1)+REAL(HSEG1-HFL1,KIND=16)
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
               FLODEL%R(I)=0.D0
             ENDIF
