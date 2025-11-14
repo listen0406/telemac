@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET CONSORTIUM
 
-   @brief Check syntax of Fortran code
+@brief Check syntax of Fortran code
 """
 
 import re
@@ -12,23 +12,25 @@ from os import path, walk
 
 from config import CFGS
 
-INVALID_COMMENT = re.compile(r'^[^!\n0-9#\ ]')
-INDENT = re.compile(r'^(\ ){6}([ ]{2})*[ ][^\ ]')
-CONTINUATION = re.compile(r'^(\ ){5}[^\&\ ]')
+INVALID_COMMENT = re.compile(r"^[^!\n0-9#\ ]")
+INDENT = re.compile(r"^(\ ){6}([ ]{2})*[ ][^\ ]")
+CONTINUATION = re.compile(r"^(\ ){5}[^\&\ ]")
 LOWERCASE = re.compile(r"^[^!#\"'\'']*[azertyuiopqsdfghjklmnbvcxw]")
-LINETOOLONG = re.compile(r'^[^!]{73,}')
-INVALID_CHARACTER = re.compile(r'\t|\r')
-ENCODING = re.compile(r'.*charset=(?P<charset>[-a-zA-Z0-9]+)$')
+LINETOOLONG = re.compile(r"^[^!]{73,}")
+INVALID_CHARACTER = re.compile(r"\t|\r")
+ENCODING = re.compile(r".*charset=(?P<charset>[-a-zA-Z0-9]+)$")
 
-REGEXS = [("invalid comment", INVALID_COMMENT),
-          ("indent", INDENT),
-          ("continuation symbol", CONTINUATION),
-          ("lower case", LOWERCASE),
-          ("line too long", LINETOOLONG),
-          ("invalid character", INVALID_CHARACTER),
-         ]
+REGEXS = [
+    ("invalid comment", INVALID_COMMENT),
+    ("indent", INDENT),
+    ("continuation symbol", CONTINUATION),
+    ("lower case", LOWERCASE),
+    ("line too long", LINETOOLONG),
+    ("invalid character", INVALID_CHARACTER),
+]
 
 IGNORES_MODULES = ["mascaret", "nestor"]
+
 
 def check_regex(regex, content):
     """
@@ -41,72 +43,87 @@ def check_regex(regex, content):
     """
     errors = []
     for iline, line in enumerate(content):
-        proc = re.match(regex, line.strip('\n'))
+        proc = re.match(regex, line.strip("\n"))
         if proc:
             errors.append((iline, line))
     return errors
 
+
 def check_encoding(ffile):
     """
-    Check that they are no files with encoding that does not support utf8
-    This function only works onTrue linux
+    Check that there are no files with encoding that does not support UTF-8.
 
-    @params ffile Name of the file to check
+    This function verifies file encoding and detects Windows-style line endings.
 
-    @returns string, string each string correspond to the encoding and the the
-    presence of windows newline The strings are empty if it is ok
+    @warning This function only works on Linux.
+
+    @param  ffile Name of the Fortran file to check.
+    @return A tuple containing two strings:
+        - First string: non-empty if the file encoding is not UTF-8, us-ascii, or en-ascii
+        - Second string: non-empty if the file contains Windows (CRLF) line endings
+        Both strings are empty if no encoding issues or Windows newlines are detected.
     """
     encoding = ""
     win_nl = ""
-    if sys.platform.startswith('win'):
+    if sys.platform.startswith("win"):
         return encoding, win_nl
 
     # Checking charset using file command
     cmd = f"file -i {ffile}"
     tmp = subprocess.check_output(cmd, shell=True)
-    encoding = tmp.decode('utf-8')
+    encoding = tmp.decode("utf-8")
     proc = re.match(ENCODING, encoding)
     if proc:
-        charset = proc.group('charset')
+        charset = proc.group("charset")
         if charset in ["utf-8", "us-ascii", "en-ascii"]:
             encoding = ""
 
     # Checking if we have Windows newline using file
     cmd = f"file {ffile}"
     tmp = subprocess.check_output(cmd, shell=True)
-    win_nl = tmp.decode('utf-8')
-    if 'crlf' not in win_nl.lower():
+    win_nl = tmp.decode("utf-8")
+    if "crlf" not in win_nl.lower():
         win_nl = ""
 
     return encoding, win_nl
 
 
-def check_file(root, ffiles, code_errors):
+def check_file(root_dir, parent_dir, ffiles, code_errors):
     """
     Check the coding conventions for all files in a given directory.
 
-    @params root   The parent directory of the files to be checked.
-    @params ffiles The list of files to be checked.
+    @param root_dir   TELEMAC root directory.
+    @param parent_dir The parent directory of the files to be checked.
+    @param ffiles     The list of files to be checked.
     """
     # Modules to skip
-    skip = False
     for ignored in IGNORES_MODULES:
-        if ignored in root:
-            skip = True
-    if skip:
-        return
+        if ignored in path.relpath(parent_dir, root_dir):
+            return
+
     # Checking files
     for ffile in ffiles:
-        file_path = path.join(root, ffile)
+        file_path = path.join(parent_dir, ffile)
         if ffile.lower().endswith(".f"):
-            with open(path.join(root, ffile)) as myfile:
-                # Check regex errors
-                lines = myfile.readlines()
-                for name, regex in REGEXS:
-                    errors = check_regex(regex, lines)
-                    for iline, line in errors:
-                        code_errors[name].append(f"{file_path}:{iline}:{line}")
-            encoding, win_nl = check_encoding(path.join(root, ffile))
+            encoding = "latin-1" if sys.platform.startswith("win") else "utf-8"
+            try:
+                with open(
+                    path.join(parent_dir, ffile), encoding=encoding
+                ) as myfile:
+                    lines = myfile.readlines()
+            except Exception as e:
+                code_errors["encoding"].append(
+                    f"{file_path}: could not read file - {str(e)}"
+                )
+                continue
+
+            # Check regex errors
+            for name, regex in REGEXS:
+                errors = check_regex(regex, lines)
+                for iline, line in errors:
+                    code_errors[name].append(f"{file_path}:{iline}:{line}")
+
+            encoding, win_nl = check_encoding(path.join(parent_dir, ffile))
             if encoding != "":
                 code_errors["encoding"].append(encoding)
             if win_nl != "":
@@ -114,7 +131,7 @@ def check_file(root, ffiles, code_errors):
 
 
 def check_code(root_dir: str = ""):
-    """ Apply check of convention on Fortran files """
+    """Apply check of convention on Fortran files"""
 
     if not root_dir:
         root_dir = CFGS.get_root()
@@ -127,19 +144,19 @@ def check_code(root_dir: str = ""):
 
     # Checking source files
     print(" ~> Checking source files")
-    for root, _, ffiles in walk(path.join(root_dir, "sources")):
-        check_file(root, ffiles, code_errors)
+    for cur_dir, _, ffiles in walk(path.join(root_dir, "sources")):
+        check_file(root_dir, cur_dir, ffiles, code_errors)
 
     # Checking user Fortran source files
     print(" ~> Checking user Fortran source files in examples")
-    for root, _, ffiles in walk(path.join(root_dir, "examples")):
-        check_file(root, ffiles, code_errors)
+    for cur_dir, _, ffiles in walk(path.join(root_dir, "examples")):
+        check_file(root_dir, cur_dir, ffiles, code_errors)
 
     # Summary of the checks
     has_errors = False
     print("Error summary:")
     for cat, errors in code_errors.items():
-        has_errors = has_errors or len(errors)>0
+        has_errors = has_errors or len(errors) > 0
         print(f" ~> {len(errors)} {cat} errors")
 
     # Writing the logs

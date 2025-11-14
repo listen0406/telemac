@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+Python: using 'build_telemac.py --check' to check TELEMAC Fortran coding
+conventions now works correctly on Windows.
+
 TELEMAC-3D: fix mass balance diagnostics for sink terms when using 
 the LIPS scheme.
 

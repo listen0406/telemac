@@ -288,12 +288,8 @@ def main(argv: List[str]) -> int:
 
     # Check mode only
     if args.check:
-        try:
-            rc = check_code(root_dir)
-            return rc if isinstance(rc, int) else 0
-        except Exception as e:
-            logging.error(f"check_code() failed: {e}")
-            return 1
+        check_code(root_dir)
+        return 0
 
     # Check Fortran compiler name (if provided)
     fc_name = ""
