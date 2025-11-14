@@ -89,7 +89,7 @@ endif()
 
 option(USE_GOTM "Enable GOTM support" OFF)
 if(USE_GOTM)
-  find_package(GOTM 5.3.0 EXACT REQUIRED COMPONENTS turbulence util)
+  find_package(GOTM 5.3.0 REQUIRED COMPONENTS turbulence util)
 endif()
 
 option(BUILD_TELAPY "Build TelApy Python extension module" OFF)
