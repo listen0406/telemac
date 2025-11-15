@@ -113,6 +113,21 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_ventMixedSigmaZ_par.cas',
                        cas=cas)
         del cas
+        
+        # vent scalar mode
+        self.add_study('vnv_13',
+                       'telemac3d',
+                       't3d_ventCharnock.cas')
+
+        # vent parallel mode
+        cas = TelemacCas('t3d_ventCharnock.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_14',
+                       'telemac3d',
+                       't3d_ventCharnock_par.cas',
+                       cas=cas)
+        del cas        
 
         # post-treatment
         self.add_study('p3d',
@@ -224,6 +239,21 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_11:T3DRES',
                             'vnv_12:T3DRES',
                             eps=[1.E-10])
+                            
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_13:T3DRES',
+                            'f3d_ventCharnock.slf',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_14:T3DRES',
+                            'f3d_ventCharnock.slf',
+                            eps=[1.E-10])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_13:T3DRES',
+                            'vnv_14:T3DRES',
+                            eps=[1.E-10])                            
 
     def _post(self):
         """

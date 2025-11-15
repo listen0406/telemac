@@ -25,7 +25,7 @@
 /
 / INDICES IN USE SO FAR:
 / INTEGER INDEX USED: 1-125 OUT OF 125
-/ REAL INDEX USED: 1-99 OUT OF  99
+/ REAL INDEX USED: 1-100 OUT OF  100
 / LOGICAL INDEX USED: 3-40,46-51,53-58,60-64,66-68 OUT OF  58
 / STRING INDEX USED: 1-3,6-11,13-43,48-56,58-61,63-98,100-114 OUT OF 104
 /
@@ -3335,11 +3335,13 @@ MNEMO = 'FAIROPT'
 CHOIX =
 '0="Coefficient constant"';
 '1="Formule de Flather"';
-'2="Formule de Wu"'
+'2="Formule de Wu"';
+'3="Formule de Charnock"'
 CHOIX1 =
 '0="Constant coefficient"';
 '1="Flather formula"';
-'2="Wu formula"'
+'2="Wu formula"';
+'3="Charnock formula"'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -3354,7 +3356,8 @@ supprime
 \telkey{COEFFICIENT D INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT}
 = NON) ;
 \item 1: formule de Flather ;
-\item 2: formule de Wu.
+\item 2: formule de Wu;
+\item 3: formule de Charnock.
 \end{itemize}
 Si pas 0, la valeur du coefficient d entrainement du vent est
 calculee en fonction de la vitesse du vent.
@@ -3368,11 +3371,35 @@ keyword
 \telkey{COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED}
 = NO),
 \item 1: Flather formula,
-\item 2: Wu formula.
+\item 2: Wu formula,
+\item 3: Charnock formula.
 \end{itemize}
 If not 0, the value of the wind driving coefficient is computed
 with respect to the wind velocity.
 The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.'
+/
+NOM = 'COEFFICIENT DE CHARNOCK'
+NOM1 = 'CHARNOCK COEFFICIENT'
+TYPE = REAL
+INDEX = 100
+TAILLE = 1
+DEFAUT = 0.02
+DEFAUT1 = 0.02
+MNEMO = 'CST\_BETA\_CHAR'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'PHYSICAL PARAMETERS';'METEOROLOGY'
+COMPORT =
+'Foreground ("EQUATIONS*VENT*VALEURS NUMERIQUES")
+IS BRUT (brown)'
+NIVEAU = 0
+AIDE =
+'Please translate'
+AIDE1 =
+'Beta coeffcient in Charnock's equation when
+\telkey{COEFFICIENT OF WIND INFLUENCE FORMULA}
+equals 3.'
 /
 NOM = 'VITESSE DU VENT SUIVANT X'
 NOM1 = 'WIND VELOCITY ALONG X'
