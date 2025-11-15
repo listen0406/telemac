@@ -14,7 +14,7 @@
      &   TAIR,TDEW,CLDC,VISBI,RAINFALL,PATMOS,PVAP,RAY3,HREL,
      &   CST_WINDX,CST_WINDY,CST_WINDS,CST_WINDD,CST_PATMOS,
      &   CST_TAIR,CST_TDEW,CST_CLDC,CST_VISBI,CST_RAINFALL,CST_HREL,
-     &   CST_RAY3,CST_PVAP,SNOW,INC_SNOW
+     &   CST_RAY3,CST_PVAP,SNOW,INC_SNOW,BETA_CHAR,CST_BETA_CHAR
 !
 !=======================================================================
 !
@@ -124,6 +124,12 @@
 !     WINDZ
 !     > Heigh above the water surface at which the wind is measured
       DOUBLE PRECISION       :: WINDZ
+!
+!     BETA_CHAR: CHARNOCK COEFFCIENT
+!     > calibration coeffcient in Charnock's equation for wind drag
+      TYPE(BIEF_OBJ), TARGET :: BETA_CHAR
+      DOUBLE PRECISION       :: CST_BETA_CHAR
+      LOGICAL                :: INC_BETA_CHAR
 !
 !
       TYPE(BIEF_OBJ), TARGET :: PATMOS
@@ -378,6 +384,14 @@
       INC_WINDS = .FALSE.
       INC_WINDD = .FALSE.
 !
+      IF (VENT) THEN
+        CALL BIEF_ALLVEC(1,BETA_CHAR,'BETACH',IELMT,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,BETA_CHAR,'BETACH',    0,1,0,MESH)
+      ENDIF
+      CALL OS('X=C     ', X=BETA_CHAR, C=CST_BETA_CHAR )
+      INC_BETA_CHAR = .FALSE.
+!
       CALL OS('X=C     ', X=VISBI, C=CST_VISBI )
       INC_VISBI = .FALSE.
 !
@@ -414,6 +428,9 @@
           INC_WINDS = INC_WINDS .OR. ( J.NE.0 )
           J = FIND_NAME( 'WINDD', CHOIX, METEO_MAXVALUE )
           INC_WINDD = INC_WINDD .OR. ( J.NE.0 )
+!
+          J = FIND_NAME( 'BETA_CHAR', CHOIX, METEO_MAXVALUE )
+          INC_BETA_CHAR = INC_BETA_CHAR .OR. ( J.NE.0 )
 !
           J = FIND_NAME( 'CLDC', CHOIX, METEO_MAXVALUE )
           INC_CLDC = INC_CLDC .OR. ( J.NE.0 )
@@ -494,6 +511,7 @@
       CALL BIEF_DEALLOBJ(RAY3)
       CALL BIEF_DEALLOBJ(PATMOS)
       CALL BIEF_DEALLOBJ(HREL)
+      CALL BIEF_DEALLOBJ(BETA_CHAR)
 !
 !-----------------------------------------------------------------------
 !
@@ -598,6 +616,12 @@
           WINDX%R(IPOIN) = - WINDS%R(IPOIN)*SIN( WINDD%R(IPOIN)*DTR )
           WINDY%R(IPOIN) = - WINDS%R(IPOIN)*COS( WINDD%R(IPOIN)*DTR )
         ENDDO
+      ENDIF
+!
+!     CHARNOCK
+      CALL OS('X=C     ', X=BETA_CHAR, C=CST_BETA_CHAR )
+      IF( INC_BETA_CHAR ) THEN
+        CALL INTERP_METEO(WHEN,'BETA_CHAR',BETA_CHAR%R,BETA_CHAR%DIM1)
       ENDIF
 !
 !     ATMOSPHERIC PRESSURE
