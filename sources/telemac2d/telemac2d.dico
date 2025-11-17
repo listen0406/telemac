@@ -3397,7 +3397,7 @@ NIVEAU = 0
 AIDE =
 'Please translate'
 AIDE1 =
-'Beta coeffcient in the Charnock equation when
+'Beta coefficient in the Charnock equation when
 \telkey{COEFFICIENT OF WIND INFLUENCE FORMULA}
 equals 3.'
 /
