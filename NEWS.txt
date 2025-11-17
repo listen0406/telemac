@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: increase the maximum number of boundaries and tracers
+allowed in the LIQUID BOUNDARIES FILE
+
 Python: using 'build_telemac.py --check' to check TELEMAC Fortran coding
 conventions now works correctly on Windows.
 
