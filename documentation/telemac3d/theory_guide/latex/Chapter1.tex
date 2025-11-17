@@ -316,8 +316,9 @@ The coefficient $a_{wind}$ (dimensionless) can be computed by three formulas:
 \item Wu \cite{Wu1982}:
 $a_{wind} = \min((0.8 + 0.065 \| \vec{U}_{wind} \| ) 10^{-3}, 0.0025)$.
 \item Charnocks's equation, in which the sea surface roughness $z_0$ is calculated
-using $z_0 = \beta_c u_*^2/g $, with $beta_c$ Charnock's coeffcient, which can vary in space and time,
- $u_*$ the friction velocity and $g$ the acceleration due to gravity.
+using $z_0 = \beta_c u_*^2/g $, with $\beta_c$ Charnock's coefficient, which can vary in space and time,
+ $u_*$ the friction velocity and $g$ the acceleration due to gravity. Because of the presence of $u_*$
+ in the relation for $z_0$, this relation is implicit and therefore, it is solved using Newton's method.
 \end{itemize}
 The maximum value in the Wu formula is very similar to the Flather maximum and
 is used in \cite{Grey2025}.
