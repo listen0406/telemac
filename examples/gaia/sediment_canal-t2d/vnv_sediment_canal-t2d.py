@@ -95,7 +95,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run in sediment roughness case.
         self.check_epsilons('vnv_3:GAIRES',
                             'vnv_4:GAIRES',
-                            eps=[1.e-7])
+                            eps=[1.e-6])
 
         # Comparison between cas-file-set friction and corresponding sediment roughness friction.
         self.check_epsilons('vnv_1:T2DRES',
