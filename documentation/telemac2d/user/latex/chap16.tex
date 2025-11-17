@@ -165,7 +165,7 @@ only works for twodimensional data, not for threedimensional data. Further, when
 rather than \telkey{BINARY DATA FILE 1}, because the former is not split by 
 \telfile{partel}, whereas the latter is, and this functionality assumes that files are 
 not split in parallel. This has the additional advantage that \telfile{partel} will be 
-much faster.
+much faster. Note that the spatial interpolation is only implemented for time varying variables.
 
 \begin{lstlisting}[language=TelFortran]
       CALL FIND_VARIABLE(T2D_FILES(T2DGEO)%FMT,
