@@ -31,7 +31,7 @@
 !
       IF(OKSL(I).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
-!       FCT WILL BE SL(1), SL(2), ETC, SL(99), DEPENDING ON I
+!       FCT WILL BE SL(1), SL(2), ETC, SL(9999), DEPENDING ON I
         FCT='SL(         '
         IF(I.LT.10) THEN
           WRITE(FCT(4:4),FMT='(I1)') I
@@ -39,8 +39,14 @@
         ELSEIF(I.LT.100) THEN
           WRITE(FCT(4:5),FMT='(I2)') I
           FCT(6:6)=')'
+        ELSEIF(I.LT.1000) THEN
+          WRITE(FCT(4:6),FMT='(I3)') I
+          FCT(7:7)=')'
+        ELSEIF(I.LT.10000) THEN
+          WRITE(FCT(4:7),FMT='(I4)') I
+          FCT(8:8)=')'
         ELSE
-          WRITE(LU,*) 'SL NOT PROGRAMMED FOR MORE THAN 99 BOUNDARIES'
+          WRITE(LU,*) 'SL NOT PROGRAMMED FOR MORE THAN 9999 BOUNDARIES'
           CALL PLANTE(1)
           STOP
         ENDIF
