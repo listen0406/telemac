@@ -5,7 +5,7 @@
 FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo_wind.cli
 GEOMETRY FILE                   = geo_wind.slf
-RESULTS FILE                    = r2d_wind_wu.slf
+RESULTS FILE                    = r2d_wind_charnock.slf
 PREVIOUS COMPUTATION FILE       = ini_wind.slf
 ASCII ATMOSPHERIC DATA FILE     = fo1_wind
 ORIGINAL DATE OF TIME = 1900;1;1
@@ -53,12 +53,12 @@ INITIAL GUESS FOR H                          = 0
 /----------------------------------------------
 /
 WIND                                         = YES
-OPTION FOR WIND                              = 3
+OPTION FOR WIND                              = 2
 COEFFICIENT OF WIND INFLUENCE                = 1.2615E-3
 /WIND VELOCITY ALONG X                        = 5.
 /WIND VELOCITY ALONG Y                        = 0.
 /
-COEFFICIENT OF WIND INFLUENCE FORMULA        = 2
+COEFFICIENT OF WIND INFLUENCE FORMULA        = 3
 CHARNOCK COEFFICIENT                         = 0.015
 /
 / DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
