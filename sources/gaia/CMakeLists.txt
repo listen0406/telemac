@@ -34,7 +34,6 @@ set(gaia_sources
   bedload_vanrijn.f
   bedload_wilcock_crowe.f
   calcuw.f
-  coefro_gaia.f
   conlit.f
   corstr_gaia.f
   cvsp_add_fraction.f
@@ -128,8 +127,6 @@ add_library(gaia SHARED ${gaia_sources})
 
 target_link_libraries(gaia PUBLIC bief damocles ad_gaia nestor tomawac)
 
-if(WIN32)
-  install(TARGETS gaia RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
-else()
-  install(TARGETS gaia DESTINATION lib)
-endif()
+add_dico_file(gaia)
+
+install(TARGETS gaia DESTINATION lib)
