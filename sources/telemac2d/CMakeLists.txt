@@ -219,6 +219,7 @@ set(telemac2d_sources
   u_node.f
   user_analytical_solution.f
   user_bord.f
+  user_cfga.f
   user_condin.f
   user_condin_h.f
   user_condin_trac.f
