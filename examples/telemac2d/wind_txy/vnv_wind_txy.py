@@ -99,7 +99,7 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_wind_txy_binCharnock.cas')
 
-        cas = TelemacCas('t2d_wind_txy-flex0.cas', get_dico('telemac2d'))
+        cas = TelemacCas('t2d_wind_txy_binCharnock.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_10',
