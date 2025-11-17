@@ -2,7 +2,7 @@
 !!
 !! @param[in,out] FAIR           DRAG COEFFCIENT
 !! @param[in]     VITV           WIND VELOCITY MAGNITUDE
-!! @param[in]     RHOAIR         AIR DENSITY
+!! @param[in]     ROAIR         AIR DENSITY
 !! @param[in]     RHO0           WATER DENSITY
 !! @param[in]     BETA_CHAR      CHARNOCK'S COEFFCIENT
 !! @param[in]     GRAV           ACCELERATION DUE TO GRAVITY
@@ -18,7 +18,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN) :: VITV,RHO0,BETA_CHAR,GRAV,KARMAN
+      DOUBLE PRECISION, INTENT(IN) :: VITV,RHO0,BETA_CHAR,GRAV,KARMAN,
+     &                                ROAIR 
       DOUBLE PRECISION, INTENT(INOUT) :: FAIR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
