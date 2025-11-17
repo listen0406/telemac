@@ -173,8 +173,16 @@ the Leo-Postma scheme and the N and PSI-type MURD schemes with options 1, 2 and 
 and several numbers of corrections\\
 - \telkey{DYNAMIC PRESSURE IN WAVE EQUATION}: runs with this keyword set to YES and NO
 (dynamic pressure calculated before and after the wave equation resolution, respectively)\\
-- Linear solver: solver 7 (GMRES) used with a precision of $10^{-10}$ and a
-maximum of 2,000 iterations for all the matrix inversions\\
+- Linear solver: solver 7 (GMRES) is used to solve the propagation with the
+default precision = 10$^{-8}$ whereas solver 1 (conjugate gradient) is generally
+used to solve the diffusion of velocities and tracers (except with SUPG
+advection schemes which diffusion matrix is not symmetric, GMRES is then used),
+with precision = 10$^{-10}$.
+For Poisson Pressure Equation, solver 1 (conjugate gradient) combined with
+preconditioning = 34 (= 2 $\times$ 17, diagonal + direct solver on the vertical)
+is used and a maximum of 300 iterations + precision = 10$^{-10}$ for all last
+matrix inversion.
+For PPE, it is more efficient than using GMRES (CPU times divided by 2 or 3)\\
 - Implicitation coefficients on the velocity and depth : 0.5\\
 - Non-hydrostatic version: used to test the advection schemes and dynamic
 pressure option, one hydrostatic run also performed to
