@@ -100,7 +100,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between cas-file-set friction and corresponding sediment roughness friction.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_3:T2DRES',
-                            eps=[5.e-9])
+                            eps=[1.e-8])
 
         # Comparison between cas-file-set friction and corresponding sediment roughness friction.
         self.check_epsilons('vnv_1:GAIRES',

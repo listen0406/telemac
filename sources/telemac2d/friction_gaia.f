@@ -84,17 +84,17 @@
      &                 GRAV,XMVE,XMVS,VCE,
      &                 H,ACLADM,Temp,UW,TW,NPOIN)
           KFROTGA = 5
-          CALL OV('X=Y     ', X=CHESTR%R, Y=CHESTRGA%R, 
-     &             DIM1=CHESTR%DIM1)
+          DO I = 1, NPOIN
+            IF(ES(I,1).GT.0.D0) THEN
+              CHESTR%R(I) = CHESTRGA%R(I)
+            ENDIF
+          ENDDO
         ELSE
 !          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
           DO I =1,NPOIN
             A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO_GA))
             CHESTRGA%R(I)=CSTE*H%R(I)*EXP(A)
             CHESTRGA%R(I)=MAX(CHESTRGA%R(I),KSP%R(I))
-            IF(ES(I,1).GT.0.D0) THEN
-              CHESTR%R(I) = CHESTRGA%R(I)
-            ENDIF
           ENDDO
         ENDIF
       ENDIF     
