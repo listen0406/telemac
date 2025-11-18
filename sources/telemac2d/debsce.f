@@ -25,7 +25,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9) FCT
+      CHARACTER(LEN=12) FCT
       DOUBLE PRECISION DEBSCE1,DEBSCE2
 !
 !     IF SOURCES FILE EXISTING, ATTEMPT TO FIND
@@ -34,16 +34,22 @@
 !
       IF(OKDEBSCE(I).AND.T2D_FILES(T2DVEF)%NAME(1:1).NE.' ') THEN
 !
-!       FCT WILL BE Q(1), Q(2), ETC, Q(99), DEPENDING ON I
-        FCT='Q(       '
+!       FCT WILL BE Q(1), Q(2), ETC, Q(9999), DEPENDING ON I
+        FCT='Q(          '
         IF(I.LT.10) THEN
           WRITE(FCT(3:3),FMT='(I1)') I
           FCT(4:4)=')'
         ELSEIF(I.LT.100) THEN
           WRITE(FCT(3:4),FMT='(I2)') I
           FCT(5:5)=')'
+        ELSEIF(I.LT.1000) THEN
+          WRITE(FCT(3:5),FMT='(I3)') I
+          FCT(6:6)=')'
+        ELSEIF(I.LT.10000) THEN
+          WRITE(FCT(3:6),FMT='(I4)') I
+          FCT(7:7)=')'
         ELSE
-          WRITE(LU,*) 'DEBSCE NOT PROGRAMMED FOR MORE THAN 99 SOURCES'
+          WRITE(LU,*) 'DEBSCE NOT PROGRAMMED FOR MORE THAN 9999 SOURCES'
           CALL PLANTE(1)
           STOP
         ENDIF
