@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: increase the maximum number of sources and tracers
+allowed in the SOURCES FILE
+
 TELEMAC-2D/TELEMAC-3D: increase the maximum number of boundaries and tracers
 allowed in the LIQUID BOUNDARIES FILE
 
