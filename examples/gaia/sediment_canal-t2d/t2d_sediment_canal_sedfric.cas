@@ -1,0 +1,65 @@
+/----------------------------------------------------------------------/
+/ TELEMAC2D SEDIMENT CANAL MODEL                                       /
+/----------------------------------------------------------------------/
+/----------------------------------------------------------------------/
+/ FILES                                                                /
+/----------------------------------------------------------------------/
+BOUNDARY CONDITIONS FILE : geo_sediment_canal.cli
+GEOMETRY FILE : geo_sediment_canal.slf
+/
+RESULTS FILE : r2d_sediment_canal_sedfric.slf
+/
+LIQUID BOUNDARIES FILE : CL_liq_cimpose.txt
+STAGE-DISCHARGE CURVES FILE   : tarage.txt
+/
+/----------------------------------------------------------------------/
+/ COMPUTATIONS AND OUTPUTS                                             /
+/----------------------------------------------------------------------/
+TIME STEP                            : 0.1
+DURATION                             : 3600.
+/
+LISTING FOR PRINTOUT PERIOD          : 3000
+MASS-BALANCE                         : YES
+/
+GRAPHIC PRINTOUT PERIOD              : 600
+VARIABLES FOR GRAPHIC PRINTOUTS      : U,V,B,H,S,T*
+/
+/----------------------------------------------------------------------/
+/ CI ET CL                                                             /
+/----------------------------------------------------------------------/
+INITIAL CONDITIONS                       : 'CONSTANT ELEVATION'
+INITIAL ELEVATION                        : 0.5
+STAGE-DISCHARGE CURVES                   : 1;0
+/
+VELOCITY PROFILES                        : 5;5
+/---------------------------------------------------------------------
+/ PHYSICAL PARAMETERS
+/---------------------------------------------------------------------
+LAW OF BOTTOM FRICTION                              : 5
+FRICTION COEFFICIENT                                : 0.2
+/
+TURBULENCE MODEL                                    : 1
+VELOCITY DIFFUSIVITY                                : 1.
+/
+/---------------------------------------------------------------------
+/ SEDIMENTS
+/---------------------------------------------------------------------
+COUPLING WITH : 'GAIA'
+GAIA STEERING FILE : 'gai_sediment_canal_sedfric.cas'
+/
+/---------------------------------------------------------------------
+/ NUMERICAL PARAMETERS
+/---------------------------------------------------------------------
+FREE SURFACE GRADIENT COMPATIBILITY                  : 0.5
+/
+SCHEME FOR ADVECTION OF VELOCITIES                   : 1
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES   : 200
+/
+SOLVER               : 1
+SOLVER ACCURACY      : 1.E-6
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER : 300
+MASS-LUMPING ON H : 1.
+CONTINUITY CORRECTION : YES
+/
+TREATMENT OF NEGATIVE DEPTHS               : 2
+SUPG OPTION                                : 2;0;2;2
