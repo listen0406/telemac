@@ -65,7 +65,7 @@
       DOUBLE PRECISION, PARAMETER :: CSTE=11.036D0
 !
 ! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
+!
 !
 !-----------------------------------------------------------------------
 !     Friction law parameter either:
@@ -90,7 +90,7 @@
             ENDIF
           ENDDO
         ELSE
-!          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
+          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
           DO I =1,NPOIN
             A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO_GA))
             CHESTRGA%R(I)=CSTE*H%R(I)*EXP(A)
@@ -110,12 +110,15 @@
      &              Temp,.FALSE.)
         ENDIF
       ELSE
-        CALL OV('X=Y     ', X=CFGA%R, Y=CF%R, DIM1=CF%DIM1)
+!        CALL OV('X=Y     ', X=CFGA%R, Y=CF%R, DIM1=CF%DIM1)
+        DO I =1,NPOIN
+          CFGA%R(I) = CF%R(I)
+        ENDDO
       ENDIF
-!     Last possibility: user defined friction coefficient
+!!     Last possibility: user defined friction coefficient
       CALL USER_CFGA(CFGA)
-!
-!-----------------------------------------------------------------------
-!
+!!
+!!-----------------------------------------------------------------------
+!!
       RETURN
       END
