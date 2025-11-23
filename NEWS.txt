@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TELEMAC-3D: new default value for SOLVER FOR PPE = 1 i.e. conjugate gradient
+(old default = 7 i.e. GMRES, from 8.1 to 9.0, so back to previous default
+value until 8.0)
+
 TELEMAC-2D/TELEMAC-3D: increase the maximum number of sources and tracers
 allowed in the SOURCES FILE
 
