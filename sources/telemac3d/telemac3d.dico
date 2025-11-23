@@ -5820,8 +5820,8 @@ NOM1 = 'SOLVER FOR PPE'
 TYPE = INTEGER
 INDEX = 72
 TAILLE = 1
-DEFAUT = 7
-DEFAUT1 = 7
+DEFAUT = 1
+DEFAUT1 = 1
 MNEMO = 'SLVPOI\%SLV'
 CHOIX =
 '1="GRADIENT CONJUGUE"';
@@ -5863,8 +5863,9 @@ Les choix possibles sont :
 \item 7 : GMRES ;
 \item 8 : solveur direct.
 \end{itemize}
-Ancienne valeur par defaut = 1 (gradient conjugue) jusqu a la version
-V8P0.'
+Ancienne valeur par defaut = 7 (GMRES) entre les versions 8.1 et 9.0.
+Depuis la version 9.1, retour a l ancienne valeur par defaut jusqu a la
+version 8.0.'
 AIDE1 =
 'Choice of the solver for the Poisson Pressure Equation.
 Possible choices are:
@@ -5878,7 +5879,9 @@ Possible choices are:
 \item 7: GMRES,
 \item 8: direct solver.
 \end{itemize}
-Old default value = 1 (conjugate gradient) until version V8P0.'
+Old default value = 7 (GMRES) between releases 8.1 and 9.0.
+Since release 9.1, back to previous old default value until release
+8.0.'
 /
 NOM = 'PRECISION POUR PPE'
 NOM1 = 'ACCURACY FOR PPE'
