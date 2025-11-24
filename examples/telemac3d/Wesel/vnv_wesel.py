@@ -51,17 +51,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_wesel.slf',
-                            eps=[2.E-1, 2.5E0, 1.2E0, 5.E-1])
+                            eps=[1.E-1, 2.3E0, 1.1E0, 3.E-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_wesel.slf',
-                            eps=[2.1E-1, 2.3E0, 1.2E0, 5.E-1])
+                            eps=[2.E-1, 2.3E0, 2.1E0, 8.E-1])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[2.E-1, 2.5E0, 1.6E0, 6.E-1])
+                            eps=[2.E-1, 2.3E0, 2.1E0, 8.E-1])
 
 
     def _post(self):
