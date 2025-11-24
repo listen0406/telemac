@@ -40,7 +40,8 @@ seen on Figure \ref{fig:waq3d_eutro_streeter_phelps:mesh_section}.
 \subsection{Physical parameters}
 
 Horizontal constant viscosity: with default value (10$^{-6}$~m$^2$/s)\\
-Vertical turbulence model: Prandtl mixing length model (default)\\
+Vertical turbulence model: Prandtl mixing length model (default until release
+8.5)\\
 Bottom friction: no friction on the bottom\\
 
 The EUTRO module is activated by setting \telkey{WATER QUALITY PROCESS} = 5
@@ -96,7 +97,7 @@ The time step is 10~s for a simulated period of 172,800~s = 48~h.
 \subsection{Numerical parameters}
 
 The hydrostatic version of \telemac{3D} is used.
-The PSI scheme is chosen to solve the advection for the last 2 tracers
+The LIPS scheme is chosen to solve the advection for the last 2 tracers
 (L and O$_2$) whereas for the other tracers no advection scheme nor diffusion
 scheme are used.
 Moreover, the method of characteristics is chosen to solve the advection for
