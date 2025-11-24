@@ -68,10 +68,17 @@ even though 0.99 does not... We should perform more testing and analysis to bett
 
 \section{Linear solvers}
 \begin{itemize}
-\item use the GMRES solver (= 7) for the matrices inversion, except diffusion
-(\telkey{SOLVER FOR PPE, SOLVER FOR PROPAGATION}).
-For the diffusion, the conjugate gradients should be good enough (solver number = 1).
+\item use the GMRES solver (= 7) for the matrix inversion of the propagation
+step (\telkey{SOLVER FOR PROPAGATION}).
+For the Poisson Pressure Equation but also the diffusion (velocities, tracers,
+$k-\epsilon$ variables, sediment: \telkey{SOLVER FOR PPE,
+SOLVER FOR DIFFUSION OF VELOCITIES, SOLVER FOR DIFFUSION OF TRACERS,
+SOLVER FOR DIFFUSION OF K-EPSILON, SOLVER FOR DIFFUSION OF SEDIMENT}), the
+conjugate gradient method (solver number = 1) is generally more efficient.
 These are the new default values since release 8.1,
+except for \telkey{SOLVER FOR PPE} which is default value until release 8.0
+and back to default since release 9.1 (it was GMRES = choice 7 from releases
+8.1 to 9.0),
 \item use an accuracy equal to $10^{-8}$ or lower for all solvers
 (\telkey{ACCURACY FOR PPE, ACCURACY FOR PROPAGATION, ACCURACY FOR DIFFUSION OF VELOCITIES,
 ACCURACY FOR DIFFUSION OF K-EPSILON, ACCURACY FOR DIFFUSION OF TRACERS, ACCURACY FOR DIFFUSION OF SEDIMENT}).
