@@ -21,7 +21,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=12) FCT
+      CHARACTER(LEN=14) FCT
       INTEGER IRANK
 !
 !     IF A SOURCE FILE EXISTS, ATTEMPTS TO FIND

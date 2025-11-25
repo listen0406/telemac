@@ -25,7 +25,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=12) FCT
+      CHARACTER(LEN=14) FCT
       DOUBLE PRECISION DEBSCE1,DEBSCE2
 !
 !     IF SOURCES FILE EXISTING, ATTEMPT TO FIND

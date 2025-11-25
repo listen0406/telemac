@@ -32,7 +32,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=12), INTENT(IN)      :: WHAT
+      CHARACTER(LEN=14), INTENT(IN)      :: WHAT
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: Q
       INTEGER         , INTENT(IN)       :: NFIC
@@ -112,7 +112,7 @@
             STOP
           ENDIF
         ELSEIF(NVALUE_RFS.LE.MAXVALUE_RFS) THEN
-          CHOIX_RFS(NVALUE_RFS)='            '
+          CHOIX_RFS(NVALUE_RFS)='              '
           CHOIX_RFS(NVALUE_RFS)(1:IFIN-IDEB+1)=LIGNE(IDEB:IFIN-1)
         ELSE
           WRITE(LU,*)
@@ -186,7 +186,7 @@
         TL1_RFS = TIME_RFS(1)
         TL2_RFS = TIME_RFS(2)
 !
-        LASTWHAT_RFS = '            '
+        LASTWHAT_RFS = '              '
         LASTAT_RFS = 0.D0
 !
       ENDIF

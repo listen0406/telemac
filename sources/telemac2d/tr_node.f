@@ -21,7 +21,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER N
-      CHARACTER(LEN=12) FCT
+      CHARACTER(LEN=14) FCT
       INTEGER IRANK
 !
 !-----------------------------------------------------------------------
@@ -58,9 +58,17 @@
           WRITE(FCT(IRANK:IRANK+4),FMT='(I5)') N
           IRANK=IRANK+5
           FCT(IRANK:IRANK)=','
+        ELSEIF(N.LT.1000000) THEN
+          WRITE(FCT(IRANK:IRANK+5),FMT='(I6)') N
+          IRANK=IRANK+6
+          FCT(IRANK:IRANK)=','
+        ELSEIF(N.LT.10000000) THEN
+          WRITE(FCT(IRANK:IRANK+6),FMT='(I7)') N
+          IRANK=IRANK+7
+          FCT(IRANK:IRANK)=','
         ELSE
           WRITE(LU,*) 'TR_NODE NOT PROGRAMMED FOR BOUNDARY ' //
-     &                'NODE NUMBER GREATER THAN 99999'
+     &                'NODE NUMBER GREATER THAN 9999999'
           CALL PLANTE(1)
           STOP
         ENDIF
