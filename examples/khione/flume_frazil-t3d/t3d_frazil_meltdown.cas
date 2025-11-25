@@ -25,7 +25,6 @@ TIME STEP                        = 1.
 NUMBER OF TIME STEPS             = 7200
 NUMBER OF HORIZONTAL LEVELS      = 5
 /
-/
 /----------------------------------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------------------------------
@@ -42,18 +41,16 @@ INITIAL VALUES OF TRACERS  = 2.E-2
 /  BOUNDARY CONDITIONS
 /----------------------------------------------------------------------
 /
-PRESCRIBED FLOWRATES          = 0.0    ; 300
-PRESCRIBED ELEVATIONS         = 6.6265 ;  0.0
+PRESCRIBED FLOWRATES          = 0.     ; 300.
+PRESCRIBED ELEVATIONS         = 6.6265 ;  0.
 VELOCITY PROFILES             = 1      ;  1
 /
 / BOUND1 ( TEMPERATURE); BOUND2 ...
-PRESCRIBED TRACERS VALUES  =     0.0   ;  2.E-2
+PRESCRIBED TRACERS VALUES  =     0.    ;  2.E-2
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
 /----------------------------------------------------------------------
-/
-TIDAL FLATS = NO
 /
 LAW OF BOTTOM FRICTION  = 4
 FRICTION COEFFICIENT FOR THE BOTTOM    = 0.025
@@ -68,11 +65,9 @@ ASCII ATMOSPHERIC DATA FILE  = 't3d_frazil_meltdown_meteo.lqd'
 /
 /----------------------------------------------------------------------
 /
-/
 / DEFAULT VALUES UNTIL V8P5 KEPT FOR NON REGRESSION
 /
 VERTICAL TURBULENCE MODEL = 1
-TREATMENT OF NEGATIVE DEPTHS = 1
 /
 / DEFAULT VALUES UNTIL V9.0 KEPT FOR NON REGRESSION
 /
