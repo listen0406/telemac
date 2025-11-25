@@ -12,6 +12,7 @@ GEOMETRY FILE             = 'geo_breach.slf'
 LIQUID BOUNDARIES FILE    = 't2d_breach.liq'
 RESULTS FILE              = 'r2d_without_breach.slf'
 PREVIOUS COMPUTATION FILE = 'ini_breach.slf'
+BREACHES DATA FILE        = 'breach_noGeo.txt'
 /
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, GENERALITES
