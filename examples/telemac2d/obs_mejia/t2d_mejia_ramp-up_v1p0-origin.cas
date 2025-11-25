@@ -1,0 +1,103 @@
+/-------------------------------------------------------------------/
+/
+/  TELEMAC-2D     VALIDATION TEST CASE  -  13/07/2025
+/  VALIDATION AGAINST:
+/  + THE EXPERIMENTAL DATA OF INRAE'S MURI PLATFORM
+/  + TWO OTHER NUMERICAL MODELS
+/  REFRENCE:
+/    Miguel Angel Mejía-Morales, etal,
+/    "Impact of the porosity of an urban block on the flood risk
+/    assessment: A laboratory experiment"
+/    Journal of Hydrology 602 (2021) 126715, Elsevier
+/
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  FILE INFORMATIONS
+/
+GEOMETRY FILE               ='gco_mejia_0.01m-fr10.slf'
+BOUNDARY CONDITIONS FILE    ='gco_mejia_0.01m.cli'
+RESULTS FILE                ='r2d_mejia_ramp-up_v1p0-origin.slf'
+/
+/ FORTRAN FILE :  fortran
+/
+/----------------------------------------------
+/  OBSTACLES
+/
+FILE OF SETTINGS FOR THE OBSTACLES   = mejia_narrow-weirs-origin.ctr
+FILE OF GEOMETRIES FOR THE OBSTACLES = mejia_narrow-weirs.i3s
+/
+/----------------------------------------------
+/  OUTPUTS INFORMATIONS
+/
+TITLE                            : 'MURI: EXPERIMENTAL VALIDATION'
+VARIABLES FOR GRAPHIC PRINTOUTS  : 'U,V,S,B,H,F,W'
+GRAPHIC PRINTOUT PERIOD : 200
+LISTING PRINTOUT PERIOD : 200
+MASS-BALANCE : YES
+INFORMATION ABOUT SOLVER        = YES
+/
+/----------------------------------------------
+/  TEMPORAL INFORMATIONS
+/
+TIME STEP : 0.005
+NUMBER OF TIME STEPS : 180000
+/DESIRED COURANT NUMBER = 0.5
+/VARIABLE TIME-STEP = YES
+/DURATION=100
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/
+INITIAL CONDITIONS = 'CONSTANT ELEVATION'
+INITIAL ELEVATION  = 0.03
+/
+/----------------------------------------------
+/  BOUNDARY CONDITIONS
+/
+LIQUID BOUNDARIES FILE    = 't2d_mejia_ramp-up.lqd'
+/
+OPTION FOR LIQUID BOUNDARIES =    1;    1
+VELOCITY PROFILES            =    4;    4
+PRESCRIBED FLOWRATES         = 0.002; 0.0045
+PRESCRIBED ELEVATIONS        = 0.02 ; 0.02
+TREATMENT OF FLUXES AT THE BOUNDARIES = 2
+/
+/----------------------------------------------
+/  CONTROL SECTIONS
+/
+/SECTIONS INPUT FILE       = 'mejia_control-sections.imp'
+/SECTIONS OUTPUT FILE      = 't2d_mejia_ramp-up_v1p0.csv'
+/COMPATIBLE COMPUTATION OF FLUXES = YES
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/
+LAW OF BOTTOM FRICTION = 3
+FRICTION COEFFICIENT   = 110
+LAW OF FRICTION ON LATERAL BOUNDARIES = 0
+/ROUGHNESS COEFFICIENT OF BOUNDARIES = 50
+/
+/TURBULENCE MODEL = 1
+/VELOCITY DIFFUSIVITY : 1.
+TURBULENCE MODEL = 4
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/
+SCHEME FOR ADVECTION OF VELOCITIES           = 1
+/SCHEME OPTION FOR ADVECTION OF VELOCITIES    = 4
+/NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES = 3
+/NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES = 3
+/SUPG OPTION                                  = 0;0
+MASS-LUMPING ON H                            = 1.
+CONTINUITY CORRECTION                        = YES
+/
+SOLVER ACCURACY                              = 1.E-10
+SOLVER                                       = 1
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER  = 200
+/
+FREE SURFACE GRADIENT COMPATIBILITY  = 0.0
+/
+/IMPLICITATION FOR DEPTH = 0.55
+/

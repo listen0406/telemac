@@ -1,0 +1,1028 @@
+%%-------------------------------------------------------------------------------
+%%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%%-------------------------------------------------------------------------------
+%\documentclass[Telemac2D]{../../../../documentation/data/TelemacDoc}
+%% Default font size and left-justified equations
+%\begin{document}
+%	\let\cleardoublepage\clearpage
+
+\lstdefinelanguage{diffbash}{ language=bash,
+	basicstyle={\footnotesize\ttfamily},
+	commentstyle=\color{EdfGreen},
+	morecomment=[l][\color{PantonePurple}]{>},
+	morecomment=[l][\color{gray}\sout]{<} }
+
+\chapter{Weir modelling (obs\_weirs\_v1)}
+\section{Purpose}
+The purpose of this test case illustrates the use of an obstacle of type weir,
+to model the flow across 3 cascading weirs within a short canal section.\\
+
+This test case includes five different sub-case configurations, each referred
+to by a different steering file and their associated obstacle files. The first
+steering file \telfile{t2d\_obstacle-weirs\_v01.cas} is virtually a clone of
+the existing "weirs" test case. The four others see the replacement of one or
+two of the in-between reservoirs by a virtual and a physical storage pond. A
+fifth configuration demonstrates the ability of this feature to model slopping
+crests.\\
+
+An additional sub-case configuration is also provided to test the validity of
+this feature to various numerical schemes of \telemac{2D},
+specifically its validity for the finite volume formulation.
+
+\section{Description}
+
+A weir may be considered as an open channel hydraulic structure discharging
+water as a function of its upstream and downstream surface levels and of the
+physical characteristics of the structure itself. In \telemac{2D}, a
+weir connects upstream and downstream nodes by creating 1D links pairing
+sources and sinks, and computing discharge according to the associated
+empirical hydraulic laws.\\
+
+This approach provides a better control of the flow properties over a
+hydraulics structure, providing additional functionalities with regard to the
+operation of the structure. Modelling the hydrodynamic over and within such
+structure would otherwise require a higher mesh resolution of the structure,
+resulting in smaller time step and possibly less control over the operation of
+the structure.\\
+
+This approach differs from the previous attempts implemented in \telemac{2D} in
+that \telemac{2D} works out automatically the paring of upstream and downstream
+nodes as well as the operation of the structure. It further provides spatial
+and temporal stabilisation or relaxation functions for oscillatory flows.
+
+\subsection{Geometry and mesh}
+
+The geometry of this test case is a rectangular channel, 848~m wide and 3,522~m
+long. It is split in four square pools separated by three small gaps within
+which a weir will be defined. The three weirs are each defined by a geometric
+line, and by a keyword-driven set of parameters. The TELEMAC system will use
+these three lines to connect the four disjointed square pools.\\
+
+The mesh is mostly regular within the domain, by splitting quadrangles into two
+triangles. It was meshed somewhat irregularly in the upstream pool to test the
+sensitivity on this feature with the mesh (see Figure \ref{t2d:weirs:fig:geo}).
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphicsmaybe{[width=0.9\textwidth]}{../img/Obstacle.png}
+	\caption{Mesh and topography of the domain.}
+	\label{t2d:weirs:fig:geo}
+\end{figure}
+
+The mesh is composed of 870 triangular elements (519 nodes) and their edges'
+sizes range from 53~m to 120~m. The channel has flat bottom through out the
+four pools.\\
+
+The above Figure \ref{t2d:weirs:fig:geo} shows also the obstacles.\\
+
+\subsection{Initial conditions}
+
+The initial conditions consider a starting level at rest (zero velocities), and
+a water depth set at 1.8~m throughout the domain. The starting water depth is
+just that of the highest weir crest elevation. Finally, the initial tracer
+value is set at 50.\\
+
+\subsection{Boundary conditions}
+
+The boundary conditions are set as follows:
+\begin{itemize}
+\item At the channel entrance (lower left), the flow rate is set at a constant
+$Q$ = 600~m$^3$s$^{-1}$ and the tracer value is set at a constant value of 100.
+\item At the channel outlet (upper right), the water depth is set at a constant
+$h$ = 1.35~m, lower than the initial conditions. This water level at the
+boundary is lower than the crest elevation of the lower weir (1.4~m), which
+forces emergence of that last weir structure, while the two other weirs will
+stabilise to a submerged open channel hydraulic laws.\\
+\end{itemize}
+
+\subsection{Physical parameters}
+
+For the bottom friction, the Strickler formulation is used with a friction
+coefficient set to 30~m$^{1/3}$.s$^{-1}$. Lateral boundaries are assumed
+friction-less.\\
+
+Additionally, the turbulent viscosity is assumed constant and equal to
+1~m$^2$.s$^{-1}$.\\
+
+\subsection{Numerical parameters}
+
+The time step is 15~s for a total period of 15,000~s (1,000 time steps).\\
+
+The solver accuracy is set to $10^{-10}$, the solver itself chosen as the GMRES
+method (Generalized Minimal Residual Method, option 7). Advection of the
+velocities is solved using the characteristics scheme (scheme 1), and for the
+free surface as the conservative scheme (scheme 5).\\
+
+For the advection of the tracer, a conservative N-scheme (scheme 13) is used
+and the solver for diffusion of tracer is the conjugate gradient (option 1).
+Results from other numerical schemes are presented further below.\\
+
+The finite element types are linear triangles P1 (3 values per element, at the
+vertices).\\
+
+\subsection{Obstacles}
+
+As mentioned previously, several sub-case configurations are investigated to
+demonstrate the possible variations in modelling such a setting with obstacles.
+The sole difference between the configurations is in the control file defining
+the behaviour of the obstacles, while the geometry file is unique and inclusive
+of all obstacle geometries, whether used or not in a particular configuration.\\
+
+The geometrical definitions of the obstacles are defined in the following
+Blue~Kenue i2s file, \telfile{obs-weirs\_v0x.i2s}. They include the weirs from
+"WEIR 3" to "WEIR 1" and the two polygons surrounding the part of the meshed
+reservoir that will be replaced by a virtual pond ("POND 1" and "POND 2").\\
+
+\begin{lstlisting}[language=bash, basicstyle={\small\ttfamily},
+commentstyle=\color{EdfGreen}]
+	####################################################
+	:FileType i2s  ASCII  EnSim 1.0
+	:Application              BlueKenue
+	:Version                  3.5.1
+	:WrittenBy                S.E.BOURBAN
+	:CreationDate             Mon, Mar 29, 2021 10:23 AM
+	#
+	#---------------------------------------------------
+	:Name  obs-weirs
+	#
+	:AttributeUnits 1 m
+	:EndHeader
+	2 30.0 "WEIR 3"
+	660.000000 1220.0000000
+	1280.000000 600.0000000
+	2 30.0 "WEIR 2"
+	1280.000000 1840.000000
+	1900.000000 1220.000000
+	2 30.0 "WEIR 1"
+	1900.000000 2460.000000
+	2520.000000 1840.000000
+	5 30.0 "POND 1"
+	660.000000 1220.0000000
+	1280.000000 600.0000000
+	1900.000000 1220.000000
+	1280.000000 1840.000000
+	660.000000 1220.0000000
+	5 30.0 "POND 2"
+	1280.000000 1840.000000
+	1900.000000 1220.000000
+	2520.000000 1840.000000
+	1900.000000 2460.000000
+	1280.000000 1840.000000
+\end{lstlisting}
+
+\space\
+
+One should note the naming convention of the weirs from the upstream
+\telkey{WEIR 3} to the downstream \telkey{WEIR 1}.\\
+
+\subsubsection{Configuration \#1: standard weirs}
+
+There are three weirs of different crest elevations, gradually cascading down
+from the upstream (lower left) to the downstream section of the channel (upper
+right). The upstream weir as a crest elevation set at 1.8~m, the middle at
+1.6~m and the downstream weir has a crest at 1.4~m. The parameters of the weirs
+are defined as follow in the \telfile{obs-weirs\_v01.ctr}.\\
+
+\begin{lstlisting}[language=bash, basicstyle={\small\ttfamily},
+	commentstyle=\color{EdfGreen}]
+	#____________________________________________________
+	#   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+	#
+	NUMBER OF OBSTACLES DEFINED AS WEIRS :     3
+	#
+	NAME OF THE WEIR   :    WEIR 1
+	CREST ELEVATION       = 1.4
+	DISCHARGE COEFFICIENT = 0.4
+	OPEN WIDTH            = 848.528137423857
+	NAME OF THE WEIR   :    WEIR 2
+	CREST ELEVATION       = 1.6
+	DISCHARGE COEFFICIENT = 0.4
+	OPEN WIDTH            = 848.528137423857
+	DISTANCE OF INFLUENCE      = 30.0
+	NAME OF THE WEIR   :    WEIR 3
+	CREST ELEVATION       = 1.8
+	DISCHARGE COEFFICIENT = 0.4
+	OPEN WIDTH            = 848.528137423857
+	DISTANCE OF INFLUENCE      = 280.0
+	#____________________________________________________
+\end{lstlisting}
+
+\space\
+
+One should note that the keyword \telkey{OPEN WIDTH} is set for each structure
+in this file to ensure its value. This keyword is optional in TELEMAC and would
+otherwise be computed from the length of the geometrical segments as defined
+below.\\
+
+\subsubsection{Configuration \#2: two weirs linking to a virtual pond}
+
+In this configuration, the second reservoir starting from the lower left corner
+is absent from the mesh and is simply replaced by a virtual pond.\\
+
+The characteristics of the weirs remain the same as before except for its
+linkage to "POND 1" and the removal of the time relaxation parameters, now set
+to the default values. The characteristics of "POND 1" are therefore provided
+also in the control file \telfile{obs-weirs\_v02.ctr}, for this second
+case configuration as follows:\\
+
+\begin{lstlisting}[language=diffbash]
+	#____________________________________________________
+	#
+	#   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+	#
+    NUMBER OF OBSTACLES DEFINED AS WEIRS :     3
+	#
+	NAME OF THE WEIR   :    WEIR 1
+	CREST ELEVATION       = 1.4
+	DISCHARGE COEFFICIENT = 0.4
+	OPEN WIDTH            = 848.528137423857
+	NAME OF THE WEIR   :    WEIR 2
+	CREST ELEVATION       = 1.6
+	DISCHARGE COEFFICIENT = 0.4
+	OPEN WIDTH            = 848.528137423857
+	DISTANCE OF INFLUENCE = 30.0
+>   NAME OF THE PAIRED STORAGE POND : POND 1
+	NAME OF THE WEIR   :    WEIR 3
+	CREST ELEVATION       = 1.8
+	DISCHARGE COEFFICIENT = 0.4
+	OPEN WIDTH            = 848.528137423857
+	DISTANCE OF INFLUENCE = 280.0
+>	NAME OF THE PAIRED STORAGE POND : POND 1
+	#
+>	NUMBER OF STORAGE PONDS :     1
+	#
+>	NAME OF THE POND : POND 1
+>	INITIAL WATER LEVEL          = 1.8
+>	INITIAL TRACER CONCENTRATION = 50.;1.0
+>	H : 0.0;     10.0
+>	V : 0.0; 7200000.
+	#____________________________________________________
+\end{lstlisting}
+
+\space\
+
+The display above highlights the differences between the first two control
+files, \telfile{obs-weirs\_v01.ctr} and \telfile{obs-weirs\_v02.ctr}, with the
+the additional lines in purple.
+
+\space\
+
+\subsubsection{Configuration \#3: two weirs linking to a physical pond}
+
+In this configuration, the second reservoir starting from the lower left cover
+is present in the mesh but is included within a physical pond. The polygon of
+"POND 1" acts as a mask of the left reservoir.\\
+
+The characteristics of the weirs are identical to the previous settings. Only
+the presence of the reservoir in the mesh changes.\\
+
+\subsubsection{Configuration \#4: physical pond-to-pond connection through
+weirs}
+
+In this configuration, the two middle reservoirs are present in the mesh but
+are each included within a physical pond. The polygons "POND 1" and "POND 2"
+act as a mask each of these reservoirs.\\
+
+The characteristics of the weirs remain the same as before except for their
+linkages to "POND 1" and "POND 2". The characteristics of "POND 1" and "POND 2"
+are therefore provided also in the control file \telfile{obs-weirs\_v05.ctr},
+for this forth case configuration as follows:\\
+
+\begin{lstlisting}[language=diffbash]
+	#____________________________________________________
+	#
+	#   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+	#
+	NUMBER OF OBSTACLES DEFINED AS WEIRS :     3
+	#
+	NAME OF THE WEIR   :    WEIR 1
+	CREST ELEVATION       = 1.4
+	DISCHARGE COEFFICIENT = 0.4
+	OPEN WIDTH            = 848.528137423857
+>	NAME OF THE PAIRED STORAGE POND : POND 2
+	NAME OF THE WEIR   :    WEIR 2
+	CREST ELEVATION       = 1.6
+	DISCHARGE COEFFICIENT = 0.4
+	OPEN WIDTH            = 848.528137423857
+>	NAME OF THE PAIRED STORAGE POND : POND 1;POND 2
+	NAME OF THE WEIR   :    WEIR 3
+	CREST ELEVATION       = 1.8
+	DISCHARGE COEFFICIENT = 0.4
+	OPEN WIDTH            = 848.528137423857
+	NAME OF THE PAIRED STORAGE POND : POND 1
+	#
+>	NUMBER OF STORAGE PONDS :     2
+	#
+	NAME OF THE POND : POND 1
+	INITIAL WATER LEVEL          = 1.8
+	INITIAL TRACER CONCENTRATION = 50.;1.0
+	H : 0.0;     10.0
+	V : 0.0; 7200000.
+	#
+>	NAME OF THE POND : POND 2
+>	INITIAL WATER LEVEL          = 1.8
+>	INITIAL TRACER CONCENTRATION = 50.;1.0
+>	H : 0.0;     10.0
+>	V : 0.0; 7200000.
+	#____________________________________________________
+\end{lstlisting}
+
+\space\
+
+The display above highlights the differences between the second control files,
+\telfile{obs-weirs\_v02.ctr} with one pond, and \telfile{obs-weirs\_v05.ctr},
+with two ponds, with the the additional lines in purple.\\
+
+One should note the paired connection of "WEIR 2" to two ponds.
+
+\subsubsection{Configuration \#5: slopping weirs with no pond}
+
+This configuration is identical to the first configuration (3 weirs and no
+pond) except that the crest of each weir varies along its length.\\
+
+The control file \telfile{obs-weirs\_v04.ctr}, is identical to the control file
+\telfile{obs-weirs\_v01.ctr}, except that the keyword "DISTANCE OF INFLUENCE"
+has been removed. The changes are therefore seen in the geometry file, which
+is now a Blue~Kenue i3s file, \telfile{obs-weirs\_v04.i3s}, with a vertical
+height at every of its nodes (third z-value).\\
+
+\begin{lstlisting}[language=bash, basicstyle={\small\ttfamily},
+	commentstyle=\color{EdfGreen}]
+	####################################################
+<	:FileType i2s  ASCII  EnSim 1.0
+>	:FileType i3s  ASCII  EnSim 1.0
+	:Application              BlueKenue
+	:Version                  3.5.1
+	:WrittenBy                H86380
+	:CreationDate             Mon, Mar 29, 2021 10:23 AM
+	#
+	#---------------------------------------------------
+	:Name  obs-weirs
+	#
+	:AttributeUnits 1 m
+	:EndHeader
+	2 30.0 "WEIR 3"
+<	660.000000 1220.0000000
+>	660.000000 1220.0000000  1.0
+<	1280.000000 600.0000000
+>	1280.000000 600.0000000  -1.0
+	2 30.0 "WEIR 2"
+<	1280.000000 1840.000000
+>	1280.000000 1840.000000  -1.0
+<	1900.000000 1220.000000
+>	1900.000000 1220.000000  1.0
+	2 30.0 "WEIR 1"
+<	1900.000000 2460.000000
+>	1900.000000 2460.000000  1.0
+<	2520.000000 1840.000000
+>	2520.000000 1840.000000  -1.0
+\end{lstlisting}
+
+\space\
+
+\subsection{Results}
+
+The water flows from the lower left to upper right through the four reservoirs,
+whether meshed or not, whether physical or virtual, through the weirs. The
+water level increases rapidly in the 3 upper reaches during the simulated
+period before stabilising to a lower level, still, well above their respective
+downstream weir crest value. Only the last reservoir has a water level below
+its upstream crest.\\
+
+In addition, tracer concentration coming from the upper boundary passes through
+each reservoir, to finally nearly wash over all reservoirs towards the end of
+the simulated period.\\
+
+\subsubsection{Reference configuration}
+
+The first simulation is one with the 3 standard flat-crest weirs, and no ponds.
+The keyword "DISTANCE OF INFLUENCE" has been added to check the effect of the
+spatial relaxation over the computed discharges through the weir. The upstream
+"WEIR 3" has the largest distance with 205~m.\\
+
+Figure \ref{t2d:weirs:fig:zmapv01} shows a juxtaposition of colour maps of the
+free surface at 6 different time frames, from the initial state on the left to
+the final state on the right.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/FreeSurfaceMaps_v01.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:zmapv01}
+\end{figure}
+
+Figure \ref{t2d:weirs:fig:zprfv01} shows the same information but interpolated
+through a cross section that passes through the model. The initial state is in
+dark blue and the final state is in light blue. One can see that each reservoir
+develops a slight slope between its boundaries.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/FreeSurfaceProfs_v01.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:zprfv01}
+\end{figure}
+
+Similarly to the free surface, Figure \ref{t2d:weirs:fig:tmapv01} shows a
+juxtaposition of colour maps of the concentration of the tracer at 6 different
+time frames, from the initial state on the left to the final state on the
+right.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v01.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:tmapv01}
+\end{figure}
+
+And again, Figure \ref{t2d:weirs:fig:tprfv01} shows the same information but
+interpolated through a cross section that passes through the model. The initial
+state is in dark blue (concentration of 50 units) and the final state is in
+light blue. One can see that the initial tracer concentration of 50 has almost
+been washed by the time the simulation ends.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Profs_v01.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:tprfv01}
+\end{figure}
+
+It could also be noted that the concentration just downstream of "WEIR 3",
+around $x$ = 1300~m, is higher than the concentration upstream. This is as expected
+with a large "DISTANCE OF INFLUENCE" of 250~m where the upstream concentration
+and discharged volume are averaged over a wider area upstream before being
+transported over the weir downstream. This behaviour can be observed to a
+lesser extent through "WEIR 2" with a smaller distance of 80~m, and is
+completely absent at the third weir, "WEIR 1", with no distance of influence
+set.\\
+
+\subsubsection{Comparison with one virtual pond}
+
+The second simulation is one where a virtual pond has been added to replace the
+mesh one the second reservoir going downstream.\\
+
+Figure \ref{t2d:weirs:fig:zmapv02} shows a juxtaposition of colour maps of the
+free surface at 6 different time frames, from the initial state on the left to
+the final state on the right. The polygon representing "POND 1" is displayed in
+purple, although the polygon itself is not necessary in the case of a virtual
+pond.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/FreeSurfaceMaps_v02.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:zmapv02}
+\end{figure}
+
+One can see the missing reservoir in the domain, saving on computation time,
+and yet the water level behaving just as if there was a reservoir present. The
+free surface levels are indeed close to those in the previous configuration
+(see \ref{t2d:weirs:fig:zmapv01}).\\
+
+Similarly to the free surface, Figure \ref{t2d:weirs:fig:tmapv02} shows a
+juxtaposition of colour maps of the concentration of the tracer at 6 different
+time frames, from the initial state on the left to the final state on the right.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v02.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tmapv02}
+\end{figure}
+
+Again, this figure compares with Figure \ref{t2d:weirs:fig:tmapv01} albeit the
+concentration in the missing reservoir cannot be seen in the results.\\
+
+\subsubsection{Comparison with one physical pond}
+
+The third simulation is one where the virtual pond is switch to a physical pond
+therefore masking the mesh in its place, however showing the actual pond level
+and concentrations in the result file.\\
+
+Figure \ref{t2d:weirs:fig:zmapv03} shows a juxtaposition of colour maps of the
+free surface at 6 different time frames, from the initial state on the left to
+the final state on the right. The polygon representing "POND 1" is displayed in
+purple, which is used to mask the mesh and set its value to its actual state.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/FreeSurfaceMaps_v03.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:zmapv03}
+\end{figure}
+
+Figure \ref{t2d:weirs:fig:zprfv03} shows the same information but interpolated
+through a cross section that passes through the model. The initial state is in
+dark blue and the final state is in light blue. One can see that each reservoir
+develops a slight slope between its boundaries, except for the physical pond
+where it is assumed constant (flat).\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/FreeSurfaceProfs_v03.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:zprfv03}
+\end{figure}
+
+Similarly to the free surface, Figure \ref{t2d:weirs:fig:tmapv03} shows a
+juxtaposition of colour maps of the concentration of the tracer at 6 different
+time frames, from the initial state on the left to the final state on the
+right. Here also, the concentration in the physical pond is assumed constant.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v03.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tmapv03}
+\end{figure}
+
+And again, Figure \ref{t2d:weirs:fig:tprfv03} shows the same information but
+interpolated through a cross section that passes through the model. The initial
+state is in dark blue (concentration of 50 units) and the final state is in
+light blue. The concentration is indeed constant in the physical pond, or the
+second reservoir.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Profs_v03.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tprfv03}
+\end{figure}
+
+\subsubsection{Comparison with two physical ponds}
+
+The forth simulation is one where the two physical ponds have been added,
+essentially to demonstrate possible pond-to-pond connection. The mesh is masked
+in their places, however showing the actual ponds' levels and concentrations in
+the result file.\\
+
+Figure \ref{t2d:weirs:fig:zmapv05} shows a juxtaposition of colour maps of the
+free surface at 6 different time frames, from the initial state on the left to
+the final state on the right. The polygon representing "POND 1" is displayed in
+purple while "POND 2" is in orange.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/FreeSurfaceMaps_v05.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:zmapv05}
+\end{figure}
+
+Figure \ref{t2d:weirs:fig:zprfv05} shows the same information but interpolated
+through a cross section that passes through the model. The initial state is in
+dark blue and the final state is in light blue. One can see that the water
+level is constant in the physical ponds.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/FreeSurfaceProfs_v05.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:zprfv05}
+\end{figure}
+
+Similarly to the free surface, Figure \ref{t2d:weirs:fig:tmapv05} shows a
+juxtaposition of colour maps of the concentration of the tracer at 6 different
+time frames, from the initial state on the left to the final state on the
+right. Here also, the concentration in both physical ponds is assumed
+constant.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v05.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tmapv05}
+\end{figure}
+
+And again, Figure \ref{t2d:weirs:fig:tprfv05} shows the same information but
+interpolated through a cross section that passes through the model. The initial
+state is in dark blue (concentration of 50 units) and the final state is in
+light blue. The concentration is indeed constant in both physical ponds, or the
+second and third reservoirs.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Profs_v05.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tprfv05}
+\end{figure}
+
+\subsubsection{Slopping weir crests}
+
+The fifth simulation is identical to the original configuration except that the
+crest of each weir has a slope along its length, although the average crest
+high remains identical to the original configuration, hence preserving the
+cascading effect. Going downstream, the first weir, "WEIR 3", is deeper on the
+right (where the larger part of the flow should pass). Then "WEIR 2" is deeper
+on the left, and the last weir, "WEIR 1" is deeper on the right again, forcing
+the flow to go right-left-right.\\
+
+Figure \ref{t2d:weirs:fig:zmapv04} shows a juxtaposition of colour maps of the
+free surface at 6 different time frames, from the initial state on the left to
+the final state on the right. The swerving of the flow is not very apparent
+here.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/FreeSurfaceMaps_v04.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:zmapv04}
+\end{figure}
+
+Similarly to the free surface, Figure \ref{t2d:weirs:fig:tmapv04} shows a
+juxtaposition of colour maps of the concentration of the tracer at 6 different
+time frames, from the initial state on the left to the final state on the
+right. The swerving the flow can be observed to some extent as the upstream
+concentration tends to move faster with the faster flow.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v04.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tmapv04}
+\end{figure}
+
+Last but not least, Figure \ref{t2d:weirs:fig:vmapv04} shows the velocity map
+for the swerving flows together with its vectors. This clearly highlights the
+effect of the slopping crest weirs.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.86\textwidth]}{../img/VelocityVect_v04.png}
+	\caption{Velocity field near steady state}
+	\label{t2d:weirs:fig:vmapv04}
+\end{figure}
+
+\section{Further numerical testings}
+
+So far, all tests considered for the validation of the weirs case have been on
+the basis of the method of characteristics, specifically scheme 1 for the
+velocities.\\
+
+This section further explores the case on the basis of other numerical schemes.
+The last configuration with swerving flows is here chosen as the other have
+little to show for, except to demonstrate the functionality works. Besides,
+only the velocity vector and the tracer concentration evolution will be
+presented as comparison.\\
+
+\subsection{Finite element schemes}
+
+Three finite element schemes are here tested and compared: the NERD, the ERIA
+and the LIPS scheme.\\
+
+\subsubsection{The NERD scheme}
+
+Comparing the steering files for the characteristics' method and the NERD
+scheme, only the numerical options differ, as follows, the keyword specific to
+the NERD scheme being displayed in purple:
+
+\begin{lstlisting}[language=diffbash]
+	#
+	#----------------------------------------------
+	#  NUMERICAL PARAMETERS FOR NERD SCHEME
+	#
+<	TYPE OF ADVECTION : 1;5;4
+>	TYPE OF ADVECTION : 13;5;4
+>	SUPG OPTION = 0;0
+>	MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50
+	#
+	SOLVER ACCURACY                              = 1.E-10
+	SOLVER                                       = 7
+	SOLVER OPTION                                = 5
+	CONTINUITY CORRECTION                        = YES
+	COMPATIBLE COMPUTATION OF FLUXES             = YES
+	#____________________________________________________
+\end{lstlisting}
+
+Figure \ref{t2d:weirs:fig:vmapv04-nerd} shows the results of the NERD scheme
+being exactly on top of the results with the characteristics' method. Results
+from both the characteristics' method and the NERD scheme are similar.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.86\textwidth]}{../img/VelocityVect_v04-nerd.png}
+	\caption{Velocity field near steady state}
+	\label{t2d:weirs:fig:vmapv04-nerd}
+\end{figure}
+
+Figure \ref{t2d:weirs:fig:tmapv04-nerd} shows a juxtaposition of colour maps of
+the
+concentration of the tracer at 6 different time frames, from the initial state
+on the left to the final state on the right. The swerving the flow can be
+observed to some extent as the upstream concentration tend to move faster with
+the faster flow.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v04-nerd.png}
+	\caption{Evolution of the free surface elevation in time.}
+	\label{t2d:weirs:fig:tmapv04-nerd}
+\end{figure}
+
+\subsubsection{The ERIA scheme}
+
+Again, comparing the steering file for the NERD scheme with that of the ERIA
+scheme, only the numerical options differ, as follows, the keyword specific to
+the ERIA scheme being displayed in purple:
+
+\begin{lstlisting}[language=diffbash]
+	#
+	#----------------------------------------------
+	#  NUMERICAL PARAMETERS FOR ERIA SCHEME
+	#
+	<	TYPE OF ADVECTION : 4;5;4
+	>	TYPE OF ADVECTION : 15;5;5
+	>	SUPG OPTION = 0;0
+	>	MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 200
+	#
+	SOLVER ACCURACY                              = 1.E-10
+	SOLVER                                       = 7
+	SOLVER OPTION                                = 5
+	CONTINUITY CORRECTION                        = YES
+	COMPATIBLE COMPUTATION OF FLUXES             = YES
+	#____________________________________________________
+\end{lstlisting}
+
+Figure \ref{t2d:weirs:fig:vmapv04-eria} show the results of the ERIA scheme,
+which are very similar to those of the NERD scheme (see Figure
+\ref{t2d:weirs:fig:vmapv04-nerd}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.86\textwidth]}{../img/VelocityVect_v04-eria.png}
+	\caption{Velocity field near steady state}
+	\label{t2d:weirs:fig:vmapv04-eria}
+\end{figure}
+
+Similarly for the tracers, Figure \ref{t2d:weirs:fig:tmapv04-eria} shows a
+similar pattern to that of the NERD scheme (see Figure
+\ref{t2d:weirs:fig:tmapv04-nerd}).\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v04-eria.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tmapv04-eria}
+\end{figure}
+
+\subsubsection{The LIPS scheme}
+
+Comparing the steering file for the NERD scheme with that of the LIPS scheme,
+only the numerical options differ, as follows, the keyword specific to the LIPS
+scheme being displayed in purple:
+
+\begin{lstlisting}[language=diffbash]
+	#
+	#----------------------------------------------
+	#  NUMERICAL PARAMETERS FOR LIPS SCHEME
+	#
+<	TIDAL FLATS                                  = NO
+>	TIDAL FLATS                                  = YES
+<	TYPE OF ADVECTION                            = 4;5;4
+>	OPTION FOR THE TREATMENT OF TIDAL FLATS      = 1
+>	TREATMENT OF NEGATIVE DEPTHS                 = 2
+>	MASS-LUMPING ON H                            = 1.
+>	SCHEME FOR ADVECTION OF VELOCITIES = 5
+>	SCHEME FOR ADVECTION OF TRACERS = 5;5
+<	MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 200
+	#
+>	SCHEME OPTION FOR ADVECTION OF VELOCITIES = 4
+>	SCHEME OPTION FOR ADVECTION OF TRACERS = 4;4
+>	NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES = 3
+>	NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES = 3
+	#
+	SOLVER ACCURACY                              = 1.E-10
+	SOLVER                                       = 7
+	SOLVER OPTION                                = 5
+	CONTINUITY CORRECTION                        = YES
+	COMPATIBLE COMPUTATION OF FLUXES             = YES
+	#____________________________________________________
+\end{lstlisting}
+
+Figure \ref{t2d:weirs:fig:vmapv04-lips} shows the results of the LIPS scheme,
+which are very similar to those of the NERD scheme (see Figure
+\ref{t2d:weirs:fig:vmapv04-nerd}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.86\textwidth]}{../img/VelocityVect_v04-lips.png}
+	\caption{Velocity field near steady state}
+	\label{t2d:weirs:fig:vmapv04-lips}
+\end{figure}
+
+Similarly for the tracers, Figure \ref{t2d:weirs:fig:tmapv04-lips} shows a
+similar pattern to that of the NERD scheme (see Figure
+\ref{t2d:weirs:fig:tmapv04-lips}).\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v04-lips.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tmapv04-lips}
+\end{figure}
+
+\subsection{Finite volume schemes}
+
+Three finite volume schemes are here tested in comparison to the NERD scheme,
+the most commonly used scheme: the so-called kinetic order 1 and 2 schemes, and
+the HLLC scheme.\\
+
+\subsubsection{The KIN1 scheme}
+
+Comparing the steering files for the NERD scheme and the kinetic order 1
+scheme, the numerical options differ of course, as follows, the keyword
+specific to the KIN1 scheme being displayed in purple, but also the temporal
+stepping, as the finite volume schemes use a variable time step:
+
+\begin{lstlisting}[language=diffbash]
+	#
+	#----------------------------------------------
+	#  TEMPORAL INFORMATIONS
+	#
+	TIME STEP : 15.
+<	NUMBER OF TIME STEPS     = 1000
+>	DURATION = 15000.
+>	DESIRED COURANT NUMBER = 0.9
+>	VARIABLE TIME-STEP : YES
+	#
+	#----------------------------------------------
+	#  NUMERICAL PARAMETERS  KINETIC 1ST
+	#
+>	EQUATIONS : 'SAINT-VENANT FV'
+>	FINITE VOLUME SCHEME : 1
+<	TYPE OF ADVECTION : 4;5;4
+<	SUPG OPTION = 0;0
+<	MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50
+	#
+<	SOLVER : 7
+<	SOLVER OPTION : 5
+<	MAXIMUM NUMBER OF ITERATIONS FOR SOLVER : 100
+<	SOLVER ACCURACY : 1.E-10
+<	#
+<	TIDAL FLATS : NO
+>	TIDAL FLATS : YES
+	#____________________________________________________
+\end{lstlisting}
+
+Figure \ref{t2d:weirs:fig:vmapv04-kin1} shows the results of the kinetics 1st
+order scheme (KIN1), which shows differences compared to those of the NERD
+scheme (see Figure \ref{t2d:weirs:fig:vmapv04-nerd}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.86\textwidth]}{../img/VelocityVect_v04-kin1.png}
+	\caption{Velocity field near steady state}
+	\label{t2d:weirs:fig:vmapv04-kin1}
+\end{figure}
+
+Similarly for the tracers, Figure \ref{t2d:weirs:fig:tmapv04-kin1} shows a
+dissimilar pattern to that of the NERD scheme (see Figure
+\ref{t2d:weirs:fig:tmapv04-nerd}).\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v04-kin1.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tmapv04-kin1}
+\end{figure}
+
+\subsubsection{The KIN2 scheme}
+
+Comparing the steering files for the NERD scheme and the kinetic order 2
+scheme, the numerical options differ of course, as follows, the keyword
+specific to the KIN2 scheme being displayed in purple, but also the temporal
+stepping, as the finite volume schemes use a variable time step:
+
+\begin{lstlisting}[language=diffbash]
+	#
+	#----------------------------------------------
+	#  TEMPORAL INFORMATIONS
+	#
+	TIME STEP : 15.
+<	NUMBER OF TIME STEPS     = 1000
+>	DURATION = 15000.
+>	DESIRED COURANT NUMBER = 0.9
+>	VARIABLE TIME-STEP : YES
+	#
+	#----------------------------------------------
+	#  NUMERICAL PARAMETERS  KINETIC 2ND
+	#
+>	EQUATIONS : 'SAINT-VENANT FV'
+>	FINITE VOLUME SCHEME : 1
+>	FINITE VOLUME SCHEME SPACE ORDER = 2
+<	TYPE OF ADVECTION : 4;5;4
+<	SUPG OPTION = 0;0
+<	MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50
+<	#
+<	SOLVER : 7
+<	SOLVER OPTION : 5
+<	MAXIMUM NUMBER OF ITERATIONS FOR SOLVER : 100
+<	SOLVER ACCURACY : 1.E-10
+	#
+<	TIDAL FLATS : NO
+>	TIDAL FLATS : YES
+	#____________________________________________________
+\end{lstlisting}
+
+Figure \ref{t2d:weirs:fig:vmapv04-kin2} shows the results of the kinetics 2nd
+order scheme (KIN2), which shows differences compared to those of the NERD
+scheme (see Figure \ref{t2d:weirs:fig:vmapv04-nerd}). These are also different
+to those of the kinetics 1st order scheme (see Figure
+\ref{t2d:weirs:fig:vmapv04-kin1})
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.86\textwidth]}{../img/VelocityVect_v04-kin2.png}
+	.	\caption{Velocity field near steady state}
+	\label{t2d:weirs:fig:vmapv04-kin2}
+\end{figure}
+
+Strangely enough, tracers on Figure \ref{t2d:weirs:fig:tmapv04-kin2} shows a
+similar pattern to that of the NERD scheme (see Figure
+\ref{t2d:weirs:fig:tmapv04-nerd}).\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v04-kin2.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tmapv04-kin2}
+\end{figure}
+
+\subsubsection{The HLLC scheme}
+
+Comparing the steering files for the NERD scheme and the HLLC scheme, the
+numerical options differ of course, as follows, the keyword specific to the
+KIN1 scheme being displayed in purple, but also the temporal stepping, as the
+finite volume schemes use a variable time step:
+
+\begin{lstlisting}[language=diffbash]
+	#
+	#----------------------------------------------
+	#  TEMPORAL INFORMATIONS
+	#
+	TIME STEP : 15.
+<	NUMBER OF TIME STEPS     = 1000
+>	DURATION = 15000.
+>	DESIRED COURANT NUMBER = 0.9
+>	VARIABLE TIME-STEP : YES
+	#
+	#----------------------------------------------
+	#  NUMERICAL PARAMETERS  KINETIC 1ST
+	#
+>	EQUATIONS : 'SAINT-VENANT FV'
+>	FINITE VOLUME SCHEME : 1
+<	TYPE OF ADVECTION : 4;5;4
+<	SUPG OPTION = 0;0
+<	MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 50
+<	#
+<	SOLVER : 7
+<	SOLVER OPTION : 5
+<	MAXIMUM NUMBER OF ITERATIONS FOR SOLVER : 100
+<	SOLVER ACCURACY : 1.E-10
+	#
+<	TIDAL FLATS : NO
+>	TIDAL FLATS : YES
+	#____________________________________________________
+\end{lstlisting}
+
+Figure \ref{t2d:weirs:fig:vmapv04-hllc} shows the results of the HLLC scheme,
+which shows differences compared to those of the NERD scheme (see Figure
+\ref{t2d:weirs:fig:vmapv04-nerd}). These are similar to those of the kinetic
+1st order (see Figure \ref{t2d:weirs:fig:vmapv04-kin1}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.86\textwidth]}{../img/VelocityVect_v04-hllc.png}
+	.	\caption{Velocity field near steady state}
+	\label{t2d:weirs:fig:vmapv04-hllc}
+\end{figure}
+
+Similarly for the tracers, Figure \ref{t2d:weirs:fig:tmapv04-hllc} shows a
+dissimilar pattern to that of the NERD scheme (see Figure
+\ref{t2d:weirs:fig:tmapv04-nerd}) and a similar pattern to that of the kinectic
+1st order scheme (see Figure \ref{t2d:weirs:fig:tmapv04-kin1}).\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.85\textwidth]}{../img/Tracer1Maps_v04-hllc.png}
+	\caption{Evolution of the concentration in time.}
+	\label{t2d:weirs:fig:tmapv04-hllc}
+\end{figure}
+
+
+\section{Conclusion}
+
+The simplified approach to modelling hydraulic structures in \telemac{2D}
+is functioning as expected and can replace the original ad-hoc
+subroutines, certainly for the representation of weirs. \\
+
+It is noted that additional test cases have been setup and are validated but do
+not present any significant difference to be worth showing. For instance, "TYPE
+OF SOURCES" 1 and 2 are also both tested. The configuration with one physical
+pond is also tested against all numerical schemes, both for the finite element
+and the finite volume discretisation. Again, those are not presented here.\\
+
+Finally, although not shown here, a reference tracer has also been used in all
+case to ensure mass conservation.
+%
+%\end{document}

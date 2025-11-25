@@ -1,0 +1,78 @@
+/-------------------------------------------------------------------/
+/  TELEMAC-2D     VALIDATION TEST CASE NUMBER 6 -  12/2001          /
+/                        WEIRS IN A CHANNEL                         /
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+GEOMETRY FILE                   = geo_weirs_v01.slf
+BOUNDARY CONDITIONS FILE        = geo_weirs_v01.cli
+RESULTS FILE                    = r2d_weirs_v03_opt2.slf
+/
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+/
+TITLE                                        = 'WEIRS IN A CHANNEL'
+VARIABLES FOR GRAPHIC PRINTOUTS              = 'U,V,S,T1,T2,H'
+GRAPHIC PRINTOUT PERIOD                      = 10
+LISTING PRINTOUT PERIOD                      = 100
+TIME STEP                                    = 15.
+NUMBER OF TIME STEPS                         = 1000
+MASS-BALANCE                                 = YES
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+INITIAL CONDITIONS                           = 'CONSTANT ELEVATION'
+INITIAL ELEVATION                            = 1.8
+/
+/----------------------------------------------
+/  BOUNDARY CONDITIONS
+/----------------------------------------------
+/
+PRESCRIBED FLOWRATES                          = 600.;0.
+PRESCRIBED ELEVATIONS                         = 0.;1.35
+/
+/----------------------------------------------
+/  OBSTACLES
+/----------------------------------------------
+/
+FILE OF SETTINGS FOR THE OBSTACLES       = obs-weirs_v02.ctr
+FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-weirs_v03.i2s
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+LAW OF BOTTOM FRICTION                       = 3
+FRICTION COEFFICIENT                         = 30.
+TURBULENCE MODEL                             = 1
+VELOCITY DIFFUSIVITY                         = 1.
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+/
+TYPE OF ADVECTION                            = 1;5;13  / DEFAULT VALUES
+SUPG OPTION                                  = 0;0
+MASS-LUMPING ON H                            = 1.
+CONTINUITY CORRECTION                        = YES
+/
+SOLVER ACCURACY                              = 1.E-10
+SOLVER                                       = 1
+/
+/----------------------------------------------
+/   TRACER
+/----------------------------------------------
+/
+NUMBER OF TRACERS : 2
+NAMES OF TRACERS : 'TRACER 1        NO UNIT';'TRACER 2        NO UNIT'
+INITIAL VALUES OF TRACERS  = 50.;1.
+PRESCRIBED TRACERS VALUES  = 100.;1.;0.;1.
+SOLVER FOR DIFFUSION OF TRACERS : 1
+/
+TYPE OF SOURCES = 2

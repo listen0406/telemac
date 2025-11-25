@@ -1,0 +1,15 @@
+#
+#   TEST THE IMPLEMENTATION OF THE MODULE: SWMM
+#
+#   OUTFALL NOW LINKED THE MESH, WHILE THE JUNCTION
+#   IS FED BY A VIRTUAL POND
+#_____________________________________________________________
+#
+ NUMBER OF SPECIAL JUNCTIONS      : 2
+#
+ NAME OF THE SPECIAL JUNCTION     : Junc_1
+   MANHOLE SECTIONAL SHAPE          = 0
+   MANHOLE WEIR FLOW COEFFICIENT    = 0.4
+   MANHOLE ORIFICE FLOW COEFFICIENT = 0.5
+#_____________________________________________________________
+#

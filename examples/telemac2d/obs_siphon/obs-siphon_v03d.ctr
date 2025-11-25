@@ -3,7 +3,7 @@
 #
 #_____________________________________________________________
 #
- NUMBER OF LINKAGES DEFINED AS CULVERTS :     1
+ NUMBER OF CULVERTS :     1
 #
  NAME OF THE CULVERT   :    SIPHON 1
    TYPE OF HYDRAULIC LAW      = 1
@@ -15,7 +15,7 @@
 #
    TIME RELAXATION FACTOR  = 0.5
    NUMBER OF RELAXATION STEPS = 5
-   DISTANCE OF INFLUENCE      = 30.0
+   DISTANCE OF INFLUENCE      = 18.0
 #
    NAME OF THE PAIRED STORAGE POND = POND 1
 #
