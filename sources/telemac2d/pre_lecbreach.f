@@ -119,14 +119,21 @@
 !       ALLOCATION OF LOCAL VARIABLE TO READ BREACH DEFINITION
         DO M = 1, NBLS(N)
           READ(IFIC,*,ERR=990) DDUM, DDUM
-        ENDDO
-
+        ENDDO    
+!         
+!       GEOHYDRAULICS PARAMETERS IF APPLICABLE
         IF (OPTNBR_Geo .EQ. 1) THEN
           DO M = 1, 15
             CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
             IF(IERR.NE.0) GOTO 900
             READ(IFIC,*,ERR=805) DDUM, DDUM, DDUM, DDUM
             READ(IFIC,*,ERR=805) CDUM
+          ENDDO
+        ELSEIF (OPTNBR_Geo .EQ. 2) THEN
+          DO M = 1, 15
+            CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+            IF(IERR.NE.0) GOTO 900
+            READ(IFIC,*,ERR=805) DDUM
           ENDDO
         ENDIF
       ENDDO ! NBREACH

@@ -270,28 +270,16 @@
 ! COMPUTES BREACH PROBABILITY
 !=======================================================================
 !   
-      IF (LEOCALC) THEN
+      IF (LEOCALC .AND. OPTNBR_Geo%I(I).EQ.1) THEN
         DO I = 1, NBRECH
-          IF (DEBU) WRITE(LU,78) I, PROB_SEEP%R(I)
-          IF (DEBU) WRITE(LU,77) I, PROB_CRIT_PIPE%R(I)
-          IF (DEBU) WRITE(LU,76) I, PROB_PIPE%R(I)
-          IF (DEBU) WRITE(LU,75) I, PROB_RUPTURE%R(I)
-          IF (DEBU) WRITE(LU,74) I, PROB_SEEP_CORE%R(I)
-          PROB_TOTAL = (1.D0 - (1.D0 - PROB_SEEP%R(I)) *
-     &                   (1.D0 - PROB_CRIT_PIPE%R(I)) *
-     &                   (1.D0 - PROB_PIPE%R(I)) *
-     &                   (1.D0 - PROB_RUPTURE%R(I)) *
-     &                   (1.D0 - PROB_SEEP_CORE%R(I)) ) *
-     &                   100.D0
-          WRITE(LU,73) I, PROB_TOTAL
+          IF (DEBU) WRITE(LU,78) I, prob_rupt_pip_br%R(I)
+          IF (DEBU) WRITE(LU,77) I, prob_seep_mi_br%R(I)
+
         END DO
 
-78      FORMAT(1X,'DIKE : ',I4,' PROB OF SEEPAGE FUNDATION : ',G16.7)
-77      FORMAT(1X,'DIKE : ',I4,' PROB OF CRITICAL PIPING   : ',G16.7)
-76      FORMAT(1X,'DIKE : ',I4,' PROB OF PIPING            : ',G16.7)
-75      FORMAT(1X,'DIKE : ',I4,' PROB OF RUPTURE           : ',G16.7)
-74      FORMAT(1X,'DIKE : ',I4,' PROB OF SEEPAGE CORE      : ',G16.7)
-73      FORMAT(1X,'DIKE : ',I4,' TOTAL PROBABILITY OF BREACH: ',F6.2)
+78      FORMAT(1X,'DIKE : ',I4,' PROB OF RUPTURE AND PIPE : ',G16.7)
+77      FORMAT(1X,'DIKE : ',I4, 
+     &            ' PROB OF SEEPAGE AND MICRO-INSTABILITY  : ',G16.7)
       ENDIF
 
 !

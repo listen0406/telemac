@@ -220,12 +220,6 @@
       IMPLICIT NONE
         END SUBROUTINE
       END INTERFACE
-
-      INTERFACE
-        SUBROUTINE BREACH_GEOHYDRAULIC
-      IMPLICIT NONE
-        END SUBROUTINE
-      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !

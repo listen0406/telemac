@@ -471,6 +471,8 @@
 !
 !     FOR BREACHES MANAGEMENT
 !
+!     BREACH START  
+      TYPE(BIEF_OBJ),TARGET :: DBREACH
 !     OPTNBR: OPTION FOR BREACHING PROCESS
       TYPE(BIEF_OBJ),TARGET :: OPTNBR
 !     TDECBR: BREACH OPENING MOMENT
@@ -536,21 +538,11 @@
 
 !     FOR OTHER BREACHES MANAGEMENT
 !     DIKE PARAMETERS
-!     BREACH START  
-      TYPE(BIEF_OBJ),TARGET :: DBREACH
-!     OPTNBR_Geo: OPTION FOR BREACHING GEO PROCESS
       TYPE(BIEF_OBJ),TARGET :: OPTNBR_Geo
-!     Probability seepage
-      TYPE(BIEF_OBJ),TARGET :: PROB_SEEP
-!     Probability CRITICAL piping
-      TYPE(BIEF_OBJ),TARGET :: PROB_CRIT_PIPE
-!     Probability piping
-      TYPE(BIEF_OBJ),TARGET :: PROB_PIPE
-!     Probability rupture
-      TYPE(BIEF_OBJ),TARGET :: PROB_RUPTURE
-!     Probability of seepage core
-      TYPE(BIEF_OBJ),TARGET :: PROB_SEEP_CORE
-
+!     Probability Rupture and Pipe
+      TYPE(BIEF_OBJ),TARGET :: prob_rupt_pip_br
+!     Probability Seepage and Pipe
+      TYPE(BIEF_OBJ),TARGET :: prob_seep_mi_br
 !     Intergral depth for geohydraulic breach model
       TYPE(BIEF_OBJ),TARGET :: int_depth
 !     Time for geohydraulic breach model

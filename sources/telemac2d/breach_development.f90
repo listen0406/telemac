@@ -36,7 +36,7 @@ SUBROUTINE BREACH_DEVELOPMENT(N, CURNBR, TEMPND)
   DZ  = 0.0_dp
 
   ! Breach not yet active
-  IF (AT1 < 0.0_dp .OR. AT <= AT1) RETURN
+  IF (AT <= AT1) RETURN
 
   !-----------------------------------------------------------------------
   ! === 1. VERTICAL EROSION EVOLUTION ===
@@ -71,11 +71,12 @@ SUBROUTINE BREACH_DEVELOPMENT(N, CURNBR, TEMPND)
       CURBRW%R(N) = CURBRW%R(N) + (DT / 3600.0_dp) * VELS2(N)
     END IF
 
-  CASE (4)  ! --- USBR empirical formula ---
+  CASE (4)  ! --- USBR  formula ---
     CURBRW%R(N) = INIBRW%R(N) + 91.0_dp * AT4
 
   CASE (5)  ! --- Von Thun & Gillette (1990, non-cohesive) ---
-    CURBRW%R(N) = INIBRW%R(N) + (4.0_dp * (ZCRBR%R(N) - ZFINBR%R(N)) + 61.0_dp) * AT4
+    CURBRW%R(N) = INIBRW%R(N) + (4.0_dp * (ZCRBR%R(N)-ZFINBR%R(N)) + 61.0_dp) &
+    * AT4
 
   CASE (6)  ! --- Von Thun & Gillette (1990, cohesive) ---
     CURBRW%R(N) = INIBRW%R(N) + 4.0_dp * (ZCRBR%R(N) - ZFINBR%R(N)) *AT4
@@ -87,6 +88,7 @@ SUBROUTINE BREACH_DEVELOPMENT(N, CURNBR, TEMPND)
     CURBRW%R(N) = INIBRW%R(N) + 13.40_dp * SQRT(AT4)
 
   CASE (9)  ! --- Verheij (2003) - Hydrodynamic formula ---
+    DIKE3(N,1:NBLS(N)) = DIKE2(N,NBLS(N):1:-1)
     IF (NBLS(N) <= 0) THEN
       WRITE(LU,*) 'ERROR: NUMBER OF BREACH POINTS NOT CORRECT'
       CALL PLANTE(1)
@@ -118,7 +120,6 @@ SUBROUTINE BREACH_DEVELOPMENT(N, CURNBR, TEMPND)
         WDA(B) = P_SUM(WDA(B))
         WDV(B) = P_SUM(WDV(B))
       END IF
-
       ! --- Compute max head difference ---
       IF (WDA(B) >= WDV(B)) THEN !verifier
         MAXDH = MAX(MAXDH, HAA(B) - HVV(B))
@@ -126,14 +127,11 @@ SUBROUTINE BREACH_DEVELOPMENT(N, CURNBR, TEMPND)
         MAXDH = MAX(MAXDH, HVV(B) - HAA(B))
       END IF
     END DO
-
     ! --- Verheij 2003 formulation ---
     UCC = LOG(10.0_dp) * UC(N)**2
     DG  = (DT / 3600.0_dp) * SQRT((GRAV * MAXDH)**3)
-    CS2 = (F2(N) * GRAV * AT4 / UC(N)
+    CS2 = F2(N) * GRAV * AT4 / UC(N)
     CURBRW%R(N) = CURBRW%R(N) + (F1(N) * F2(N) / UCC) * DG / (1.0_dp + CS2)
-
-
 
   CASE (10)  ! --- Froehlich (2008) - 2D adaptation ---
     TBR = (AT - AT1) / MAX(AT2 - AT1, 1.0E-6_dp)

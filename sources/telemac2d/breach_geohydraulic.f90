@@ -88,7 +88,7 @@ SUBROUTINE BREACH_GEOHYDRAULIC
     IF (depth <= 0.0_dp) CYCLE
 
     !--------------------------------------------------------------
-    ! Non-breached case → update probabilities
+    ! Non-breached case -> update probabilities
     !--------------------------------------------------------------
     IF (DBREACH%I(N) == 0) THEN
 
@@ -142,7 +142,7 @@ SUBROUTINE BREACH_GEOHYDRAULIC
     END IF  ! not breached yet
 
     !--------------------------------------------------------------
-    ! Breached case → update topography
+    ! Breached case -> update topography
     !--------------------------------------------------------------
     CURNBR = NBNDBR%I(N)
     DO J = 1, CURNBR

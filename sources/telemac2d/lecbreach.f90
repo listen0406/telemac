@@ -98,9 +98,10 @@
   ALLOCATE(seepage_front(NBRECH, NSAMPLE))
   ALLOCATE(dike_foundation_length(NBRECH, NSAMPLE))
 
-
   !
   IF(NBRECH.GT.0) THEN
+    CALL BIEF_ALLVEC(2,DBREACH,'DBREACH',NBRECH,1,0,MESH)
+
     CALL BIEF_ALLVEC(2,OPTNBR,'OPTNBR',NBRECH,1,0,MESH)
     CALL BIEF_ALLVEC(2,OPTERO,'OPTERO',NBRECH,1,0,MESH)
     CALL BIEF_ALLVEC(1,TDECBR,'TDECBR',NBRECH,1,0,MESH)
@@ -123,13 +124,11 @@
     CALL BIEF_ALLVEC(2,OPTNBR_Geo,'OPTNBR_Geo',NBRECH,1,0,MESH)
     CALL BIEF_ALLVEC(1,int_depth,'int_depth',NBRECH,1,0,MESH)
     CALL BIEF_ALLVEC(1,time_breach,'time_breach',NBRECH,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_SEEP,'PROB_SEEP',NBRECH,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_CRIT_PIPE,'PROB_CRIT_PIPE',NBRECH,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_PIPE,'PROB_PIPE',NBRECH,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_RUPTURE,'PROB_RUPTURE',NBRECH,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_SEEP_CORE,'PROB_SEEP_CORE',NBRECH,1,0,MESH)
-    CALL BIEF_ALLVEC(2,DBREACH,'DBREACH',NBRECH,1,0,MESH)
+    CALL BIEF_ALLVEC(1,prob_seep_mi_br,'prob_seep_mi_br',NBRECH,1,0,MESH)
+    CALL BIEF_ALLVEC(1,prob_rupt_pip_br,'prob_rupt_pip_br',NBRECH,1,0,MESH)
   ELSE
+    CALL BIEF_ALLVEC(2,DBREACH,'DBREACH',0,1,0,MESH)
+
     CALL BIEF_ALLVEC(2,OPTNBR,'OPTNBR',0,1,0,MESH)
     CALL BIEF_ALLVEC(2,OPTERO,'OPTERO',0,1,0,MESH)
     CALL BIEF_ALLVEC(1,TDECBR,'TDECBR',0,1,0,MESH)
@@ -151,13 +150,9 @@
 
     CALL BIEF_ALLVEC(2,OPTNBR_Geo,'OPTNBR_Geo',0,1,0,MESH)
     CALL BIEF_ALLVEC(1,int_depth,'int_depth',0,1,0,MESH)
-    CALL BIEF_ALLVEC(1,int_depth,'time_breach',0,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_SEEP,'PROB_SEEP',0,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_CRIT_PIPE,'PROB_CRIT_PIPE',0,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_PIPE,'PROB_PIPE',0,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_RUPTURE,'PROB_RUPTURE',0,1,0,MESH)
-    CALL BIEF_ALLVEC(1,PROB_SEEP_CORE,'PROB_SEEP_CORE',0,1,0,MESH)
-    CALL BIEF_ALLVEC(2,DBREACH,'DBREACH',0,1,0,MESH)
+    CALL BIEF_ALLVEC(1,time_breach,'time_breach',0,1,0,MESH)
+    CALL BIEF_ALLVEC(1,prob_seep_mi_br,'prob_seep_mi_br',0,1,0,MESH)
+    CALL BIEF_ALLVEC(1,prob_rupt_pip_br,'prob_rupt_pip_br',0,1,0,MESH)
   ENDIF
   CALL ALLBLO(INDBR ,'INDBR ')
   CALL ALLBLO(DKAXCR,'DKAXCR')
@@ -166,6 +161,7 @@
   !
   !
   DO N = 1, NBRECH
+    DBREACH%I(N) = 0
     CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
     IF(IERR.NE.0) GOTO 900
     READ(IFIC,*,ERR=998) POLWDT%R(N) ! BREACH POLYGON WIDTH
@@ -504,61 +500,86 @@
     END IF
 
   !
-  !       OPTION FOR OTHER MACHANISMS OF BREACH
+  !       OPTION FOR OTHER MECHANISM OF BREACH
   !
-    WRITE(LU,*) 'OPTION GEO POUR LA BRECHE ', N, ' : ', OPTNBR_Geo%I(N)
     IF (OPTNBR_Geo%I(N) == 1) THEN
-        DBREACH%I(N) = 0.
-        DO M = 1, 15
-            CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
-            READ(IFIC, *, ERR=805) dike_param(M)%mean,  &
-                                   dike_param(M)%sigma, &
-                                   dike_param(M)%min,   &
-                                   dike_param(M)%max
-            READ(IFIC, *, ERR=805) dike_param(M)%pdf
-        END DO
-        WRITE(LU,*) 'PARAMETRES DE LA DIGUE POUR LA BRECHE ', N
+      
+      DO M = 1, 15
+        CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+        READ(IFIC, *, ERR=805) dike_param(M)%mean,  &
+                               dike_param(M)%sigma, &
+                               dike_param(M)%min,   &
+                               dike_param(M)%max
+        READ(IFIC, *, ERR=805) dike_param(M)%pdf
+      END DO
 
-        ! Ajustement des sigmas
-        DO M = 5,11
-            dike_param(M)%sigma = dike_param(M)%mean * dike_param(M)%sigma
-        END DO
-        dike_param(15)%sigma = dike_param(15)%mean * dike_param(15)%sigma
+      ! Adjust des sigmas
+      DO M = 5,11
+        dike_param(M)%sigma = dike_param(M)%mean * dike_param(M)%sigma
+      END DO
+      dike_param(15)%sigma = dike_param(15)%mean * dike_param(15)%sigma
 
-        ! Génération des échantillons
-        crest_height(N,:)        = GENERATE_PARAMETERS(NSAMPLE, dike_param(1))
-        crest_width(N,:)         = GENERATE_PARAMETERS(NSAMPLE, dike_param(2))
-        inner_slope(N,:)         = GENERATE_PARAMETERS(NSAMPLE, dike_param(3))
-        outer_slope(N,:)         = GENERATE_PARAMETERS(NSAMPLE, dike_param(4))
-        air_filled_porosity(N,:) = GENERATE_PARAMETERS(NSAMPLE, dike_param(5))
-        friction_angle(N,:)      = GENERATE_PARAMETERS(NSAMPLE, dike_param(6))
-        hydraulic_conductivity_dike_foundation(N,:) = &
-              GENERATE_PARAMETERS(NSAMPLE, dike_param(7))
-        hydraulic_conductivity_dike_material(N,:)   = &
-              GENERATE_PARAMETERS(NSAMPLE, dike_param(8))
-        particle_diameter(N,:)   = GENERATE_PARAMETERS(NSAMPLE, dike_param(9))
-        thickness_clay_layer(N,:)= GENERATE_PARAMETERS(NSAMPLE, dike_param(10))
-        thickness_sand_layer(N,:)= GENERATE_PARAMETERS(NSAMPLE, dike_param(11))
-        velocity_of_pipe_development(N,:) = &
-              GENERATE_PARAMETERS(NSAMPLE, dike_param(12))
-        weight_per_volume_of_sand(N,:) = GENERATE_PARAMETERS(NSAMPLE, dike_param(13))
-        weight_per_volume_of_clay(N,:) = GENERATE_PARAMETERS(NSAMPLE, dike_param(14))
-        white_coefficient(N,:)    = GENERATE_PARAMETERS(NSAMPLE, dike_param(15))
+      ! Génération des échantillons
+      crest_height(N,:)        = GENERATE_PARAMETERS(NSAMPLE, dike_param(1))
+      crest_width(N,:)         = GENERATE_PARAMETERS(NSAMPLE, dike_param(2))
+      inner_slope(N,:)         = GENERATE_PARAMETERS(NSAMPLE, dike_param(3))
+      outer_slope(N,:)         = GENERATE_PARAMETERS(NSAMPLE, dike_param(4))
+      air_filled_porosity(N,:) = GENERATE_PARAMETERS(NSAMPLE, dike_param(5))
+      friction_angle(N,:)      = GENERATE_PARAMETERS(NSAMPLE, dike_param(6))
+      hydraulic_conductivity_dike_foundation(N,:) = &
+            GENERATE_PARAMETERS(NSAMPLE, dike_param(7))
+      hydraulic_conductivity_dike_material(N,:)   = &
+            GENERATE_PARAMETERS(NSAMPLE, dike_param(8))
+      particle_diameter(N,:)   = GENERATE_PARAMETERS(NSAMPLE, dike_param(9))
+      thickness_clay_layer(N,:)= GENERATE_PARAMETERS(NSAMPLE, dike_param(10))
+      thickness_sand_layer(N,:)= GENERATE_PARAMETERS(NSAMPLE, dike_param(11))
+      velocity_of_pipe_development(N,:) = &
+            GENERATE_PARAMETERS(NSAMPLE, dike_param(12))
+      weight_per_volume_of_sand(N,:) = GENERATE_PARAMETERS(NSAMPLE, dike_param(13))
+      weight_per_volume_of_clay(N,:) = GENERATE_PARAMETERS(NSAMPLE, dike_param(14))
+      white_coefficient(N,:)    = GENERATE_PARAMETERS(NSAMPLE, dike_param(15))
 
-        ! Initialisations
-        seepage_front(N,:) = 0.0D0
-        dike_foundation_length(N,:) = crest_width(N,:) + &
-              crest_height(N,:) * (inner_slope(N,:) + outer_slope(N,:))
-
-        int_depth%R(N) = 0.0D0
-        time_breach%R(N) = 0.0D0
-              
-        PROB_SEEP%R(N) = 0.0D0
-        PROB_CRIT_PIPE%R(N) = 0.0D0
-        PROB_PIPE%R(N) = 0.0D0
-        PROB_RUPTURE%R(N) = 0.0D0
-        PROB_SEEP_CORE%R(N) = 0.0D0
-
+      ! Initialisations
+      seepage_front(N,:) = 0.0D0
+      dike_foundation_length(N,:) = crest_width(N,:) + &
+            crest_height(N,:) * (inner_slope(N,:) + outer_slope(N,:))
+      int_depth%R(N) = 0.0D0
+      time_breach%R(N) = 0.0D0     
+      prob_rupt_pip_br%R(N) = 0.0D0
+      prob_seep_mi_br%R(N) = 0.0D0
+    ELSEIF (OPTNBR_Geo%I(N)== 2) THEN
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) crest_height(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) crest_width(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) inner_slope(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) outer_slope(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) air_filled_porosity(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) friction_angle(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) hydraulic_conductivity_dike_foundation(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) hydraulic_conductivity_dike_material(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) particle_diameter(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) thickness_clay_layer(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) thickness_sand_layer(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) velocity_of_pipe_development(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) weight_per_volume_of_sand(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) weight_per_volume_of_clay(N,:)
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      READ(IFIC, *, ERR=805) white_coefficient(N,:)
+    ELSEIF (OPTNBR_Geo%I(N) >2) THEN
+    !TODO ERROR
 
     END IF ! End if OPTNBR_Geo == 1
 
