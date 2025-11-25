@@ -23,7 +23,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER N
-      CHARACTER(LEN=12) :: FCT
+      CHARACTER(LEN=14) FCT
 !
 !-----------------------------------------------------------------------
 !
@@ -50,9 +50,15 @@
         ELSEIF(N.LT.100000) THEN
           WRITE(FCT(3:7),FMT='(I5)') N
           FCT(8:8)=')'
+        ELSEIF(N.LT.1000000) THEN
+          WRITE(FCT(3:8),FMT='(I6)') N
+          FCT(9:9)=')'
+        ELSEIF(N.LT.10000000) THEN
+          WRITE(FCT(3:9),FMT='(I7)') N
+          FCT(10:10)=')'
         ELSE
           WRITE(LU,*) 'U3_NODE NOT PROGRAMMED FOR BOUNDARY ' //
-     &                'NODE NUMBER GREATER THAN 99999'
+     &                'NODE NUMBER GREATER THAN 9999999'
           CALL PLANTE(1)
           STOP
         ENDIF

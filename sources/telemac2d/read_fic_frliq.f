@@ -22,7 +22,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=12), INTENT(IN)       :: WHAT
+      CHARACTER(LEN=14), INTENT(IN)       :: WHAT
       DOUBLE PRECISION , INTENT(IN)       :: AT
       DOUBLE PRECISION , INTENT(INOUT)    :: Q
       INTEGER          , INTENT(IN)       :: NFIC
@@ -116,7 +116,7 @@
           STOP
           ENDIF
         ELSEIF(NVALUE_RFF.LE.MAXVALUE_RFF) THEN
-          CHOIX_RFF(NVALUE_RFF)='            '
+          CHOIX_RFF(NVALUE_RFF)='              '
           CHOIX_RFF(NVALUE_RFF)(1:IFIN-IDEB+1)=LIGNE(IDEB:IFIN-1)
         ELSE
           WRITE(LU,*) 'INCREASE MAXVALUE_RFF IN READ_FIC_FRLIQ'
