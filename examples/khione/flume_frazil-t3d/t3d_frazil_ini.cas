@@ -36,19 +36,17 @@ INITIAL CONDITIONS         = 'CONSTANT DEPTH'
 INITIAL DEPTH              = 2.6265
 /
 /----------------------------------------------------------------------
-/  BOUNDARY CONDITION
+/  BOUNDARY CONDITIONS
 /----------------------------------------------------------------------
 /
-PRESCRIBED FLOWRATES          = 0.0    ; 300
-PRESCRIBED ELEVATIONS         = 6.6265 ;  0.0
+PRESCRIBED FLOWRATES          = 0.     ; 300.
+PRESCRIBED ELEVATIONS         = 6.6265 ;  0.
 VELOCITY PROFILES             = 1      ;  1
 /
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
 /----------------------------------------------------------------------
-/
-TIDAL FLATS = NO
 /
 LAW OF BOTTOM FRICTION  = 4
 FRICTION COEFFICIENT FOR THE BOTTOM    = 0.025
