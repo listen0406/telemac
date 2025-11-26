@@ -327,12 +327,12 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
    Etat%DTRezo = 0.
    Etat%NBARAD = 0
 
-   FichierLigne%Unite = 19
+   FichierLigne%Unite = 1019
    FichierLigne%Nom = NomFichier
 
    ImpressionLigne = Model%ImpressionCalcul
    if (ImpressionLigne) then
-      UniteListing = 22
+      UniteListing = 1022
       open(unit=UniteListing, file=Model%FichierListing%Nom, access='SEQUENTIAL', &
            action='WRITE'           , form='FORMATTED'       , iostat=RETOUR      , &
            position='append')

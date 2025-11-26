@@ -150,19 +150,19 @@
       endif
 
       if (Impression) then
-        FichierModele%Unite        = 11
-        FichierSauveMaillage%Unite = 16
-        FichierRepriseEcr%Unite    = 18
-        FichierResultat%Unite      = 20
-        FichierResultat2%Unite     = 25
-        FichierListing%Unite       = 22
-        FichierControle%Unite      = 24
-        FichierListingCasier%Unite   = 33
-        FichierListingLiaison%Unite  = 34
-        FichierResultatCasier%Unite  = 35
-        FichierResultatLiaison%Unite = 36
-        FichierListingTracer%Unite   = 43
-        FichierResuTracer%Unite      = 44
+        FichierModele%Unite        = 1011
+        FichierSauveMaillage%Unite = 1016
+        FichierRepriseEcr%Unite    = 1018
+        FichierResultat%Unite      = 1020
+        FichierResultat2%Unite     = 1025
+        FichierListing%Unite       = 1022
+        FichierControle%Unite      = 1024
+        FichierListingCasier%Unite   = 1033
+        FichierListingLiaison%Unite  = 1034
+        FichierResultatCasier%Unite  = 1035
+        FichierResultatLiaison%Unite = 1036
+        FichierListingTracer%Unite   = 1043
+        FichierResuTracer%Unite      = 1044
       else
         FichierModele%Unite        = -1
         FichierSauveMaillage%Unite = -1
@@ -179,17 +179,17 @@
         FichierResuTracer%Unite      = -1
       end if
 
-      FichierMotCle%Unite        = 12
-      FichierGeom%Unite          = 14
-      FichierMaillage%Unite      = 15
-      FichierRepriseLec%Unite    = 17
-      FichierLigne%Unite         = 19
+      FichierMotCle%Unite        = 1012
+      FichierGeom%Unite          = 1014
+      FichierMaillage%Unite      = 1015
+      FichierRepriseLec%Unite    = 1017
+      FichierLigne%Unite         = 1019
       FichierLoiHydrau%Nom       = ''
-      FichierLoiHydrau%Unite     = 21
-      FichierGeomCasier%Unite    = 37
-      FichierConcInit%Unite      = 45
-      FichierParPhy%Unite        = 47
-      FichierMeteo%Unite         = 48
+      FichierLoiHydrau%Unite     = 1021
+      FichierGeomCasier%Unite    = 1037
+      FichierConcInit%Unite      = 1045
+      FichierParPhy%Unite        = 1047
+      FichierMeteo%Unite         = 1048
 
       ! Temporary for courlis initialising variable
       FichierMotCleCourlis%Unite = -1
@@ -232,7 +232,7 @@
       compteurLoiTrac = 0
 
       if(present(FichierMascaret)) then
-          unitnum = 123
+          unitnum = 1123
           open(unit=unitnum, file=FichierMascaret, status="old", action="read", iostat=RetourErreur)
           if(RetourErreur.ne.0) then
               ptrMsgsErreurs(Identifiant) = 'IMPORT_MODELE_MASCARET - Unable to read from the Mascaret file'

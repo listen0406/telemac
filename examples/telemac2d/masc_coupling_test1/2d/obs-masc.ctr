@@ -1,0 +1,15 @@
+#
+#   TEST THE IMPLEMENTATION OF THE MODULE: MASCARET
+#
+#   NOW THESE PARAMETERS NOT READ IN CODE, SEE obs_mascaret.f
+#_____________________________________________________________
+#
+ NUMBER OF RIVER REACHES   : 1
+ NAME OF THE REACH    : REACH 1
+   TYPE OF HYDRAULIC LAW      = 1
+   DISCHARGE COEFFICIENT      = 0.32
+   TIME RELAXATION FACTOR     = 0.5
+   NUMBER OF RELAXATION STEPS = 10
+   DISTANCE OF INFLUENCE      = 40.0
+#_____________________________________________________________
+#

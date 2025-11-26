@@ -214,6 +214,7 @@
         IF( LIGNE(1:6).EQ.'PROFIL' ) THEN
           ILIN = 0
           IPROF = IPROF + 1
+          GOTO 201
         ENDIF
         ILIN = ILIN + 1
         OBS_MCT(1)%PLY%PRF(IPROF)%NPOIN = ILIN
@@ -239,7 +240,8 @@
 !         ______________________________________________________________
 !         FOR ONE ENTRY: PARSE NAME, ID-NAME AND ASSOCIATED COORDINATES
 !
-            IFIN = 1
+!           SKIP 'PROFIL'            
+            IFIN = 7
 !
 !           IDENTIFY FIRST CHARACTER OF NAME
             IDEB = IFIN
@@ -279,6 +281,7 @@
 !
 !           PARSE THE LENGTH AND THE REST OF THE LIGNE
             READ(LIGNE(IFIN:SIZELIGN),*,ERR=354)
+     &        OBS_MCT(1)%PLY%LPOLY(2*ILIN-1),
      &        OBS_MCT(1)%PLY%XTWEG(2*ILIN-1,1),
      &        OBS_MCT(1)%PLY%YTWEG(2*ILIN-1,1),
      &        OBS_MCT(1)%PLY%XTWEG(2*ILIN-1,2),
@@ -305,28 +308,31 @@
 !         THE ACUAL PROFILE
 !
 !         1. ALLOCATE EXTRA MEMORY TO STORE PROFILES
-            NPOIN = OBS_MCT(1)%PLY%PRF(IPROF)%NPOIN
-            ALLOCATE(OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(NPOIN))
-            ALLOCATE(OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(NPOIN))
-            ALLOCATE(OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(NPOIN))
-            ALLOCATE(OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(NPOIN))
+            NPOIN = OBS_MCT(1)%PLY%PRF(ILIN)%NPOIN
+            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%LPOIN(NPOIN))
+            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%XPOIN(NPOIN))
+            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%YPOIN(NPOIN))
+            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(NPOIN))
 !
 !         2. READ EACH PROFILE POINT
+!           BACK TO LAST LINE - THE FIRST POINT OF PROFIL
+            BACKSPACE(IFIC)
             DO IPOIN = 1,NPOIN
-              READ(IFIC,FMT='(A)',ERR=355)
-     &          OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(IPOIN),
-     &          OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN),
+              READ(IFIC,*,ERR=355)
+     &          OBS_MCT(1)%PLY%PRF(ILIN)%LPOIN(IPOIN),
+     &          OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(IPOIN),
      &          STMP(1:1),
-     &          OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(IPOIN),
-     &          OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(IPOIN)
+     &          OBS_MCT(1)%PLY%PRF(ILIN)%XPOIN(IPOIN),
+     &          OBS_MCT(1)%PLY%PRF(ILIN)%YPOIN(IPOIN)
+              WRITE(LU,*) "    x=",OBS_MCT(1)%PLY%PRF(ILIN)%LPOIN(IPOIN)
             ENDDO
 !
 !         3. SEPARATE THE HIGHEST FROM THE LOWEST POINTS
-            MINZ = OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(1)
+            MINZ = OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(1)
             IMIN = 1
             DO IPOIN = 1,NPOIN
-              IF( MINZ.GT.OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) ) THEN
-                MINZ = OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN)
+              IF( MINZ.GT.OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(IPOIN) ) THEN
+                MINZ = OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(IPOIN)
                 IMIN = IPOIN
               ENDIF
             ENDDO
@@ -335,14 +341,14 @@
             MAXR = MINZ
             IMXR = IMIN
             DO IPOIN = IMIN+1,NPOIN
-              IF( MAXR.LT.OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) ) THEN
-                MAXR = OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN)
+              IF( MAXR.LT.OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(IPOIN) ) THEN
+                MAXR = OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(IPOIN)
                 IMXR = IPOIN
               ENDIF
             ENDDO
             DO IPOIN = 1,IMIN-1
-              IF( MAXR.LT.OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) ) THEN
-                MAXL = OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN)
+              IF( MAXR.LT.OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(IPOIN) ) THEN
+                MAXL = OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(IPOIN)
                 IMXL = IPOIN
               ENDIF
             ENDDO
@@ -366,33 +372,36 @@
 !
 !     SHARE THE INFO AND INITIALISE VALUES FOR ALL PROFILES
 !
-      IF( NCSIZE.GE.1 ) THEN
-        DO IPROF = 1,NPROF
-          OBS_MCT(1)%PLY%XTWEG(IPROF,1) =
-     &      P_SUM( OBS_MCT(1)%PLY%XTWEG(IPROF,1) )
-          OBS_MCT(1)%PLY%XTWEG(IPROF,2) =
-     &      P_SUM( OBS_MCT(1)%PLY%XTWEG(IPROF,2) )
-          OBS_MCT(1)%PLY%YTWEG(IPROF,1) =
-     &      P_SUM( OBS_MCT(1)%PLY%YTWEG(IPROF,1) )
-          OBS_MCT(1)%PLY%YTWEG(IPROF,2) =
-     &      P_SUM( OBS_MCT(1)%PLY%YTWEG(IPROF,2) )
-          DO IPOIN = 1,OBS_MCT(1)%PLY%PRF(IPROF)%NPOIN
-            OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(IPOIN) =
-     &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(IPOIN) )
-            OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(IPOIN) =
-     &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(IPOIN) )
-            OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(IPOIN) =
-     &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(IPOIN) )
-            OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) =
-     &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) )
-          ENDDO
-        ENDDO
-      ENDIF
+    !   WRITE(LU,*) "share info in all processors ..."
+    !   IF( NCSIZE.GE.1 ) THEN
+    !     DO IPROF = 1,NPROF
+    !       OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,1) =
+    !  &      P_SUM( OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,1) )
+    !       OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,2) =
+    !  &      P_SUM( OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,2) )
+    !       OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,1) =
+    !  &      P_SUM( OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,1) )
+    !       OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,2) =
+    !  &      P_SUM( OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,2) )
+
+    !       DO IPOIN = 1,OBS_MCT(1)%PLY%PRF(IPROF)%NPOIN
+    !         OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(IPOIN) =
+    !  &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(IPOIN) )
+    !         OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(IPOIN) =
+    !  &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(IPOIN) )
+    !         OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(IPOIN) =
+    !  &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(IPOIN) )
+    !         OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) =
+    !  &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) )
+    !       ENDDO
+    !     ENDDO
+    !   ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     COMPUTES THE SEGMENTATION OF THE OBSTACLE (POLYPROFILE)
 !
+      WRITE(LU,*) "computes the segmentation of obstacle ..."
       DO ILIN = 1,NPROF-1
 !
 !       THROUGH VECTORS' ANGLES

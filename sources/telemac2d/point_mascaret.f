@@ -44,6 +44,7 @@
       TYPE(BIEF_FILE), INTENT(INOUT) :: FILMCX,FILMCG
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
       INTEGER, INTENT(INOUT) :: MCTIDY,MCTERR
+      LOGICAL IS_OPEN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -58,9 +59,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      WRITE(*,*) ""
-      WRITE(*,*) "---------------------------------------------"
-      WRITE(*,*) "RUNNING POINT_MASCARET ..."
+      WRITE(LU,*) ""
+      WRITE(LU,*) "---------------------------------------------"
+      WRITE(LU,*) "RUNNING POINT_MASCARET ..."
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
 !     __________________________________________________________________
 !
@@ -71,11 +72,13 @@
         MCTERR = 0
 !
 !     - TO READ LIG FILE NAME IN THE LIST FILE OF MASCARET
+        INQUIRE(UNIT=FILMCX%LU, OPENED=IS_OPEN)
+        WRITE(LU,*) '  File is open before opening UNIT 999',IS_OPEN
         OPEN(UNIT=999,FILE=FILEMASCARET,STATUS="OLD",IOSTAT=MCTERR)
         IF(MCTERR /= 0) THEN
           !ERROR MESSAGE TO WRITE
-          WRITE(*,*) "ERROR IN OPENING FichierMascaret.txt."
-          WRITE(*,*) "MCTERR:",MCTERR
+          WRITE(LU,*) "ERROR IN OPENING FichierMascaret.txt."
+          WRITE(LU,*) "MCTERR:",MCTERR
           CALL PLANTE(1)
         ENDIF
         !BEGIN OF LOOP TO READ LINE BY LINE
@@ -83,8 +86,8 @@
  100    READ(999, '(A)', END=200, IOSTAT=MCTERR) LINE
         IF(MCTERR /= 0) THEN
           !ERROR MESSAGE TO WRITE
-          WRITE(*,*) "ERROR IN READING LINES IN FichierMascaret.txt."
-          WRITE(*,*) "MCTERR:",MCTERR
+          WRITE(LU,*) "ERROR IN READING LINES IN FichierMascaret.txt."
+          WRITE(LU,*) "MCTERR:",MCTERR
           CALL PLANTE(1)
         ELSE
           IF(INDEX(LINE,'.lig').NE.0) THEN
@@ -95,15 +98,20 @@
           ENDIF
         ENDIF
  200    CLOSE(999)
+        INQUIRE(UNIT=FILMCX%LU, OPENED=IS_OPEN)
+        WRITE(LU,*) '  File is open before closing UNIT 999',IS_OPEN
         !END OF LOOP
-        WRITE(*,*) "FOUND LIG FILE: ",LIGFILE
+        WRITE(LU,*) "FOUND LIG FILE: ",LIGFILE
 !
 !     - CREATE AN IDENTITY INTEGER FOR MASCARET CASE
         CALL CREATE_MASCARET(MCTERR, MCTIDY)
-        WRITE(*,*) "CREATED MASCARET WITH IDENTITY: ",MCTIDY        
+        WRITE(LU,*) "CREATED MASCARET WITH IDENTITY: ",MCTIDY        
 !
 !     - IMPORT MODEL FILES OF MASCARET
-        WRITE(*,*) "IMPORT MODEL FILES OF MASCARET ..."
+        WRITE(LU,*) "IMPORT MODEL FILES OF MASCARET ..."
+        INQUIRE(UNIT=FILMCX%LU, OPENED=IS_OPEN)
+        WRITE(LU,*) '  File is open before IMPORT_MODELE_MASCARET',
+     &   IS_OPEN
         CALL IMPORT_MODELE_MASCARET(
      &     MCTERR,
      &     MCTIDY,
@@ -112,38 +120,45 @@
      &     SIZE,           !NOT USED WHEN FILEMASCARET PRESENTS
      &     IMPRESSION,
      &     FILEMASCARET)
+        INQUIRE(UNIT=FILMCX%LU, OPENED=IS_OPEN)
+        WRITE(LU,*) '  File is open after IMPORT_MODELE_MASCARET',
+     &   IS_OPEN
 !
 !     - TEST CODE TO GET ACCESS TO MASCARET VARIABLES
         Modele = ptrTabMascaret(MCTIDY)%ModeleMascaret
         Etat   = ptrTabMascaret(MCTIDY)%EtatMascaret
-        WRITE(*,*) 'Model.InitTime:      ',  Modele%TempsInitial
-        WRITE(*,*) 'Model.MaxNbTimeStep: ',  Modele%NbPasTemps
-        WRITE(*,*) 'Model.DT:            ',  Modele%DT
-        WRITE(*,*) 'Model.X(2):          ',  Modele%X(2)
-        WRITE(*,*) 'Model.StopCriteria:  ',  Modele%CritereArret
-        WRITE(*,*) 'Model.MaxCompTime:   ',  Modele%TempsMaximum
+        WRITE(LU,*) 'Model.InitTime:      ',  Modele%TempsInitial
+        WRITE(LU,*) 'Model.MaxNbTimeStep: ',  Modele%NbPasTemps
+        WRITE(LU,*) 'Model.DT:            ',  Modele%DT
+        WRITE(LU,*) 'Model.X(2):          ',  Modele%X(2)
+        WRITE(LU,*) 'Model.StopCriteria:  ',  Modele%CritereArret
+        WRITE(LU,*) 'Model.MaxCompTime:   ',  Modele%TempsMaximum
 
-        WRITE(*,*) 'State.SimulPhase:    ',  Etat%phaseSimulation
-        WRITE(*,*) 'State.PreviousTime:  ',  Etat%tempsPrecedent
-        WRITE(*,*) 'State.TimeStepNum:   ',  Etat%numPasTps
+        WRITE(LU,*) 'State.SimulPhase:    ',  Etat%phaseSimulation
+        WRITE(LU,*) 'State.PreviousTime:  ',  Etat%tempsPrecedent
+        WRITE(LU,*) 'State.TimeStepNum:   ',  Etat%numPasTps
         !flux from the ROE solver (MASCARET kernel)
-      !   WRITE(*,*) 'State.FLUX(1,1):     ',  Etat%FLUX(1,1) 
+      !   WRITE(LU,*) 'State.FLUX(1,1):     ',  Etat%FLUX(1,1) 
 !
 !     - INITIALIZE MODEL ETAT OF MASCARET
-        WRITE(*,*) "INITIALIZE MODEL ETAT OF MASCARET ..."
+        WRITE(LU,*) "INITIALIZE MODEL ETAT OF MASCARET ..."
+        INQUIRE(UNIT=FILMCX%LU, OPENED=IS_OPEN)
+        WRITE(LU,*) '  File is open before INIT_ETAT_MASCARET',IS_OPEN
         CALL INIT_ETAT_MASCARET(
      &     MCTERR,
      &     MCTIDY,
      &     LIGFILE,
      &     IMPRESSION)
+        INQUIRE(UNIT=FILMCX%LU, OPENED=IS_OPEN)
+        WRITE(LU,*) '  File is open after INIT_ETAT_MASCARET',IS_OPEN
 !
 !     - PERFORM MASCARET CALCULATION
 !     - INITIALISATION
-        WRITE(*,*) "PERFORM MASCARET CALCULATION..."
+        WRITE(LU,*) "PERFORM MASCARET CALCULATION..."
         T0 = Modele%TempsInitial
         I  = 1
 !     - LOOP
- 1000   WRITE(*,*) " - TIME: ",T0,'~',T0+Modele%DT
+ 1000   WRITE(LU,*) " - TIME: ",T0,'~',T0+Modele%DT
         CALL CALCUL_MASCARET(
      &            MCTERR, 
      &            MCTIDY, 
@@ -167,14 +182,24 @@
                   GOTO 1000
             ENDIF
         ELSE
-            WRITE(*,*) "WRONG NUMBER OF END CONDITION IN MASCARET XCAS"
+            WRITE(LU,*) "WRONG NUMBER OF END CONDITION IN MASCARET XCAS"
             CALL PLANTE(1)
         ENDIF
 !     - END OF LOOP
- 2000   WRITE(*,*) "MASCARET CALCULATION DONE"
-        WRITE(*,*) "---------------------------------------------"
-      
-      ENDIF
+ 2000   WRITE(LU,*) "MASCARET CALCULATION DONE"
+        WRITE(LU,*) "---------------------------------------------"
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!     - READ MASCARET GEOMETRY DEFINITION FILE AND ALLOCATE GEOMETRY
+        WRITE(LU,*) "CALLING READ_FIC_MCT_GEOMETRY"
+        CALL READ_FIC_MCT_GEOMETRY(FILMCG%LU)
+        WRITE(LU,*) "BACK FROM READ_FIC_MCT_GEOMETRY"
+        
+!       CALL READ_FIC_MCT_SETTINGS()
+
+      ENDIF ! ( IPID.EQ.0 .OR. NCSIZE.LE.1 )
 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

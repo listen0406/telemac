@@ -2,11 +2,12 @@
 /			COMPUTATION_ENVIRONMENT
 /------------------------------------------------------------------/
 GEOMETRY FILE =
-'geo_test.slf'
+'geo_test_all.slf'
 BOUNDARY CONDITIONS FILE =
-'geo_test.cli'
+'geo_test_all.cli'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'S,H,B,U,V'
 MASS-BALANCE = YES
+DEBUGGER	  = 1
 /------------------------------------------------------------------/
 /			HYDRO
 /------------------------------------------------------------------/
@@ -16,6 +17,9 @@ FRICTION COEFFICIENT = 0.03
 COUPLING WITH = 'MASCARET'
 MASCARET STEERING FILE = '../1d/mascaret0.xcas'
 MASCARET GEOMETRY FILE = '../1d/test.georef'
+
+FILE OF SETTINGS FOR THE OBSTACLES = 'obs-masc.ctr'
+/FILE OF GEOMETRIES FOR THE OBSTACLES = 'obs-masc.i2s'
 
 /------------------------------------------------------------------/
 /			NUMERICAL_PARAMETERS
@@ -40,14 +44,12 @@ DEPTH IN FRICTION TERMS = 2
 /------------------------------------------------------------------/
 INITIAL CONDITIONS = 'ZERO DEPTH'
 
-RESULTS FILE =
-'result.slf'
+RESULTS FILE = 'result.slf'
 TIME STEP = 2
 
-DURATION = 10800
-/NUMBER OF TIME STEPS = 8640
-GRAPHIC PRINTOUT PERIOD = 60
-LISTING PRINTOUT PERIOD = 60
+DURATION = 20
+GRAPHIC PRINTOUT PERIOD = 10
+LISTING PRINTOUT PERIOD = 10
 SOLVER =1
 /------------------------------------------------------------------/
 /			TURBULENCE
