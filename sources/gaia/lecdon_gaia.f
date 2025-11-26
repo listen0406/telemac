@@ -975,7 +975,7 @@
 !     MU
       SOREST(19)=.TRUE.
 !     D50
-      SOREST(20)=.TRUE.
+      IF(NSAND.GT.0) SOREST(20)=.TRUE.
 !     READS REFERENCE LEVEL FOR NESTOR
       IF(NESTOR) SOREST(22)=.TRUE.           ! Nestor
 !
