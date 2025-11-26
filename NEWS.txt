@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D: Optimize array allocation in breach.f
+
 GAIA: fix D50 only written in RESTART FILE if there is sand
 
 All modules: increase MAXKEYWORD (from 300 to 3,000) to allow a bigger number of
