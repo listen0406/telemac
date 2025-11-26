@@ -31,21 +31,18 @@ class VnvStudy(AbstractVnvStudy):
             return
 
         # Coupling run of Channel_Manning
-        hometel_var = environ['HOMETEL']
 
         python = 'python' if platform == 'win32' else 'python3'
 
         # Simple channel coupling described by a Python file
         self.add_command('vnv_coupling_channel_manning',
                          'cd channel_manning && '
-                         f'{python} {hometel_var}/scripts/python3/'
                          'run_cpl.py long',
                          hpc=True)
 
         # Simple channel with initial discontinuity described by a Python file
         self.add_command('vnv_coupling_channel_ic',
                          'cd channel_ic && '
-                         f'{python} {hometel_var}/scripts/python3/'
                          'run_cpl.py long',
                          hpc=True)
 
@@ -53,7 +50,6 @@ class VnvStudy(AbstractVnvStudy):
         # a Python file
         self.add_command('vnv_coupling_channel_bc',
                          'cd channel_bc && '
-                         f'{python} {hometel_var}/scripts/python3/'
                          'run_cpl.py long',
                          hpc=True)
 

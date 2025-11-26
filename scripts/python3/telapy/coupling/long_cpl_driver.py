@@ -537,7 +537,7 @@ class LongCplDriver:
 
             python = 'python' if platform == 'win32' else 'python3'
 
-            launch_py = os.path.join(os.environ['HOMETEL'], 'scripts',
+            launch_py = os.path.join(CFGS.get_root(), 'scripts',
                                      'python3', 'run_cpl.py')
             launch_exe = f"{python} {launch_py} launcher --n1d" + \
                 f" {self.param['nb_mod_1d']} > {listing_file}"

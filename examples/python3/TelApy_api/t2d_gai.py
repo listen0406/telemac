@@ -7,6 +7,7 @@ from os import chdir, environ, getcwd, path
 import numpy as np
 from mpi4py import MPI
 
+from config import CFGS, update_config
 from telapy.api.t2d import Telemac2d
 from vvytel.vnv_api import copy_files
 
@@ -21,14 +22,15 @@ def main(recompile=True):
     """
     comm = MPI.COMM_WORLD
 
-    root = environ.get('HOMETEL', path.join('..', '..', '..'))
+    update_config()
+    val_root = CFGS.get_val_root()
 
     pwd = getcwd()
 
-    cas_file = path.join(root, 'examples', 'gaia', 'hippodrome-t2d',
-                         't2d_4NCOb.cas')
-    cpl_cas_file = path.join(root, 'examples', 'gaia', 'hippodrome-t2d',
-                             'gai_4NCOb.cas')
+    cas_file = path.join(val_root, 'gaia', 'hippodrome-t2d', 't2d_4NCOb.cas')
+    cpl_cas_file = path.join(
+        val_root, 'gaia', 'hippodrome-t2d', 'gai_4NCOb.cas'
+    )
 
     ncsize = comm.Get_size()
 

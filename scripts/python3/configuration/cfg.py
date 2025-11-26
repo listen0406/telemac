@@ -90,6 +90,21 @@ class Config():
         if build_dir != '':
             self.config['build'] = path.normpath(build_dir)
 
+        # Set val_root key if not defined
+        if 'val_root' not in self.config:
+            val_root = path.realpath(path.join(self.config['root'], 'examples'))
+        else:
+            val_root = self.config['val_root'].replace(
+                '<root>', path.realpath(self.config['root'])
+            )
+            if not path.isdir(val_root):
+                raise TelemacException(
+                    '\nNot able to find your validation set from the path: '
+                    f'{val_root}\n\n ... check the val_root key in your '
+                    'configuration file'
+                )
+        self.config['val_root'] = val_root
+
     def get_config_key(self, key, there=False, empty=False):
         """
         Get the value of a key. Further, test if the key is there and if it is
@@ -114,15 +129,21 @@ class Config():
 
     def get_root(self):
         """
-        Returns the root dir of the TELEMAC installation
+        Returns the root directory of the TELEMAC installation
         """
         return self.config.get('root', '')
 
     def get_build(self):
         """
-        Returns the build dir of the TELEMAC installation
+        Returns the build directory of the TELEMAC installation
         """
         return self.config.get('build', '')
+
+    def get_val_root(self):
+        """
+        Returns the validation directory of the TELEMAC installation
+        """
+        return self.config.get('val_root', '')
 
     def get_version(self):
         """
@@ -269,17 +290,7 @@ class Config():
         # and in which 'update' means a continuation,
         #     ignoring previously completed runs
         # and in which 'clean' means a re-run of all validation tests
-        if 'val_root' not in self.config:
-            val_root = path.realpath(path.join(self.config['root'], 'examples'))
-            if not path.isdir(val_root):
-                raise TelemacException(\
-                 '\nNot able to find your validation set from the path: {} \n\n'
-                 ' ... check the val_root key in your configuration file'
-                 ''.format(val_root))
-        else:
-            val_root = self.config['val_root'].replace('<root>', path.realpath(self.config['root']))
-        self.config['val_root'] = val_root
-
+        val_root = self.get_val_root()
         _, examples, _ = next(walk(val_root))
 
         user_modules = parse_user_modules(self.config['modules'], self.config['MODULES'])

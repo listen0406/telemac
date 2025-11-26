@@ -165,7 +165,7 @@ def run_validation_python_mpi(cfg, options, report, xcpts):
     list_files = get_list_python_files(cfg, options)
 
     n_files = len(list_files)
-    root = CFGS.get_root()
+    root = CFGS.get_val_root()
     for ifile, py_file in enumerate(sorted(list_files)):
         if options.cleanup:
             clean_vnv_working_dir(py_file)
@@ -191,7 +191,7 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
         return
 
     n_files = len(list_files)
-    root = CFGS.get_root()
+    root = CFGS.get_val_root()
 
     if options.cleanup:
         for ifile, py_file in enumerate(sorted(list_files)):
@@ -258,7 +258,7 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
                     split_path = action_path.split(sep)
                     abs_py_file = (
                         path.join(
-                            CFGS.config['val_root'], sep.join(split_path[-4:-1])
+                            CFGS.get_val_root(), sep.join(split_path[-4:-1])
                         )
                         + '.py'
                     )
@@ -415,7 +415,7 @@ def clean_vnv_working_dir(py_file):
 
     vnv_study_dir, _ = path.splitext(py_file)
     # Get the relative path of vnv_study_dir from the validation root
-    case_dir = path.relpath(vnv_study_dir, CFGS.config['val_root'])
+    case_dir = path.relpath(vnv_study_dir, CFGS.get_val_root())
     # Remove it from the builds vnv folder
     vnv_working_dir = path.join(CFGS.get_build(), "vnv",  case_dir)
     if path.exists(vnv_working_dir):

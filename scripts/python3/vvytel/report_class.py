@@ -107,7 +107,7 @@ def plot_bar_report_time(data, title, fig_name=''):
 def get_report_path(report_name, type_valid):
     """
     Build report full path
-    $HOMETEL/[report_name]_[config]_[version]_[type_valid]_[date].csv
+    [telemac_root]/[report_name]_[config]_[version]_[type_valid]_[date].csv
     where:
     - report_name is the one given as argument
     - config is the name of the configuration for which the validation is run
