@@ -232,16 +232,18 @@ def write_gis_file(
 def main():
     import os
 
+    from config import CFGS, update_config
     from utils.files import recursive_glob
 
     modules = ["telemac2d", "telemac3d", "gaia", "tomawac"]
+    update_config()
 
     for module in modules:
         med_files = recursive_glob(
-            os.path.join(os.environ["HOMETEL"], "examples", module), "*.med"
+            os.path.join(CFGS.get_root(), "examples", module), "*.med"
         )
         slf_files = recursive_glob(
-            os.path.join(os.environ["HOMETEL"], "examples", module), "*.slf"
+            os.path.join(CFGS.get_root(), "examples", module), "*.slf"
         )
 
         geo_files = med_files + slf_files

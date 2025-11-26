@@ -8,8 +8,9 @@ from os import chdir, environ, getcwd, path
 import numpy as np
 from mpi4py import MPI
 
+from config import CFGS, update_config
 from data_manip.extraction.telemac_file import TelemacFile
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from telapy.api.t2d import Telemac2d
 from vvytel.vnv_api import copy_files
 
@@ -28,12 +29,12 @@ def main(recompile=True, restart_write=False, continued=False, restart_online=Fa
     comm = MPI.COMM_WORLD
     master = comm.rank == 0
 
-    root = environ.get('HOMETEL', path.join('..', '..', '..'))
+    update_config()
+    val_root = CFGS.get_val_root()
 
     pwd = getcwd()
 
-    cas_file = path.join(root, 'examples', 'telemac2d', 'pildepon',
-                         't2d_pildepon.cas')
+    cas_file = path.join(val_root, 'telemac2d', 'pildepon', 't2d_pildepon.cas')
 
     ncsize = comm.Get_size()
 
@@ -47,8 +48,7 @@ def main(recompile=True, restart_write=False, continued=False, restart_online=Fa
     cas_file = path.join('.',path.basename(cas_file))
 
     if master:
-        dico_file = path.join(environ['HOMETEL'], 'sources', 'telemac2d',
-                              'telemac2d.dico')
+        dico_file = get_dico('telemac2d')
         cas = TelemacCas(cas_file, dico_file)
         printout = cas.get('VARIABLES FOR GRAPHIC PRINTOUTS')
         if 'W' not in printout:

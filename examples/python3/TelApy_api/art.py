@@ -7,6 +7,7 @@ from os import chdir, environ, getcwd, path
 import numpy as np
 from mpi4py import MPI
 
+from config import CFGS, update_config
 from telapy.api.art import Artemis
 from vvytel.vnv_api import copy_files
 
@@ -21,12 +22,12 @@ def main(recompile=True):
     """
     comm = MPI.COMM_WORLD
 
-    root = environ.get('HOMETEL', path.join('..', '..', '..'))
+    update_config()
+    val_root = CFGS.get_val_root()
 
     pwd = getcwd()
 
-    cas_file = path.join(root, 'examples', 'artemis', 'bj78',
-                         'art_bj78.cas')
+    cas_file = path.join(val_root, 'artemis', 'bj78', 'art_bj78.cas')
 
     ncsize = comm.Get_size()
 
