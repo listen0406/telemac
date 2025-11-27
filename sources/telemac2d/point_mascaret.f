@@ -188,19 +188,17 @@
 !     - END OF LOOP
  2000   WRITE(LU,*) "MASCARET CALCULATION DONE"
         WRITE(LU,*) "---------------------------------------------"
+      ENDIF ! ( IPID.EQ.0 .OR. NCSIZE.LE.1 )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     _________________________________________________________________
 !     - READ MASCARET GEOMETRY DEFINITION FILE AND ALLOCATE GEOMETRY
-        WRITE(LU,*) "CALLING READ_FIC_MCT_GEOMETRY"
-        CALL READ_FIC_MCT_GEOMETRY(FILMCG%LU)
-        WRITE(LU,*) "BACK FROM READ_FIC_MCT_GEOMETRY"
+      WRITE(LU,*) "CALLING READ_FIC_MCT_GEOMETRY"
+      CALL READ_FIC_MCT_GEOMETRY(FILMCG%LU)
+      WRITE(LU,*) "BACK FROM READ_FIC_MCT_GEOMETRY"
         
-!       CALL READ_FIC_MCT_SETTINGS()
-
-      ENDIF ! ( IPID.EQ.0 .OR. NCSIZE.LE.1 )
-
+!     CALL READ_FIC_MCT_SETTINGS()
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
