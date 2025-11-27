@@ -19,6 +19,7 @@
       USE OBS_CLOSURE
 !      USE OBS_TURBINE
       USE OBS_CULVERT
+      USE OBS_PUMP
       USE OBS_CTRLLOC
 !
       IMPLICIT NONE
@@ -128,6 +129,13 @@
       IF(N_CULVERTS.GT.0) THEN
         DO J=1,N_CULVERTS
           CALL SET_OBJ_VARIABLE(OBS_CVT(J)%GEO,OBS_CVT(J)%VAR,H,U,V,T,Z,
+     &                          M)
+        ENDDO
+      ENDIF
+!
+      IF(N_PUMPS.GT.0) THEN
+        DO J=1,N_PUMPS
+          CALL SET_OBJ_VARIABLE(OBS_PMP(J)%GEO,OBS_PMP(J)%VAR,H,U,V,T,Z,
      &                          M)
         ENDDO
       ENDIF
@@ -460,6 +468,41 @@
         ENDDO
       ENDIF
 !
+      IF(N_PUMPS.GT.0) THEN
+        DO J=1,N_PUMPS
+!
+          CALL SET_OBJ_PROPERTY(OBS_PMP(J)%GEO,OBS_PMP(J)%VAR,SURF,MESH,
+     &                          NPLAN,NTRAC,OPTOBS,.FALSE.,SPHERI)
+!
+          IP = OBS_PMP(J)%GEO%PONDID
+          IF(MIN(IP(1),IP(2)).EQ.-2) THEN
+            DO K=1,2
+              DO I=1,N_PONDS
+                IF(OBS_PMP(J)%NPOND(K).EQ.OBS_PND(I)%NAME) IP(K) = I
+              ENDDO
+            ENDDO
+          ELSEIF(MIN(IP(1),IP(2)).EQ.-1) THEN
+!           BOTH REFERENCES SET TO THE SAME POND, BUT THAT IS ALRIGHT
+            IP = 0
+            DO K=1,2
+              DO I=1,N_PONDS
+                IF(OBS_PMP(J)%NPOND(1).EQ.OBS_PND(I)%NAME) IP(K) = I
+              ENDDO
+            ENDDO
+          ENDIF
+          IF(MIN(IP(1),IP(2)).LT.0) THEN
+            WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+            WRITE(LU,*) '    ',OBS_PMP(J)%GEO%NAME
+            WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+            WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          OBS_PMP(J)%GEO%PONDID = IP
+!
+        ENDDO
+      ENDIF
+!
 !      IF(N_BYPASSES.GT.0) THEN
 !        DO J=1,N_BYPASSES
 !!
@@ -739,6 +782,16 @@
         ENDDO
       ENDIF
 !
+      IF(N_PUMPS.GT.0) THEN
+        IF(ENTET) THEN
+          WRITE(LU,*) "     PIPELINES (PUMPS) :"
+        ENDIF
+        DO J=1,N_PUMPS
+          CALL GET_PMP_FLOWSRCE(OBS_PMP(J)%GEO,OBS_PMP(J)%VAR,SMH%R,
+     &      FU%R,FV%R,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET)
+        ENDDO
+      ENDIF
+!
 !      IF(N_BYPASSES.GT.0) THEN
 !        IF(ENTET) THEN
 !          WRITE(LU,*) "     PIPELINES (BYPASSES) :"
@@ -854,6 +907,15 @@
 !        ENDIF
         DO J=1,N_CULVERTS
           CALL GET_CVT_TRACSRCE(OBS_CVT(J)%GEO,OBS_CVT(J)%VAR,TSCEXP,DT,
+     &                          SUMQ,NPOIN,ENTET)
+        ENDDO
+      ENDIF
+!
+      IF(N_PUMPS.GT.0) THEN
+!        IF(ENTET) THEN
+!        ENDIF
+        DO J=1,N_PUMPS
+          CALL GET_PMP_TRACSRCE(OBS_PMP(J)%GEO,OBS_PMP(J)%VAR,TSCEXP,DT,
      &                          SUMQ,NPOIN,ENTET)
         ENDDO
       ENDIF
@@ -1066,7 +1128,7 @@
       INTEGER I,J,K0,K1,K2,K3,K4
 !      INTEGER I_BRC,I_SLU,I_WEI,I_BDG,I_CLS,I_TBA,I_CTR,I_PND,I_CVT,
 !     &        I_BPS,I_TBI
-      INTEGER I_WEI,I_CLS,I_CTR,I_PND,I_CVT
+      INTEGER I_WEI,I_CLS,I_CTR,I_PND,I_CVT,I_PMP
       CHARACTER(LEN=2500) :: STRING,FIELDS
 !
 !-----------------------------------------------------------------------
@@ -1088,6 +1150,7 @@
 !
 !     LINKAGES
       I_CVT = 0
+      I_PMP = 0
 !      I_BPS = 0
 !      I_TBI = 0
 !
@@ -1152,6 +1215,9 @@
         ELSEIF(STRING(K1+10:K2).EQ.'CULVERTS') THEN
           READ(STRING(K3:K4),*) N_CULVERTS
           ALLOCATE( OBS_CVT(N_CULVERTS) )
+        ELSEIF(STRING(K1+10:K2).EQ.'PUMPS') THEN
+          READ(STRING(K3:K4),*) N_PUMPS
+          ALLOCATE( OBS_PMP(N_PUMPS) )
 !        ELSEIF(STRING(K1+10:K2).EQ.'BYPASSES') THEN
 !          READ(STRING(K3:K4),*) N_BYPASSES
 !          ALLOCATE( OBS_BPS(N_BYPASSES) )
@@ -1334,6 +1400,27 @@
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
           CALL READ_FIC_CVT_SETTINGS(IFIC,I_CVT)
 !
+        ELSEIF(STRING(K1+12:K2).EQ.'PUMP') THEN
+          IF(N_PUMPS.EQ.0 .OR. I_PMP.GT.N_PUMPS) GOTO 501
+          IF(OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0) GOTO 504
+          I_PMP = I_PMP + 1
+          OBS_PMP(I_PMP)%GEO%OID = 0
+          OBS_PMP(I_PMP)%GEO%NAME(1:) = FIELDS(K3:K4)
+!         LINK A POLYGON TO THIS OBSTACLE
+          DO I=1,OBS_PLY%NPOLY
+            IF(OBS_PLY%N(I).EQ.OBS_PMP(I_PMP)%GEO%NAME) THEN
+              OBS_PMP(I_PMP)%GEO%OID = I
+              OBS_PMP(I_PMP)%GEO%LINKS%LID = I
+              OBS_PMP(I_PMP)%GEO%EPAI = OBS_PLY%EPAI(I)
+              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+              IF(OBS_PLY%L(I).NE.1) GOTO 503
+            ENDIF
+          ENDDO
+          IF(OBS_PMP(I_PMP)%GEO%OID.EQ.0) GOTO 502
+          OBS_PMP(I_PMP)%GEO%OBJ = I_PMP
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+          CALL READ_FIC_PMP_SETTINGS(IFIC,I_PMP)
+!
 !        ELSEIF(STRING(K1+12:K2).EQ.'BYPASS') THEN
 !          IF(N_BYPASSES.EQ.0 .OR. I_BPS.GT.N_BYPASSES) GOTO 501
 !          IF(OBS_PLY%NPOLY*OBS_PLY%NPOIN.EQ.0) GOTO 504
@@ -1427,7 +1514,8 @@
      &   I_PND.NE.N_PONDS .OR.
 !     &   I_BPS.NE.N_BYPASSES .OR.
 !     &   I_TBI.NE.N_TURBINES .OR.
-     &   I_CVT.NE.N_CULVERTS ) THEN
+     &   I_CVT.NE.N_CULVERTS .OR.
+     &   I_PMP.NE.N_PUMPS ) THEN
         WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
         WRITE(LU,*) '    NOT ENOUGH OBSTACLE FOUND FOR WHAT WAS'
         WRITE(LU,*) '    DECLARED'
@@ -1566,6 +1654,14 @@
           CALL SET_LNK_RELATION(OBS_CVT(J)%GEO%LINKS,MESH,MESH%IKLE%I,
      &                          MESH%NELMAX)
           CALL SET_LNK_SURROUND(OBS_CVT(J)%GEO,MESH)
+        ENDDO
+      ENDIF
+!
+      IF(N_PUMPS.GT.0) THEN
+        DO J=1,N_PUMPS
+          CALL SET_LNK_RELATION(OBS_PMP(J)%GEO%LINKS,MESH,MESH%IKLE%I,
+     &                          MESH%NELMAX)
+          CALL SET_LNK_SURROUND(OBS_PMP(J)%GEO,MESH)
         ENDDO
       ENDIF
 !

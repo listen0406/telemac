@@ -333,12 +333,12 @@ class Telemac2DStudy(object):
             if 'SECTIONS INPUT FILE' in cas.values.keys():
                 shutil.copy2(cas.values['SECTIONS INPUT FILE'], 'T2DSEC')
                 cas.set('SECTIONS INPUT FILE', 'T2DSEC')
-            if 'WEIRS DATA FILE' in cas.values.keys():
-                shutil.copy2(cas.values['WEIRS DATA FILE'], 'T2DSEU')
-                cas.set('WEIRS DATA FILE', 'T2DSEU')
-            if 'CULVERTS DATA FILE' in cas.values.keys():
-                shutil.copy2(cas.values['CULVERTS DATA FILE'], 'T2DBUS')
-                cas.set('CULVERTS DATA FILE', 'T2DBUS')
+            if 'FILE OF SETTINGS FOR THE OBSTACLES' in cas.values.keys():
+                shutil.copy2(cas.values['FILE OF SETTINGS FOR THE OBSTACLES'], 'T2DOBS')
+                cas.set('FILE OF SETTINGS FOR THE OBSTACLES', 'T2DOBS')
+            if 'FILE OF GEOMETRIES FOR THE OBSTACLES' in cas.values.keys():
+                shutil.copy2(cas.values['FILE OF GEOMETRIES FOR THE OBSTACLES'], 'T2DOBG')
+                cas.set('FILE OF GEOMETRIES FOR THE OBSTACLES', 'T2DOBG')
 
             cas.write(filecas)
         self.wcomm.Barrier()

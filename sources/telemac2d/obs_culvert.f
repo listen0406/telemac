@@ -1013,7 +1013,7 @@
       IF(ENTET) THEN
         WRITE(LU,4020) GEO%NAME(1:8),QIJ
       ENDIF
-4020  FORMAT(10X,'DISCHAGE THROUGH ',A12,': ', G16.7 ,' M3/S')
+4020  FORMAT(10X,'DISCHARGE THROUGH ',A12,': ', G16.7 ,' M3/S')
 
 !
 !-----------------------------------------------------------------------

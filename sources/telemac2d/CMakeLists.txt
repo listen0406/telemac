@@ -157,6 +157,7 @@ set(telemac2d_sources
   obs_culvert.f
   obs_geometry.f
   obs_pond.f
+  obs_pump.f
   obs_weir.f
   obstacles.f
   oil_flot.f
