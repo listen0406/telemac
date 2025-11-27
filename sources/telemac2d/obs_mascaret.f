@@ -157,7 +157,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     ALLOCATE MEMORY FOR TELEMAC
+!     ALLOCATE MEMORY FOR OBS_MCT(1)%PLY
 !
       OBS_MCT(1)%PLY%NPROF = NPROF
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
@@ -201,7 +201,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     PARSE THE FILE A SECOND TIME TO ALLOCATE INDIVIDUAL PROFILES
-!
+!     _________________________________________________________________
+!     NUMBER OF POINTS IN EACH MCT PROFILE
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
         IPROF = 0
 !       ________________________________________________________________
@@ -222,6 +223,29 @@
 !
  204    CONTINUE
       ENDIF ! ( IPID.EQ.0 .OR. NCSIZE.LE.1 )
+      IF( NCSIZE.GE.1 ) THEN 
+        OBS_MCT(1)%PLY%PRF(ILIN)%NPOIN = 
+     &     P_MAX( OBS_MCT(1)%PLY%PRF(ILIN)%NPOIN )
+      ENDIF
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     ALLOCATE MEMORY FOR OBS_MCT(1)%PLY%PRF(ILIN)
+!
+      DO ILIN = 1, NPROF
+        NPOIN = OBS_MCT(1)%PLY%PRF(ILIN)%NPOIN
+!       ________________________________________________________________
+!       ALLOCATE MEMORY FOR OBS_MCT(1)%PLY%PRF(ILIN)
+        ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%LPOIN(NPOIN))
+        ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%XPOIN(NPOIN))
+        ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%YPOIN(NPOIN))
+        ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(NPOIN))
+!       ________________________________________________________________
+!       INITIALISE COORDINATES SO YOU CAN SUM THEM UP FOR ALL PROCESSORS
+        OBS_MCT(1)%PLY%PRF(ILIN)%LPOIN(NPOIN) = 0.D0
+        OBS_MCT(1)%PLY%PRF(ILIN)%XPOIN(NPOIN) = 0.D0
+        OBS_MCT(1)%PLY%PRF(ILIN)%YPOIN(NPOIN) = 0.D0
+        OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(NPOIN) = 0.D0
+      ENDDO      
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -308,11 +332,11 @@
 !         THE ACUAL PROFILE
 !
 !         1. ALLOCATE EXTRA MEMORY TO STORE PROFILES
-            NPOIN = OBS_MCT(1)%PLY%PRF(ILIN)%NPOIN
-            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%LPOIN(NPOIN))
-            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%XPOIN(NPOIN))
-            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%YPOIN(NPOIN))
-            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(NPOIN))
+!            NPOIN = OBS_MCT(1)%PLY%PRF(ILIN)%NPOIN
+!            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%LPOIN(NPOIN))
+!            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%XPOIN(NPOIN))
+!            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%YPOIN(NPOIN))
+!            ALLOCATE(OBS_MCT(1)%PLY%PRF(ILIN)%ZPOIN(NPOIN))
 !
 !         2. READ EACH PROFILE POINT
 !           BACK TO LAST LINE - THE FIRST POINT OF PROFIL
@@ -372,30 +396,30 @@
 !
 !     SHARE THE INFO AND INITIALISE VALUES FOR ALL PROFILES
 !
-    !   WRITE(LU,*) "share info in all processors ..."
-    !   IF( NCSIZE.GE.1 ) THEN
-    !     DO IPROF = 1,NPROF
-    !       OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,1) =
-    !  &      P_SUM( OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,1) )
-    !       OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,2) =
-    !  &      P_SUM( OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,2) )
-    !       OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,1) =
-    !  &      P_SUM( OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,1) )
-    !       OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,2) =
-    !  &      P_SUM( OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,2) )
+      WRITE(LU,*) "share info in all processors ..."
+      IF( NCSIZE.GE.1 ) THEN
+        DO IPROF = 1,NPROF
+          OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,1) =
+     &      P_SUM( OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,1) )
+          OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,2) =
+     &      P_SUM( OBS_MCT(1)%PLY%XTWEG(2*IPROF-1,2) )
+          OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,1) =
+     &      P_SUM( OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,1) )
+          OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,2) =
+     &      P_SUM( OBS_MCT(1)%PLY%YTWEG(2*IPROF-1,2) )
 
-    !       DO IPOIN = 1,OBS_MCT(1)%PLY%PRF(IPROF)%NPOIN
-    !         OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(IPOIN) =
-    !  &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(IPOIN) )
-    !         OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(IPOIN) =
-    !  &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(IPOIN) )
-    !         OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(IPOIN) =
-    !  &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(IPOIN) )
-    !         OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) =
-    !  &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) )
-    !       ENDDO
-    !     ENDDO
-    !   ENDIF
+          DO IPOIN = 1,OBS_MCT(1)%PLY%PRF(IPROF)%NPOIN
+            OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(IPOIN) =
+     &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%LPOIN(IPOIN) )
+            OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(IPOIN) =
+     &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%XPOIN(IPOIN) )
+            OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(IPOIN) =
+     &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%YPOIN(IPOIN) )
+            OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) =
+     &        P_SUM( OBS_MCT(1)%PLY%PRF(IPROF)%ZPOIN(IPOIN) )
+          ENDDO
+        ENDDO
+      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
