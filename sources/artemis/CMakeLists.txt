@@ -73,11 +73,5 @@ add_executable(homere_artemis homere_artemis.f)
 set_property(TARGET homere_artemis PROPERTY OUTPUT_NAME artemis)
 target_link_libraries(homere_artemis PRIVATE artemis)
 
-add_custom_command(TARGET homere_artemis
-  POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-  $<TARGET_OBJECTS:homere_artemis> ${OBJECT_DIRECTORY}
-)
-
 install(TARGETS artemis DESTINATION lib)
 install(TARGETS homere_artemis DESTINATION bin)

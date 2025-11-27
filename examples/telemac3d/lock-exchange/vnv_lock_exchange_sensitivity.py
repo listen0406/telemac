@@ -49,6 +49,9 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('SCHEME FOR ADVECTION OF VELOCITIES', 2)
         cas.set('SCHEME FOR ADVECTION OF TRACERS', 2)
         cas.set('SUPG OPTION', 2)
+        # with SUPG, the diffusion matrix is not symmetric
+        cas.set('SOLVER FOR DIFFUSION OF VELOCITIES', 7)
+        cas.set('SOLVER FOR DIFFUSION OF TRACERS', 7)
         cas.remove('SCHEME OPTION FOR ADVECTION OF VELOCITIES')
         cas.remove('SCHEME OPTION FOR ADVECTION OF TRACERS')
         cas.remove('NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES')

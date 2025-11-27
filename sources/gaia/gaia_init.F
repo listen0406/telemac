@@ -125,7 +125,7 @@
         ALIRE(17)=1
         ALIRE(18)=1
         ALIRE(19)=1
-        ALIRE(20)=1
+        IF(NSAND.GT.0) ALIRE(20)=1 ! D50
 !       READS REFERENCE LEVEL FOR NESTOR
         IF(NESTOR) ALIRE(22)=1           ! Nestor
 !       READS RATIO_SAND FROM THE PREVIOUS COMPUTATION FILE

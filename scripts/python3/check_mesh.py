@@ -571,7 +571,11 @@ def test():
     Test program
     @return:
     """
-    _file_name = path.join(environ['HOMETEL'],
+    from config import CFGS, update_config
+
+    update_config()
+
+    _file_name = path.join(CFGS.get_root(),
                            'examples',
                            'telemac2d',
                            'gouttedo',
@@ -580,7 +584,7 @@ def test():
     # 'malpasset',
     # 'geo_malpasset-large.slf')
 
-    _file_output_name = path.join(environ['HOMETEL'],
+    _file_output_name = path.join(CFGS.get_root(),
                                   'examples',
                                   'telemac2d',
                                   'gouttedo',

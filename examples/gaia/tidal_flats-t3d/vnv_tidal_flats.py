@@ -46,8 +46,10 @@ class VnvStudy(AbstractVnvStudy):
 
 
         # load gaia file and change the advection-diffusion scheme for settling
+        # + solver
         casgai = TelemacCas('gai_tidal_flats.cas', get_dico('gaia'))
         casgai.set('ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY', 0)
+        casgai.set('SOLVER FOR DIFFUSION OF SUSPENSION', 7)
 
         # write the gaia cas file to new file
         casgai.write(new_gaia_cas_filename)
@@ -89,17 +91,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_scalar:T3DRES',
                             'f3d_tidal_flats.slf',
-                            eps=[1e-10])
+                            eps=[1e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_parall:T3DRES',
                             'f3d_tidal_flats.slf',
-                            eps=[1e-10])
+                            eps=[1e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_scalar:T3DRES',
                             'vnv_parall:T3DRES',
-                            eps=[1e-10])
+                            eps=[1e-9])
 
 
     def _post(self):
@@ -125,7 +127,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_parall_t3dres,
                    plot_mesh=True,
-                   fig_size=(10,1),
+                   fig_size=(10,2),
                    fig_name='img/mesh')
 
 
@@ -135,6 +137,7 @@ class VnvStudy(AbstractVnvStudy):
                    record=plotrec,
                    filled_contours=True,
                    cmap_name='viridis',
+                   cbar_label='Concentration (g/l)',
                    fig_size=(15, 3),
                    fig_name='img/sediment_plan_view')
 
@@ -150,6 +153,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_size=(12, 7),
                 x_label='X (m)',
                 y_label='Z elevation (m)',
+                cbar_label='Concentration (g/l)',
                 fig_name='img/sediment_section')
 
         # TODO: change cmap
@@ -163,6 +167,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_size=(12, 7),
                 x_label='X (m)',
                 y_label='Z elevation (m)',
+                cbar_label='Velocity component along $x$ (m/s)',
                 fig_name='img/velocityU_section')
 
 

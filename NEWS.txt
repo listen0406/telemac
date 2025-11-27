@@ -1,6 +1,30 @@
 Latest changes
 ==============
 
+TELEMAC-2D: Optimize array allocation in breach.f
+
+GAIA: fix D50 only written in RESTART FILE if there is sand
+
+All modules: increase MAXKEYWORD (from 300 to 3,000) to allow a bigger number of
+sources of tracers or liquid boundaries with tracers declared by keywords
+
+TELEMAC-3D: Fix the abnormal current vectors appearing at sinks when using
+SCHEME FOR ADVECTION OF VELOCITIES = characteristics, SUPG or no advection
+and WATER DISCHARGE OF SOURCES + VELOCITIES OF THE SOURCES ALONG X.
+
+TELEMAC-3D: new default value for SOLVER FOR PPE = 1 i.e. conjugate gradient
+(old default = 7 i.e. GMRES, from 8.1 to 9.0, so back to previous default
+value until 8.0)
+
+TELEMAC-2D/TELEMAC-3D: increase the maximum number of sources and tracers
+allowed in the SOURCES FILE
+
+TELEMAC-2D/TELEMAC-3D: increase the maximum number of boundaries and tracers
+allowed in the LIQUID BOUNDARIES FILE
+
+Python: using 'build_telemac.py --check' to check TELEMAC Fortran coding
+conventions now works correctly on Windows.
+
 GAIA: local Lax-Friedrichs flux for stabilising the Exner equation
 2 new keywords: BEDLOAD FLUX SCHEME (option 1 to choose new Grass formula,
 option 0 for centered or upwind scheme = default)

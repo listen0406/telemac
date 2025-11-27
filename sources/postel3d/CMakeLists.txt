@@ -24,11 +24,4 @@ add_executable(homere_postel3d homere_postel3d.f)
 set_property(TARGET homere_postel3d PROPERTY OUTPUT_NAME postel3d)
 target_link_libraries(homere_postel3d PRIVATE postel3d)
 
-add_custom_command(TARGET homere_postel3d
-  POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy
-  $<TARGET_OBJECTS:homere_postel3d> ${OBJECT_DIRECTORY}
-  COMMAND_EXPAND_LISTS
-)
-
 install(TARGETS postel3d DESTINATION bin)

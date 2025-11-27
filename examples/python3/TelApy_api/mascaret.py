@@ -5,16 +5,18 @@ Example of a TelApy MASCARET run (test case steady_kernel)
 
 from os import chdir, environ, getcwd, path
 
+from config import CFGS, update_config
 from telapy.api.masc import Mascaret
 
 
 def main():
     "Main function"
-    root = environ.get('HOMETEL', path.join('..', '..', '..'))
+    update_config()
+    val_root = CFGS.get_val_root()
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'mascaret', '01_Steady_Kernel'))
+    chdir(path.join(val_root, 'mascaret', '01_Steady_Kernel'))
     # Model create
     masc = Mascaret()
     masc.create_mascaret(iprint=1)

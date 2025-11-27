@@ -947,7 +947,7 @@
 !-----------------------------------------------------------------------
 !
       IF(INFOGR) THEN
-        CALL MITTIT(6,AT,LT)
+        IF(.NOT.(NONHYD.AND.DPWAVEQ)) CALL MITTIT(6,AT,LT)
       ENDIF
 !     TEMPORARILY PUTS ZPROP IN MESH3D%Z
       SAVEZ     =>MESH3D%Z%R

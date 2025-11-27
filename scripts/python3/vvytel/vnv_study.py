@@ -66,7 +66,7 @@ class AbstractVnvStudy(ABC):
         @returns (str) The path to the vnv working directory
         """
         # Get the relative path of case_dir
-        case_dir = path.relpath(self.case_dir, CFGS.config['val_root'])
+        case_dir = path.relpath(self.case_dir, CFGS.get_val_root())
         vnv_working_dir = path.join(CFGS.get_build(),
                                     "vnv",
                                     case_dir,
@@ -734,7 +734,7 @@ class AbstractVnvStudy(ABC):
         Post treatment on the results of the studies
         """
         # Settting the current dir to the working dir
-        case_dir = path.relpath(self.case_dir, CFGS.config['val_root'])
+        case_dir = path.relpath(self.case_dir, CFGS.get_val_root())
         working_dir = path.join(CFGS.get_build(), 'vnv', case_dir)
         tmp_dir = getcwd()
         #chdir(working_dir)
