@@ -1749,7 +1749,7 @@
 !
 !     FOURIER ANALYSIS PERIODS
 !
-      DOUBLE PRECISION PERIAF(50)
+      DOUBLE PRECISION,ALLOCATABLE :: PERIAF(:)
 !
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES

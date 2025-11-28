@@ -1451,7 +1451,8 @@
       FWTD     = MOTREA( ADRESS(2,92) )
       NPERIAF   = DIMEN(2,51)
       IF(NPERIAF.GT.0) THEN
-        DO K=1,MAX(NPERIAF,50)
+        ALLOCATE(PERIAF(NPERIAF))
+        DO K=1,NPERIAF,50
           PERIAF(K) = MOTREA( ADRESS(2,51) + K-1 )
         ENDDO
       ENDIF
