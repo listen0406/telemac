@@ -460,7 +460,8 @@
 ! HARMONIC ANALYSIS USING LEAST MEAN ERROR SQUARE METHOD
 !=======================================================================
 !
-      CALL SPECTRE_CALC(LT,AT,NPOIN,SORSPE,MAXVAR,VARSOR,PERIAF)
+CALL SPECTRE_CALC(LT,AT,NPOIN,SORSPE,MAXVAR,VARSOR,PERIAF,1,
+     & TEXTE,T2D_FILES(T2DSPE))
 
 !
 !=======================================================================

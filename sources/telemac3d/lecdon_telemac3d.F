@@ -1490,9 +1490,16 @@
           PERIAF(K) = MOTREA( ADRESS(2,43) + K-1 )
         ENDDO
       ENDIF
-      TAFBGN   = MOTREA( ADRESS(2,44) )
-      TAFEND   = MOTREA( ADRESS(2,44)+1 )
-
+      NTAF = DIMEN(2,44)-1
+      IF (NTAF.GT.0) THEN
+        ALLOCATE(TAFBIN(NTAF+1))
+        DO K=0,NTAF
+          TAFBIN(K+1) = MOTREA( ADRESS(2,44)+K)
+        ENDDO
+      ELSEIF(NTAF.EQ.0) THEN
+        WRITE (LU,*) 'AT LEAST TWO TIMES ARE NEEDED FOR  '
+        CALL PLANTE(1)
+      ENDIF
 !
 ! NON-HYDROSTATIC
 !

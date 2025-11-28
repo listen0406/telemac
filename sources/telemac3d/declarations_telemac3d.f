@@ -1746,6 +1746,11 @@
 !     NUMBER OF PERIODS FOR FOURIER ANALYSIS
 !
       INTEGER NPERIAF
+!      
+!     NUMBER OF FOURIER ANALYSIS PERIODS
+!     
+      INTEGER NTAF      
+!      
 !
 !     FOURIER ANALYSIS PERIODS
 !
@@ -2413,7 +2418,7 @@
 !
 !     TIME RANGE FOR FOURIER ANALYSIS
 !
-      DOUBLE PRECISION TAFBGN,TAFEND
+      DOUBLE PRECISION, ALLOCATABLE :: TAFBIN(:)
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS

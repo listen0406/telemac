@@ -2606,16 +2606,25 @@ INDEX = 59
 TAILLE = 2
 DEFAUT = 0.;0.
 DEFAUT1 = 0.;0.
-MNEMO = 'TAFBGN,TAFEND'
+MNEMO = 'TAFBIN'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'FICHIERS DE SORTIE';'FOURIER'
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'FOURIER'
 NIVEAU = 0
 AIDE =
-'Pour le calcul du marnage et de la phase de la maree.'
+'Instants utilises pour calculer l''amplitude et la phase des marees. 
+La première valeur indique l''heure de début du calcul de 
+l''amplitude des marees. Toutes les autres valeurs indiquent l''heure 
+de fin d''une periode et le debut de la periode suivante. Chaque 
+periode est ajoutee sous forme d''etape temporelle distincte aux 
+fichiers de sortie spectrale.'
 AIDE1 =
-'For computing tidal range and phase of tide.'
+'Time instances used for computing tidal range and phase of tide. 
+The first value gives the start time for the tidal range computation.
+All other values give the end time of a period and the start of the 
+next period. Each period is added as a separate time step to the 
+spectral output files.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 2-HYDRO

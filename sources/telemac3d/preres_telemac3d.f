@@ -383,12 +383,13 @@
 !=======================================================================
 !
       IF (T3D_FILES(T3DSP2)%NAME.NE.' ') THEN
-        CALL SPECTRE_CALC(LT,AT,NPOIN2,SORGSP2,MAXVAR,VARSOR,PERIAF,1)
+        CALL SPECTRE_CALC(LT,AT,NPOIN2,SORGSP2,MAXVAR,VARSOR,PERIAF,1,
+     &   TEXTE,T3D_FILES(T3DSP2))
       ENDIF
       IF (T3D_FILES(T3DSP3)%NAME.NE.' ') THEN
-        CALL SPECTRE_CALC(LT,AT,NPOIN3,SORGSP3,MAXVA3,VARSO3,PERIAF,2)
+        CALL SPECTRE_CALC(LT,AT,NPOIN3,SORGSP3,MAXVA3,VARSO3,PERIAF,2,
+     &   TEXT3,T3D_FILES(T3DSP3))
       ENDIF
-
 !
 !=======================================================================
 !
