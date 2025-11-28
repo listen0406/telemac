@@ -460,7 +460,7 @@ def main():
     """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading configuration\n'+'~'*72+'\n')
+    print('\n\nLoading Options and Configurations\n'+'~'*72+'\n')
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
         description=('''\n
@@ -522,10 +522,13 @@ use the options --validation/reference/user/release/theory to compile only one
     options = parser.parse_args()
     update_config(options)
 
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Compile the validation documentation
     doall = not (options.validation or options.user or options.reference
                  or options.release_note or options.theory_guide)
-    cfg = CFGS.config
+    cfg = CFGS.configs[CFGS.cfgname]
     # still in lower case
     root = CFGS.get_root()
     # Get what i to be compiled
@@ -592,6 +595,7 @@ use the options --validation/reference/user/release/theory to compile only one
                 todo.append('validation')
         if options.reference or doall:
             if code_name not in ['telapy',
+                                 'mascaret',
                                  'nestor',
                                  'coupling']:
                 # Path to the dictionary
@@ -603,33 +607,26 @@ use the options --validation/reference/user/release/theory to compile only one
                                        'latex', 'Corpus.tex')
                 # English only for now
                 lng = '2'
-                # Path to DAMOCLES executable
-                exe_path = path.join(CFGS.get_build(), 'bin', 'damocles')
-                if sys.platform =='win32':
-                    exe.path += '.exe'
-                if not path.exists(exe_path):
-                    raise TelemacException(
-                        f'Cannot find {exe_path}: no such file or directory'
-                    )
-
+                # Path to bin directory
+                exe_path = path.join(
+                    root, 'builds', CFGS.cfgname,
+                    'bin', 'damocles'+cfg['SYSTEM']['sfx_exe'])
                 if code_name == 'courlis':
                     dictionary = path.join(root,
                                            'sources',
                                            'mascaret',
                                            'mascaret.dico')
+                print(dictionary)
                 generate_ref_from_dict(
                     exe_path, dictionary, latex_file, lng,
                     options.cleanup or options.fullcleanup,
                     options.verbose)
-                print(dictionary)
                 todo.append('reference')
-
         if options.user or doall:
-            if code_name not in ['mascaret']:
-                # Normal Compilation of a LaTeX file
-                todo.append('user')
+            todo.append('user')
         if options.theory_guide or doall:
-            if code_name in ['telemac3d', 'telemac2d', 'mascaret', 'waqtel', 'courlis']:
+            # theory guide only available for telemac3d
+            if code_name in ['telemac3d', 'mascaret', 'waqtel', 'courlis']:
                 todo.append('theory_guide')
         for doc_type in todo:
             print('\n     ~> Compilation of the {} documentation'
