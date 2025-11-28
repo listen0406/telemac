@@ -3,7 +3,7 @@
 Validation script for TelApy
 """
 import importlib.util
-from sys import platform
+import sys
 
 from vvytel.vnv_study import AbstractVnvStudy
 
@@ -36,7 +36,7 @@ class VnvStudy(AbstractVnvStudy):
             print("  ~> TelApy is not available, skipping Python API tests")
             return
 
-        python = 'python' if platform == 'win32' else 'python3'
+        python = sys.executable
 
         # Telemac2d api run of gouttedo
         self.add_command('vnv_t2d',

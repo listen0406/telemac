@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+VnV: allow Python validation test cases to run correctly on Windows when the
+Python launcher is used to execute Python scripts and 'python.exe' is not found
+in PATH.
+
 TELEMAC-2D: Optimize array allocation in breach.f
 
 GAIA: fix D50 only written in RESTART FILE if there is sand

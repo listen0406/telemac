@@ -535,12 +535,10 @@ class LongCplDriver:
             cmd = cmd.replace('<ncsize>', str(int(self.param['nb_mod_1d'] +
                               self.param['nb_proc_2D'])))
 
-            python = 'python' if platform == 'win32' else 'python3'
-
-            launch_py = os.path.join(CFGS.get_root(), 'scripts',
-                                     'python3', 'run_cpl.py')
-            launch_exe = f"{python} {launch_py} launcher --n1d" + \
-                f" {self.param['nb_mod_1d']} > {listing_file}"
+            launch_exe = (
+                "run_cpl.py launcher --n1d"
+                + f" {self.param['nb_mod_1d']} > {listing_file}"
+            )
 
             cmd = cmd.replace('<exename>', launch_exe)
 

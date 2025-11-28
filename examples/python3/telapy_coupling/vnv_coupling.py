@@ -2,8 +2,8 @@
 Validation script for coupling using TelApy
 """
 import importlib.util
+import sys
 from os import environ
-from sys import platform
 
 from vvytel.vnv_study import AbstractVnvStudy
 
@@ -32,7 +32,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Coupling run of Channel_Manning
 
-        python = 'python' if platform == 'win32' else 'python3'
+        python = sys.executable
 
         # Simple channel coupling described by a Python file
         self.add_command('vnv_coupling_channel_manning',
