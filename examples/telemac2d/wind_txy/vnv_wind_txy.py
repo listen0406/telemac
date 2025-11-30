@@ -93,7 +93,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
-        
+
         #charnock read from file
         self.add_study('vnv_9',
                        'telemac2d',
@@ -107,7 +107,7 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_wind_txy_binCharnock_par.cas',
                        cas=cas)
 
-        del cas        
+        del cas
 
 
     def _check_results(self):
@@ -187,7 +187,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_7:T2DRES',
                             'vnv_8:T2DRES',
                             eps=[1.e-5])
-                            
+
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_9:T2DRES',
                             'f2d_wind_txy_binCharnock.slf',
@@ -202,7 +202,6 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_9:T2DRES',
                             'vnv_10:T2DRES',
                             eps=[1.e-5])
-                            
 
 
     def _post(self):
