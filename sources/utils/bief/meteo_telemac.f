@@ -125,12 +125,11 @@
 !     > Heigh above the water surface at which the wind is measured
       DOUBLE PRECISION       :: WINDZ
 !
-!     BETA_CHAR: CHARNOCK COEFFCIENT
-!     > calibration coeffcient in Charnock's equation for wind drag
+!     BETA_CHAR: CHARNOCK COEFFICIENT
+!     > Calibration coefficient in Charnock's equation for wind drag
       TYPE(BIEF_OBJ), TARGET :: BETA_CHAR
       DOUBLE PRECISION       :: CST_BETA_CHAR
       LOGICAL                :: INC_BETA_CHAR
-!
 !
       TYPE(BIEF_OBJ), TARGET :: PATMOS
       DOUBLE PRECISION       :: CST_PATMOS
@@ -384,7 +383,7 @@
       INC_WINDS = .FALSE.
       INC_WINDD = .FALSE.
 !
-      IF (VENT) THEN
+      IF(VENT) THEN
         CALL BIEF_ALLVEC(1,BETA_CHAR,'BETACH',IELMT,1,1,MESH)
       ELSE
         CALL BIEF_ALLVEC(1,BETA_CHAR,'BETACH',    0,1,0,MESH)
