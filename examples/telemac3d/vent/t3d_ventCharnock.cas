@@ -1,10 +1,3 @@
-/  HP C3700 : 145 s  5.6 JMH
-/  HP C3700 : 153 s  5.7 JMH 13/02/2007 (Nag : 378 s,Dell :103 s)
-/  HP C3700 : 162 s  5.8 JMH 19/12/2007 (Nag : 414 s,Dell : 90 s)
-/  HP C3700 : 150 s  5.9 JMH 17/10/2008 (Nag : 376 s,Dell : 68 s)
-/  HP C3700 : ??? s  6.0 JMH 04/12/2009 (Nag : 371 s,Intel: 52 s)
-/  HP C3700 : 153 s  6.1 JMH 21/01/2011 (Nag : ??? s,Intel: ?? s)
-/  HP C3700 : 129 s  6.2 JMH 29/05/2012 (Nag : ??? s,Intel: ?? s)
 /----------------------------------------------------------------------
 /                      ENVIRONNEMENT INFORMATIQUE
 /----------------------------------------------------------------------
@@ -55,6 +48,9 @@ WIND                          : YES
 COEFFICIENT OF WIND INFLUENCE : 1.625E-6
 WIND VELOCITY ALONG X         : 10.
 WIND VELOCITY ALONG Y         :  0.
+/
+COEFFICIENT OF WIND INFLUENCE FORMULA = 3
+CHARNOCK COEFFICIENT  = 0.03
 /----------------------------------------------------------------------
 ACCURACY FOR PROPAGATION : 1.E-15
 SOLVER FOR PPE   : 1
@@ -65,7 +61,3 @@ LAW OF BOTTOM FRICTION = 2
 /
 / DEFAULT VALUE UNTIL V8P0 KEPT FOR NON REGRESSION
 FRICTION COEFFICIENT FOR THE BOTTOM = 60.
-/
-/ KEPT FOR NON REGRESSION
-COEFFICIENT OF WIND INFLUENCE FORMULA = 3
-CHARNOCK COEFFICIENT  = 0.03
