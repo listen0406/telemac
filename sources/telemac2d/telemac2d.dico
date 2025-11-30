@@ -3356,7 +3356,7 @@ supprime
 \telkey{COEFFICIENT D INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT}
 = NON) ;
 \item 1: formule de Flather ;
-\item 2: formule de Wu;
+\item 2: formule de Wu ;
 \item 3: formule de Charnock.
 \end{itemize}
 Si pas 0, la valeur du coefficient d entrainement du vent est
@@ -3387,19 +3387,19 @@ DEFAUT = 0.02
 DEFAUT1 = 0.02
 MNEMO = 'CST\_BETA\_CHAR'
 RUBRIQUE =
-'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
-'HYDRODYNAMICS';'PHYSICAL PARAMETERS';'METEOROLOGY'
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
 COMPORT =
 'Foreground ("EQUATIONS*VENT*VALEURS NUMERIQUES")
 IS BRUT (brown)'
 NIVEAU = 0
 AIDE =
-'Please translate'
+'Coefficient $\beta$ dans l equation de Charnock si
+\telkey{FORMULE DU COEFFICIENT D''INFLUENCE DU VENT} = 3.'
 AIDE1 =
-'Beta coefficient in the Charnock equation when
-\telkey{COEFFICIENT OF WIND INFLUENCE FORMULA}
-equals 3.'
+'$\beta$ coefficient in the Charnock equation when
+\telkey{COEFFICIENT OF WIND INFLUENCE FORMULA} = 3.'
 /
 NOM = 'VITESSE DU VENT SUIVANT X'
 NOM1 = 'WIND VELOCITY ALONG X'

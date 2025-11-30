@@ -3550,11 +3550,11 @@ COMPORT =
 IS BRUT (brown)'
 NIVEAU = 0
 AIDE =
-'Please translate'
+'Coefficient \$beta$ dans l equation de Charnock si
+\telkey{FORMULE DU COEFFICIENT D''INFLUENCE DU VENT} = 3.'
 AIDE1 =
-'Beta coeffcient in the Charnock equation when
-\telkey{COEFFICIENT OF WIND INFLUENCE FORMULA}
-equals 3.'
+'$\beta$ coefficient in the Charnock equation when
+\telkey{COEFFICIENT OF WIND INFLUENCE FORMULA} = 3.'
 /
 NOM = 'PROFONDEUR LIMITE POUR LE VENT'
 NOM1 = 'THRESHOLD DEPTH FOR WIND'

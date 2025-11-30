@@ -785,9 +785,9 @@
             FAIR = ROAIR/RHO0*(0.8D0+0.065D0*VITV)*1.D-3
             IF(FAIR.GT.FAIR_MAX) FAIR = FAIR_MAX
           ELSEIF(FAIROPT.EQ.3) THEN
-!         CHARNOCK'S EQUATION          
+!         CHARNOCK'S EQUATION
             CALL CHARNOCK(FAIR,VITV,ROAIR,RHO0,BETA_CHAR%R(IPOIN2),
-     &       GRAV,KARMAN)
+     &                    GRAV,KARMAN)
           ENDIF
 !         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
           IF(H%R(IPOIN2).GT.HWIND) THEN
