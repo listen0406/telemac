@@ -4,7 +4,6 @@ Validation script for wind
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -55,7 +54,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
-        
+
         # wind scalar mode
         self.add_study('vnv_5',
                        'telemac2d',
@@ -70,7 +69,7 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_wind_par_charnock.cas',
                        cas=cas)
 
-        del cas        
+        del cas
 
 
     def _check_results(self):
@@ -107,7 +106,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:T2DRES',
                             'vnv_4:T2DRES',
                             eps=[1e-6])
-                            
+
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T2DRES',
                             'f2d_wind_charnock.slf',
@@ -251,7 +250,7 @@ class VnvStudy(AbstractVnvStudy):
             grid_resolution=[10, 10])
 
         # Closing files
-        geom.close
+        geom.close()
         res_vnv_1_t2dres.close()
         res_vnv_3_t2dres.close()
-        res_vnv_5_t2dres.close()        
+        res_vnv_5_t2dres.close()
