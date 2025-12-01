@@ -2162,11 +2162,10 @@ if __name__ == '__main__':
     # Parse every Mascaret Opthyca and Rubens validation files
     # Parse every Courlis Opthyca, Rubens, ListingCourlis
     # and ptravers validation files
-    from config import CFGS, update_config
+    from configuration.cfg import get_config
     from utils.files import recursive_glob
 
-    update_config()
-    root = CFGS.get_root()
+    root = get_config().get_root()
 
     try:
         rub_files = recursive_glob(

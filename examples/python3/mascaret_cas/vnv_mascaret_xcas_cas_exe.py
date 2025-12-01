@@ -30,14 +30,16 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        from config import CFGS
+        from configuration.cfg import get_config
+
+        config = get_config()
 
         xcas_files = []
-        xcas_files.append(os.path.join(CFGS.get_root(), "examples",
+        xcas_files.append(os.path.join(config.get_root(), "examples",
                                        "courlis", "Garonne", "hydro_Torr.xcas"))
-        xcas_files.append(os.path.join(CFGS.get_root(), "examples",
+        xcas_files.append(os.path.join(config.get_root(), "examples",
                                        "mascaret", "23_Dam_Break", "mascaret.xcas"))
-        xcas_files.append(os.path.join(CFGS.get_root(), "examples",
+        xcas_files.append(os.path.join(config.get_root(), "examples",
                                        "mascaret", "Test_Tracer", "thermic.xcas"))
 
         current_folder = os.getcwd()

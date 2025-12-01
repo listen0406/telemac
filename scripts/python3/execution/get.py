@@ -4,56 +4,63 @@ r""" @brief collection of get methods for runcode.py
 from os import path
 
 
-def get_gretel_cmd(cfg):
+def get_gretel_cmd(settings):
     """
     @brief Returns the command to execute GRETEL and its arguments
 
-    @param cfg (string):  configuration file information
+    @param settings (string): Configuration parameters
 
     @return execmd (string): the text string that will be executed
      on the system
     """
-    pbin = path.join(cfg['build'], 'bin')
+    pbin = path.join(settings['build'], 'bin')
     par_dir = pbin
-    if cfg['PARTEL'] != {}:
-        if 'PATH' in cfg['PARTEL']:
-            par_dir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
-                                                    .replace('<build>', pbin)
+    if settings['PARTEL'] != {}:
+        if 'PATH' in settings['PARTEL']:
+            par_dir = (
+                settings['PARTEL']['PATH']
+                .replace('<root>', settings['root'])
+                .replace('<build>', pbin)
+            )
     # ~~> GRETEL Executable
     execmd = path.join(par_dir, 'gretel')
 
     return execmd
 
 
-def get_partel_cmd(cfg, mpi_cmd):
+def get_partel_cmd(settings, mpi_cmd):
     """
     @brief Returns the command to execute PARTEL and its arguments
 
-    @param cfg (string): configuration file information
+    @param settings (string): Configuration parameters
     @param mpi_cmd (string): Command to execute in parallel
 
     @return execmd (string): the text string that will be executed
         on the system
     """
-    pbin = path.join(cfg['build'], 'bin')
+    pbin = path.join(settings['build'], 'bin')
     par_dir = pbin
-    if cfg['PARTEL'] != {}:
-        if 'PATH' in cfg['PARTEL']:
-            par_dir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
-                                                    .replace('<build>', pbin)
+    if settings['PARTEL'] != {}:
+        if 'PATH' in settings['PARTEL']:
+            par_dir = (
+                settings['PARTEL']['PATH']
+                .replace('<root>', settings['root'])
+                .replace('<build>', pbin)
+            )
     # ~~> Default call to PARTEL
     execmd = path.join(par_dir, 'partel < <partel.par> >> <partel.log>')
     # ~~> User defined call to PARTEL
-    if cfg['PARTEL'] != {}:
-        if 'EXEC' in cfg['PARTEL']:
-            execmd = cfg['PARTEL']['EXEC']
+    if settings['PARTEL'] != {}:
+        if 'EXEC' in settings['PARTEL']:
+            execmd = settings['PARTEL']['EXEC']
     # ~~> Replacement of known keys
     # <mpi_cmdexec> and <exename> should be known by now
-    if cfg['MPI'] != {}:
-        execmd = execmd.replace('<mpi_cmdexec>', mpi_cmd)\
-                            .replace('<exename>', '')
+    if settings['MPI'] != {}:
+        execmd = execmd.replace('<mpi_cmdexec>', mpi_cmd).replace(
+            '<exename>', ''
+        )
     # <root> and <build> are part of the arguments
-    execmd = execmd.replace('<root>', cfg['root']).replace('<build>', par_dir)
+    execmd = execmd.replace('<root>', settings['root']).replace('<build>', par_dir)
 
     return execmd
 
@@ -73,66 +80,65 @@ def get_ncsize(cas):
     return ncsize
 
 
-def get_mpi_cmd(cfg_mpi):
+def get_mpi_cmd(settings):
     """
     @brief Gets the MPI command to be executed from the config file
 
-    @param cfg_mpi (string): MPI EXEC command in the config file
+    @param settings (string): MPI parameters from the configuration file
 
     @return mpi_cmd (string): MPI command to be executed
     """
     # ~~> Executable
-    mpi_cmd = cfg_mpi['EXEC']
+    mpi_cmd = settings['EXEC']
     # ~~> host file
     hostfile = ''
-    if 'HOSTFILE' in cfg_mpi:
-        hostfile = cfg_mpi['HOSTFILE']
+    if 'HOSTFILE' in settings:
+        hostfile = settings['HOSTFILE']
     mpi_cmd = mpi_cmd.replace('<hostfile>', hostfile)
     # ~~> stdin file
     infile = ''
-    if 'INFILE' in cfg_mpi:
-        infile = cfg_mpi['INFILE']
+    if 'INFILE' in settings:
+        infile = settings['INFILE']
     mpi_cmd = mpi_cmd.replace('<mpi_infile>', infile)
 
     return mpi_cmd
 
 
-def get_hpc_cmd(cfg_hpc):
+def get_hpc_cmd(settings):
     """
     @brief Gets the HPC command to be executed from the config file
 
-    @param cfg_hpc (string): HPC configuration in the CONFIG file,
-           either from EXCODE or PYCODE
+    @param settings (string): HPC parameters from the configuration file,
+                              either from EXCODE or PYCODE
 
     @return hpc_cmd (string): HPC command to be executed
     """
     # ~~> Executable
-    if 'EXCODE' in cfg_hpc:
-        hpc_cmd = cfg_hpc['EXCODE']
-    elif 'PYCODE' in cfg_hpc:
-        hpc_cmd = cfg_hpc['PYCODE']
+    if 'EXCODE' in settings:
+        hpc_cmd = settings['EXCODE']
+    elif 'PYCODE' in settings:
+        hpc_cmd = settings['PYCODE']
     # ~~> script
-    if 'STDIN' in cfg_hpc:
-        hpc_stdin = cfg_hpc['STDIN'][0]
+    if 'STDIN' in settings:
+        hpc_stdin = settings['STDIN'][0]
         hpc_cmd = hpc_cmd.replace('<hpc_stdin>', hpc_stdin)
 
     return hpc_cmd
 
 
-def get_hpc_depend(cfg_hpc):
+def get_hpc_depend(settings):
     """
     @brief Gets the HPC jobs dependency (for example, only launch a job
-        when the previous one has successfully terminated, see
-        systel.cis-hydra.cfg)
+        when the previous one has successfully terminated)
 
-    @param cfg_hpc (string): HPC configuration in the CONFIG file
+    @param settings (string): HPC parameters from the configuration file
 
     @return cfg_hpc['DEPEND'] (string): hpc_depend configuration in the CONFIG
         file
     """
     # ~~> Executable
-    if 'DEPEND' in cfg_hpc:
-        return cfg_hpc['DEPEND']
+    if 'DEPEND' in settings:
+        return settings['DEPEND']
 
     return ''
 

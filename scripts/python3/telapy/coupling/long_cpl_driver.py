@@ -12,7 +12,7 @@ import shutil
 import sys
 import time
 
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from data_manip.extraction.telemac_file import TelemacFile
 from execution.study import Study
 from execution.telemac_cas import TelemacCas
@@ -189,10 +189,10 @@ class LongCplDriver:
 
         # configuration define
         # # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        update_config()
-        CFGS.compute_modules_info()
-        CFGS.compute_partel_info()
-        CFGS.compute_mpi_info()
+        config = get_config()
+        config.compute_modules_info()
+        config.compute_partel_info()
+        config.compute_mpi_info()
 
         #
         # # ~~~ Modification of .cas files et config files in function
