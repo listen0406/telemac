@@ -569,11 +569,11 @@ def test():
     Test program
     @return:
     """
-    from config import CFGS, update_config
+    from configuration.cfg import get_config
 
-    update_config()
+    config = get_config()
 
-    _file_name = path.join(CFGS.get_root(),
+    _file_name = path.join(config.get_root(),
                            'examples',
                            'telemac2d',
                            'gouttedo',
@@ -582,7 +582,7 @@ def test():
     # 'malpasset',
     # 'geo_malpasset-large.slf')
 
-    _file_output_name = path.join(CFGS.get_root(),
+    _file_output_name = path.join(config.get_root(),
                                   'examples',
                                   'telemac2d',
                                   'gouttedo',

@@ -7,7 +7,7 @@ import argparse
 import sys
 from os import path
 
-from config import CFGS, add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from execution.mascaret_cas import MascaretCas
 from execution.telemac_cas import TelemacCas, get_dico
 from pretel.check_cas import check_cas
@@ -42,7 +42,6 @@ def sort(cas, keep_comments):
     cas.write(out_file, keep_comments=keep_comments)
 
 
-
 def add_module_arg(parser):
     """ adding module options """
     parser.add_argument(
@@ -58,7 +57,7 @@ def translate_parser(subparser):
         help="Generate a french and english version of the steering file "
              "(cas_file suffixed with _fr and _gb)")
     parser = add_module_arg(parser)
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "cas_file",
         help="Name of the steering file to translate")
@@ -71,7 +70,7 @@ def sort_parser(subparser):
         help="Rewrites the steering file using rubriques to sort the keywords "
              "cas_file suffixed with _sorted")
     parser = add_module_arg(parser)
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "cas_file",
         help="Name of the steering file to sort")
@@ -91,7 +90,7 @@ def diff_parser(subparser):
              " By default only the different keyword will be in the file add "
              "option --all to have them all")
     parser = add_module_arg(parser)
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "cas_files", nargs='+',
         help="Name of the steering file to compare")
@@ -118,7 +117,7 @@ def check_parser(subparser):
         help="Check that content of steering file is valid (files exist, time "
              "are consistent between computation and input files)")
     parser = add_module_arg(parser)
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "cas_file",
         help="Name of the steering file to check")
@@ -136,7 +135,7 @@ def xcas2cas_1d_parser(subparser):
     parser = subparser.add_parser('xcas2cas_1d',\
         help="Convert xcas (xml) file in cas file (Damocles). Only for "
              "1d module")
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
 
     parser.add_argument(
         "xcas_file",
@@ -173,7 +172,7 @@ def cas2xcas_1d_parser(subparser):
     parser = subparser.add_parser('cas2xcas_1d',\
         help="Convert cas (Damocles) file in xcas file (xml). Only for "
              "1d module")
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
 
     parser.add_argument(
         "cas_file",
@@ -211,13 +210,12 @@ def main():
 
     args = parser.parse_args()
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    update_config(args)
-    cfg = CFGS.config
-    CFGS.compute_execution_info()
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    config = get_config(args)
+    config.compute_execution_info()
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # Searching for the dictionary associated with the steering case
     dico_file = get_dico(args.module)
     if not path.exists(dico_file):

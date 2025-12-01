@@ -6,7 +6,7 @@ import sys
 from os import getcwd, listdir, mkdir, path
 
 from compilation.user_fortran_manager import UserFortranManager
-from config import CFGS
+from configuration.cfg import get_config
 from data_manip.computation.amp2wave import amp2wave
 from utils.exceptions import TelemacException
 from utils.files import is_newer, put_file_content, symlink_file
@@ -113,7 +113,7 @@ def hide_root(string):
     @return (string) The updated string
     """
 
-    return string.replace(CFGS.get_root(), "<root>")
+    return string.replace(get_config().get_root(), "<root>")
 
 
 def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):

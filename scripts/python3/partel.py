@@ -7,19 +7,19 @@ import argparse
 import sys
 from os import path
 
-from config import CFGS, add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from execution.get import get_partel_cmd
 from execution.run import run_partel
 
 
 def main():
     """ Main function of partel.py """
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nLoading configuration\n'+72*'~'+'\n')
     parser = argparse.ArgumentParser(
         description='Run the partitioning step (partel)')
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "--input-file",
         dest="input_file",
@@ -83,11 +83,11 @@ def main():
             help="Run partel as executable (note using command given in systel.cfg)")
     args = parser.parse_args()
 
-# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    update_config(args)
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    config = get_config(args)
 
-# ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    CFGS.compute_execution_info()
+    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    config.compute_execution_info()
 
     if args.input_file != "":
         with open(args.input_file, 'r') as f:
@@ -114,11 +114,11 @@ def main():
         part_method = args.part_method
 
     # Getting partel command from configuration
-    pbin = path.join(CFGS.get_build(), 'bin')
+    pbin = path.join(config.get_build(), 'bin')
     if args.mpi:
         parcmd = path.join(pbin, 'partel < <partel.par> >> <partel.log>')
     else:
-        parcmd = get_partel_cmd(CFGS.config, '')
+        parcmd = get_partel_cmd(config.settings, '')
 
     # Running partitioning
     run_partel(parcmd, geo_file, geo_file_fmt, bnd_file, ncsize, False,

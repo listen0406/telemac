@@ -15,10 +15,10 @@ try:
     nproc1 = int(sys.argv[1])  # number of processors
     nproc2 = nproc1
 except:
-    from config import CFGS, update_config
+    from configuration.cfg import get_config
+
     nproc1 = 1
-    update_config()
-    if CFGS.has_mpi():
+    if get_config().has_mpi():
         nproc2 = os.cpu_count()
     else:
         nproc2 = 1

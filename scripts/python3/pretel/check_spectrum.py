@@ -9,9 +9,10 @@ import argparse
 
 import numpy as np
 
-from config import add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from execution.telemac_cas import TelemacCas, get_dico
-from pretel.spectrum import jonswap, get_spectrum_data
+from pretel.spectrum import get_spectrum_data, jonswap
+
 
 def plot(frequencies, spectrum, file_output=None):
     """
@@ -39,7 +40,7 @@ def main():
     """
     parser = argparse.ArgumentParser(description='Check spectral discretization')
 
-# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     parser.add_argument("cas_file",
                         default=None,
                         help="The TOMAWAC cas file")
@@ -49,9 +50,9 @@ def main():
                         default=None,
                         help="Export the plot output to a PNG file.")
 
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     args = parser.parse_args()
-    update_config(args)
+    _ = get_config(args)
     png_file = args.png_file
     cas_file = args.cas_file
     cas = TelemacCas(cas_file, get_dico('tomawac'), check_files=False)

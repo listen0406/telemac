@@ -391,11 +391,10 @@ if __name__ == '__main__':
     # Parse every MascaretGeoFile in examples/mascaret and display a summary
     import os
 
-    from config import CFGS, update_config
+    from configuration.cfg import get_config
     from utils.files import recursive_glob
 
-    update_config()
-    root = CFGS.get_root()
+    root = get_config().get_root()
     try:
         geo_files = recursive_glob(
             os.path.join(root, 'examples', 'mascaret'), '*.geo'
