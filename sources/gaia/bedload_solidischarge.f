@@ -1,7 +1,92 @@
-!             ********************************
-              SUBROUTINE BEDLOAD_SOLIDISCHARGE
-!             ********************************
-!
+!> @brief Computation of solid discharge: qsc.
+!!        According to the formula used, it also computes qss
+!!
+!! @param[in,out] MESH       Mesh structure
+!! @param[in]     U2D        Mean flow velocity x-direction
+!! @param[in]     V2D        Mean flow velocity y-direction
+!! @param[in]     UNORM      Norm of the mean flow velocity
+!! @param[in]     HN         Water depth
+!! @param[in]     TW         Wave period
+!! @param[in]     UW         Orbital wave velocity
+!! @param[in]     MU         Correction factor for bed roughness
+!! @param[in]     TOB        Bed shear stress (total friction)
+!! @param[in]     CF         Quadratic friction coefficient
+!! @param[in]     TOBW       Wave induced shear stress
+!! @param[in]     FW         Quadratic friction coefficient (wave)
+!! @param[in]     THETAW     Wave direction (deg wrt ox axis)
+!! @param[in]     RATIO_SAND Mass fraction of sand
+!! @param[in]     MASKPT     Masking per point
+!! @param[in]     MASKEL     Masking of elements
+!! @param[in]     ACLADM     Mean diameter of active layer
+!! @param[in]     UNLADM     Mean diameter of active stratum layer
+!! @param[in]     KSP        Bed skin roughness
+!! @param[in]     KSR        Ripple bed roughness
+!! @param[in]     LIQBOR     Type of boundary condition for qs
+!! @param[in]     DEBUG      Flag for debugging
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     NPTFR      Number of boundary points
+!! @param[in]     IELMT      Number of elements
+!! @param[in]     ICF        Bed-load or total load transport formulas
+!! @param[in]     KENT       Convention for liquid input with prescribed value
+!! @param[in]     OPTBAN     Option for tidal flats
+!! @param[in]     HIDFAC     Hiding factor formulas
+!! @param[in]     GRAV       Acceleration of gravity
+!! @param[in]     DCLA       Sediment grain diameter
+!! @param[in]     XWC        Settling velocity
+!! @param[in]     XMVE       Fluid density
+!! @param[in]     XMVS       Water density
+!! @param[in]     VCE        Water viscosity
+!! @param[in]     HMIN       Minimum value of water depth
+!! @param[in]     HIDI       Hiding factor for particular size class (hidfac =0)
+!! @param[in]     KARMAN     Von karman constant
+!! @param[in]     ZERO       Zero
+!! @param[in]     PI         Pi
+!! @param[in]     K_H_Y      Karim, holly & yang constant
+!! @param[in]     SUSP       Logical, suspension
+!! @param[in]     MSK        If yes, there is masked elements
+!! @param[in,out] T1         Work bief_obj structure
+!! @param[in,out] T2         Work bief_obj structure
+!! @param[in,out] T3         Work bief_obj structure
+!! @param[in,out] T4         Work bief_obj structure
+!! @param[in,out] T5         Work bief_obj structure
+!! @param[in,out] T6         Work bief_obj structure
+!! @param[in,out] T7         Work bief_obj structure
+!! @param[in,out] T8         Work bief_obj structure
+!! @param[in,out] T9         Work bief_obj structure
+!! @param[in,out] T10        Work bief_obj structure
+!! @param[in,out] T11        Work bief_obj structure
+!! @param[in,out] T12        Work bief_obj structure
+!! @param[in,out] T13        Work bief_obj structure
+!! @param[in,out] AC         Critical shields parameter
+!! @param[in,out] HIDING     Hiding factor correction
+!! @param[in,out] QSC        Bed load transport rate [m2/s]->[kg*(m-1*s-1)]
+!! @param[in,out] QSS        Suspended load transport rate
+!! @param[in]     SLOPEFF    Formula for slope effect
+!! @param[in,out] COEFPN     Correction of transport for sloping bed effect
+!! @param[in,out] COEFCR     Correction of critical Shields for sloping bed effec
+!! @param[in]     PHISED     Angle of repose of the sediment
+!! @param[in,out] CALFA      Cosinus of the angle between mean flow and transport
+!! @param[in,out] SALFA      Sinus of the angle between transport rate and current
+!! @param[in]     BETA       Coefficient for sloping bed effect ( koch and flokstra)
+!! @param[in]     ZF         Elevation of bottom
+!! @param[in]     S          Void structure
+!! @param[in]     DEVIA      Slope effect formula for deviation
+!! @param[in]     BETA2      Coefficient for the deviation  (talmon et al.)
+!! @param[in]     SECCURRENT Logical, parametrisation for secondary currents
+!! @param[in]     BIJK       Coefficient of the bijker formula
+!! @param[in]     HOULE      Logical, for wave effects
+!! @param[in]     UNSV2D     Inverse of integrals of test functions
+!! @param[in]     U3D
+!! @param[in]     V3D
+!! @param[in]     CODE
+!! @param[in]     H_TEL
+!! @param[in]     HW
+!! @param[in]     THETAC
+!! @param[in]     TOBCW_MEAN
+!! @param[in]     TOBCW_MAX
+!! @param[in]     CSTAEQ     Equilibrium sediment concentration
+!! @param[in]     SANFRA     Sand fraction for Wilcock & Crowe formula
+      SUBROUTINE BEDLOAD_SOLIDISCHARGE
      &(MESH,U2D,V2D,UNORM,HN,TW,UW,MU,TOB,CF,TOBW,FW,THETAW,
      & RATIO_SAND,MASKPT,MASKEL,ACLADM,UNLADM,KSP,KSR,LIQBOR,
      & DEBUG,NPOIN,NPTFR,IELMT,ICF,KENT,OPTBAN,
@@ -13,93 +98,6 @@
      & DEVIA,BETA2,SECCURRENT,
      & BIJK,HOULE,UNSV2D,U3D,V3D,CODE,H_TEL,
      & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief computation of solid discharge: qsc.
-!        According to the formula used, it also computes qss
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] AC          Critical shields parameter
-!>@param[in]     ACLADM      Mean diameter of active layer
-!>@param[in]     BETA        Coefficient for sloping bed effect ( koch and flokstra)
-!>@param[in]     BETA2       Coefficient for the deviation  (talmon et al.)
-!>@param[in]     BIJK        Coefficient of the bijker formula
-!>@param[in,out] CALFA       Cosinus of the angle between mean flow and transport
-!>@param[in]     CF          Quadratic friction coefficient
-!>@param[in,out] COEFPN      Correction of transport for sloping bed effect
-!>@param[in,out] COEFCR      Correction of critical Shields for sloping bed effec
-!>@param[in,out] CSTAEQ      Equilibrium sediment concentration
-!>@param[in]     DEBUG       Flag for debugging
-!>@param[in]     DEVIA       Slope effect formula for deviation
-!>@param[in]     DCLA         Sediment grain diameter
-!>@param[in]     FW          Quadratic friction coefficient (wave)
-!>@param[in]     GRAV        Acceleration of gravity
-!>@param[in]     HIDFAC      Hiding factor formulas
-!>@param[in]     HIDI        Hiding factor for particular size class (hidfac =0)
-!>@param[in]     HIDING      Hiding factor correction
-!>@param[in]     HMIN        Minimum value of water depth
-!>@param[in]     HN          Water depth
-!>@param[in]     HOULE       Logical, for wave effects
-!>@param[in]     ICF         Bed-load or total load transport formulas
-!>@param[in]     IELMT       Number of elements
-!>@param[in]     K_H_Y       Karim, holly & yang constant
-!>@param[in]     KARMAN      Von karman constant
-!>@param[in]     KENT        Convention for liquid input with prescribed value
-!>@param[in]     KSP         Bed skin roughness
-!>@param[in]     KSR         Ripple bed roughness
-!>@param[in]     LIQBOR      Type of boundary condition for qs
-!>@param[in]     MASKEL      Masking of elements
-!>@param[in]     MASKPT      Masking per point
-!>@param[in,out] MESH        Mesh structure
-!>@param[in]     MSK         If yes, there is masked elements
-!>@param[in,out] MU          Correction factor for bed roughness
-!>@param[in]     NPOIN       Number of points
-!>@param[in]     NPTFR       Number of boundary points
-!>@param[in]     OPTBAN      Option for tidal flats
-!>@param[in]     PHISED      Angle of repose of the sediment
-!>@param[in]     PI          Pi
-!>@param[in,out] QSC         Bed load transport rate [m2/s]->[kg*(m-1*s-1)]
-!>@param[in,out] QSS         Suspended load transport rate
-!>@param[in]     RATIO_SAND  Mass fraction of sand
-!>@param[in]     S           Void structure
-!>@param[in,out] SALFA       Sinus of the angle between transport rate and current
-!>@param[in]     SANFRA      Sand fraction for Wilcock & Crowe formula
-!>@param[in]     SECCURRENT  Logical, parametrisation for secondary currents
-!>@param[in]     SLOPEFF     Formula for slope effect
-!>@param[in]     SUSP        Logical, suspension
-!>@param[in,out] T1          Work bief_obj structure
-!>@param[in,out] T10         Work bief_obj structure
-!>@param[in,out] T11         Work bief_obj structure
-!>@param[in,out] T12         Work bief_obj structure
-!>@param[in,out] T13         Work bief_obj structure
-!>@param[in,out] T2          Work bief_obj structure
-!>@param[in,out] T3          Work bief_obj structure
-!>@param[in,out] T4          Work bief_obj structure
-!>@param[in,out] T5          Work bief_obj structure
-!>@param[in,out] T6          Work bief_obj structure
-!>@param[in,out] T7          Work bief_obj structure
-!>@param[in,out] T8          Work bief_obj structure
-!>@param[in,out] T9          Work bief_obj structure
-!>@param[in]     THETAW      Wave direction (deg wrt ox axis)
-!>@param[in,out] TOB         Bed shear stress (total friction)
-!>@param[in]     TOBW        Wave induced shear stress
-!>@param[in]     TW          Wave period
-!>@param[in,out] U2D         Mean flow velocity x-direction
-!>@param[in]     UNLADM      Mean diameter of active stratum layer
-!>@param[in,out] UNORM       Norm of the mean flow velocity
-!>@param[in]     UNSV2D      Inverse of integrals of test functions
-!>@param[in]     UW          Orbital wave velocity
-!>@param[in,out] V2D         Mean flow velocity y-direction
-!>@param[in]     VCE         Water viscosity
-!>@param[in]     XMVE        Fluid density
-!>@param[in]     XMVS        Water density
-!>@param[in]     XWC         Settling velocity
-!>@param[in]     ZERO        Zero
-!>@param[in]     ZF          Elevation of bottom
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,
      &    EX_BEDLOAD_SOLIDISCHARGE => BEDLOAD_SOLIDISCHARGE

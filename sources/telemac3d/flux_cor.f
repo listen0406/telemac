@@ -1,53 +1,26 @@
-!                   *******************
-                    SUBROUTINE FLUX_COR
-!                   *******************
-!
+!> @brief Computation of fluxes with PSI limitation for the corrector step.
+!!        The result is given in terms of contribution per point, not fluxes
+!!        between points, and takes a derivative in time into account.
+!!
+!! @param[in]     FC     F AT TIME *, RESULT OF THE PREDICTOR
+!! @param[in]     FINSUB F AT THE BEGINNING OF THE SUBITERATION
+!! @param[in,out] FI_I   ASSEMBLED VALUES OF PHI_I OF THE CORRECTOR STEP
+!! @param[in]     ZSTART Z AT THE BEGINNING OF THE SUBITERATION
+!! @param[in]     ZEND   Z AT THE END OF THE SUBITERATION
+!! @param[in]     DFDT   DERIVATIVE IN TIME (F*-FN/DT) FOR THE ACTUAL TIME-STEP
+!! @param[in,out] XB     OFF-DIAGONAL TERMS
+!! @param[in]     DIM1XB FIRST DIMENSION OF XB
+!! @param[in]     TETA   IMPLICITATION COEFFICIENT
+!! @param[in]     IKLE3  GLOBAL 3D CONNECTIVITY
+!! @param[in,out] MESH3  3D MESH
+!! @param[in,out] NELEM3 NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NPOIN3 NUMBER OF 3D POINTS
+!! @param[in]     IELM3  TYPE OF ELEMENT (41:PRISM, ETC.)
+!! @param[in]     SCHCF  ADVECTION SCHEME FOR F
+      SUBROUTINE FLUX_COR
      &(FC,FINSUB,FI_I,ZSTART,ZEND,DFDT,XB,DIM1XB,TETA,IKLE3,
      & MESH3,NELEM3,NELMAX,NPOIN3,IELM3,SCHCF)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    Computation of fluxes with PSI limitation for the corrector step.
-!+        The result is given in terms of contribution per point, not fluxes
-!+        between points, and takes a derivative in time into account.
-!
-!history  S. PAVAN & J-M HERVOUET (EDF LAB, LNHE)
-!+        05/09/2016
-!+        V7P2
-!+    First version.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        21/10/2016
-!+        V7P2
-!+    Optimisation and simplification as done in 2D with flux_ef_vf_2:
-!+    N fluxes used instead of PSI fluxes when computing the flux
-!+    contribution to be added to the derivative in time.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/09/2017
-!+        V7P3
-!+    Adding argument NELMAX for dimensioning IKLE3.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DFDT           |-->| DERIVATIVE IN TIME (F*-FN/DT) FOR THE ACTUAL TIME-STEP
-!| DIM1XB         |-->| FIRST DIMENSION OF XB
-!| FC             |-->| F AT TIME *, RESULT OF THE PREDICTOR
-!| FINSUB         |-->| F AT THE BEGINNING OF THE SUBITERATION
-!| FI_I           |<--| ASSEMBLED VALUES OF PHI_I OF THE CORRECTOR STEP
-!| IELM3          |-->| TYPE OF ELEMENT (41:PRISM, ETC.)
-!| IKLE3          |-->| GLOBAL 3D CONNECTIVITY
-!| MESH3          |<->| 3D MESH
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| SCHCF          |-->| ADVECTION SCHEME FOR F
-!| TETA           |-->| IMPLICITATION COEFFICIENT
-!| XB             |<->| OFF-DIAGONAL TERMS
-!| ZSTART         |-->| Z AT THE BEGINNING OF THE SUBITERATION
-!| ZEND           |-->| Z AT THE END OF THE SUBITERATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

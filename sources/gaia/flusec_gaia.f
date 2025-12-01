@@ -1,38 +1,28 @@
-!                   **********************
-                    SUBROUTINE FLUSEC_GAIA
-!                   **********************
-!
+!> @brief Computes fluxes through control sections
+!!        and adds them up to obtain oscillating volumes.
+!!
+!! @note Meshes of dimension 2 and considered water depth.
+!!
+!! @param[in]     U      U velocity field components
+!! @param[in]     V      V velocity field components
+!! @param[in]     H      Water depth
+!! @param[in]     QSXC   Bedload transport rate x-direction
+!! @param[in]     QSYC   Bedload transport rate y-direction
+!! @param[in]     CHARR  Logical, bedload
+!! @param[in]     SUSP   Logical, suspension
+!! @param[in]     IKLE   Connectivity table
+!! @param[in]     NELMAX Maximum number of elements
+!! @param[in]     NELEM  Number of elements
+!! @param[in]     X      X nodes coordinates
+!! @param[in]     Y      Y nodes coordinates
+!! @param[in]     DT     Time step
+!! @param[in]     NCP    Two times the number of control sections
+!! @param[in]     CTRLSC Control section
+!! @param[in]     INFO   If yes, print
+!! @param[in]     TPS    Temps
+      SUBROUTINE FLUSEC_GAIA
      &(U,V,H,QSXC,QSYC,CHARR,SUSP,
      & IKLE,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS)
-!
-!***********************************************************************
-! GAIA   V7P0                                   21/07/2011
-!***********************************************************************
-!
-!>@brief    Computes fluxes through control sections
-!!          and adds them up to obtain oscillating volumes.
-!!
-!!          Meshes of dimension 2 and considered water depth.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     CHARR  Logical, bedload
-!>@param[in]     CTRLSC Control section
-!>@param[in]     DT     Time step
-!>@param[in]     H      Water depth
-!>@param[in]     IKLE   Connectivity table
-!>@param[in]     INFO   If yes, print
-!>@param[in]     NCP    Two times the number of control sections
-!>@param[in]     NELEM  Number of elements
-!>@param[in]     NELMAX Maximum number of elements
-!>@param[in,out] QSXC   Bedload transport rate x-direction
-!>@param[in,out] QSYC   Bedload transport rate y-direction
-!>@param[in]     SUSP   Logical, suspension
-!>@param[in]     TPS    Temps
-!>@param[in]     U      U velocity field components
-!>@param[in]     V      V velocity field components
-!>@param[in]     X      X nodes coordinates
-!>@param[in]     Y      Y nodes coordinates
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: CHAIN,MESH,OLD_METHOD_FLUSEC,

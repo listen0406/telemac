@@ -1,39 +1,10 @@
-!                 **********************************
-                  DOUBLE PRECISION FUNCTION CVSP_ALT
-!                 **********************************
-!
-     &(J, FORMULA)
-!
-!***********************************************************************
-! GAIA   V8P1                                   05/12/2017
-!***********************************************************************
-!
-!>@brief   CALCULATES A DYNAMIC ACTIVE LAYER THICKNESS
+!> @brief CALCULATES A DYNAMIC ACTIVE LAYER THICKNESS
 !!        ACCORDING TO 1 OF A COUPLE OF FORMULAS
-!
-!
-!>@history  UWE MERKEL
-!!        20/07/2011
-!!       V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   cleaning, cosmetic
-!
-!>@history  LEOPOLD STADLER (BAW) & J-M HERVOUET (EDF LAB, LNHE)
-!!        28/07/2014
-!!        V7P0
-!!   Computation of D90 and DIAMAX secured to avoid divisions by 0.
-!
-!>@history  UWE MERKEL (UHM) R. KOPMANN (BAW)
-!!        22/11/2016 / 2017
-!!        V6P3 / V7P2
-!!   Many changes
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J Index of a point in mesh
-!>@param[in] FORMULA Which formula to use to calculate the alt
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     J       Index of a point in mesh
+!! @param[in]     FORMULA Which formula to use to calculate the alt
+      DOUBLE PRECISION FUNCTION CVSP_ALT
+     &(J, FORMULA)
 !
       USE BIEF
       USE DECLARATIONS_GAIA

@@ -1,25 +1,5 @@
-!                   ********************************
-                    SUBROUTINE CVSP_INIT_FROM_LAYERS
-!                   ********************************
-!
-!
-!***********************************************************************
-! GAIA V8P1                                   14/03/2013
-!***********************************************************************
-!
-!>@brief   INITS A VERTICAL SORTING PROFILE USING HIRANO LAYERS
-!
-!>@history UWE MERKEL
-!!        19/04/2012
-!!        V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief INITS A VERTICAL SORTING PROFILE USING HIRANO LAYERS
+      SUBROUTINE CVSP_INIT_FROM_LAYERS
 !
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_GAIA

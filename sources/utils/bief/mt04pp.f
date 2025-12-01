@@ -1,85 +1,42 @@
-!                   *****************
-                    SUBROUTINE MT04PP
-!                   *****************
-!
+!> @brief BUILDS THE MATRIX U GRAG (PSII) U GRAD (PSIJ).
+!!
+!! @verbatim
+!!    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
+!!    MAUGUG2 :
+!!                            / ->                 ->
+!!               A    = XMUL /  U   . GRAD  (P ) * U . GRAD  (P ) * J(X,Y) DXDY
+!!                I J       /S    2D      2D  I     2D     2D  J
+!!    MAUGUG1 : SEE COMPONENTS F0 AND G0
+!!                            / ->                 ->
+!!               A    = XMUL /  F   . GRAD  (P ) * U . GRAD  (P ) * J(X,Y) DXDY
+!!                I J       /S    2D      2D  I     2D     2D  J
+!!    BY ELEMENTARY CELL; THE ELEMENT IS THE P1 PRISM
+!!    J(X,Y): JACOBIAN OF THE ISOPARAMETRIC TRANSFORMATION
+!! @endverbatim
+!!
+!! @note SIMPLIFICATIONS: AN AVERAGE HEIGHT OF THE PRISM IS TAKEN.
+!!       VELOCITIES ARE CONSIDERED CONSTANT ON THE ELEMENT.
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] T      WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
+!! @param[in,out] XM     OFF-DIAGONAL TERMS
+!! @param[in]     XMUL   COEFFICIENT FOR MULTIPLICATION
+!! @param[in]     SU     STRUCTURE OF FUNCTIONS U
+!! @param[in]     SV     STRUCTURE OF FUNCTIONS V
+!! @param[in]     SW     STRUCTURE OF FUNCTIONS W
+!! @param[in]     U      FUNCTION USED IN THE FORMULA
+!! @param[in]     V      FUNCTION USED IN THE FORMULA
+!! @param[in]     X      ABSCISSAE OF POINTS, PER ELEMENT
+!! @param[in]     Y      ORDINATES OF POINTS, PER ELEMENT
+!! @param[in]     Z      ELEVATIONS OF POINTS, STILL PER POINTS !!!
+!! @param[in]     SURFAC AREA OF 2D ELEMENTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     FORMUL FORMULA DESCRIBING THE RESULTING MATRIX
+      SUBROUTINE MT04PP
      &( T,XM,XMUL,SU,SV,SW,U,V,X,Y,Z,SURFAC,IKLE,NELEM,NELMAX,FORMUL)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS THE MATRIX U GRAG (PSII) U GRAD (PSIJ).
-!code
-!+    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
-!+
-!+    MAUGUG2 :
-!+
-!+                            / ->                 ->
-!+               A    = XMUL /  U   . GRAD  (P ) * U . GRAD  (P ) * J(X,Y) DXDY
-!+                I J       /S    2D      2D  I     2D     2D  J
-!+
-!+
-!+    MAUGUG1 : SEE COMPONENTS F0 AND G0
-!+
-!+                            / ->                 ->
-!+               A    = XMUL /  F   . GRAD  (P ) * U . GRAD  (P ) * J(X,Y) DXDY
-!+                I J       /S    2D      2D  I     2D     2D  J
-!+
-!+
-!+    BY ELEMENTARY CELL; THE ELEMENT IS THE P1 PRISM
-!+
-!+    J(X,Y): JACOBIAN OF THE ISOPARAMETRIC TRANSFORMATION
-!
-!note     SIMPLIFICATIONS: AN AVERAGE HEIGHT OF THE PRISM IS TAKEN.
-!+                          VELOCITIES ARE CONSIDERED CONSTANT ON THE ELEMENT.
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNHE)     ; F  LEPEINTRE (LNH)
-!+        07/07/2005
-!+
-!+
-!
-!history
-!+        16/09/2005
-!+        V5P6
-!+   VERTICAL UPWIND REMOVED
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        11/01/2013
-!+        V6P3
-!+   XEL and YEL sent instead of XPT and YPT for X and Y.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FORMUL         |-->| FORMULA DESCRIBING THE RESULTING MATRIX
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SU             |-->| STRUCTURE OF FUNCTIONS U
-!| SV             |-->| STRUCTURE OF FUNCTIONS V
-!| SW             |-->| STRUCTURE OF FUNCTIONS W
-!| SURFAC         |-->| AREA OF 2D ELEMENTS
-!| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| U              |-->| FUNCTION USED IN THE FORMULA
-!| V              |-->| FUNCTION USED IN THE FORMULA
-!| X              |-->| ABSCISSAE OF POINTS, PER ELEMENT
-!| Y              |-->| ORDINATES OF POINTS, PER ELEMENT
-!| Z              |-->| ELEVATIONS OF POINTS, STILL PER POINTS !!!
-!| XM             |<->| OFF-DIAGONAL TERMS
-!| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT04PP => MT04PP
 !

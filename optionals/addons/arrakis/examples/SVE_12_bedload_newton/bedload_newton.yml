@@ -100,7 +100,7 @@ SEDIMENT PARAMETERS:
   BEDLOAD CALIBRATION COEFFICIENT                    : 0.5
   GRASS AG                                           : 0.0
   GRASS MG                                           : 3.
-  MPM CRITICAL SHIELDS                               : 0.047
+  CRITICAL SHIELDS                                   : 0.047
 
 
 #====================================================#

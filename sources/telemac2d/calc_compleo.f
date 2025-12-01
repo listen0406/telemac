@@ -1,23 +1,8 @@
-!                   ***********************
-                    SUBROUTINE CALC_COMPLEO
-!                   ***********************
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    COMPUTES VARIABLE COMPLEO OUTSIDE PRERES_TELEMAC2D
-!+        AS PREVIOUSLY DONE
-!+        NEEDED NOT TO UPDATE COMPLEO IF ONLY WRITE RESTART FILE
-!+        WITHOUT WRITING RESULTS FILE
-!
-!history  C.-T. PHAM (LNHE)
-!+        17/06/2024
-!+        V9P0
-!+   Creation from PRERES_TELEMAC2D
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES VARIABLE COMPLEO OUTSIDE PRERES_TELEMAC2D
+!!        AS PREVIOUSLY DONE
+!!        NEEDED NOT TO UPDATE COMPLEO IF ONLY WRITE RESTART FILE
+!!        WITHOUT WRITING RESULTS FILE
+      SUBROUTINE CALC_COMPLEO
 !
 !      USE BIEF
       USE DECLARATIONS_TELEMAC2D

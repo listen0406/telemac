@@ -4,26 +4,12 @@
 !
      &(J,K, SOMETEXT) RESULT(RET)
 !
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief   CHECKS IF SUM OF FRACTIONS = 1 FOR
+!> @brief CHECKS IF SUM OF FRACTIONS = 1 FOR
 !!        A LAYER
 !
-!>@history UWE MERKEL, R. KOPMANN (BAW)
-!!        19/08/2016 / 2017
-!!        V6P3 / V7P2
-!
-!>@history  R. KOPMANN (BAW)
-!!        25/02/2019
-!!        V7P2
-!!   Removing 1/NSICLA
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J Index of a point in mesh
-!>@param[in] K Index of a layer
-!>@param[in] SOMETEXT Debuging text for log-output
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @param[in]     J        Index of a point in mesh
+!> @param[in]     K        Index of a layer
+!> @param[in]     SOMETEXT Debuging text for log-output
 !
       USE BIEF_DEF, ONLY: NCSIZE
       USE BIEF

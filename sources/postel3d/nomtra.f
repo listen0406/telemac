@@ -1,36 +1,12 @@
-!                       *****************
-                        SUBROUTINE NOMTRA
-!                       *****************
-!
+!> @brief FIXE LES NOMS DES TRACEURS (ACTIFS OU PASSIFS)
+!!        POUR LA VISUALISATION DANS RUBENS
+!!
+!! @param[in,out] NOMTAC NOMS DES TRACEURS ACTIFS
+!! @param[in,out] NOMTPA NOMS DES TRACEURS PASSIFS
+!! @param[in]     NTRAC  NOMBRE DE TRACEURS ACTIFS
+!! @param[in]     NTRPA  NOMBRE DE TRACEURS PASSIFS
+      SUBROUTINE NOMTRA
      &(NOMTAC,NOMTPA,NTRAC,NTRPA)
-!
-!***********************************************************************
-! POSTEL3D VERSION 5.1   01/09/99   T. DENOT (LNH) 01 30 87 74 89
-! FORTRAN90
-!***********************************************************************
-!
-! FONCTION  :  FIXE LES NOMS DES TRACEURS (ACTIFS OU PASSIFS)
-!              POUR LA VISUALISATION DANS RUBENS
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE |
-! |________________|____|______________________________________________|
-! |   NOMTAC       |<-- | NOMS DES TRACEURS ACTIFS                     |
-! |   NOMTPA       |<-- | NOMS DES TRACEURS PASSIFS                    |
-! |   NTRAC        |<-- | NOMBRE DE TRACEURS ACTIFS                    |
-! |   NTRPA        |<-- | NOMBRE DE TRACEURS PASSIFS                   |
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : ECRDEB
-!
-! SOUS-PROGAMME APPELE : NEANT
-!
-!**********************************************************************
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

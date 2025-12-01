@@ -1,43 +1,21 @@
-!                   *****************
-                    SUBROUTINE TRANSF
-!                   *****************
-!
+!> @brief CONVERTS A SPECTRUM SPECIFIED IN RELATIVE
+!!        FREQUENCY FR(-,-,-) INTO A SPECTRUM IN ABSOLUTE
+!!        FREQUENCY FA(-,-,-).
+!!
+!! @param[in,out] FA     DIRECTIONAL SPECTRUM IN ABSOLUTE FREQUENCIES
+!! @param[in]     FR     DIRECTIONAL SPECTRUM IN RELATIVE FREQUENCIES
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in,out] KNEW   WORK TABLE
+!! @param[in,out] NEWF   WORK TABLE
+!! @param[in,out] NEWF1  WORK TABLE
+!! @param[in,out] TAUX1  WORK TABLE
+!! @param[in,out] TAUX2  WORK TABLE
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+      SUBROUTINE TRANSF
      &( FA    , FR    , XK    , KNEW  , NEWF  , NEWF1 , TAUX1 , TAUX2 ,
      &  NPOIN2, NDIRE , NF   )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   28/06/2011
-!***********************************************************************
-!
-!brief    CONVERTS A SPECTRUM SPECIFIED IN RELATIVE
-!+                FREQUENCY FR(-,-,-) INTO A SPECTRUM IN ABSOLUTE
-!+                FREQUENCY FA(-,-,-).
-!
-!history  M. BENOIT (LNHE)
-!+        12/01//2006
-!+        V5P6
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COSTET         |-->| COSINE OF TETA ANGLE
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| FA             |<--| DIRECTIONAL SPECTRUM IN ABSOLUTE FREQUENCIES
-!| FR             |-->| DIRECTIONAL SPECTRUM IN RELATIVE FREQUENCIES
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| KNEW           |<->| WORK TABLE
-!| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
-!| NEWF           |<->| WORK TABLE
-!| NEWF1          |<->| WORK TABLE
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| RAISF          |-->| RAISON FREQUENTIELLE
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| TAUX1          |<->| WORK TABLE
-!| TAUX2          |<->| WORK TABLE
-!| UC             |-->| CURRENT VELOCITY ALONG X AT THE MESH POINTS
-!| VC             |-->| CURRENT VELOCITY ALONG Y AT THE MESH POINTS
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, COSTET, SINTET,
      &       USDPI, UC, VC, RAISF

@@ -1,21 +1,11 @@
-!                   ****************************
-                    SUBROUTINE SKIP_COMMENT_LINE
-!                   ****************************
-!
+!> @brief Read an ASCII file untile the line does not start with the
+!!        character comment given as argument
+!!
+!! @param[in]     IFIC    File id
+!! @param[in]     COMMENT First character of a comment line
+!! @param[out]    IERR    Error id
+      SUBROUTINE SKIP_COMMENT_LINE
      &(IFIC, COMMENT, IERR)
-!
-!***********************************************************************
-! SPECIAL
-!***********************************************************************
-!
-!brief    READ an ascii file untile the line does not start with the
-!         character comment given as argument
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    [in]  File id
-!| COMMENT [in]  First character of a comment line
-!| IERR    [out] Error id
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
 !

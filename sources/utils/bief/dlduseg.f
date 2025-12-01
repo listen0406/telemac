@@ -1,71 +1,37 @@
-!                   ******************
-                    SUBROUTINE DLDUSEG
-!                   ******************
-!
+!> @brief L D U FACTORISATION OF THE ELEMENTARY MATRICES BY SEGMENT
+!!        FOR SEGMENTS.
+!!        REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY.
+!!
+!! @verbatim
+!!            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
+!!            LE X DE X UE
+!!            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!            DE : DIAGONAL
+!!            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!                                                T
+!!            IF THE MATRIX IS SYMMETRICAL : LE =  UE
+!!            "DE" MATRICES ARE CONSIDERED LIKE DIAGONALS OF SIZE
+!!            NPOIN X NPOIN, WHICH ARE FILLED WITH 1S FOR THE POINTS
+!!            WHICH DO NOT BELONG TO THE CONSIDERED ELEMENT
+!!            THEN PERFORMS THE PRODUCT OF ALL THESE DIAGONALS
+!!            YIELDING DIAGONAL DB
+!!      (  1   X12 )   (  1   0 ) (  1       0     ) (  1   X12 )
+!!      (          ) = (        ) (                ) (          )
+!!      ( X21   1  )   ( X21  1 ) (  0   1-X12*X21 ) (  0     1 )
+!! @endverbatim
+!!
+!! @param[in,out] DB     DIAGONAL OF MATRIX B
+!! @param[in,out] XB     OFF-DIAGONAL TERMS OF MATRIX B
+!! @param[in]     TYPDIA TYPE OF DIAGONAL ( 'Q', 'I' , OR '0' )
+!! @param[in]     XA     OFF-DIAGONAL TERMS OF MATRIX A
+!! @param[in]     TYPEXA TYPE OF OFF-DIAGONAL TERMS ('Q','S',OR '0')
+!! @param[in]     GLOSEG FIRST AND SECOND POINT OF SEGMENTS
+!! @param[in]     NSEG   NUMBER OF SEGMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     COPY   IF .TRUE. A IS COPIED INTO B
+!!                       IF .FALSE. B IS CONSIDERED ALREADY INITIALISED
+      SUBROUTINE DLDUSEG
      &(DB,XB,TYPDIA,XA,TYPEXA,GLOSEG,NSEG,NPOIN,COPY)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    L D U FACTORISATION OF THE ELEMENTARY MATRICES BY SEGMENT
-!+                FOR SEGMENTS.
-!+
-!+            REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY.
-!code
-!+            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
-!+
-!+            LE X DE X UE
-!+
-!+            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+            DE : DIAGONAL
-!+            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+
-!+                                                T
-!+            IF THE MATRIX IS SYMMETRICAL : LE =  UE
-!+
-!+            "DE" MATRICES ARE CONSIDERED LIKE DIAGONALS OF SIZE
-!+            NPOIN X NPOIN, WHICH ARE FILLED WITH 1S FOR THE POINTS
-!+            WHICH DO NOT BELONG TO THE CONSIDERED ELEMENT
-!+
-!+            THEN PERFORMS THE PRODUCT OF ALL THESE DIAGONALS
-!+            YIELDING DIAGONAL DB
-!+
-!+
-!+
-!+      (  1   X12 )   (  1   0 ) (  1       0     ) (  1   X12 )
-!+      (          ) = (        ) (                ) (          )
-!+      ( X21   1  )   ( X21  1 ) (  0   1-X12*X21 ) (  0     1 )
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        24/04/97
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COPY           |-->| IF .TRUE. A IS COPIED INTO B.
-!|                |   | IF .FALSE. B IS CONSIDERED ALREADY INITIALISED
-!| DB             |<--| DIAGONAL OF MATRIX B
-!| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| TYPDIA         |<--| TYPE OF DIAGONAL ( 'Q', 'I' , OR '0' )
-!| TYPEXA         |<--| TYPE OF OFF-DIAGONAL TERMS ('Q','S',OR '0')
-!| XA             |<--| OFF-DIAGONAL TERMS OF MATRIX A
-!| XB             |<--| OFF-DIAGONAL TERMS OF MATRIX B
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DLDUSEG => DLDUSEG
 !

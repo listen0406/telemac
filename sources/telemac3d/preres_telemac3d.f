@@ -1,68 +1,8 @@
-!                   ***************************
-                    SUBROUTINE PRERES_TELEMAC3D
-!                   ***************************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V9P0
-!***********************************************************************
-!
-!brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
-!+                THE RESULTS FILE OR TO THE LISTING.
-!
-!history  J-M HERVOUET (LNH)
-!+        30/03/04
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/10/2011
-!+        V6P2
-!+   ADDING MAXIMUM ELEVATION AND ASSOCIATED TIME
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2012
-!+        V6P2
-!+   DH and HN added in a 3D array for a clean restart.
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        14/03/2014
-!+        V7P0
-!+   New developments in sediment merged on 14/03/2014.
-!
-!history  J-M HERVOUET (LNHE)
-!+        10/09/2015
-!+        V7P1
-!+   With the decision to always issue the initial condition, this
-!+   subroutine must be changed.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        21/01/2016
-!+        V7P1
-!+   Variables for clean restart mode must be built for initial
-!+   conditions.
-!
-!history  Y. AUDOUIN (LNHE)
-!+        22/10/18
-!+        V8P1
-!+   Call of USER_PRERES_TELEMAC3D User Fortran where the modifications
-!+   are done
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LT             |-->| ITERATION NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
+!!        THE RESULTS FILE OR TO THE LISTING.
+!!
+!! @param[in]     LT ITERATION NUMBER
+      SUBROUTINE PRERES_TELEMAC3D
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_PRERES_TELEMAC3D => PRERES_TELEMAC3D

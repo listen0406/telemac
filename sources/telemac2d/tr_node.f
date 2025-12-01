@@ -1,25 +1,10 @@
-!                   *********************************
-                    DOUBLE PRECISION FUNCTION TR_NODE
-!                   *********************************
-!
+!> @brief PRESCRIBES THE TRACER VALUES FOR TRACER IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     K     BOUNDARY NUMBER OF POINT
+!! @param[in]     ITRAC TRACER RANK
+      DOUBLE PRECISION FUNCTION TR_NODE
      &( K , ITRAC)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    PRESCRIBES THE TRACER VALUES FOR TRACER IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  M.S.TURNBULL (HRW)
-!+        27/05/2025
-!+        V9P1
-!+   Node by node boundary is implemented, based on TR
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| K              |-->| BOUNDARY NUMBER OF POINT
-!| ITRAC          |-->| TRACER RANK
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

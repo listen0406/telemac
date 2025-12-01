@@ -1,21 +1,5 @@
-!                   ************************
-                    SUBROUTINE DEALL_ADJ_T2D
-!                   ************************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!brief    DEALLOCATES THE STRUCTURES FOR THE ADJOINT SYSTEM.
-!
-!history  Y AUDOUIN (LNHE)
-!+        16/02/2016
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DEALLOCATES THE STRUCTURES FOR THE ADJOINT SYSTEM.
+      SUBROUTINE DEALL_ADJ_T2D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

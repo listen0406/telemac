@@ -1,31 +1,17 @@
-!                   *******************
-                    SUBROUTINE HYDROMAP
-!                   *******************
-!
+!> @brief INTERPOLATE CN (CURVE NUMBER, RUNOFF PARAMETER) ON THE MESH
+!!
+!! @note INSPIRED BY SUBROUTINE FOND (BIEF)
+!!
+!! @param[in,out] CN     INTERPOLATED CN VALUES
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NCN    LOGICAL UNIT OF FILE FOR CN VALUES
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     KP1BOR GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+      SUBROUTINE HYDROMAP
      &(CN,X,Y,NPOIN,NCN,NBOR,KP1BOR,NPTFR)
-!
-!***********************************************************************
-! BIEF   V7P2
-!***********************************************************************
-!
-!brief    INTERPOLATE CN (CURVE NUMBER, RUNOFF PARAMETER) ON THE MESH
-!         (INSPIRED FROM SUBROUTINE FOND (BIEF))
-!
-!history  RIADH ATA (LNHE)
-!+        29/06/16
-!+        V7P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KP1BOR         |-->| GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NCN            |-->| LOGICAL UNIT OF FILE FOR CN VALUES
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| CN             |<--| INTERPOLATED CN VALUES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_HYDROMAP => HYDROMAP
       USE DECLARATIONS_SPECIAL

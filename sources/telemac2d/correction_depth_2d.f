@@ -1,77 +1,11 @@
-!                   ******************************
-                    SUBROUTINE CORRECTION_DEPTH_2D
-!                   ******************************
-!
+!> @brief APPLIES VARIOUS TECHNIQUES TO TREAT NEGATIVE DEPTHS.
+!!
+!! @param[in]     GLOSEG GLOBAL NUMBERS OF APICES OF SEGMENTS
+!! @param[in]     DIMGLO FIRST DIMENSION OF GLOSEG
+!! @param[in]     YASMH  THE RIGHT-HAND SIDE SMH HAS TO BE TAKEN
+!!                       INTO ACCOUNT
+      SUBROUTINE CORRECTION_DEPTH_2D
      &(GLOSEG,DIMGLO,YASMH)
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    APPLIES VARIOUS TECHNIQUES TO TREAT NEGATIVE DEPTHS.
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/08/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/02/2012
-!+        V6P2
-!+   Rain and evaporation added
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/07/2012
-!+        V6P2
-!+   Call to receding added.
-!
-!history  J-M HERVOUET (LNHE)
-!+        22/02/2016
-!+        V7P2
-!+   Adapted to treatment number 3 of negative depths, with a newly
-!+   active option for positive_depths. Checking OPT_HNEG.
-!
-!history  L. STADLER (BAW)
-!+        15/03/2016
-!+        V7P2
-!+   Call to flusec_t2d added at the end, for computing the discharge
-!+   control sections.
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/09/2016
-!+        V7P2
-!+   Call to positive_depths changed (sources and rain now split).
-!
-!history  J-M HERVOUET (LNHE)
-!+        06/11/2016
-!+        V7P3
-!+   Call to positive_depths changed (FLULIMEBE, etc.). Now, depending
-!+   on OPT_HNEG, either FLULIM or FLULIMEBE will be produced.
-!
-!history  R. ATA (LNHE)
-!+        10/03/2018
-!+        V7P3
-!+   fixing a bug with fluxline. flodel was not computed in some cases
-!+   even though DOFLUX is YES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
-!| YASMH          |-->| THE RIGHT-HAND SIDE SMH HAS TO BE TAKEN
-!|                |   | INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D,

@@ -1,18 +1,7 @@
-!                 **********************************
-                  SUBROUTINE ACTIVELAYER
-!                 **********************************
-!
-!***********************************************************************
-! GAIA   V8P1                                   05/02/2020
-!***********************************************************************
-!
-!>@brief  CALCULATES THE ACTIVE LAYER THICKNESS ELAY
+!> @brief CALCULATES THE ACTIVE LAYER THICKNESS ELAY
 !!        ACCORDING TO A COUPLE OF FORMULAS
+      SUBROUTINE ACTIVELAYER
 !
-!>@history  UWE MERKEL IN CVSM MODEL CVSP_ALT
-!!        20/07/2011
-!!       V6P2
-
       USE DECLARATIONS_GAIA
 
       IMPLICIT NONE

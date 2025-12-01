@@ -4,7 +4,7 @@
 
       CONTAINS
 
-      FUNCTION I2CHAR2 (INT_IN)
+      FUNCTION I2CHAR2(INT_IN)
       !-----------------------------------------------------------------------
       ! DESCRIPTION:
       !

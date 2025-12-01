@@ -1,30 +1,20 @@
-!                 ****************************
-                  SUBROUTINE SUSPENSION_BIJKER
-!                 ****************************
-!
+!> @brief Computes the reference concentration at z= max(ksp,ks)
+!!        using BIJKER formulation.
+!!
+!! @param[in]     TAUP       Skin froction
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     CHARR      Bedload
+!! @param[in]     QSC        Bed load transport rate
+!! @param[in]     ZREF       Reference elevation
+!! @param[in]     ZERO       Real lower than that value are considered
+!!                           equal to zero
+!! @param[in,out] CSTAEQ     Equilibrium concentration
+!! @param[in]     XMVE       Fluid density
+!! @param[in]     RATIO_TOCE Ratio between critical shear stress of
+!!                           pure sediment and mixed sediment
+!!                           in the same layer
+      SUBROUTINE SUSPENSION_BIJKER
      &(TAUP,NPOIN,CHARR,QSC,ZREF,ZERO,CSTAEQ,XMVE,RATIO_TOCE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the reference concentration at z= 2*d50
-!!       using ZYSERMAN and FREDSOE formulation (1994).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     TAUP       Skin froction
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     CHARR      Bedload
-!>@param[in]     QSC        Bed load transpport rate
-!>@param[in]     ZREF       Reference elevation
-!>@param[in]     ZERO       Real lower than that value are considered
-!!                          equal to zero
-!>@param[in,out] CSTAEQ     Equilibrium concentration
-!>@param[in]     XMVE       Fluid density
-!>@param[in]     RATIO_TOCE Ratio between critical shear stress of
-!!                          pure sediment and mixed sediment
-!!                          in the same layer
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_SUSPENSION_BIJKER => SUSPENSION_BIJKER
       USE BIEF

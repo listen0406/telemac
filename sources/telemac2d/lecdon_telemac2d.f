@@ -1,144 +1,17 @@
-!                   ***************************
-                    SUBROUTINE LECDON_TELEMAC2D
-!                   ***************************
-!
+!> @brief READS THE STEERING FILE THROUGH A DAMOCLES CALL.
+!!
+!! @param[in,out] MOTCAR         VALUES OF KEY-WORDS OF TYPE CHARACTER
+!! @param[in,out] FILE_DESC      STORES STRINGS 'SUBMIT' OF DICTIONARY
+!! @param[in]     PATH           FULL PATH TO CODE DICTIONARY
+!! @param[in]     NCAR           NUMBER OF LETTERS IN STRING PATH
+!! @param[in]     CAS_FILE
+!! @param[in]     DICO_FILE
+!! @param[in]     CAS_FILE_GAIA
+!! @param[in]     DICO_FILE_GAIA
+      SUBROUTINE LECDON_TELEMAC2D
      &(MOTCAR,FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE,
      & CAS_FILE_GAIA,DICO_FILE_GAIA)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
-!
-!history  C.COULET (ARTELIA)
-!+        30/03/2012
-!+        V6P2
-!+   Modification for adding "bridge" file and separation of weirs and
-!+   culvert file
-!
-!history  C.COULET / A.MASSON (ARTELIA) / P. CHASSE (CETMEF)
-!+        19/07/2012
-!+        V6P2
-!+   Modification for adding breaches management during simulation
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        12/02/2013
-!+        V6P3
-!+   Treatment of drogues (floats) modified.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        14/03/2013
-!+        V6P3
-!+   Treatment of spatial projection type.
-!
-!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
-!+        30/04/2013
-!+        V6P3
-!+   Modification for new treatment of weirs
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        24/12/2013
-!+        V6P3
-!+   Now wave driven currents may be discarded in coupling with Tomawac.
-!+   Actually the user may want a one way coupling.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        31/03/2014
-!+        V7P0
-!+   Different advection schemes for different solvers allowed.
-!
-!history  D WANG & P TASSI (LNHE)
-!+        10/07/2014
-!+        V7P0
-!+   Secondary flow correction: set the conditions for \Omega.
-!
-!history  C. VILLARET (HRW)
-!+        03/10/2014
-!+        V7P0
-!+   Friction enhancement
-!
-!history R. ATA
-!+        10/11/2014
-!+        V7P0
-!+   introduction of water quality
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        18/05/2015
-!+        V7P1
-!+  Adding CHECK_MESH for the keyword 'CHECKING THE MESH'
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        26/06/2015
-!+        V7P1
-!+  Stopping when advection schemes not programmed for quasi-bubble or
-!+  quadratic elements are asked.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        08/09/2015
-!+        V7P1
-!+  TIDALTYPE replaced by BND_TIDE which is an array, and the value of
-!+  TIDALTYPE is now deduced from BND_TIDE.
-!+  Tests on preconditioning for tracers not done if no tracer
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/12/2015
-!+        V7P1
-!+  In case of wave equation, replacement of preconditioning 2 by 5
-!+  removed (no longer necessary after clipping of HPROP).
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/03/2016
-!+        V7P2
-!+  Dealing with the new treatment of negative depths and its mandatory
-!+  use with new scheme 15 when dealing with tracers.
-!+  This condition is somewhat relaxed for velocities and k-epsilon
-!+  Schemes ADV_PSI_NC and ADV_NSC_NC removed.
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+  ADRESSE FOR ASSEMBLY MODE
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        23/06/2016
-!+        V7P2
-!+  Allocating NAMETRAC added.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/09/2016
-!+        V7P2
-!+  Checking the number of values of tracers in the rain.
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        19/11/2016
-!+        V7P3
-!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Re-working NAMETRAC to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes.
-!
-!history  B. GLANDER (BAW)
-!+        28/11/2017
-!+        V7P2
-!+   add coupling with Nestor
-!
-!history  C.COULET (ARTELIA)
-!+        09/10/2020
-!+        V8P2
-!+   Addition of output file to print discharge of weirs (type=2)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
-!| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
-!| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
-!| PATH           |-->| FULL PATH TO CODE DICTIONARY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -418,6 +291,16 @@
           T2DBB1 = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DBB2') THEN
           T2DBB2 = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DOBS') THEN
+          T2DOBS = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DOUT') THEN
+          T2DOUT = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DOGE') THEN
+          T2DOGE = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DOTS') THEN
+          T2DOTS = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DOHY') THEN
+          T2DOHY = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DSEU') THEN
           T2DSEU = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DWOP') THEN
@@ -1148,7 +1031,7 @@
       ENDIF
 !     ADDING VALUES FOR SEDIMENTS AFTER TRACERS IN DIFNU
 !     ONE VALUE FOR ALL SEDIMENTS
-!     @todo: change difsednu into vector
+!     todo change difsednu into vector
       IF(NTRAC.GT.0.AND.INCLUS(COUPLING,'GAIA').AND.IND_SED.GT.0) THEN
         DO ITRAC=IND_SED,IND_SED+LOCAL_NSUSP_TEL-1
           ISUSP=ITRAC-IND_SED+1
@@ -1729,6 +1612,8 @@
       RELAX_STA_DIS = MOTREA( ADRESS(2, 91) )
 !     INITIAL TIME OF THE COMPUTATION
       AT0 = MOTREA( ADRESS(2, 98) )
+!     THRESHOLD TO DETECT SURGE ARRIVAL
+      EPS_SURGE_ARR = MOTREA( ADRESS(2, 99) )
 !
 ! LOGICAL KEYWORDS:
 !
@@ -1828,7 +1713,7 @@
 !     TO WRITE RESTART FILE FOR PERFECT RESTART
 !     RESTART_MODE = MOTLOG(ADRESS(3,65))
 !     TO TAKE INTO ACCOUNT PREVIOUS COMPUTATION FILE OR NOT
-!     WHEN COMPUTING MAXZ, TMXZ, MAXV, TMXV, MAXH, MAXQ, TMXQ
+!     WHEN COMPUTING MAXZ, TMXZ, MAXV, TMXV, MAXH, MAXQ, TMXQ OR TSAR
       MAX_PREV = MOTLOG(ADRESS(3,66))
 !     VELOCITIES IN BINARY DATABASE 2 FOR TIDE
       VIT_IN_T2DBB2 = MOTLOG(ADRESS(3,67))
@@ -2059,6 +1944,16 @@
       T2D_FILES(T2DBB1)%NAME=MOTCAR( ADRESS(4,86) )
 !     BINARY TIDE DATABASE FILE 2 (FOR SATELLITE ALTIMETRY)
       T2D_FILES(T2DBB2)%NAME=MOTCAR( ADRESS(4,87) )
+!     FILE OF SETTINGS FOR THE OBSTACLES
+      T2D_FILES(T2DOBS)%NAME=MOTCAR( ADRESS(4,110) )
+!     RESULT FILE FOR THE OBSTACLES
+      T2D_FILES(T2DOUT)%NAME=MOTCAR( ADRESS(4,111) )
+!     FILE OF GEOMETRIES FOR THE OBSTACLES
+      T2D_FILES(T2DOGE)%NAME=MOTCAR( ADRESS(4,112) )
+!     TEMPORAL CONTROL FILE FOR THE OBSTACLES
+      T2D_FILES(T2DOTS)%NAME=MOTCAR( ADRESS(4,113) )
+!     FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
+      T2D_FILES(T2DOHY)%NAME=MOTCAR( ADRESS(4,114) )
 !     WEIRS DATA FILE
       T2D_FILES(T2DSEU)%NAME=MOTCAR( ADRESS(4,88) )
 !     WEIRS DISCHARGE OUTPUT FILE
@@ -2330,6 +2225,18 @@
 !       TMXQ
         IF(SORLEO(45)) SOREST(45)=.TRUE.
       ENDIF
+!     TIME OF SURGE ARRIVAL + INITIAL WATER DEPTH
+      IF(SORLEO(46)) THEN
+!       TSAR
+        SOREST(46)=.TRUE.
+!       H0
+        SOREST(47)=.TRUE.
+!       IF TIME OF SURGE ARRIVAL HAS BEEN FOUND
+        SOREST(48)=.TRUE.
+      ELSEIF(SORLEO(47)) THEN
+!       H0
+        SOREST(47)=.TRUE.
+      ENDIF
 !     CAUTION IN 2D!!! ADR_TRAC = NVAR_T2D
 !     CONTRARY TO 3D WITH ADR_TRAC = NVAR_T3D + 1!
 !     TRACERS
@@ -2451,13 +2358,53 @@
 !
 !-----------------------------------------------------------------------
 !
+!     USER MASK FOR OBSTACLES
+!
+      MSKOBS = (T2D_FILES(T2DOBS)%NAME(1:1).NE.' ').AND.
+     &         (T2D_FILES(T2DOGE)%NAME(1:1).NE.' ')
+!
+!     MAKING SURE THAT OPTSOU = 2 FOR OBSTACLES WITH FINITE VOLUMES
+!
+      IF(EQUA(1:15).EQ.'SAINT-VENANT VF'.AND.OPTSOU.NE.2) THEN
+        WRITE(LU,1020)
+1020    FORMAT(1X,'TYPE OF SOURCES SWITCHED TO 2 WITH FINITE VOLUMES')
+        OPTSOU = 2
+      ENDIF
+!
+!     SORTING OUT SCHEME SPECIFICS FOR TRACER WITH OBSTACLES
+!
+      ALLOCATE(OPTOBS(MAX(1,NTRAC)))
+!
+      OPTOBS = OPTSOU
+!
+!     THESE SCHEMES BEHAVE DIFFERENTLY
+      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+        OPTOBS = -OPTOBS
+      ELSE
+        IF( NTRAC.GT.0 ) THEN
+          DO I = 1,NTRAC
+            IF( ICONVFT(I).EQ.13 ) OPTOBS(I) = OPTOBS(I) * 3
+            IF( ICONVFT(I).EQ.14 ) OPTOBS(I) = OPTOBS(I) * 3
+            IF( ICONVFT(I).EQ.15 ) OPTOBS(I) = OPTOBS(I) * 3
+          ENDDO
+        ENDIF
+      ENDIF
+!
+!     MAKING SURE THAT IMPLICITATION TETAT = 0. FOR OBSTACLES
+!
+      IF(MSKOBS.AND.TETAT.GT.0.D0) THEN
+        WRITE(LU,1030)
+1030    FORMAT(1X,'IMPLICITATION FOR TRACERS SET TO 0. WITH OBSTACLES')
+        TETAT = 0.D0
+      ENDIF
+!
 !  OPTBAN REPLACES BANDEC
 !  FOR REASONS OF COMPATIBILITY, BANDEC IS KEPT
 !  OPTBAN IS HERE MODIFIED ACCORDING TO BANDEC
 !
       IF(.NOT.BANDEC) OPTBAN =0
       MSK = .FALSE.
-      IF(OPTBAN.EQ.2.OR.MSKUSE) MSK = .TRUE.
+      IF(OPTBAN.EQ.2.OR.MSKUSE.OR.MSKOBS) MSK = .TRUE.
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         IF(BANDEC.OR.OPTBAN.NE.0) THEN
           OPTBAN = 0

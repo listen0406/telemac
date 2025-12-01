@@ -1,69 +1,32 @@
-!                   ****************
-                    SUBROUTINE TFOND
-!                   ****************
-!
+!> @brief COMPUTES AUBOR, COEFFICIENT FOR THE LOG LAW
+!!        AT THE BOTTOM.
+!!
+!! @param[in,out] AUBOR  FRICTION COEFFICIENT FOR THE LOG LAW ON WALLS
+!! @param[in]     CF     FRICTION COEFFICIENT FOR K-EPSILON
+!! @param[in]     U2D    2D (VERTICALLY INTEGRATED) VELOCITY COMPONENT
+!! @param[in]     V2D    2D (VERTICALLY INTEGRATED) VELOCITY COMPONENT
+!! @param[in]     U3D    3D VELOCITY COMPONENT
+!! @param[in]     V3D    3D VELOCITY COMPONENT
+!! @param[in]     W3D    3D VELOCITY COMPONENT
+!! @param[in]     KARMAN KARMAN CONSTANT
+!! @param[in]     LISRUF TURBULENCE MODEL FOR BOTTOM
+!!                       1: SMOOTH  2: ROUGH
+!! @param[in]     PROPNU MOLECULAR VISCOSITY COEFFICIENT
+!! @param[in]     Z      ELEVATION OF REAL 3D MESH POINTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     KFROT  LAW OF BOTTOM FRICTION
+!! @param[in]     RUGOF  FRICTION COEFFICIENT
+!! @param[in,out] UETCAR (FRICTION VELOCITY)**2
+!! @param[in]     NONHYD LOGICAL FOR NON-HYDROSTATIC OPTION
+!! @param[in]     OPTBAN OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
+!!                       MODIFIED AND PIECE-WISE LINEAR
+!! @param[in]     HN     WATER DEPTH AT TIME N
+!! @param[in]     GRAV   GRAVITY ACCELERATION
+!! @param[in]     IPBOT  PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
+!! @param[in]     NPLAN  NUMBER OF HORIZONTAL PLANES
+      SUBROUTINE TFOND
      &(AUBOR,CF,U2D,V2D,U3D,V3D,W3D,KARMAN,LISRUF,PROPNU,Z,NPOIN,KFROT,
      & RUGOF,UETCAR,NONHYD,OPTBAN,HN,GRAV,IPBOT,NPLAN)
-!
-!***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES AUBOR, COEFFICIENT FOR THE LOG LAW
-!+                AT THE BOTTOM.
-!
-!history  V. BOYER UMIST
-!+        **/01/2001
-!+
-!+   REICHARD LAW
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/06/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        29/12/2011
-!+        V6P2
-!+   Treatment of tidal flats in case of Nikuradse law.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AUBOR          |<->| FRICTION COEFFICIENT FOR THE LOG LAW ON WALLS
-!| CF             |-->| FRICTION COEFFICIENT FOR K-EPSILON
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| HN             |-->| WATER DEPTH AT TIME N
-!| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
-!| KARMAN         |-->| KARMAN CONSTANT
-!| KFROT          |-->| LAW OF BOTTOM FRICTION
-!| LISRUF         |-->| TURBULENCE MODEL FOR BOTTOM
-!|                |   | 1: SMOOTH  2: ROUGH
-!| NONHYD         |-->| LOGICAL FOR NON-HYDROSTATIC OPTION
-!| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
-!| NPOIN          |-->| NUMBER OF POINTS
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
-!| PROPNU         |-->| MOLECULAR VISCOSITY COEFFICIENT
-!| RUGOF          |-->| FRICTION COEFFICIENT
-!| U2D            |-->| 2D (VERTICALLY INTEGRATED) VELOCITY COMPONENT
-!| U3D            |-->| 3D VELOCITY COMPONENT
-!| UETCAR         |<->| (FRICTION VELOCITY)**2
-!| V2D            |-->| 2D (VERTICALLY INTEGRATED) VELOCITY COMPONENT
-!| V3D            |-->| 3D VELOCITY COMPONENT
-!| W3D            |-->| 3D VELOCITY COMPONENT
-!| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

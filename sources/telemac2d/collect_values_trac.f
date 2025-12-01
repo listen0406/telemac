@@ -1,23 +1,5 @@
-!                       ******************************
-                        SUBROUTINE COLLECT_VALUES_TRAC
-!                       ******************************
-!
-!***********************************************************************
-! TELEMAC2D   V7P1                                   05/10/2015
-!***********************************************************************
-!
-!brief    COLLECT TRACER VALUES ON WEIRS NODES
-!+
-!
-!+
-!history  C.COULET (ARTELIA)
-!+        05/10/2015
-!+        V7P1
-!+   Creation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|                |---|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COLLECT TRACER VALUES ON WEIRS NODES
+      SUBROUTINE COLLECT_VALUES_TRAC
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

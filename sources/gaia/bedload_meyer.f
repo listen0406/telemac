@@ -1,29 +1,20 @@
-!                   ************************
-                    SUBROUTINE BEDLOAD_MEYER
-!                   ************************
-!
+!> @brief Meyer-Peter bedload transport formulation.
+!!
+!! @param[in]     TETAP   Adimensional skin friction
+!! @param[in]     HIDING  Hiding factor correction
+!! @param[in]     HIDFAC  Hiding factor formulas
+!! @param[in]     DENS    Relative density of sediment
+!! @param[in]     GRAV    Acceleration of gravity
+!! @param[in]     DCLA    Sediment grain diameter
+!! @param[in]     AC      Critical shields parameter
+!! @param[in,out] ACP
+!! @param[in,out] QSC     Bed load transport rate
+!! @param[in]     SLOPEFF Formula for slope effect
+!! @param[in]     COEFCR  Correction of critical Shields for sloping bed effect
+!! @param[in]     XMVS    Sediment density
+      SUBROUTINE BEDLOAD_MEYER
      &(TETAP,HIDING,HIDFAC,DENS,GRAV,DCLA,AC,ACP,QSC,SLOPEFF,COEFCR,
      & XMVS)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Meyer-Peter bedload transport formulation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     AC      Critical shields parameter
-!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
-!>@param[in]     DENS    Relative density of sediment
-!>@param[in]     DCLA     Sediment grain diameter
-!>@param[in]     GRAV    Acceleration of gravity
-!>@param[in]     HIDFAC  Hiding factor formulas
-!>@param[in]     HIDING  Hiding factor correction
-!>@param[in,out] QSC     Bed load transport rate
-!>@param[in]     SLOPEFF Formula for slope effect
-!>@param[in]     TETAP   Adimensional skin friction
-!>@param[in]     XMVS    Sediment density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_GAIA, EX_BEDLOAD_MEYER => BEDLOAD_MEYER

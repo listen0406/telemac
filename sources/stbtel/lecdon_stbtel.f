@@ -1,19 +1,10 @@
-!                       ************************
-                        SUBROUTINE LECDON_STBTEL
-!                       ************************
-!
-!***********************************************************************
-!  STBTEL V5P2
-!***********************************************************************
-!
-!brief    Parsing the CAS file by calling DAMOCLES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |<--| Stores strings 'submit' of dictionary
-!| MOTCAR         |<--| Values of key-words of type character
-!| NCAR           |-->| Number of letters in string path
-!| PATH           |-->| Full path to code dictionary
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Parsing the CAS file by calling DAMOCLES
+!!
+!! @param[out]    FILE_DESC Stores strings 'submit' of dictionary
+!! @param[out]    MOTCAR    Values of key-words of type character
+!! @param[in]     NCAR      Number of letters in string path
+!! @param[in]     PATH      Full path to code dictionary
+      SUBROUTINE LECDON_STBTEL
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC

@@ -1,16 +1,8 @@
-!                    *****************
+!> @brief Replace space by underscore in string
+!!
+!! @param[in,out] STRING THE CHARACTER ARRAY TO CHANGE
+!! @param[in]     N      SIZE OF STRING
       SUBROUTINE BLANC2USCORE(STRING,N)
-!                    *****************
-!***********************************************************************
-! SPECIAL V7P2
-!***********************************************************************
-!
-!brief    Replance space by underscore in string
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| STRING         |<->| THE CHARACTER ARRAY TO CHANGE
-!| N              |-->| SIZE OF STRING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
 !

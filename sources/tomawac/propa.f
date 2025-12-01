@@ -1,54 +1,24 @@
-!                   ****************
-                    SUBROUTINE PROPA
-!                   ****************
-!
+!> @brief ADVECTION STEP.
+!!        INTERPOLATES AT THE FOOT OF THE CHARACTERISTICS.
+!!
+!! @param[in,out] F      WAVE ACTION DENSITY OR VARIANCE DENSITY
+!!                       DIRECTIONAL SPECTRUM
+!! @param[in]     B      JACOBIAN TO TRANSFORM N(KX,KY) INTO F(FR,TETA)
+!! @param[in,out] ELT    NUMBERS OF THE ELEMENTS 2D OF THE
+!!                       POINTS TO BE ADVECTED
+!! @param[in,out] ETA    NUMBERS OF THE LAYERS OF THE
+!!                       POINTS TO BE ADVECTED
+!! @param[in,out] FRE    NUMBER OF THE FREQUENCIES OF THE
+!!                       POINTS TO BE ADVECTED
+!! @param[in]     NPOIN3 NPOIN2*NDIRE
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in]     COURAN LOGICAL INDICATING IF THERE IS A CURRENT
+!! @param[in,out] TRA01  WORK TABLE
+      SUBROUTINE PROPA
      &(F,     B,  ELT,    ETA,   FRE,   NPOIN3, NPOIN2,
      & NDIRE, NF, COURAN, TRA01)
-!
-!***********************************************************************
-! TOMAWAC   V7P0
-!***********************************************************************
-!
-!brief    ADVECTION STEP.
-!+                INTERPOLATES AT THE FOOT OF THE CHARACTERISTICS.
-!
-!history  F. MARCOS (LNH)
-!+        05/12/95
-!+        V1P0
-!+
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/11/2014
-!+        V7P0
-!+   Bug corrected: size of array WSHZ for POST_INTERP was not correct
-!+   in the call, as TRA01(1,2), TRA01(1,4) was needed.
-!+   Moreover the real size of TRA01 is (NPOIN3,6), not (NPOIN3,8), see
-!+   point_tomawac.f. Intent completed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| B              |-->| JACOBIAN TO TRANSFORM N(KX,KY) INTO F(FR,TETA)
-!| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
-!| ELT            |-->| NUMBERS OF THE ELEMENTS 2D OF THE
-!|                |   | POINTS TO BE ADVECTED
-!| ETA            |-->| NUMBERS OF THE LAYERS OF THE
-!|                |   | POINTS TO BE ADVECTED
-!| F              |<->| WAVE ACTION DENSITY OR VARIANCE DENSITY
-!|                |   | DIRECTIONAL SPECTRUM
-!| FRE            |-->| NUMBER OF THE FREQUENCIES OF THE
-!|                |   | POINTS TO BE ADVECTED
-!| IKLE_EXT       |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
-!|                |   | OF THE 2D MESH (IN AN EXTENDED FORM)
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPOIN3         |-->| NPOIN2*NDIRE
-!| SHF            |-->| BARYCENTRIC COORDINATES ALONG F OF THE
-!|                |   | NODES IN THEIR ASSOCIATED FREQUENCIES "FRE"
-!| SHP            |-->| BARYCENTRIC COORDINATES OF THE NODES IN
-!|                |   | THEIR ASSOCIATED 2D ELEMENT "ELT"
-!| SHZ            |-->| BARYCENTRIC COORDINATES ALONG TETA OF THE
-!|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
-!| TRA01          |<->| WORK TABLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TOMAWAC, EX_PROPA => PROPA

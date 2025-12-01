@@ -1,55 +1,19 @@
-!                   *****************
-                    SUBROUTINE DISMOY
-!                   *****************
-!
+!> @brief CALCULATES THE NUMBER OF SMOOTHINGS ON THE WAVE
+!!        HEIGHT (LISHHO), A PRIORI NECESSARY TO FILTER OUT
+!!        THE PARASITIC OSCILLATIONS (REGULAR WAVES).
+!!        ESTIMATED FROM THE AVERAGE DISTANCE BETWEEN
+!!        NODES AND THE AVERAGE NUMBER OF NODES IN HALF A
+!!        WAVELENGTH.
+!!
+!! @param[in]     NPOIN  NUMBER OF POINT
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     X      ABSCISSAE OF THE MESH POINTS
+!! @param[in]     Y      ORDINATES OF THE MESH POINTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     K      WAVE NUMBER
+!! @param[in,out] LISHHO NUMBER OF SMOOTHING FOR HHO
+      SUBROUTINE DISMOY
      &(NPOIN,NELEM,X,Y,IKLE,K,LISHHO)
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    CALCULATES THE NUMBER OF SMOOTHINGS ON THE WAVE
-!+                HEIGHT (LISHHO), A PRIORI NECESSARY TO FILTER OUT
-!+                THE PARASITIC OSCILLATIONS (REGULAR WAVES).
-!+                ESTIMATED FROM THE AVERAGE DISTANCE BETWEEN
-!+                NODES AND THE AVERAGE NUMBER OF NODES IN HALF A
-!+                WAVELENGTH.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH) ; P. THELLIER (LNH)
-!+        04/06/1999
-!+        V5P1
-!+   THANK YOU PAUL
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   PI now defined in DECLARATIONS_ARTEMIS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |---| CONNECTIVITY TABLE
-!| K              |-->| WAVE NUMBER
-!| LISHHO         |<--| NUMBER OF SMOOTHING FOR HHO
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINT
-!| X,Y            |-->| MESH COORDINATES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_ARTEMIS, EX_DISMOY => DISMOY
 !

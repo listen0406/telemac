@@ -1,67 +1,27 @@
-!                   *****************
-                    SUBROUTINE LICHEK
-!                   *****************
-!
+!> @brief HARMONISES THE BOUNDARY CONDITIONS, INITIALISES 'IBOR'.
+!!
+!! @warning THE ORDER OF THE INDICES HAS CHANGED FOR THIS VARIABLE
+!!          BECAUSE OF THE 2D ADVECTION BY CHARACTERISTICS OF H
+!!          WITH TIDAL FLATS (PASSES IBOR INSTEAD OF IFABOR)
+!!
+!! @verbatim
+!!      BEFORE :   IBOR(IELEM,IETAGE,IFACE)
+!!      NOW :      IBOR(IELEM,IFACE,IETAGE)
+!! @endverbatim
+!!
+!! @warning JAJ: DOES NOT HARMONISE THE BC'S IN THE NON-HYDROSTATIC
+!!          CASE. IN PRINCIPLE, BC TYPES CAN BE DIFFERENT FOR U, V
+!!          AND W VELOCITY COMPONENTS
+!!
+!! @param[in,out] LIMPRP  TYPES OF BOUNDARY CONDITIONS FOR PROPAGATION
+!!                        BY  POINTS   :    .1:H  .2:U  .3:V
+!!                        BY  EDGES    :    .4:H  .5:U  .6:V
+!! @param[in]     NPTFR   NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in,out] IKLBOR  CONNECTIVITY OF BOUNDARY SEGMENTS IN D
+!! @param[in]     NELEB2  NUMBER OF BOUNDARY ELEMENTS IN 2D
+!! @param[in]     NELEBX2 MAXIMUM NUMBER OF BOUNDARY ELEMENTS IN 2D
+      SUBROUTINE LICHEK
      &(LIMPRP,NPTFR,IKLBOR,NELEB2,NELEBX2)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    HARMONISES THE BOUNDARY CONDITIONS, INITIALISES 'IBOR'.
-!
-!warning  THE ORDER OF THE INDICES HAS CHANGED FOR THIS VARIABLE
-!+            BECAUSE OF THE 2D ADVECTION BY CHARACTERISTICS OF H
-!+            WITH TIDAL FLATS (PASSES IBOR INSTEAD OF IFABOR)
-!code
-!+      BEFORE :   IBOR(IELEM,IETAGE,IFACE)
-!+      NOW :      IBOR(IELEM,IFACE,IETAGE)
-!warning  JAJ: DOES NOT HARMONISE THE BC'S IN THE NON-HYDROSTATIC
-!+            CASE. IN PRINCIPLE, BC TYPES CAN BE DIFFERENT FOR U, V
-!+            AND W VELOCITY COMPONENTS
-!
-!history  JACEK A. JANKOWSKI - UNIVERSITAET HANNOVER
-!+        **/12/98
-!+
-!+   NON-HYDROSTATIC VERSION
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  JMH
-!+        15/09/2008
-!+
-!+   TREATS KP1BOR IN PARALLEL
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Boundary segments have now their own numbering, independent of
-!+   boundary points numbering.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLBOR         |-->| CONNECTIVITY OF BOUNDARY SEGMENTS IN D
-!| LIMPRP         |<->| TYPES OF BOUNDARY CONDITIONS FOR PROPAGATION
-!|                |   | BY  POINTS   :    .1:H  .2:U  .3:V
-!|                |   | BY  EDGES    :    .4:H  .5:U  .6:V
-!| NELEB2         |-->| NUMBER OF BOUNDARY ELEMENTS IN 2D.
-!| NELEBX2        |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS IN 2D.
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

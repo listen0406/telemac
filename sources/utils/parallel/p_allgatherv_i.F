@@ -1,25 +1,17 @@
-!                   *************************
-                    SUBROUTINE P_ALLGATHERV_I
-!                   *************************
-!
+!> @brief Gathers data from all tasks and deliver the combined data to all tasks
+!!
+!! @warning THIS ROUTINE MUST BE CALLED BY ALL THE NODES/PROCESSORS,
+!!          OTHERWISE THE PROGRAM WILL "HANG"
+!!
+!! @param[in]     SEND_BUFFER
+!! @param[in]     SEND_COUNT
+!! @param[in,out] RECV_BUFFER
+!! @param[in]     RECV_COUNT
+!! @param[in]     DISPLS
+!! @param[out]    IERR
+      SUBROUTINE P_ALLGATHERV_I
      &(SEND_BUFFER, SEND_COUNT, RECV_BUFFER,
      & RECV_COUNT, DISPLS, IERR)
-!
-!***********************************************************************
-! PARALLEL   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    Gathers data from all tasks and deliver the combined data to all tasks
-!
-!warning  THIS ROUTINE MUST BE CALLED BY ALL THE NODES/PROCESSORS,
-!+            OTHERWISE THE PROGRAM WILL "HANG"
-!
-!history  AUDOUIN YOANN
-!+        25/04/2013
-!+
-!+   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

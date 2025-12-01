@@ -1,103 +1,55 @@
-!                   *****************
-                    SUBROUTINE FLUX3D
-!                   *****************
-!
+!> @brief COMPUTES RELATIVE WATER AND TRACER MASS BALANCES
+!!        DURING A TIMESTEP, AS WELL AS ABSOLUTE CUMULATIVE
+!!        BALANCES.
+!!
+!! @param[in,out] FLUINT    INPUT FLUX BY NODE
+!! @param[in,out] FLUEXT    OUTPUT FLUX BY NODE
+!! @param[in,out] FLUEXTPAR OUTPUT FLUX BY NODE, IN PARALLEL
+!! @param[in]     UCONV
+!! @param[in]     VCONV     ADVECTION VELOCITY FIELD
+!! @param[in,out] TRA02
+!! @param[in]     NPLAN     NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     IELM3     TYPE DE DISCRETISATION 3D
+!! @param[in]     IELM2V    TYPE DE DISCRETISATION 2DV
+!! @param[in,out] SVIDE     VOID STRUCTURE
+!! @param[in,out] MESH3     3D MESH
+!! @param[in]     MSK       IF YES, THERE IS MASKED ELEMENTS
+!! @param[in,out] MASKEL    MASKING OF 3D ELEMENTS
+!!                          =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     MASK_3D   3D MASKS ON LATERAL BOUNDARIES
+!! @param[in]     LIHBOR    BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     KENT      CONVENTION FOR PRESCRIBED DEPTH
+!! @param[in]     NPTFR     NUMBER OF BOUNDARY POINTS
+!! @param[in]     DT        TIME STEP
+!! @param[in]     VOLU      VOLUME AROUND POINTS AT TIME N+1
+!! @param[in]     VOLUN     VOLUME AROUND POINTS AT TIME N
+!! @param[in,out] MESH2     2D MESH
+!! @param[in]     SIGMAG    LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
+!! @param[in]     NPOIN2    NUMBER OF 2D POINTS
+!! @param[in]     NPOIN3    NUMBER OF 3D POINTS
+!! @param[in]     DM1       THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                          IS DM1*GRAD(ZCONV), SEE SOLSYS. GRAD(ZCONV) IS
+!!                          HERE GRAZCO.
+!! @param[in]     GRAZCO    THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                          IS DM1*GRAD(ZCONV), GRAZCO=GRAD(ZCONV)
+!! @param[in,out] FLBOR     FLUXES AT BOUNDARIES
+!! @param[in]     PLUIE     RAIN IN M/S MULTIPLIED BY VOLU2D
+!! @param[in]     RAIN      IF YES, THERE IS RAIN OR EVAPORATION
+!! @param[in,out] FLODEL    FLUXES BY SEGMENT
+!! @param[in]     OPT_HNEG  OPTION FOR NEGATIVE DEPTHS
+!! @param[in,out] FLULIM    LIMITATION OF FLUXES
+!! @param[in]     YACVVF    THERE IS AN ADVECTION WITH FINITE VOLUMES
+!!                          (HENCE COMPUTATION OF FLUXES REQUIRED)
+!! @param[in]     BYPASS    IF YES, BYPASS VOID VOLUMES
+!! @param[in]     N_ADV
+!! @param[in,out] WEL       BIEF WORK ARRAY
+      SUBROUTINE FLUX3D
      &(FLUINT,FLUEXT,FLUEXTPAR,UCONV,VCONV,TRA02,
      & NPLAN,IELM3,IELM2V,SVIDE,MESH3,
      & MSK,MASKEL,MASK_3D,LIHBOR,KENT,NPTFR,DT,VOLU,VOLUN,
      & MESH2,SIGMAG,NPOIN2,NPOIN3,DM1,GRAZCO,
      & FLBOR,PLUIE,RAIN,FLODEL,OPT_HNEG,FLULIM,YACVVF,BYPASS,
      & N_ADV,WEL)
-!
-!***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES RELATIVE WATER AND TRACER MASS BALANCES
-!+                DURING A TIMESTEP, AS WELL AS ABSOLUTE CUMULATIVE
-!+                BALANCES.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET(LNHE)
-!+        26/08/2011
-!+        V6P2
-!+   Call to FLUX_EF_VF_3D changed, argument MASK suppressed, MASKBR
-!+   replaced by MASK_3D, which avoids the call to EXTMSK (see LICHEK)
-!
-!history  J-M HERVOUET(LNHE)
-!+        24/01/2012
-!+        V6P2
-!+   Combination of tests with YACCVF and OPTHNEG=2 corrected (this goes
-!+   with a correction in precon.f).
-!
-!history  J-M HERVOUET(LNHE)
-!+        08/07/2012
-!+        V6P2
-!+   Rain taken into account on prescribed depths to compute FLUEXT.
-!
-!history  J-M HERVOUET(LNHE)
-!+        23/08/2012
-!+        V6P2
-!+   Call to na_flux3d_lim added to limit the non assembled fluxes
-!+   stored into WEL and subsequent re-assembly of FLUINT.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BYPASS         |---| IF YES, BYPASS VOID VOLUMES
-!| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS. GRAD(ZCONV) IS
-!|                |   | HERE GRAZCO.
-!| DT             |-->| TIME STEP
-!| FLBOR          |<->| FLUXES AT BOUNDARIES
-!| FLODEL         |<->| FLUXES BY SEGMENT
-!| FLUEXT         |<--| OUTPUT FLUX BY NODE
-!| FLUEXTPAR      |<--| OUTPUT FLUX BY NODE, IN PARALLEL
-!| FLUINT         |<--| INPUT FLUX BY NODE
-!| FLULIM         |<->| LIMITATION OF FLUXES
-!| GRAZCO         |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), GRAZCO=GRAD(ZCONV)
-!| IELM2V         |-->| TYPE DE DISCRETISATION 2DV
-!| IELM3          |-->| TYPE DE DISCRETISATION 3D
-!| KENT           |-->| CONVENTION FOR PRESCRIBED DEPTH
-!| LIHBOR         |-->| BOUNDARY CONDITIONS ON DEPTH
-!| MASK_3D        |-->| 3D MASKS ON LATERAL BOUNDARIES
-!| MASKEL         |<->| MASKING OF 3D ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH2          |<->| 2D MESH
-!| MESH3          |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPT_HNEG       |---| OPTION FOR NEGATIVE DEPTHS
-!| PLUIE          |-->| RAIN IN M/S MULTIPLIED BY VOLU2D
-!| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
-!| SIGMAG         |-->| LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
-!| SVIDE          |<->| VOID STRUCTURE
-!| TRAV2          |<->| WORK ARRAY
-!| VCONV          |-->| ADVECTION VELOCITY FIELD
-!| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| VOLUN          |-->| VOLUME AROUND POINTS AT TIME N
-!| WEL            |<->| BIEF WORK ARRAY
-!| YACVVF         |-->| THERE IS AN ADVECTION WITH FINITE VOLUMES
-!|                |   | (HENCE COMPUTATION OF FLUXES REQUIRED)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,   ONLY : ADV_NSC,ADV_PSI,ADV_NSC_TF

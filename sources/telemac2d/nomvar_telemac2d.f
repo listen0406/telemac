@@ -1,76 +1,23 @@
-!                   ***************************
-                    SUBROUTINE NOMVAR_TELEMAC2D
-!                   ***************************
-!
+!> @brief GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
+!!        FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
+!!        RESULTS FILE (IN TEXTPR).
+!!        TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
+!!        PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
+!!
+!! @param[in,out] TEXTE        SEE ABOVE
+!! @param[in,out] TEXTPR       SEE ABOVE
+!! @param[in,out] MNEMO        MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
+!! @param[in]     NPERIAF      NUMBER OF PERIODS FOR FOURRIER ANALYSIS
+!! @param[in]     NTRAC        NUMBER OF TRACERS
+!! @param[in]     NAMETRAC     NAME OF TRACERS (GIVEN BY KEYWORDS)
+!! @param[in]     N_NAMES_PRIV NUMBER OF NAMES OF PRIVATE VARIABLES GIVEN
+!! @param[in]     NAMES_PRIVE  NAME OF PRIVATE VARIABLES GIVEN BY USER
+!! @param[in]     SECCURRENTS  IF YES SECONDARY CURRENTS COMPUTED
+!! @param[in]     NADVAR
+!! @param[in]     NAMES_ADVAR
+      SUBROUTINE NOMVAR_TELEMAC2D
      &(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC,N_NAMES_PRIV,
      & NAMES_PRIVE,SECCURRENTS,NADVAR,NAMES_ADVAR)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
-!+                FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
-!+                RESULTS FILE (IN TEXTPR).
-!+
-!+                TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
-!+                PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        31/08/2007
-!+        V5P8
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  D WANG & P TASSI (LNHE)
-!+        10/07/2014
-!+        V7P0
-!+   Secondary flow correction: add variables
-!+   tau_s, Omega/h and r^{-1} for visualization
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/07/2015
-!+        V7P1
-!+   Now taking into account names of private arrays given by user.
-!
-!history  S.E. BOURBAN (HRW)
-!+        20/06/2016
-!+        V7P2
-!+   Now taking into account names of differentiators given by user.
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+        20/07/2016
-!+        V7P2
-!+   Elder model of turbulence is asked, the name of viscosity is
-!+   replaced by longitudinal dispersion.
-!
-!history  B.GLANDER (BAW)
-!+        06/12/2017
-!+        V7P2
-!+   add variable 35 with Referenz Level (ZRL) for Nestor
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
-!| N_NAMES_PRIV   |-->| NUMBER OF NAMES OF PRIVATE VARIABLES GIVEN
-!| NAMES_PRIVE    |-->| NAME OF PRIVATE VARIABLES GIVEN BY USER
-!| NAMETRAC       |-->| NAME OF TRACERS (GIVEN BY KEYWORDS)
-!| NPERIAF        |-->| NUMBER OF PERIODS FOR FOURRIER ANALYSIS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| TEXTE          |<--| SEE ABOVE
-!| TEXTPR         |<--| SEE ABOVE
-!| SECCURRENTS    |-->| IF YES SECONDARY CURRENTS COMPUTED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC,ITURB,ADR_TRAC,NVAR_T2D
@@ -146,6 +93,9 @@
       TEXTE (43) = 'HIGHEST DEPTH   M               '
       TEXTE (44) = 'HIGHEST FLOWRATEM2/S            '
       TEXTE (45) = 'TIME OF HIGH FLOS               '
+      TEXTE (46) = 'TIME OF SURGE ARS               '
+      TEXTE (47) = 'INIT WATER DEPTHM               '
+      TEXTE (48) = 'T SURGE AR FOUND                '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -201,6 +151,9 @@
       TEXTPR (43) = 'HIGHEST DEPTH   M               '
       TEXTPR (44) = 'HIGHEST FLOWRATEM2/S            '
       TEXTPR (45) = 'TIME OF HIGH FLOS               '
+      TEXTPR (46) = 'TIME OF SURGE ARS               '
+      TEXTPR (47) = 'INIT WATER DEPTHM               '
+      TEXTPR (48) = 'T SURGE AR FOUND                '
 !
 !-----------------------------------------------------------------------
 !
@@ -257,6 +210,9 @@
       TEXTE (43) = 'HAUTEUR MAXIMUM M               '
       TEXTE (44) = 'DEBIT MAXIMUM   M2/S            '
       TEXTE (45) = 'T DEBIT MAXIMUM S               '
+      TEXTE (46) = 'T ARRIV. SURCOTES               '
+      TEXTE (47) = 'HAUTEUR D''EAU 0M               '
+      TEXTE (48) = 'T ARR SUR TROUVE                '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -311,6 +267,9 @@
       TEXTPR (43) = 'HAUTEUR MAXIMUM M               '
       TEXTPR (44) = 'DEBIT MAXIMUM   M2/S            '
       TEXTPR (45) = 'T DEBIT MAXIMUM S               '
+      TEXTPR (46) = 'T ARRIV. SURCOTES               '
+      TEXTPR (47) = 'HAUTEUR D''EAU 0M               '
+      TEXTPR (48) = 'T ARR SUR TROUVE                '
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -408,8 +367,14 @@
       MNEMO(44)   = 'MAXQ    '
 !     TIME OF HIGHEST FLOWRATE
       MNEMO(45)   = 'TMXQ    '
+!     TIME OF SURGE ARRIVAL
+      MNEMO(46)   = 'TSAR    '
+!     INITIAL WATER DEPTH
+      MNEMO(47)   = 'H0      '
+!     IF TIME OF SURGE ARRIVAL HAS BEEN FOUND, FOR RESTART MODE
+      MNEMO(48)   = 'ARRTRST '
 !
-      NVAR_T2D = 45
+      NVAR_T2D = 48
 !     CAUTION IN 2D!!! ADR_TRAC = NVAR_T2D
 !     CONTRARY TO 3D WITH ADR_TRAC = NVAR_T3D + 1!
 

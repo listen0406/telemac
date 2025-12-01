@@ -1,24 +1,8 @@
-!              **********************
+!> @brief Returns the string equivalent of the error code
+!
+!> @param[in]     IERR ERROR VALUE
       CHARACTER(LEN=200) FUNCTION WRITE_ERROR
-!              **********************
-!
      &(IERR)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    Returns the string equivalent of the error code
-!+
-!
-!history  Y AUDOUIN (LNHE)
-!+        11/05/2015
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IERR           |-->| ERROR VALUE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

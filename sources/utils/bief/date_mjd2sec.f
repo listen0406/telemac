@@ -1,23 +1,15 @@
-!               **************************************
-                DOUBLE PRECISION FUNCTION DATE_MJD2SEC
-!               **************************************
-!
+!> @brief CONVERTS DATE TO MJD (MODIFIED JULIAN DAYS)
+!!
+!! @details
+!! INPUT: ID - DAY, MM - MONTH, IYYY - YEAR
+!!        HH - HOUR, MN - MINUTES, SS - SECONDS  
+!! OUTPUT: MJD > 0 - MODIFIED JULIAN DAYS  
+!! DATE >= 11.17.1858 CORRESPONDS TO MJD = 0
+!!
+!! @param[in,out] DATE (YEAR, MONTH, DAY)
+!! @param[in,out] TIME (HOUR, MINUTE, SECOND)
+      DOUBLE PRECISION FUNCTION DATE_MJD2SEC
      &( DATE, TIME )
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    CONVERTS DATE TO MJD (MODIFIED JULIAN DAYS)
-!+        INPUT:  ID - DAY, MM - MONTH, IYYY - YEAR
-!+                HH - HOUR, MN - MINUTES, SS - SECONDS
-!+        OUTPUT: MJD > 0 - MODIFIED JULIAN DAYS
-!+        DATE >= 11.17.1858 CORRESPONDS TO MJD = 0
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  ID            |<->| DATE (YEAR, MONTH, DAY)
-!|  TIME          |<->| TIME (HOUR, MINUTE, SECOND)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -42,13 +34,21 @@
       SS = TIME(3)
 
       DATE_MJD2SEC = 0
-!     NO EARLIER DATES THAN NOVEMBER 17TH 1858
       IF(     IYYY.LT.1858.OR.(IYYY.EQ.1858.AND.MM.LT.11)
      &   .OR.(IYYY.EQ.1858.AND.MM.EQ.11.AND.ID.LT.17) ) THEN
-        WRITE(LU,*) 'NO EARLIER DATES ' //
-     &               'THAN NOVEMBER 17TH 1858 ARE ALLOWED'
-        CALL PLANTE(1)
-        STOP
+!       NO EARLIER DATES THAN OCTOBER 15TH 1582 (GREGORIAN CALENDAR)
+!       TODO: MODIFICATIONS TO ENABLE IT
+        IF(     IYYY.LT.1582.OR.(IYYY.EQ.1582.AND.MM.LT.10)
+     &     .OR.(IYYY.EQ.1582.AND.MM.EQ.10.AND.ID.LT.15) ) THEN
+          WRITE(LU,*) 'NO EARLIER DATES ' //
+     &                'THAN OCTOBER 15TH 1582 ARE ALLOWED'
+          CALL PLANTE(1)
+          STOP
+!       NO EARLIER DATES THAN NOVEMBER 17TH 1858
+        ELSE
+          WRITE(LU,*) 'WARNING: DATE BEFORE NOVEMBER 17TH 1858'
+          WRITE(LU,*) 'THERE MAY BE ISSUES WITH TIME MANAGEMENT'
+        ENDIF
       ENDIF
 !
       DAYS = 0

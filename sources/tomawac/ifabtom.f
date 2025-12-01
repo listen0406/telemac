@@ -1,25 +1,10 @@
-!                   ******************
-                    SUBROUTINE IFABTOM
-!                   ******************
-!
+!> @brief FILLS 'IFABOR' OF MESH3D FOR TOMAWAC
+!!
+!! @param[in,out] IFABOR CORRESPONDENCE BOUNDARY FACE - 2D ELEMENT 2D
+!! @param[in]     NELEM2 NUMBER OF ELEMENTS IN 2D
+!! @param[in,out] NETAGE NUMBER OF PLANES - 1
+      SUBROUTINE IFABTOM
      &(IFABOR,NELEM2,NETAGE)
-!
-!***********************************************************************
-! TELEMAC3D   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    FILLS 'IFABOR' OF MESH3D FOR TOMAWAC
-!
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/09/2012
-!+        V6P3
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFABOR         |<->| CORRESPONDENCE BOUNDARY FACE - 2D ELEMENT 2D
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

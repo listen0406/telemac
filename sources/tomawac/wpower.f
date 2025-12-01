@@ -1,39 +1,21 @@
-!                   *****************
-                    SUBROUTINE WPOWER
-!                   *****************
-!
+!> @brief COMPUTES THE VARIANCE OF THE DIRECTIONAL SPECTRUM FOR
+!!        ALL THE NODES IN THE 2D MESH.
+!!
+!! @details
+!! IT IS COMPUTED BY INTEGRATION OVER FREQUENCIES AND DIRECTIONS
+!! AND CAN TAKE THE HIGH FREQUENCY PART OF THE SPECTRUM INTO
+!! ACCOUNT.
+!!
+!! @note THE HIGH-FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
+!!       IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 1.
+!!
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     CG     DISCRETIZED GROUP VELOCITY
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE WPOWER
      &( F     , CG    , NF    , NDIRE , NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   29/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE VARIANCE OF THE DIRECTIONAL SPECTRUM FOR
-!+                ALL THE NODES IN THE 2D MESH. IT IS COMPUTED BY
-!+                INTEGRATION OVER FREQUENCIES AND DIRECTIONS AND CAN
-!+                TAKE THE HIGH FREQUENCY PART OF THE SPECTRUM INTO
-!+                ACCOUNT.
-!
-!note     THE HIGH-FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
-!+         IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 1.
-!
-!history  M. BENOIT
-!+        20/05/2003
-!+        V5P3
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CG             |-->| DISCRETIZED GROUP VELOCITY
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| GRAVIT         |-->| GRAVITY ACCELERATION
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| POWER          |<--| WAVE POWER PER METER ALONG WAVE CREST
-!| ROEAU          |-->| WATER DENSITY
-!| TAILF          |-->| FACTEUR DE QUEUE DU SPECTRE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, TAILF , ROEAU,
      &    DFREQ, POWER

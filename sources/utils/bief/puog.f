@@ -1,70 +1,36 @@
-!                   ***************
-                    SUBROUTINE PUOG
-!                   ***************
-!
+!> @brief COMPUTES THE VECTOR X = U B     (ELEMENT BY ELEMENT).
+!!        REVERSE OF WHAT GOUP DOES, HENCE THE NAME.
+!!
+!! @verbatim
+!!            MATRIX U IS HERE THE RESULT OF A DECOMPOSITION
+!!            PERFORMED IN SUBROUTINE DECLDU.
+!!            EACH ELEMENTARY MATRIX WAS FACTORISED IN THE FORM:
+!!            LE X DE X UE
+!!            LE : LOWER TRIANGULAR WITH 1 ON THE DIAGONAL
+!!            DE : DIAGONAL
+!!            UE : UPPER TRIANGULAR WITH 1 ON THE DIAGONAL
+!!                                                T
+!!            IF THE MATRIX IS SYMMETRICAL : LE =  UE
+!! @endverbatim
+!!
+!! @verbatim
+!!  MEANING OF IELM :
+!!  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
+!!  11 : P1 TRIANGLE            3                       YES
+!!  12 : QUASI-BUBBLE TRIANGLE  4                       YES
+!!  21 : Q1 QUADRILATERAL       4                       YES
+!!  41 : TELEMAC-3D PRISMS      6                       YES
+!! @endverbatim
+!!
+!! @param[in,out] X    SOLUTION OF THE SYSTEM AX = B
+!! @param[in]     A    MATRIX IN LDU FORM
+!! @param[in,out] B    RIGHT-HAND SIDE OF THE LINEAR SYSTEM TO BE SOLVED
+!! @param[in]     DITR CHARACTER, IF  'D' : DIRECT MATRIX A CONSIDERED
+!!                     'T' : TRANSPOSED MATRIX A CONSIDERED
+!! @param[in,out] MESH MESH STRUCTURE
+!! @param[in]     COPY IF .TRUE. B IS COPIED INTO X TO START WITH
+      SUBROUTINE PUOG
      &(X, A,B ,DITR,MESH,COPY)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE VECTOR X = U B     (ELEMENT BY ELEMENT).
-!+
-!+            REVERSE OF WHAT GOUP DOES, HENCE THE NAME.
-!code
-!+            MATRIX U IS HERE THE RESULT OF A DECOMPOSITION
-!+            PERFORMED IN SUBROUTINE DECLDU.
-!+
-!+            EACH ELEMENTARY MATRIX WAS FACTORISED IN THE FORM:
-!+
-!+            LE X DE X UE
-!+
-!+            LE : LOWER TRIANGULAR WITH 1 ON THE DIAGONAL
-!+            DE : DIAGONAL
-!+            UE : UPPER TRIANGULAR WITH 1 ON THE DIAGONAL
-!+
-!+                                                T
-!+            IF THE MATRIX IS SYMMETRICAL : LE =  UE
-!
-!code
-!+-----------------------------------------------------------------------
-!+  MEANING OF IELM :
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
-!+
-!+  11 : P1 TRIANGLE            3                       YES
-!+  12 : QUASI-BUBBLE TRIANGLE  4                       YES
-!+  21 : Q1 QUADRILATERAL       4                       YES
-!+  41 : TELEMAC-3D PRISMS      6                       YES
-!+
-!+-----------------------------------------------------------------------
-!
-!history  J-M HERVOUET (LNH)
-!+        23/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |<--| MATRIX IN LDU FORM
-!| B              |<--| RIGHT-HAND SIDE OF THE LINEAR SYSTEM TO BE SOLVED
-!| COPY           |-->| IF .TRUE. B IS COPIED INTO X TO START WITH
-!| DITR           |-->| CHARACTER, IF  'D' : DIRECT MATRIX A CONSIDERED
-!|                |   |                'T' : TRANSPOSED MATRIX A CONSIDERED
-!| MESH           |-->| MESH STRUCTURE
-!| X              |<--| SOLUTION OF THE SYSTEM AX = B
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PUOG => PUOG
 !

@@ -1,49 +1,17 @@
-!                   *****************
-                    SUBROUTINE METGRA
-!                   *****************
-!
+!> @brief ONE STEP OF GRADIENT METHOD.
+!!
+!! @param[in,out] RO     COEFFICIENT OF THE GRADIENT
+!! @param[in]     GRADJ  GRADIENT OF COST FUNCTION (ITERATION K)
+!! @param[in]     GRADJN GRADIENT OF COST FUNCTION (ITERATION K-1)
+!! @param[in]     JCOUT1 COST FUNCTION
+!! @param[in,out] DESC   VECTOR USED TO CHANGE THE SET OF STRICKLERS'
+!! @param[in]     NPARAM TOTAL NUMBER OF PARAMETERS TO ESTIMATE
+!! @param[in]     OPTID  METHOD 1=GRADIENT, 2=GRADIENT CONJUGUE, 3=LAGRANGE)
+!! @param[in]     RSTART IF YES, STARTING FROM SCRATCH
+!! @param[in,out] R02    COEFFICIENT IN THE GRADIENT METHOD
+!! @param[in,out] R03    COEFFICIENT IN THE GRADIENT METHOD
+      SUBROUTINE METGRA
      &(RO,GRADJ,GRADJN,JCOUT1,DESC,NPARAM,OPTID,RSTART,R02,R03)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ONE STEP OF GRADIENT METHOD.
-!
-!history  E. BARROS
-!+        02/08/1993
-!+
-!+
-!
-!history  A. LEOPARDI (UNINA)
-!+        04/10/2000
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DESC           |<--| VECTOR USED TO CHANGE THE SET OF STRICKLERS'
-!| GRADJ          |-->| GRADIENT OF COST FUNCTION (ITERATION K)
-!| GRADJN         |-->| GRADIENT OF COST FUNCTION (ITERATION K-1)
-!| JCOUT1         |-->| COST FUNCTION
-!| NPARAM         |-->| TOTAL NUMBER OF PARAMETERS TO ESTIMATE
-!| OPTID          |-->| METHOD 1=GRADIENT, 2=GRADIENT CONJUGUE, 3=LAGRANGE)
-!| R02            |<--| COEFFICIENT IN THE GRADIENT METHOD
-!| R03            |<--| COEFFICIENT IN THE GRADIENT METHOD
-!| RO             |<->| COEFFICIENT OF THE GRADIENT
-!| RSTART         |-->| IF YES, STARTING FROM SCRATCH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

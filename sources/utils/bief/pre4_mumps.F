@@ -1,69 +1,31 @@
-!                   *********************
-                    SUBROUTINE PRE4_MUMPS
-!                   *********************
-!
+!> @brief CALLS THE DIRECT SOLVER MUMPS.
+!!        IF MUMPS IS NOT INSTALLED : EMPTY SUBROUTINES ARE USED INSTEAD.
+!!
+!! @param[in]     NPOIN     NUMBER OF POINTS
+!! @param[in]     NSEGB     NUMBER OF SEGMENTS
+!! @param[in]     GLOSEGB   GLOBAL NUMBER OF SEGMENT OF A SUB-MATRIX
+!! @param[in]     DAB1      MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
+!! @param[in]     DAB2      MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
+!! @param[in]     DAB3      MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
+!! @param[in]     DAB4      MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
+!! @param[in]     XAB1      OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
+!! @param[in]     XAB2      OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
+!! @param[in]     XAB3      OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
+!! @param[in]     XAB4      OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
+!! @param[in,out] XX1       SOLUTION OF THE FIRST SUB-SYSTEM
+!! @param[in,out] XX2       SOLUTION OF THE SECOND SUB-SYSTEM
+!! @param[in]     CVB1      SECOND MEMBER
+!! @param[in]     CVB2      SECOND MEMBER
+!! @param[in]     TYPEXT1   TYPE OF MATRIX STORAGE: BLOCK 1
+!! @param[in]     TYPEXT2   TYPE OF MATRIX STORAGE: BLOCK 2
+!! @param[in]     TYPEXT3   TYPE OF MATRIX STORAGE: BLOCK 3
+!! @param[in]     TYPEXT4   TYPE OF MATRIX STORAGE: BLOCK 4
+!! @param[in]     KNOLG     GLOBAL NUMBER OF A LOCAL POINT IN PARALLEL
+!! @param[in]     NPOIN_TOT TOTAL NUMBER OF POINTS IN THE MESH
+      SUBROUTINE PRE4_MUMPS
      &(NPOIN,NSEGB,GLOSEGB,DAB1,DAB2,DAB3,DAB4,XAB1,XAB2,XAB3,XAB4,
      & XX1,XX2,CVB1,CVB2,TYPEXT1,TYPEXT2,TYPEXT3,TYPEXT4,
      & KNOLG,NPOIN_TOT)
-!
-!***********************************************************************
-! MUMPSVOID   V7P1
-!***********************************************************************
-!
-!brief    CALLS THE DIRECT SOLVER MUMPS.
-!+        IF MUMPS IS NOT INSTALLED : EMPTY SUBROUTINES ARE USED INSTEAD.
-!
-!history  E. RAZAFINDRAKOTO (LNH)
-!+        20/11/2006
-!+
-!+
-!
-!history  C. DENIS (SINETICS)
-!+        14/10/2009
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        23/02/2015
-!+        V7P1
-!+   Arguments TYPEXT1,2,3,4 added, for calling SD_FABSG4
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/08/2015
-!+        V7P1
-!+   Final tweak to the arguments of SOLVE_MUMPS_PAR for linkage with
-!+   MUMPS ... It now works !
-!+   Although letting MUMPS recreate a new split of the mesh is not
-!+   helpful at this stage.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CVB1,CVB2      |-->| SECONDS MEMBRES
-!| DAB1           |---|
-!| DAB2           |---|
-!| DAB3           |---|
-!| DAB4           |---|
-!| GLOSEGB        |---|
-!| NPOIN          |-->| NOMBRE D'INCONNUES
-!| NSEGB          |-->| NOMBRE DE SEGMENTS
-!| TYPEXT         |-->| TYPE OF EXTRA-DIAGONAL TERMS OF MATRICES
-!| XAB1           |---|
-!| XAB2           |---|
-!| XAB3           |---|
-!| XAB4           |---|
-!| XX1,XX2        |<--| SOLUTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC, ONLY : GLOSEG4_P4M,XA_P4M,DA_P4M,
      &                                 RHS_P4M,XINC_P4M,SIZE_RHS_P4M,

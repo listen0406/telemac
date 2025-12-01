@@ -1,105 +1,76 @@
-!                   *****************
-                    SUBROUTINE OM1113
-!                   *****************
-!
+!> @brief OPERATIONS ON RECTANGULAR MATRICES
+!!        CONSISTING OF ONE ELEMENT WITH 3 POINTS AND
+!!        ONE WITH 6 POINTS.
+!!        (LINEAR,QUASIBUBBLE FOR EXAMPLE).
+!!
+!! @verbatim
+!!   D: DIAGONAL MATRIX
+!!   C: CONSTANT
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON MATRICES M AND N, D AND C.
+!!   THE RESULT IS MATRIX M.
+!!      OP = 'M=N     '  : COPIES N IN M
+!!      OP = 'M=CN    '  : MULTIPLIES N BY C
+!!      OP = 'M=CM    '  : MULTIPLIES M BY C
+!!      OP = 'M=M+CN  '  : ADDS CN TO M
+!!      OP = 'M=M+N   '  : ADDS N TO M
+!!      OP = 'M=MD    '  : M X D
+!!      OP = 'M=DM    '  : D X M
+!!      OP = 'M=M+D   '  : ADDS D TO M
+!!      OP = 'M=MSK(M)'  : MASKS M EXTRADIAGONAL TERMS
+!!                         (OLD MASKEX)
+!!                         THE MASK IS TAKEN FROM D
+!! @endverbatim
+!!
+!! @verbatim
+!!  CONVENTION FOR THE STORAGE OF EXTRA-DIAGONAL TERMS:
+!!     XM(IELEM, 1)  ---->  M(1,2)
+!!     XM(IELEM, 2)  ---->  M(1,3)
+!!     XM(IELEM, 3)  ---->  M(1,4)
+!!     XM(IELEM, 4)  ---->  M(1,5)
+!!     XM(IELEM, 5)  ---->  M(1,6)
+!!     XM(IELEM, 6)  ---->  M(2,1)
+!!     XM(IELEM, 7)  ---->  M(2,3)
+!!     XM(IELEM, 8)  ---->  M(2,4)
+!!     XM(IELEM, 9)  ---->  M(2,5)
+!!     XM(IELEM, 10)  ---->  M(2,6)
+!!     XM(IELEM, 11)  ---->  M(3,1)
+!!     XM(IELEM, 12)  ---->  M(3,2)
+!!     XM(IELEM, 13)  ---->  M(3,4)
+!!     XM(IELEM, 14)  ---->  M(3,5)
+!!     XM(IELEM, 15)  ---->  M(3,6)
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] DM     DIAGONAL OF M
+!! @param[in,out] TYPDIM TYPE OF DIAGONAL OF M:
+!!                       TYPDIM = 'Q' : ANY VALUE
+!!                       TYPDIM = 'I' : IDENTITY
+!!                       TYPDIM = '0' : ZERO
+!! @param[in,out] XM     OFF-DIAGONAL TERMS OF M
+!! @param[in,out] TYPEXM TYPE OF OFF-DIAGONAL TERMS OF M:
+!!                       TYPEXM = 'Q' : ANY VALUE
+!!                       TYPEXM = 'S' : SYMMETRIC
+!!                       TYPEXM = '0' : ZERO
+!! @param[in]     DN     DIAGONAL OF N
+!! @param[in,out] TYPDIN TYPE OF DIAGONAL OF N:
+!!                       TYPDIN = 'Q' : ANY VALUE
+!!                       TYPDIN = 'I' : IDENTITY
+!!                       TYPDIN = '0' : ZERO
+!! @param[in]     XN     OFF-DIAGONAL TERMS OF N
+!! @param[in,out] TYPEXN TYPE OF OFF-DIAGONAL TERMS OF N:
+!!                       TYPEXN = 'Q' : ANY VALUE
+!!                       TYPEXN = 'S' : SYMMETRIC
+!!                       TYPEXN = '0' : ZERO
+!! @param[in]     D      A DIAGONAL MATRIX
+!! @param[in]     C      A GIVEN CONSTANT USED IN OPERATION OP
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NDIAG  NUMBER OF TERMS IN THE DIAGONAL
+      SUBROUTINE OM1113
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   D,C,
      & IKLE,NELEM,NELMAX,NDIAG)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS ON RECTANGULAR MATRICES
-!+                CONSISTING OF ONE ELEMENT WITH 3 POINTS AND
-!+                ONE WITH 6 POINTS.
-!+
-!+           (LINEAR,QUASIBUBBLE FOR EXAMPLE).
-!code
-!+   D: DIAGONAL MATRIX
-!+   C: CONSTANT
-!+
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON MATRICES M AND N, D AND C.
-!+
-!+   THE RESULT IS MATRIX M.
-!+
-!+      OP = 'M=N     '  : COPIES N IN M
-!+      OP = 'M=CN    '  : MULTIPLIES N BY C
-!+      OP = 'M=CM    '  : MULTIPLIES M BY C
-!+      OP = 'M=M+CN  '  : ADDS CN TO M
-!+      OP = 'M=M+N   '  : ADDS N TO M
-!+      OP = 'M=MD    '  : M X D
-!+      OP = 'M=DM    '  : D X M
-!+      OP = 'M=M+D   '  : ADDS D TO M
-!+      OP = 'M=MSK(M)'  : MASKS M EXTRADIAGONAL TERMS
-!+                         (OLD MASKEX)
-!+                         THE MASK IS TAKEN FROM D
-!
-!code
-!+  CONVENTION FOR THE STORAGE OF EXTRA-DIAGONAL TERMS:
-!+
-!+     XM(IELEM, 1)  ---->  M(1,2)
-!+     XM(IELEM, 2)  ---->  M(1,3)
-!+     XM(IELEM, 3)  ---->  M(1,4)
-!+     XM(IELEM, 4)  ---->  M(1,5)
-!+     XM(IELEM, 5)  ---->  M(1,6)
-!+     XM(IELEM, 6)  ---->  M(2,1)
-!+     XM(IELEM, 7)  ---->  M(2,3)
-!+     XM(IELEM, 8)  ---->  M(2,4)
-!+     XM(IELEM, 9)  ---->  M(2,5)
-!+     XM(IELEM, 10)  ---->  M(2,6)
-!+     XM(IELEM, 11)  ---->  M(3,1)
-!+     XM(IELEM, 12)  ---->  M(3,2)
-!+     XM(IELEM, 13)  ---->  M(3,4)
-!+     XM(IELEM, 14)  ---->  M(3,5)
-!+     XM(IELEM, 15)  ---->  M(3,6)
-!
-!history  ALGIANE FROEHLY (MATMECA); J-M HERVOUET (LNHE)     ; F  LEPEINTRE (LNH)
-!+        13/02/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
-!| D              |-->| A DIAGONAL MATRIX
-!| DM             |<->| DIAGONAL OF M
-!| DN             |-->| DIAGONAL OF N
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NDIAG          |-->| NUMBER OF TERMS IN THE DIAGONAL
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
-!|                |   | TYPDIM = 'Q' : ANY VALUE
-!|                |   | TYPDIM = 'I' : IDENTITY
-!|                |   | TYPDIM = '0' : ZERO
-!| TYPDIN         |<->| TYPE OF DIAGONAL OF N:
-!|                |   | TYPDIN = 'Q' : ANY VALUE
-!|                |   | TYPDIN = 'I' : IDENTITY
-!|                |   | TYPDIN = '0' : ZERO
-!| TYPEXM         |-->| TYPE OF OFF-DIAGONAL TERMS OF M:
-!|                |   | TYPEXM = 'Q' : ANY VALUE
-!|                |   | TYPEXM = 'S' : SYMMETRIC
-!|                |   | TYPEXM = '0' : ZERO
-!| TYPEXN         |-->| TYPE OF OFF-DIAGONAL TERMS OF N:
-!|                |   | TYPEXN = 'Q' : ANY VALUE
-!|                |   | TYPEXN = 'S' : SYMMETRIC
-!|                |   | TYPEXN = '0' : ZERO
-!| XM             |-->| OFF-DIAGONAL TERMS OF M
-!| XN             |-->| OFF-DIAGONAL TERMS OF N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF!, EX_OM1113 => OM1113
 !

@@ -1,36 +1,22 @@
-!                   *********************
-                    SUBROUTINE MERGE_DATA
-!                   *********************
+!> @brief MERGES THE RESULTS OF A PARALLEL COMPUTATION
+!!        TO WRITE A SINGLE FILE IN A GIVEN FORMAT.
+!!
+!! @param[in]     NPOIN_RES
+!! @param[in]     NVAR_RES
+!! @param[in]     NTIMESTEP_RES
+!! @param[in]     NPROC         Number of processors
+!! @param[in,out] RESFORMAT     Format of the result file
+!! @param[in]     NRES
+!! @param[in]     TYP_ELEM
+!! @param[in]     TEXTELU
+!! @param[in]     RES           Name of the result file
+!! @param[in]     NDIM
+!! @param[in]     NPLAN_RES     Number of planes for the result file
+!! @param[in]     NPOIN_GEO
+!! @param[in]     METHOD
+      SUBROUTINE MERGE_DATA
      &(NPOIN_RES, NVAR_RES, NTIMESTEP_RES, NPROC, RESFORMAT, NRES,
      & TYP_ELEM, TEXTELU, RES, NDIM, NPLAN_RES, NPOIN_GEO, METHOD)
-!
-!
-!***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    MERGES THE RESULTS OF A PARALLEL COMPUTATION
-!+                TO WRITE A SINGLE FILE IN A GIVEN FORMAT.
-!
-!
-!history  Y. Audouin
-!+        02/09/2014
-!+
-!+   Creation of the file
-!+   This version of gretel now handles multiple format and has a better
-!+   memory organisation
-!+   It also uses the hermes module for I/O
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] GEO Name of the geometry file
-!>@param[in,out] GEOFORMAT Format of the geometry file
-!>@param[in] BND Name of the boudnary file
-!>@param[in] RES Name of the result file
-!>@param[in,out] RESFORMAT Format of the result file
-!>@param[in] NPROC Number of processors
-!>@param[in] NPLAN_RES Number of planes for the result file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL

@@ -1,23 +1,14 @@
-!                   ********************************
-                    SUBROUTINE GAIA_SUSPENSION_CONV
-!                   ********************************
+!> @brief Takes into account the vertical profile of concentrations and
+!!        velocities
+!!
+!! @param[in]     UCONV_TEL X velocity field of TELEMAC
+!! @param[in]     VCONV_TEL Y velocity field of TELEMAC
+!! @param[in]     ICONVF    Advection scheme
+!! @param[in]     SOLSYS    Option for the advection (see cvdftr)
+!! @param[in]     J         Number of the layer considered
+!! @param[in]     FLBOR_W   Water flux on boundary
+      SUBROUTINE GAIA_SUSPENSION_CONV
      &(UCONV_TEL,VCONV_TEL,ICONVF,SOLSYS,J,FLBOR_W)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Takes into account the vertical profile of concentrations and
-!        velocities
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param [in]     UCONV_TEL   X velocity field of TELEMAC
-!>@param [in]     VCONV_TEL   Y velocity field of TELEMAC
-!>@param [in]     ICONVF      Advection scheme
-!>@param [in]     SOLSYS      Option for the advection (see cvdftr)
-!>@param [in]     J           Number of the layer considered
-!>@param [in]     FLBOR_W     Water flux on boundary
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA
@@ -31,7 +22,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION R1,I1,I2,A,B,AUX,LAUX,LL,USTAR,ROUSE
+      DOUBLE PRECISION R1,I1,I2,A,B,AUX,LAUX,LL,USTAR,ROUSELOC
       INTEGER I
       INTEGER, POINTER, DIMENSION(:) :: GLOSEG1,GLOSEG2
 !
@@ -84,8 +75,8 @@
             A=MAX(A,B)
 !
 !   SIMPLIFIED VERSION
-            ROUSE=MIN(XWC(J)/MAX(USTAR,ZERO),1.D0)/KARMAN
-            R1=  1.D0-ROUSE
+            ROUSELOC=MIN(XWC(J)/MAX(USTAR,ZERO),1.D0)/KARMAN
+            R1=  1.D0-ROUSELOC
             LAUX=LOG(A)
 !
             IF(ABS(R1).LT.1.D-8) THEN

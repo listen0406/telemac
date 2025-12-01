@@ -1,20 +1,10 @@
-!                   ************************
-                    SUBROUTINE INIT_CONSTANT
-!                   ************************
-!
+!> @brief Sets the constants used by gaia.
+!!
+!! @param[in,out] KARIM_HOLLY_YANG
+!! @param[in,out] KARMAN           VON KARMAN constant
+!! @param[in,out] PI               pi
+      SUBROUTINE INIT_CONSTANT
      &(KARIM_HOLLY_YANG,KARMAN,PI)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Sets the constants used by gaia.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] KARIM_HOLLY_YAN KARIM, HOLLY & YANG constant
-!>@param[in,out] KARMAN          VON KARMAN constant
-!>@param[in,out] PI              pi
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,29 +1,13 @@
-!                   ********************
-                    SUBROUTINE P_IWRITI8
-!                   ********************
-!
+!> @brief EXCHANGES VALUES BETWEEN PROCESSORS.
+!!
+!! @param[in]     BUFFER BUFFER / PUFFERFELD
+!! @param[in]     NVAL   NUMBER OF VALUES TO BE TRANSMITTED
+!! @param[in]     DEST   DESTINATION DES DONNEES
+!!                       TID OF THE DEST.  / KNOTEN-ID DES EMPFAENGERS
+!! @param[in]     ITAG   MESSAGE TAG
+!! @param[in,out] IREQ   NUMERO DE REQUEST POUR MPI_ISEND
+      SUBROUTINE P_IWRITI8
      &(BUFFER,NVAL,DEST,ITAG,IREQ)
-!
-!***********************************************************************
-! PARALLEL   V8P0
-!***********************************************************************
-!
-!brief    EXCHANGES VALUES BETWEEN PROCESSORS.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        09/05/2014
-!+        V7P0
-!+     A mere copy of P_IWRIT by Pascal Vezolles for integers. However
-!+     NBYTES changed into NVAL to avoid *4 in the calls.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BUFFER         |-->| BUFFER / PUFFERFELD
-!| DEST           |-->| DESTINATION DES DONNEES
-!|                |   | TID OF THE DEST.  / KNOTEN-ID DES EMPFAENGERS
-!| IREQ           |<->| NUMERO DE REQUEST POUR MPI_ISEND
-!| ITAG           |-->| MESSAGE TAG
-!| NVAL           |-->| NUMBER OF VALUES TO BE TRANSMITTED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

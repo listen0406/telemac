@@ -1,23 +1,5 @@
-!                       *************************
-                        SUBROUTINE COLLECT_VALUES
-!                       *************************
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                   23/09/2015
-!***********************************************************************
-!
-!brief    COLLECT H AND ZF VALUES ON WEIRS NODES
-!+
-!
-!+
-!history  C.COULET (ARTELIA)
-!+        01/09/2016
-!+        V7P2
-!+   Creation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|                |---|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COLLECT H AND ZF VALUES ON WEIRS NODES
+      SUBROUTINE COLLECT_VALUES
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

@@ -1,15 +1,6 @@
-!                   **********************
-                    SUBROUTINE NOMVAR_GAIA
-!                   **********************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Defines the variable names for the results and
-!!       geometry files, and in the steering file.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Defines the variable names for the results and
+!!        geometry files, and in the steering file.
+      SUBROUTINE NOMVAR_GAIA
 !
       USE DECLARATIONS_GAIA
 !
@@ -29,12 +20,16 @@
       CHARACTER(LEN=32) TEXTE_MTRANS(NLAYMAX)
       CHARACTER(LEN=32) TEXTE_TOCEMUD(NLAYMAX)
       CHARACTER(LEN=32) TEXTE_PARTHE(NLAYMAX)
+      CHARACTER(LEN=32) TEXTE_ROUSE(NSICLM)
+      CHARACTER(LEN=32) TEXTE_SHIELDS(NSICLM)
       CHARACTER(LEN=8)  MNEMO_ES(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_QSC(NSICLM)
       CHARACTER(LEN=8)  MNEMO_CONC(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_MTRANS(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_TOCEMUD(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_PARTHE(NLAYMAX)
+      CHARACTER(LEN=8)  MNEMO_ROUSE(NSICLM)
+      CHARACTER(LEN=8)  MNEMO_SHIELDS(NSICLM)
       CHARACTER(LEN=2)  CLA,LAY,NP
 !
       CHARACTER(LEN=2) CHAR2
@@ -137,6 +132,12 @@
 !       Bedload transport rate (QSCL_C) for the class number CLA
         TEXTE_QSC(J) = TRIM('QS BEDLOAD CL'//CLA)
         MNEMO_QSC(J) = TRIM('QSBL'//CLA)
+!       Rouse number (RO) for the class number CLA
+        TEXTE_ROUSE(J) = TRIM('ROUSE'//CLA)
+        MNEMO_ROUSE(J) = TRIM('RO'//CLA)
+!       Shields number (SH) for the class number CLA
+        TEXTE_SHIELDS(J) = TRIM('SHIELDS'//CLA)
+        MNEMO_SHIELDS(J) = TRIM('SH'//CLA)
       ENDDO
 !
       NVAR_QSCL=NVAR
@@ -158,6 +159,20 @@
         TEXTE(NVAR+I) = TEXTE_QSC(I)
         MNEMO(NVAR+I) = MNEMO_QSC(I)
       ENDDO
+      NVAR=NVAR+NSICLA
+!
+      DO I=1,NSICLA
+        TEXTE(NVAR+I) = TEXTE_ROUSE(I)
+        MNEMO(NVAR+I) = MNEMO_ROUSE(I)
+      ENDDO
+      NVAR_ROUSE=NVAR
+      NVAR=NVAR+NSICLA
+!
+      DO I=1,NSICLA
+        TEXTE(NVAR+I) = TEXTE_SHIELDS(I)
+        MNEMO(NVAR+I) = MNEMO_SHIELDS(I)
+      ENDDO
+      NVAR_SHIELDS=NVAR
       NVAR=NVAR+NSICLA
 !
 !     Set the variables' names in the result file (TEXTE) and in

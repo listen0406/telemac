@@ -1,55 +1,38 @@
-!                   *******************
-                    SUBROUTINE OMBORSEG
-!                   *******************
-!
+!> @brief OPERATIONS ON MATRICES WITH AN EDGE-BASED STORAGE
+!!        WHERE N IS A BOUNDARY MATRIX
+!!
+!! @verbatim
+!!   D: DIAGONAL MATRIX
+!!   C: CONSTANT
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON MATRICES M AND N, D AND C.
+!!   THE RESULT IS MATRIX M.
+!!      OP = 'M=M+N   '  : ADDS N TO M
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] DM     DIAGONAL OF M
+!! @param[in,out] XM     OFF-DIAGONAL TERMS OF M
+!! @param[in,out] TYPEXM TYPE OF OFF-DIAGONAL TERMS OF M:
+!!                       TYPEXM = 'Q' : ANY VALUE
+!!                       TYPEXM = 'S' : SYMMETRIC
+!!                       TYPEXM = '0' : ZERO
+!! @param[in]     DN     DIAGONAL OF N
+!! @param[in]     XN     OFF-DIAGONAL TERMS OF N
+!! @param[in,out] TYPEXN TYPE OF OFF-DIAGONAL TERMS OF N:
+!!                       TYPEXN = 'Q' : ANY VALUE
+!!                       TYPEXN = 'S' : SYMMETRIC
+!!                       TYPEXN = '0' : ZERO
+!! @param[in]     C      A GIVEN CONSTANT USED IN OPERATION OP
+!! @param[in]     NDIAG  NUMBER OF TERMS IN THE DIAGONAL
+!! @param[in]     MSEG1  NUMBER OF SEGMENTS OF LINE ELEMENT OF M
+!! @param[in]     MSEG2  NUMBER OF SEGMENTS OF COLUMN ELEMENT OF M
+!! @param[in]     NSEG1  NUMBER OF SEGMENTS OF LINE ELEMENT OF N
+!! @param[in]     NSEG2  NUMBER OF SEGMENTS OF COLUMN ELEMENT OF N
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+      SUBROUTINE OMBORSEG
      &(OP,DM,XM,TYPEXM,DN,XN,TYPEXN,C,
      & NDIAG,MSEG1,MSEG2,NSEG1,NSEG2,NBOR)
-!
-!***********************************************************************
-! BIEF   V6P3                                   01/01/2013
-!***********************************************************************
-!
-!brief    OPERATIONS ON MATRICES WITH AN EDGE-BASED STORAGE
-!+         WHERE N IS A BOUNDARY MATRIX
-!
-!code
-!+   D: DIAGONAL MATRIX
-!+   C: CONSTANT
-!+
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON MATRICES M AND N, D AND C.
-!+
-!+   THE RESULT IS MATRIX M.
-!+
-!+      OP = 'M=M+N   '  : ADDS N TO M
-!
-!history  F. DECUNG (LNHE)
-!+        2012
-!+        V6P3
-!+   Adapted from omseg.f
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
-!| DM             |<->| DIAGONAL OF M
-!| DN             |-->| DIAGONAL OF N
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NDIAG          |-->| NUMBER OF TERMS IN THE DIAGONAL
-!| MSEG1          |-->| NUMBER OF SEGMENTS OF LINE ELEMENT OF M
-!| MSEG2          |-->| NUMBER OF SEGMENTS OF COLUMN ELEMENT OF M
-!| NSEG1          |-->| NUMBER OF SEGMENTS OF LINE ELEMENT OF N
-!| NSEG2          |-->| NUMBER OF SEGMENTS OF COLUMN ELEMENT OF N
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPEXM         |-->| TYPE OF OFF-DIAGONAL TERMS OF M:
-!|                |   | TYPEXM = 'Q' : ANY VALUE
-!|                |   | TYPEXM = 'S' : SYMMETRIC
-!|                |   | TYPEXM = '0' : ZERO
-!| TYPEXN         |-->| TYPE OF OFF-DIAGONAL TERMS OF N:
-!|                |   | TYPEXN = 'Q' : ANY VALUE
-!|                |   | TYPEXN = 'S' : SYMMETRIC
-!|                |   | TYPEXN = '0' : ZERO
-!| XM             |-->| OFF-DIAGONAL TERMS OF M
-!| XN             |-->| OFF-DIAGONAL TERMS OF N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_OMBORSEG => OMBORSEG
 !

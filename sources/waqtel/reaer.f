@@ -1,37 +1,16 @@
-!                   ****************
-                    SUBROUTINE REAER
-!                   ****************
-!
+!> @brief COMPUTES THE COEFFICIENT OF REAERATION K2
+!!
+!! @param[in]     FORMK2 WHICH FROMULA TO COMPUTE K2
+!! @param[in,out] K2     COEFFICIENT OF REAERATION
+!! @param[in]     K22    COEFFICIENT OF REAERATION IF IT IS CONSTANT
+!! @param[in]     NPOIN2 NUMBER OF MESH NODES OF THE SURFACE LAYER
+!! @param[in]     NPLAN  NUMBER OF VERTICAL LAYERS
+!! @param[in]     UN     U COMPONENT OF THE VELOCITY
+!! @param[in]     VN     V COMPONENT OF THE VELOCITY
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     EPS    TO AVOID DIVISION BY 0
+      SUBROUTINE REAER
      &(FORMK2,K2,K22,NPOIN2,NPLAN,UN,VN,H,EPS)
-!
-!***********************************************************************
-! WAQTEL   V8P1
-!***********************************************************************
-!
-!brief    COMPUTES THE COEFFICIENT OF REAERATION K2
-!
-!
-!
-!history  R. ATA (LNHE)
-!+        02/09/2015
-!+        V7P1
-!+
-!history  R. ATA (LNHE)
-!+        22/02/2016
-!+        V7P2
-!+  ADD CONVERSION SEC TO DAY
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EPS            |-->| TO AVOID DIVISION BY 0
-!| FORMK2         |-->| WHICH FROMULA TO COMPUTE K2
-!| H              |-->| WATER DEPTH
-!| K2             |<--| COEFFICIENT OF REAERATION
-!| K22            |-->| COEFFICIENT OF REAERATION IF IT IS CONSTANT
-!| NPLAN          |-->| NUMBER OF VERTICAL LAYERS
-!| NPOIN2         |-->| NUMBER OF MESH NODES OF THE SURFACE LAYER
-!| UN,VN          |-->| VELOCITY COMPONENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

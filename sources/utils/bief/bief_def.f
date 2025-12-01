@@ -1,38 +1,5 @@
-!                   ***************
-                    MODULE BIEF_DEF
-!                   ***************
-!
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief    DEFINITION OF THE BIEF STRUCTURES
-!+
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   Integer I8 buffers added in the mesh structure.
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+      ADD E (ROUNDING ERROR) IN THE VECTOR STRUCTURE
-!+      ADD BUF_SEND_ERR AND BUF_RECV_ERR
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        22/03/2016
-!+        V7P2
-!+   Adding component STOXEBE for the storage option of off-diagonal
-!+   terms of EBE matrices.
-!
-!history  N.DURAND (HRW)
-!+        January 2019
-!+        V8P0
-!+   TYPE SPECTRUM (used in ARTEMIS) migrated to BIEF_DEF
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DEFINITION OF THE BIEF STRUCTURES
+      MODULE BIEF_DEF
 !
       USE DECLARATIONS_SPECIAL
 !
@@ -579,8 +546,43 @@
 !         TYPE: KIND OF FILE
           CHARACTER(LEN=12) TYPE
 !
+!         TIME_OLD: FIRST TIME USED IN INTERPOLATION
+          DOUBLE PRECISION, DIMENSION(:), POINTER :: TIME_OLD
+!
+!         TIME_NEW: SECOND TIME USED IN INTERPOLATION
+          DOUBLE PRECISION, DIMENSION(:), POINTER :: TIME_NEW
+
+!         TIME_FIRST: FIRST TIME IN FILE
+          DOUBLE PRECISION TIME_FIRST
+!
+!         TIME_LAST: LAST TIME IN FILE
+          DOUBLE PRECISION TIME_LAST
+!
+!         REC_OLD: RECORD NUMBER OF FIRST RECORD USED IN INTERPOLATION
+          INTEGER, DIMENSION(:), POINTER :: REC_OLD
+
+!         REC_NEW: RECORD NUMBER OF SECOND RECORD USED IN INTERPOLATION
+          INTEGER, DIMENSION(:), POINTER :: REC_NEW
+!
+!         DATA_OLD: DATA AT FIRST TIME USED IN INTERPOLATION
+          TYPE(BIEF_OBJ) :: DATA_OLD
+!
+!         DATA_NEW: DATA AT SECOND TIME USED IN INTERPOLATION
+          TYPE(BIEF_OBJ) :: DATA_NEW
+!
+!         NAME OF THE VARIABLE
+          CHARACTER(LEN=16), DIMENSION(:), POINTER :: VARNAME
+!
+!         IS_INITIALIZED: TRUE IS INITIALIZATION HAS HAPPENED
+          LOGICAL :: IS_INITIALIZED = .FALSE.
+!
+!         NUMBER OF USED VARIABLES
+          INTEGER :: NRVAR = 0
+!
         END TYPE BIEF_FILE
 !
+!       MAX NUMBER OF VARIABLES USED FOR INTERPOLATION
+        INTEGER, PARAMETER :: MAXVAR_INTERP = 50
 !=======================================================================
 !
 !  STRUCTURE OF CONTROL SECTION
@@ -688,7 +690,7 @@
           DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: SOUTER => NULL()
       END TYPE POINTER_TO_SPEC
 !
-!brief SPECTRUM STRUCTURE
+!> @brief SPECTRUM STRUCTURE
 !
       TYPE SPECTRUM
 !
@@ -696,27 +698,27 @@
 !
 !     HEADER COMMON TO ALL OBJECTS
 !
-!brief NAME OF SPECTRUM IN 6 CHARACTERS
+!> @brief NAME OF SPECTRUM IN 6 CHARACTERS
 ! nom du spectre
           CHARACTER(LEN=6) :: NAME
 !
-!brief DIRECTIONAL COMPONENT
+!> @brief DIRECTIONAL COMPONENT
 ! direction
           DOUBLE PRECISION, POINTER, DIMENSION(:) :: DIR => NULL()
 !
-!brief FREQUENCY COMPONENT
+!> @brief FREQUENCY COMPONENT
 ! frequence
           DOUBLE PRECISION, POINTER, DIMENSION(:) :: FRE => NULL()
 !
-!brief GLOBAL NODE NUMBER OF OUTER MODEL POINTS
+!> @brief GLOBAL NODE NUMBER OF OUTER MODEL POINTS
 ! numero global des noeuds du modele d entree
           INTEGER, POINTER, DIMENSION(:) :: NOUTER => NULL()
 !
-!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
+!> @brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
 ! coordonnees des noeuds du modele d entree
           DOUBLE PRECISION, POINTER, DIMENSION(:) :: XOUTER => NULL()
 !
-!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
+!> @brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
 ! coordonnees des noeuds du modele d entree
           DOUBLE PRECISION, POINTER, DIMENSION(:) :: YOUTER => NULL()
 !

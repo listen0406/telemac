@@ -1,32 +1,21 @@
-!     *************************
+!> @brief Changes the propagation velocity in spectral space
+!!
+!! @par Reference
+!! Dietrich, J. C., Zijlema, M., Allier, P. E.,
+!! Holthuijsen, L. H., Booij, N., Meixner, J. D.,
+!! ... & Westerink, J. J. (2013).
+!! Limiters for spectral propagation velocities in SWAN.
+!! Ocean Modelling, 70, 85-102.
+!!
+!! @param[in]     NPOIN2 NR OF POINTS IN THE MESH
+!! @param[in,out] NDIRE  NR OF DIRECTIONS
+!! @param[in]     CX     VELOCITY IN X DIRECTION
+!! @param[in]     CY     VELOCITY IN Y DIRECTION
+!! @param[in,out] CT     VELOCITY IN THETA DIRECTION
+!! @param[in,out] CF     VELOCITY IN F DIRECTION
+!! @param[in]     IFF    FREQUENCY BIN
       SUBROUTINE LIMIT_CELERITY
-!     *************************
-!
      &     (NPOIN2,NDIRE,CX,CY,CT,CF,IFF)
-!
-!***********************************************************************
-! TOMAWAC   V9P0                                   23/08/2024
-!***********************************************************************
-!
-!brief   Changes the propagation velocity in spectral space
-!
-!note
-!
-!reference: Dietrich, J. C., Zijlema, M., Allier, P. E., 
-!           Holthuijsen, L. H., Booij, N., Meixner, J. D., 
-!           ... & Westerink, J. J. (2013). 
-!            Limiters for spectral propagation velocities in SWAN. 
-!            Ocean Modelling, 70, 85-102.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN2              |-->| NR OF POINTS IN THE MESH
-!| NDIRE               |-->| NR OF DIRECTIONS
-!| CX                  |-->| VELOCITY IN X DIRECTION
-!| CY                  |-->| VELOCITY IN Y DIRECTION
-!| CT                  |-->| VELOCITY IN THETA DIRECTION
-!| CF                  |-->| VELOCITY IN F DIRECTION
-!| IFF                 |-->| FREQUENCY BIN
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

@@ -1,62 +1,29 @@
-!                   *****************
-                    SUBROUTINE SOUSA
-!                   *****************
-!
+!> @brief PREPARES THE SOURCE TERMS IN THE DIFFUSION EQUATION OF
+!!        K AND EPSILON.
+!!
+!! @param[in,out] S0NU
+!! @param[in,out] S1NU
+!! @param[in]     U      VELOCITY COMPONENT
+!! @param[in]     V      VELOCITY COMPONENT
+!! @param[in]     W      VELOCITY COMPONENT
+!! @param[in,out] ROTAN
+!! @param[in,out] STRAIN
+!! @param[in,out] TRNU
+!! @param[in,out] NU
+!! @param[in]     NPOIN3 NUMBER OF 3D POINTS
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in,out] MESH3D 3D MESH
+!! @param[in]     IELM3  TYPE OF ELEMENT
+!! @param[in]     S      BIEF_OBJ
+!! @param[in]     WDIST
+!! @param[in]     NPOIN2 NUMBER OF 2D POINTS
+!! @param[in]     ITURB
+      SUBROUTINE SOUSA
      &(S0NU,S1NU,U,V,W,ROTAN,STRAIN,TRNU,
      & NU,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,WDIST,
      & NPOIN2,ITURB)
-!
-!***********************************************************************
-! TELEMAC3D   V8P0                                   21/08/2018
-!***********************************************************************
-!
-!brief    PREPARES THE SOURCE TERMS IN THE DIFFUSION EQUATION OF
-!+                K AND EPSILON.
-!
-!
-!history  A. Bourgoin (EDF R&D, LNHE)
-!+        30/09/2018
-!+        V8P0
-!+ Creation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |<->| TURBULENT ENERGY K
-!| C1             |-->| CONSTANT FOR K-EPSILON MODEL
-!| C2             |-->| CONSTANT FOR K-EPSILON MODEL
-!| CMU            |-->| CONSTANT FOR K-EPSILON MODEL
-!| CV1            |<->| SOURCE TERM FOR K AND EPSILON
-!| CV2            |<->| SOURCE TERM FOR K AND EPSILON
-!| DTADZ          |<->| DERIVATIVE OF TRACEUR N0 1 WITH RESPECT TO Z
-!| DUDX           |<->| DU/DX
-!| DUDY           |<->| DU/DY
-!| DUDZ           |<->| DU/DZ
-!| DVDX           |<->| DV/DX
-!| DVDY           |<->| DV/DY
-!| DVDZ           |<->| DV/DZ
-!| DWDX           |<->| DW/DX
-!| DWDY           |<->| DW/DY
-!| DWDZ           |<->| DW/DZ
-!| EBORS          |<->| EPSILON AT SURFACE
-!| EMIN           |-->| MINIMUM VALUE FOR EPSILON WHEN CLIPPING
-!| EP             |<->| TURBULENT DISSIPATION EPSILON
-!| H              |-->| WATER DEPTH
-!| IELM3          |---| TYPE OF ELEMENT
-!| KMIN           |-->| MINIMUM VALUE FOR K WHEN CLIPPING
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| PRANDTL        |-->| PRANDTL NUMBER
-!| S              |-->| BIEF_OBJ
-!| S1E            |<->| C2*EPSILON/K
-!| S1K            |<->| EPSILON/K
-!| TR             |<->| TABLEAU DE TRAVAIL PAR POINTS
-!| U              |-->| VELOCITY COMPONENT
-!| V              |-->| VELOCITY COMPONENT
-!| W              |-->| VELOCITY COMPONENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -1,31 +1,19 @@
-!                   *************************
-                    SUBROUTINE READ_MESH_CONN
-!                   *************************
-!
+!> @brief READS THE CONNECTIVITY TABLE AND NUMBERING FOR THE
+!!        BOUNDARY NODES.
+!!
+!! @param[in]     FFORMAT
+!! @param[in]     NFIC         LOGICAL UNIT FOR GEOMETRY FILE
+!! @param[in]     NPOIN        NUMBER OF POINTS IN THE MESH
+!! @param[in]     TYP_ELEM
+!! @param[in]     NELEM        NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NDP          NUMBER OF NODES PER ELEMENT
+!! @param[in]     TYP_BND_ELEM
+!! @param[in]     NELEBD       NUMBER OF BOUNDARY ELEMENTS
+!! @param[in,out] IKLE
+!! @param[in,out] IPOBO
+      SUBROUTINE READ_MESH_CONN
      &(FFORMAT,NFIC,NPOIN,TYP_ELEM,NELEM,NDP,TYP_BND_ELEM,NELEBD,IKLE,
      &  IPOBO)
-!
-!***********************************************************************
-! HERMES   V7P0
-!***********************************************************************
-!
-!brief    READS THE CONNECTIVITY TABLE AND NUMBERING FOR THE
-!+        BOUNDARY NODES.
-!
-!history  Y AUDOUIN (LNHE)
-!+        21/05/2015
-!+        V7P0
-!+   First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NFIC           |-->| LOGICAL UNIT FOR GEOMETRY FILE
-!| IB             |<--| 10 INTEGERS, SEE SELAFIN FILE STANDARD
-!| NDP            |<--| NUMBER OF NODES PER ELEMENT
-!| NELEBD         |<--| NUMBER OF BOUNDARY ELEMENTS
-!| NELEM          |<--| NUMBER OF ELEMENTS IN THE MESH
-!| NPOIN          |<--| NUMBER OF POINTS IN THE MESH
-!| NPTFR          |<--| NUMBER OF BOUNDARY POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL

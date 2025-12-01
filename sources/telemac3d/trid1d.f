@@ -1,31 +1,17 @@
-!                   *****************
-                    SUBROUTINE TRID1D
-!                   *****************
-!
+!> @brief SOLVES A SYSTEM OF IMAX EQUATIONS WITH UNKNOWN E
+!!        AT TIME N+1.
+!!        METHOD KNOWN AS DOUBLE SWEEPING METHOD.
+!!        cf. Numerical receipes Tridiagonal matrix solver
+!!
+!! @param[in,out] X    SOLVED RESULT
+!! @param[in,out] AA   MATRIX DIAGONAL (IMAX IN SIZE)
+!! @param[in,out] BB   MATRIX DIAGONAL (IMAX IN SIZE)
+!! @param[in,out] CC   MATRIX DIAGONAL (IMAX IN SIZE)
+!! @param[in,out] DD   RIGHT HAND SIDE OF THE MATRIX (IMAX IN SIZE)
+!! @param[in,out] GAM  WORK ARRAY (IMAX IN SIZE)
+!! @param[in]     IMAX NUMBER OF 1D POINTS
+      SUBROUTINE TRID1D
      &(X, AA, BB, CC, DD, GAM,IMAX)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                         31/07/2014
-!***********************************************************************
-!
-!brief    SOLVES A SYSTEM OF IMAX EQUATIONS WITH UNKNOWN E
-!+                AT TIME N+1.
-!+
-!+            METHOD KNOWN AS DOUBLE SWEEPING METHOD.
-!+    cf. Numerical receipes Tridiagonal matrix solver
-!
-!history  C. VILLARET AND T.BENSON
-!+        31/07/2014
-!+        V7P0
-!+ Used in the vertical settling implicit algorithm
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AA,BB,CC       |-->| MATRIX DIAGONALS (EACH IMAX IN SIZE)
-!| DD             |-->| RIGHT HAND SIDE OF THE MATRIX (IMAX IN SIZE)
-!| GAM            |-->| WORK ARRAY (IMAX IN SIZE)
-!| IMAX           |-->| NUMBER OF 1D POINTS
-!| X              |<--| SOLVED RESULT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

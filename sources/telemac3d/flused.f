@@ -1,7 +1,31 @@
-!                   *****************
-                    SUBROUTINE FLUSED
-!                   *****************
-!
+!> @brief WRITES THE FLUXES AT THE BOTTOM AND FREE SURFACE
+!!        FOR THE SEDIMENT.
+!!
+!! @note CHECKS MASS BALANCE AT THE BOTTOM AND FREE SURFACE.
+!!       RESULTS IN A BOUNDARY CONDITION ON SEDIMENT FLUXES.
+!!
+!! @param[in,out] ATABOF       FOR BOUNDARY CONDITION (BOTTOM)
+!! @param[in,out] BTABOF       FOR BOUNDARY CONDITION (BOTTOM)
+!! @param[in]     LITABF       FOR BOUNDARY CONDITION BOTTOM
+!! @param[in]     WC           SETTLING VELOCITY OF MUD
+!! @param[in]     HN           WATER DEPTH AT TIME N
+!! @param[in,out] TOB          BOTTOM FRICTION
+!! @param[in,out] S3D_FLUDPT   IMPLICIT DEPOSITION FLUX
+!! @param[in,out] S3D_FLUER    EROSION  FLUX FOR EACH 2D POINT
+!! @param[in]     S3D_TOCD     CRITICAL SHEAR STRESS FOR SEDIMENT DEPOSITION
+!! @param[in]     NPOIN3       NUMBER OF 3D POINTS
+!! @param[in]     NPOIN2       NUMBER OF 2D POINTS
+!! @param[in]     NPLAN        NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     KLOG         CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     HMIN         MINIMUM WATER DEPTH TO PREVENT EROSION ON TIDAL FLATS
+!! @param[in]     S3D_SEDCO    LOGICAL FOR COHESIVE SEDIMENT
+!! @param[in]     S3D_SETDEP   CHOICE OF CONVECTION SCHEME FOR VERTICAL SETTLING
+!! @param[in]     S3D_SEDNCO   LOGICAL, SEDIMENT NON-COHESIVE OR NOT
+!! @param[in]     S3D_WCS      SETTLING VELOCITY OF SAND
+!! @param[in]     S3D_MIXTE    LOGICAL, MIXED SEDIMENTS OR NOT
+!! @param[in,out] S3D_FLUDPTC  IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
+!! @param[in,out] S3D_FLUDPTNC IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
+      SUBROUTINE FLUSED
      &(ATABOF , BTABOF ,
      & LITABF , WC      ,
      & HN      ,
@@ -9,77 +33,6 @@
      & NPOIN3 , NPOIN2 , NPLAN  , KLOG    ,
      & HMIN   , S3D_SEDCO, S3D_SETDEP, S3D_SEDNCO,
      & S3D_WCS, S3D_MIXTE, S3D_FLUDPTC, S3D_FLUDPTNC)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   03/06/2014
-!***********************************************************************
-!
-!brief    WRITES THE FLUXES AT THE BOTTOM AND FREE SURFACE
-!+                FOR THE SEDIMENT.
-!
-!note     CHECKS MASS BALANCE AT THE BOTTOM AND FREE SURFACE.
-!+         RESULTS IN A BOUNDARY CONDITION ON SEDIMENT FLUXES.
-!
-!history  C LE NORMANT (LNH)
-!+        13/05/92
-!+        V5P5
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET (HR-WALLINGFORD) & J-M HERVOUET (EDF LAB, LNHE)
-!+        20/01/2014
-!+        V7P0
-!+   Erosion and deposition fluxes cancelled on tidal flats.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        03/06/2014
-!+        V7P0
-!+   Crushed planes treated with IPBOT.
-!
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
-!+        13/10/2014
-!+        V7P0
-!+   New developments in sediment for mixed sediment transport
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ATABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
-!| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
-!| HMIN           |-->| MINIMUM WATER DEPTH TO PREVENT EROSION ON TIDAL FLATS
-!| HN             |-->| WATER DEPTH AT TIME N
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| LITABF         |-->| FOR BOUNDARY CONDITION BOTTOM
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| S3D_FLUDPT     |<->| IMPLICIT DEPOSITION FLUX
-!| S3D_FLUDPTC    |<->| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
-!| S3D_FLUDPTNC   |<->| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
-!| S3D_FLUER      |<->| EROSION  FLUX FOR EACH 2D POINT
-!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| S3D_SEDCO      |-->| LOGICAL FOR COHESIVE SEDIMENT
-!| S3D_SEDNCO     |-->| LOGICAL, SEDIMENT NON-COHESIVE OR NOT
-!| S3D_SETDEP     |-->| CHOICE OF CONVECTION SCHEME FOR VERTICAL SETTLING
-!| S3D_TOCD       |-->| CRITICAL SHEAR STRESS FOR SEDIMENT DEPOSITION
-!| S3D_WCS        |-->| SETTLING VELOCITY OF SAND
-!| TOB            |<->| BOTTOM FRICTION
-!| WC             |-->| SETTLING VELOCITY OF MUD
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,SIGMAG,OPTBAN

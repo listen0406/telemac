@@ -1,57 +1,43 @@
-!                   *****************
-                    SUBROUTINE VC20PP
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!         STRAIN RATE TENSOR NORM
+!!    PSI(I) IS A BASE OF TYPE P1 PRISM
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SURFAC
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     SW     BIEF_OBJ STRUCTURE OF W
+!! @param[in]     U      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     V      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     W      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Z      ELEVATIONS OF POINTS ,PER POINT !!!
+!! @param[in]     IKLE1  FIRST POINT OF PRISMS
+!! @param[in]     IKLE2  SECOND POINT OF PRISMS
+!! @param[in]     IKLE3  THIRD POINT OF PRISMS
+!! @param[in]     IKLE4  FOURTH POINT OF PRISMS
+!! @param[in]     IKLE5  FIFTH POINT OF PRISMS
+!! @param[in]     IKLE6  SIXTH POINT OF PRISMS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W5     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W6     RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE VC20PP
      &( XMUL,SURFAC,SU,SV,SW,U,V,W,X,Y,Z,
      &  IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,
      &  W1,W2,W3,W4,W5,W6 )
-!
-!***********************************************************************
-! BIEF   V8P0                                    21/07/2018
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!          STRAIN RATE TENSOR NORM
-!+    PSI(I) IS A BASE OF TYPE P1 PRISM
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
-!
-!
-!history  A. BOURGOIN (EDF R&D LNHE) & R. ATA
-!+        07/01/2018
-!+
-!+   creation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| IKLE1          |-->| FIRST POINT OF PRISMS
-!| IKLE2          |-->| SECOND POINT OF PRISMS
-!| IKLE3          |-->| THIRD POINT OF PRISMS
-!| IKLE4          |-->| FOURTH POINT OF PRISMS
-!| IKLE5          |-->| FIFTH POINT OF PRISMS
-!| IKLE6          |-->| SIXTH POINT OF PRISMS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| SW             |-->| BIEF_OBJ STRUCTURE OF W
-!| U              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| V              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| W4             |<--| RESULT IN NON ASSEMBLED FORM
-!| W5             |<--| RESULT IN NON ASSEMBLED FORM
-!| W6             |<--| RESULT IN NON ASSEMBLED FORM
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| Z              |-->| ELEVATIONS OF POINTS ,PER POINT !!!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC20PP => VC20PP
 !

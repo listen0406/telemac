@@ -1,22 +1,12 @@
-!                     **************************
-                      SUBROUTINE PRERES3D_KHIONE
-!                     **************************
-!
+!> @brief PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
+!!        THE RESULTS FILE OR TO THE LISTING.
+!!
+!! @param[in]     LT     CURRENT NUMBER OF TIME STEPS
+!! @param[in]     TN     TELEMAC3D TRACER VALUES
+!! @param[in]     NPOIN3
+!! @param[in]     MESH   MESH STRUCTURE
+      SUBROUTINE PRERES3D_KHIONE
      &(LT,TN,NPOIN3,MESH)
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
-!+         THE RESULTS FILE OR TO THE LISTING.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LT             |-->| CURRENT NUMBER OF OF TIME STEP
-!| MESH           |-->| MESH STRUCTURE
-!| NPOIN          |-->| NUMBER OF NODES
-!| TN             |-->| TELEMAC3D TRACER VALUES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE

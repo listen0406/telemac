@@ -1,16 +1,15 @@
-!#######################################################################
-                        SUBROUTINE FDISS3D
+!> @brief SURFACE STRESS DUE TO DEPTH INDUCED WAVE BREAKING
+!!
+!! @param[in,out] FDX    SURFACE STRESS ALONG X
+!! @param[in,out] FDY    SURFACE STRESS ALONG Y
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     FS     VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE FDISS3D
      &  (FDX, FDY, NPOIN2, XK, NDIRE, FS,NF)
-!  SURFACE STRESS DUE TO DEPTH INDUCED WAVE BREAKING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FDX            |<--| SURFACE STRESS ALONG X
-!| FDY            |<--| SURFACE STRESS ALONG Y 
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY: FREQ, DFREQ, SINTET, COSTET, 
      &                                BETABR, DEUPI 

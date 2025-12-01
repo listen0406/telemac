@@ -1,50 +1,18 @@
-!                   *******************
-                    SUBROUTINE MASBAS2D
-!                   *******************
-!
+!> @brief COMPUTES VARIOUS VOLUMES OF 2D BASIS AND THE INVERSE.
+!!
+!! @param[in,out] VOLU2D INTEGRAL OF TEST FUNCTIONS, WITH MASKING
+!! @param[in,out] V2DPAR AS VOLU2D IF NOT PARALLEL
+!!                       IN PARALLEL COMPLETED WITH OTHER SUBDOMAINS
+!! @param[in,out] UNSV2D INVERSE OF INTEGRAL OF TEST FUNCTIONS
+!!                       WITHOUT MASKING
+!! @param[in]     IELM   TYPE OF ELEMENT (11 FOR LINEAR)
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     MSK    IF YES, THERE IS MASKING, MASKEL IS TO BE USED
+!! @param[in]     MASKEL ARRAY OF MASKS, PER ELEMENT
+!! @param[in,out] T1     BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in]     S      EMPTY BIEF_OBJ STRUCTURE
+      SUBROUTINE MASBAS2D
      &(VOLU2D,V2DPAR,UNSV2D,IELM,MESH,MSK,MASKEL,T1,S)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES VARIOUS VOLUMES OF 2D BASIS AND THE INVERSE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/06/2006
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+   COMPENSATED THE V2DPAR VECTORS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| TYPE OF ELEMENT (11 FOR LINEAR)
-!| MASKEL         |-->| ARRAY OF MASKS, PER ELEMENT
-!| MESH           |<->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKING, MASKEL IS TO BE USED
-!| S              |-->| EMPTY BIEF_OBJ STRUCTURE
-!| T1             |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| UNSV2D         |<->| INVERSE OF INTEGRAL OF TEST FUNCTIONS
-!|                |   | WITHOUT MASKING
-!| V2DPAR         |<->| AS VOLU2D IF NOT PARALLEL
-!|                |   | IN PARALLEL COMPLETED WITH OTHER SUBDOMAINS
-!| VOLU2D         |<->| INTEGRAL OF TEST FUNCTIONS, WITH MASKING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

@@ -1,121 +1,5 @@
-!                   *****************************
-                    MODULE DECLARATIONS_TELEMAC2D
-!                   *****************************
-!
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C.COULET (ARTELIA)
-!+        30/03/2012
-!+        V6P2
-!+   Modification for adding "bridge" file and separation of weirs and
-!+   culvert file
-!
-!history  C.COULET / A.MASSON (ARTELIA) / P. CHASSE (CETMEF)
-!+        19/07/2012
-!+        V6P2
-!+   Modification for adding breaches management during simulation
-!
-!history  C. COULET (ARTELIA)
-!+        23/04/2013
-!+        V6P3
-!+     Correction of a bug in BUSE.F
-!
-!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
-!+        07/06/2013
-!+        V6P3
-!+   Modification for new treatment of weirs
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        17/01/2014
-!+        V7P0
-!+   Adding a zones data file.
-!
-!history  Y.B. TADESSE (TUHH, INSTITUTE OF RIVER AND COASTAL ENGINEERING)
-!+        14/02/2014
-!+        V6P3R2
-!+   Modification for adding later breach growth option
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/04/2014
-!+        V7P0
-!+   Adding 2 blocks FTILD2 and FNCAR2 for weak characteristics.
-!
-!history  C. VILLARET (HRW)
-!+        22/09/2014
-!+        V7P0
-!+   Adding a logical keyword FRICOU for wave-current interactions
-!
-!history  R. ATA (EDF-LNHE)
-!+        10/11/2014
-!+        V7P0
-!+   adding of waq variables
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        03/09/2015
-!+        V7P1
-!+   A number of arrays now allocatable, depending on new keywords
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        23/06/2016
-!+        V7P2
-!+   NAMETRAC now allocatable.
-!
-!history  C.COULET (ARTELIA)
-!+        01/09/2016
-!+        V7P2
-!+   Modification for // treatment of weirs (type=2)
-!+   Creation of a dedicated structure for weirs
-!
-!history  R. ATA (EDF LAB, LNHE)
-!+        23/09/2016
-!+        V7P2
-!+   add new turbulence model of spalart-allmaras
-!
-!history  L.LEBALLEUR (ACTIMAR)
-!+        30/03/2017
-!+        V7P3
-!+   Modification of MISC_NCMX_BTM and MISC_CONSTID_BTM
-!+   Adding 7 extra harmonic constituents, for FES2014 database.
-!
-!history  B. GLANDER (BAW)
-!+        28/11/2017
-!+        V7P2
-!+   add coupling with Nestor
-!
-!history  C.COULET (ARTELIA)
-!+        09/10/2020
-!+        V8P2
-!+   Addition of output file to print discharge of weirs (type=2)
-!
-!history  J.-P. TRAVERT (EDF, LNHE)
-!+        07/06/2022
-!+        V8P4
-!+   Addition of new arrays and variables for new models of infiltration
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
+      MODULE DECLARATIONS_TELEMAC2D
 !
       USE BIEF_DEF
       USE FRICTION_DEF
@@ -508,6 +392,14 @@
 !
       TYPE(BIEF_OBJ), TARGET :: TMAXQ
 !
+!     SURGE ARRIVAL TIME
+!
+      TYPE(BIEF_OBJ), TARGET :: TSAR
+!
+!     ARRAY TO STORE IF SURGE HAS ARRIVED OR NOT YET (FOR RESTART)
+!
+      TYPE(BIEF_OBJ), TARGET :: FIND_TSAR_RST
+!
 !     FOR STORING ZONE NUMBERS
 !
       TYPE(BIEF_OBJ), TARGET :: ZONE
@@ -572,11 +464,6 @@
       TYPE(BIEF_OBJ),TARGET :: UBUS, VBUS, DBUS, TBUS, CLPBUS
       TYPE(BIEF_OBJ),TARGET :: SECBUS, LONGBUS, AABUS
       TYPE(BIEF_OBJ),TARGET :: CV, C56, CV5, C5, CTRASH, FRICBUS, CIRC
-!     FOR GRIDS MANAGEMENT
-!
-      TYPE(BIEF_OBJ),TARGET :: LRGBAR, DPTHBAR, SPCBAR, LONGGRD, HAUGRD
-      TYPE(BIEF_OBJ),TARGET :: CTSHGRD, ANGGRD, NBAR, IUPGRD
-      CHARACTER(LEN=2), ALLOCATABLE :: PROFBAR(:)
 !
 !     NEIGHBORS OF SEGMENT (FOR WAF SCHEME)
 !
@@ -870,9 +757,8 @@
 !     28/11/2017: 52   coupling with Nestor
 !     09/10/2020: 53   output weirs discharge
 !     19/11/2020: 64   time series files
-!     01/09/2025: 67   grids files
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 67
+      INTEGER, PARAMETER :: MAXLU_T2D = 69
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -975,6 +861,26 @@
 !
       INTEGER T2DBB1,T2DBB2
 !
+!     FILE OF SETTINGS FOR THE OBSTACLES
+!
+      INTEGER :: T2DOBS = 0
+!
+!     RESULTS FILE FOR THE OBSTACLES
+!
+      INTEGER T2DOUT
+!
+!     FILE OF GEOMETRIES FOR THE OBSTACLES
+!
+      INTEGER :: T2DOGE = 0
+!
+!     TEMPORAL CONTROL FILE FOR THE OBSTACLES
+!
+      INTEGER T2DOTS
+!
+!     FILE OF VARIABLE LEVEL-DRIVEN SETTINGS FOR THE OBSTACLES
+!
+      INTEGER T2DOHY
+!
 !     WEIRS DATA FILE NUMBER
 !
       INTEGER T2DSEU
@@ -986,18 +892,6 @@
 !     CULVERTS/TUBES/BRIDGES DATA FILE NUMBER
 !
       INTEGER T2DBUS
-!
-!     GRIDS GEOMETRY FILE NUMBER
-!
-      INTEGER T2DGLF
-!
-!     GRIDS DATA FILE NUMBER
-!
-      INTEGER T2DGRD
-!
-!     GRIDS OUTPUT FILE NUMBER
-!
-      INTEGER T2DGRO
 !
 !     BREACHES DATA FILE NUMBER
 !
@@ -1264,26 +1158,6 @@
 !
       INTEGER NBUSE
 !
-!     MAXIMUM NUMBER OF POINTS TO DEFINE GRIDS REGIONS
-!
-      INTEGER :: MAXPTGRD = 1000
-!
-!     MAXIMUM NUMBER OF GRIDS
-!
-      INTEGER :: MAXGRD = 1000
-!      
-!     NUMBER OF GRIDS
-!
-      INTEGER NGRID
-!
-!     NUMBER OF POINTS TO DEFINE GRIDS REGIONS
-!
-      INTEGER, ALLOCATABLE :: PTS_GRD(:)
-!      
-!     GRIDS FORMULA
-!
-      INTEGER FMLGRD
-!
 !     NUMBER OF BOUNDARIES WITH GIVEN OPTION FOR LIQUID BOUNDARIES
 !
       INTEGER NTYPFR
@@ -1538,10 +1412,6 @@
 !     OPTION FOR THE TREATMENT OF CULVERTS
 !
       INTEGER OPTBUSE
-!
-!     OPTION FOR THE TREATMENT OF GRIDS
-!
-      INTEGER OPTGRD
 !
 !     OPTION FOR HYDROSTATIC RECONSTRUCTION
 !
@@ -1922,6 +1792,20 @@
 !
       LOGICAL ADAPT_DT_TO_LEOPRD
 
+!     IF YES, OBSTACLES ARE PRESENT AND ELEMENTS ARE TO BE MASKED
+!     THIS IS TO MAKE A DISTINCTION WITH MSKUSE
+!
+      LOGICAL :: MSKOBS = .FALSE.
+!
+!     ARRAY OF BOOLEANS TO STORE IF SURGE HAS ARRIVED OR NOT YET
+!
+      LOGICAL, DIMENSION(:), ALLOCATABLE :: FIND_TSAR
+!     
+!     TRACKS BOTH OPTSOU = 1 OR 2 AND EQUA = 'FE' OR 'FV'
+!     AS WELL AS THE ADVECTION SCHEME FOR EACH TRACER
+!
+      INTEGER, DIMENSION(:), ALLOCATABLE :: OPTOBS
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
@@ -2074,10 +1958,6 @@
 !     ABSCISSAE, ORDINATES OF POINTS FOR SOURCES REGIONS
 !
       DOUBLE PRECISION, ALLOCATABLE :: XCOO(:,:),YCOO(:,:)
-!
-!     ABSCISSAE, ORDINATES OF POINTS FOR GRIDS REGIONS
-!
-      DOUBLE PRECISION, ALLOCATABLE :: XGRID(:,:),YGRID(:,:)
 !
 !     AREA OF POINTS INSIDE SOURCES REGIONS
 !
@@ -2335,6 +2215,10 @@
 !
       DOUBLE PRECISION GPRDTIME
 !
+!     THRESHOLD TO DETECT WHEN SURGE HAS ARRIVED
+!
+      DOUBLE PRECISION EPS_SURGE_ARR
+!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS
@@ -2555,7 +2439,7 @@
 !
 !     VARIABLES TRANSMITTED FROM TOMAWAC TO GAIA
 !
-      TYPE(BIEF_OBJ), TARGET :: DIRMOY,HM0,TPR5,ORBVEL,COSDIR,SINDIR, 
+      TYPE(BIEF_OBJ), TARGET :: DIRMOY,HM0,TPR5,ORBVEL,COSDIR,SINDIR,
      &  SURFROL, SURFDIS
 !
 !     VARIABLES TRANSMITTED FROM GAIA TO TELEMAC
@@ -2846,6 +2730,7 @@
       LOGICAL :: DEJA2_PRERES = .FALSE.
       LOGICAL :: DEJA3_PRERES = .FALSE.
       LOGICAL :: DEJA4_PRERES = .FALSE.
+      LOGICAL :: DEJA5_PRERES = .FALSE.
       ! breach
       LOGICAL :: DEJALU_BREACH = .FALSE.
       ! thomps

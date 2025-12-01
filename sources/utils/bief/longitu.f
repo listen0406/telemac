@@ -1,28 +1,13 @@
-!                   ******************
-                    SUBROUTINE LONGITU
-!                   ******************
-!
+!> @brief CORRECT THE ARRAYS THAT DEPEND ON THE LONGITUDE
+!!        OF THE GIVEN ELEMENT.
+!!
+!! @param[in,out] XEL    VECTOR DEFINED PER ELEMENT
+!! @param[in]     COSLAT COSINUS OF LATITUDE OF ORIGIN POINT
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+      SUBROUTINE LONGITU
      &(XEL,COSLAT,IKLE,NELMAX,NELEM)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    CORRECT THE ARRAYS THAT DEPEND ON THE LONGITUDE
-!+                OF THE GIVEN ELEMENT.
-!
-!history  M.S.TURNBULL (HRW) and S.E.BOURBAN (HRW)
-!+        01/10/2015
-!+        V7P1
-!+   Correction to the computation of the XEL in spherical coordinates.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| XEL            |<->| VECTOR DEFINED PER ELEMENT
-!| COSLAT         |-->| COSINUS OF LATITUDE OF ORIGIN POINT
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

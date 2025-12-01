@@ -1,64 +1,38 @@
-!                   *******************
-                    SUBROUTINE COMP_SEG
-!                   *******************
-!
+!> @brief COMPLETES THE DATA STRUCTURE FOR EDGE-BASED STORAGE
+!!        FOR HIGHER ORDER ELEMENTS.
+!!
+!! @verbatim
+!!    NUMBERING OF QUADRATIC ELEMENTS SEGMENTS:
+!!    01 --> 1 - 2
+!!    02 --> 2 - 3
+!!    03 --> 3 - 1
+!!    04 --> 1 - 4
+!!    05 --> 2 - 5
+!!    06 --> 3 - 6
+!!    07 --> 2 - 4
+!!    08 --> 3 - 5
+!!    09 --> 1 - 6
+!!    10 --> 1 - 5
+!!    11 --> 2 - 6
+!!    12 --> 3 - 4
+!!    13 --> 4 - 5
+!!    14 --> 5 - 6
+!!    15 --> 6 - 4
+!! @endverbatim
+!!
+!! @param[in]     NELEM  NOMBRE D'ELEMENTS DANS LE MAILLAGE
+!! @param[in]     NELMAX NOMBRE MAXIMUM D'ELEMENTS DANS LE MAILLAGE
+!!                       (CAS DES MAILLAGES ADAPTATIFS)
+!! @param[in]     IELM   11: TRIANGLES
+!!                       21: QUADRILATERES.
+!! @param[in]     IKLE   NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT
+!! @param[in,out] GLOSEG GLOBAL NUMBERS OF POINTS OF SEGMENTS
+!! @param[in]     MAXSEG 1st DIMENSION OF MAXSEG
+!! @param[in,out] ELTSEG SEGMENTS OF EVERY TRIANGLE
+!! @param[in,out] ORISEG ORIENTATION OF SEGMENTS
+!! @param[in]     NSEG   NUMBER OF SEGMENTS OF THE MESH
+      SUBROUTINE COMP_SEG
      &(NELEM,NELMAX,IELM,IKLE,GLOSEG,MAXSEG,ELTSEG,ORISEG,NSEG)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPLETES THE DATA STRUCTURE FOR EDGE-BASED STORAGE
-!+                FOR HIGHER ORDER ELEMENTS.
-!code
-!+    NUMBERING OF QUADRATIC ELEMENTS SEGMENTS:
-!+
-!+    01 --> 1 - 2
-!+    02 --> 2 - 3
-!+    03 --> 3 - 1
-!+    04 --> 1 - 4
-!+    05 --> 2 - 5
-!+    06 --> 3 - 6
-!+    07 --> 2 - 4
-!+    08 --> 3 - 5
-!+    09 --> 1 - 6
-!+    10 --> 1 - 5
-!+    11 --> 2 - 6
-!+    12 --> 3 - 4
-!+    13 --> 4 - 5
-!+    14 --> 5 - 6
-!+    15 --> 6 - 4
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/02/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |<--| SEGMENTS OF EVERY TRIANGLE.
-!| GLOSEG         |<--| GLOBAL NUMBERS OF POINTS OF SEGMENTS.
-!| IELM           |-->| 11: TRIANGLES.
-!|                |   | 21: QUADRILATERES.
-!| IKLE           |-->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT.
-!| MAXSEG         |<--| 1st DIMENSION OF MAXSEG.
-!| NELEM          |-->| NOMBRE D'ELEMENTS DANS LE MAILLAGE.
-!| NELMAX         |-->| NOMBRE MAXIMUM D'ELEMENTS DANS LE MAILLAGE.
-!|                |   | (CAS DES MAILLAGES ADAPTATIFS)
-!| NSEG           |<--| NUMBER OF SEGMENTS OF THE MESH.
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_COMP_SEG => COMP_SEG
 !

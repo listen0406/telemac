@@ -1,33 +1,5 @@
-!                       ******************
-                        SUBROUTINE BREACH
-!                       ******************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V8P5
-!***********************************************************************
-!
-!brief    MODIFICATION OF THE BOTTOM TOPOGRAPHY FOR BREACHES
-!
-!
-!history  P. CHASSE (CETMEF) / C. COULET (ARTELIA)
-!+        03/08/2012
-!+        V6P2
-!+        Creation
-!
-!history  Y.B. TADESSE (TUHH, INSTITUTE OF RIVER AND COASTAL ENGINEERING)
-!+        14/02/2014
-!+        V6P3R2
-!+   Addition of later breach growth option
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief MODIFICATION OF THE BOTTOM TOPOGRAPHY FOR BREACHES
+      SUBROUTINE BREACH
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

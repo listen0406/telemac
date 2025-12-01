@@ -1,22 +1,13 @@
-!                       ********************
-                        SUBROUTINE CONVERTER
-!                       ********************
-!
+!> @brief Write a file of med format with the mesh object
+!!        informations
+!!
+!! @param[in]     LOC_INPFILE    Name of the input file
+!! @param[in]     LOC_BNDFILE    Name of the boundary file
+!! @param[in]     LOC_OUTFILE
+!! @param[in]     LOC_OUTBNDFILE
+      SUBROUTINE CONVERTER
      &(LOC_INPFILE,LOC_BNDFILE,
      & LOC_OUTFILE,LOC_OUTBNDFILE)
-!
-!***********************************************************************
-! STBTEL   V6P1
-!***********************************************************************
-!
-!brief    Write a file of med format with the mesh object
-!+        informations
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LOC_INPFILE        |-->| Name of the input file
-!| LOC_LOGFILE        |-->| Name of the log file
-!| LOC_BNDFILE        |-->| Name of the boundary file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_STBTEL, ONLY: INFILE,INFMT,BOUNDFILE,

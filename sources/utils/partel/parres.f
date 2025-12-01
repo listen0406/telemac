@@ -1,27 +1,12 @@
-!                   *****************
-                    SUBROUTINE PARRES
-!                   *****************
+!> @brief PARTITIONING A FILE USING AN ALREADY PARTITIONED GEOMETRY FILE
+!!
+!! @param[in]     NAMEGEO   NAME OF THE GEOMETRY FILE
+!! @param[in]     NAMEINP   NAME OF THE FILE TO BE PARTITIONED
+!! @param[in]     NPARTS    NUMBER OF PARTITIONS
+!! @param[in,out] GEOFORMAT FORMAT OF THE GEOMETRY FILE
+!! @param[in,out] INPFORMAT FORMAT OF THE FILE TO BE PARTITIONED
+      SUBROUTINE PARRES
      & (NAMEGEO, NAMEINP, NPARTS, GEOFORMAT, INPFORMAT)
-!
-!
-!***********************************************************************
-! PARALLEL   V7P1
-!***********************************************************************
-!
-!BRIEF    PARTITIONING A FILE USING AN ALREADY PARTITIONED GEOMETRY FILE
-!
-!HISTORY   Y AUDOUIN (LNHE)
-!+         26/05/2015
-!+         V7P1
-!+         CREATION OF THE FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMEGEO        |<--| NAME OF THE GEOMETRY FILE
-!| NAMEINP        |<--| NAME OF THE FILE TO BE PARTITIONED
-!| NPARTS         |<--| NUMBER OF PARTITIONS
-!| GEOFORMAT      |<--| FORMAT OF THE GEOMETRY FILE
-!| INPFORMAT      |<--| FORMAT OF THE FILE TO BE PARTITIONED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_PARTEL

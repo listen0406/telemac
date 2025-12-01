@@ -1,25 +1,10 @@
-!                   *****************
-                    SUBROUTINE COSASA
-!                   *****************
-!
+!> @brief SETS THE CONSTANTS FOR THE SPALART ALLMARAS MODEL.
+!!
+!! @param[out]    SIGMANU K-EPSILON CONSTANT FOR DIFFUSION OF VISCSA
+!! @param[out]    NUMIN   MINIMUM VISCSA IF CLIPPING
+!! @param[out]    NUMAX   MAXIMUM VISCSA IF CLIPPING
+      SUBROUTINE COSASA
      &(SIGMANU,NUMIN,NUMAX)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   31/08/2015
-!***********************************************************************
-!
-!brief    SETS THE CONSTANTS FOR THE SPALART ALLMARAS MODEL.
-!
-!
-!history  A BOURGOIN (LNHE)
-!+        31/08/2015
-!+        V7p0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NUMAX           |<--| MAXIMUM VISCSA IF CLIPPING
-!| NUMIN           |<--| MINIMUM VISCSA IF CLIPPING
-!| SIGMANU         |<--| K-EPSILON CONSTANT FOR DIFFUSION OF VISCSA
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

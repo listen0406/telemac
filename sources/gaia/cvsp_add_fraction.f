@@ -1,34 +1,10 @@
-!                   ****************************
-                    SUBROUTINE CVSP_ADD_FRACTION
-!                   ****************************
-!
+!> @brief ADDS A FRACTION TO THE TOPMOST VERTICAL SORTING PROFILE SECTION
+!!
+!! @param[in]     J     Index of a point in mesh
+!! @param[in]     I     Index of a fraction
+!! @param[in]     DZFCL Evolution of fraction i [m]
+      SUBROUTINE CVSP_ADD_FRACTION
      &(J, I, DZFCL)
-!
-!***********************************************************************
-! GAIA   V8P1                                   12/03/2013
-!***********************************************************************
-!
-!>@brief    ADDS A FRACTION TO THE TOPMOST VERTICAL SORTING PROFILE SECTION
-!
-!>@history  UWE MERKEL
-!!        2011
-!!        V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!
-!>@history  R. KOPMANN (BAW)
-!!        25/02/2019
-!!        V7P2
-!!  Considering a new case: only 1 fraction occurs, must have value 1
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J Index of a point in mesh
-!>@param[in] I Index of a fraction
-!>@param[in] DZFCL Evolution of fraction i [m]
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_GAIA
 !

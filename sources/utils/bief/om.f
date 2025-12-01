@@ -1,85 +1,36 @@
-!                   *************
-                    SUBROUTINE OM
-!                   *************
-!
+!> @brief OPERATIONS ON MATRICES.
+!!
+!! @verbatim
+!!   D: DIAGONAL MATRIX
+!!   C: CONSTANT
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON MATRICES M AND N, D AND C.
+!!   THE RESULT IS MATRIX M.
+!!      OP = 'M=N     '  : COPIES N IN M
+!!      OP = 'M=CN    '  : MULTIPLIES N BY C
+!!      OP = 'M=CM    '  : MULTIPLIES M BY C
+!!      OP = 'M=M+CN  '  : ADDS CN TO M
+!!      OP = 'M=MD    '  : M X D
+!!      OP = 'M=DM    '  : D X M
+!!      OP = 'M=DMD   '  : D X M X D
+!!      OP = 'M=0     '  : SETS M TO 0 (TO BE CHECKED)
+!!      OP = 'M=X(M)  '  : NOT SYMMETRICAL FORM OF M
+!!      OP = 'M=TN    '  : COPIES TRANSPOSE OF N IN M
+!!      OP = 'M=MSK(M)'  : MASKS M EXTRADIAGONAL TERMS
+!! @endverbatim
+!!
+!! @warning BE CAREFUL IF A NEW OPERATION IS ADDED TO THE LIST
+!!
+!! @warning IF OP CONTAINS N, IT THEN MEANS THAT MATRIX N IS USED
+!!
+!! @param[in]     OP   OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] M    RESULTING MATRIX
+!! @param[in]     N    MATRIX USED IN FORMULA OP
+!! @param[in]     D    A DIAGONAL MATRIX
+!! @param[in]     C    A GIVEN CONSTANT USED IN OPERATION OP
+!! @param[in]     MESH MESH STRUCTURE
+      SUBROUTINE OM
      &( OP , M , N , D , C , MESH )
-!
-!***********************************************************************
-! BIEF   V7P0                                     21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS ON MATRICES.
-!code
-!+   D: DIAGONAL MATRIX
-!+   C: CONSTANT
-!+
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON MATRICES M AND N, D AND C.
-!+
-!+   THE RESULT IS MATRIX M.
-!+
-!+      OP = 'M=N     '  : COPIES N IN M
-!+      OP = 'M=CN    '  : MULTIPLIES N BY C
-!+      OP = 'M=CM    '  : MULTIPLIES M BY C
-!+      OP = 'M=M+CN  '  : ADDS CN TO M
-!+      OP = 'M=MD    '  : M X D
-!+      OP = 'M=DM    '  : D X M
-!+      OP = 'M=DMD   '  : D X M X D
-!+      OP = 'M=0     '  : SETS M TO 0 (TO BE CHECKED)
-!+      OP = 'M=X(M)  '  : NOT SYMMETRICAL FORM OF M
-!+      OP = 'M=TN    '  : COPIES TRANSPOSE OF N IN M
-!+      OP = 'M=MSK(M)'  : MASKS M EXTRADIAGONAL TERMS
-!
-!warning  BE CAREFUL IF A NEW OPERATION IS ADDED TO THE LIST
-!warning  IF OP CONTAINS N, IT THEN MEANS THAT MATRIX N IS USED
-!
-!history  ALGIANE FROEHLY
-!+        13/02/2008
-!+
-!+   ADDED OM1113 AND OM1311
-!
-!history  J-M HERVOUET (LNHE)     ; F  LEPEINTRE (LNH)
-!+        05/02/2010
-!+        V6P0
-!+   CALL TO OMSEGBOR MODIFIED, OMSEGPAR SUPPRESSED
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  F. DECUNG (LNHE)
-!+        01/01/2013
-!+        V6P3
-!+   omborseg added : operations on matrices with an edge-based storage
-!         where N is a boundary matrix
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/03/2014
-!+        V7P0
-!+   Now written to enable different numbering of boundary points and
-!+   boundary segments.
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+      ADD MODASS=3
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
-!| D              |-->| A DIAGONAL MATRIX
-!| M              |<->| RESULTING MATRIX
-!| MESH           |-->| MESH STRUCTURE
-!| N              |-->| MATRIX USED IN FORMULA OP
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_OM => OM
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

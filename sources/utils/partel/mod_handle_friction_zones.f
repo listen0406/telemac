@@ -1,31 +1,17 @@
-!     ********************************
       MODULE MOD_HANDLE_FRICTION_ZONES
-!     ********************************
 !
-!***********************************************************************
-! PARTEL
-!***********************************************************************
-!
-!BRIEF    Treatment of sections
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
         IMPLICIT NONE
         CONTAINS
-!     ********************************
+!> @brief Treatment of friction zones
+!!
+!! @param[in]     NAMEZFI     Name of friction zones file
+!! @param[in]     NPARTS      Number of partitions
+!! @param[in]     NPOIN       Number of points
+!! @param[in]     NPOIN_P     Number of points per partition
+!! @param[in]     MAX_NPOIN_P Maxw Number of points on a partition
+!! @param[in]     KNOLG       Local to global numbering
       SUBROUTINE HANDLE_FRICTION_ZONES
-!     ********************************
-!
      &        (NAMEZFI, NPARTS, NPOIN, NPOIN_P, MAX_NPOIN_P, KNOLG)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMEZFI        |<--| Name of friction zones file
-!| NPARTS         |<--| Number of partitions
-!| NPOIN          |<--| Number of points
-!| NPOIN_P        |<--| Number of points per partition
-!| MAX_NPOIN_P    |<--| Maxw Number of points on a partition
-!| KNOLG          |<--| Local to global numbering
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_PARTEL

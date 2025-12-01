@@ -1,30 +1,15 @@
-!                   ***************************
-                    SUBROUTINE PARTITIONER_PARA
-!                   ***************************
+!> @brief Call to the partitioning software
+!!
+!! @param[in]     PMETHOD 1: FOR METIS 3: FOR PARMETIS 4: FOR PTSCOTCH
+!! @param[in]     NELEM   THE NUMBER OF ELEMENTS
+!! @param[in]     NPOIN
+!! @param[in]     NDP     THE NUMBE OF POINT PER ELEMENT
+!! @param[in]     NPARTS  NUMBER OF PARTITIONS
+!! @param[in]     IKLES   CONNECTIVITY TABLE
+!! @param[out]    EPART   PARTITION NUMBER OF AN ELEMENT
+!! @param[out]    NPART
+      SUBROUTINE PARTITIONER_PARA
      &    (PMETHOD, NELEM, NPOIN, NDP, NPARTS, IKLES, EPART, NPART)
-!
-!
-!***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    Call to the partitioning software
-!
-!history   R. KOPMANN (BAW)
-!+
-!+
-!+         created
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| PMETHOD        |<--| 1: FOR METIS 3: FOR PARMETIS 4: FOR PTSCOTCH
-!| NELEM          |<--| THE NUMBER OF ELEMENTS
-!| NDP            |<--| THE NUMBE OF POINT PER ELEMENT
-!| NPARTS         |<--| NUMBER OF PARTITIONS
-!| IKLES          |<--| CONNECTIVITY TABLE
-!| EPART          |-->| PARTITION NUMBER OF AN ELEMENT
-!| MYPART         |-->| PARTITION NUMBER OF A POINT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 #if defined HAVE_PTSCOTCH
       USE ISO_C_BINDING

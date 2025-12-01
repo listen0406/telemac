@@ -1,68 +1,35 @@
-!                   ******************
-                    SUBROUTINE BILANT1
-!                   ******************
-!
+!> @brief CALCULATES THE BALANCE OF THE TRACER MASS.
+!!
+!! @param[in]     H      DEPTH AT TIME N+1
+!! @param[in]     UCONV  X-COMPONENT OF ADVECTION FIELD
+!! @param[in]     VCONV  Y-COMPONENT OF ADVECTION FIELD
+!! @param[in]     HPROP  PROPAGATION DEPTH
+!! @param[in,out] WORK2  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] WORK3  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] WORK4  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] WORK5  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in]     LT     TIME STEP NUMBER
+!! @param[in]     NIT    TOTAL NUMBER OF TIME STEPS
+!! @param[in]     INFO   IF YES, PRINTING INFORMATIONS
+!! @param[in]     MASKTR MASKING OF TRACERS, PER POINT
+!!                       =1. : NORMAL   =0. : MASKED
+!! @param[in]     T      TRACER AT TIME T(N+1)
+!! @param[in]     TN     TRACER AT TIME T(N)
+!! @param[in]     TETAT  SEMI-IMPLICITATION DU TRACEUR
+!! @param[in]     MASSOU MASS OF TRACER ADDED BY SOURCE TERM
+!!                       SEE DIFSOU
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     FLUSOR EXITING FLUX
+!! @param[in]     FLUENT ENTERING FLUX
+!! @param[in]     EQUA   STRING DESCRIBING THE EQUATIONS SOLVED
+!! @param[in]     ITRAC  TRACER INDEX
+      SUBROUTINE BILANT1
      &(H,UCONV,VCONV,HPROP,WORK2,WORK3,WORK4,WORK5,LT,NIT,INFO,
      & MASKTR,T,TN,TETAT,MASSOU,MSK,MASKEL,MESH,FLUSOR,FLUENT,EQUA,
      & ITRAC)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CALCULATES THE BALANCE OF THE TRACER MASS.
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/11/2007
-!+        V5P8
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
-!| FLUENT         |-->| ENTERING FLUX
-!| FLUSOR         |-->| EXITING FLUX
-!| H              |-->| DEPTH AT TIME N+1.
-!| HPROP          |-->| PROPAGATION DEPTH.
-!| INFO           |-->| IF YES, PRINTING INFORMATIONS
-!| ITRAC          |-->| TRACER INDEX
-!| LT             |-->| TIME STEP NUMBER
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKTR         |-->| MASKING OF TRACERS, PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MASSOU         |-->| MASS OF TRACER ADDED BY SOURCE TERM
-!|                |   | SEE DIFSOU
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NIT            |-->| TOTAL NUMBER OF TIME STEPS
-!| T              |-->| TRACER AT TIME T(N+1)
-!| TETAT          |-->| SEMI-IMPLICITATION DU TRACEUR.
-!| TN             |-->| TRACER AT TIME T(N)
-!| UCONV          |-->| X-COMPONENT OF ADVECTION FIELD
-!| VCONV          |-->| Y-COMPONENT OF ADVECTION FIELD
-!| WORK2          |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| WORK3          |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| WORK4          |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| WORK5          |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : MASTR0_BT1,MASTR1_BT1,
      &                                   MASTR2_BT1,MASTEN_BT1,

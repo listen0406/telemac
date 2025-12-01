@@ -1,45 +1,11 @@
-!                   *****************
-                    SUBROUTINE SORTIE
-!                   *****************
-!
+!> @brief SETS VARIABLES SORLEO AND SORIMP.
+!!
+!! @param[in,out] CHAINE STRING OF VARIABLES FOR GRAPHIC OUTPUTS
+!! @param[in]     MNEMO  MNEMO OF VARIABLES
+!! @param[in]     NBRE   NUMBER OF VARIABLES
+!! @param[in,out] SORLEO LOGICAL ARRAY
+      SUBROUTINE SORTIE
      &( CHAINE , MNEMO , NBRE , SORLEO )
-!
-!***********************************************************************
-! BIEF   V7P3                                   29/08/2018
-!***********************************************************************
-!
-!brief    SETS VARIABLES SORLEO AND SORIMP.
-!
-!history  J-M HERVOUET (LNHE)
-!+        03/11/2009
-!+        V6P0
-!+   JOKER '*' ALLOWED IN NAMES
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  S.E.BOURBAN (HRW)
-!+        11/11/2016
-!+        V7P2
-!+   The * symbol now only represent a number, such as T* for all
-!+   tracers (T1, T2, ... T10, T11, etc.) but not for TAU_S and others
-!+   Note that G* will not pick up G, but only G1, G2, etc.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHAINE         |<->| STRING OF VARIABLES FOR GRAPHIC OUTPUTS
-!| MNEMO          |<->| MNEMO OF VARIABLES
-!| NBRE           |-->| NUMBER OF VARIABLES
-!| SORLEO         |<->| LOGICAL ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

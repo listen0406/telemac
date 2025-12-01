@@ -1,84 +1,56 @@
-!                   *****************
-                    SUBROUTINE OM5111
-!                   *****************
-!
+!> @brief OPERATIONS ON MATRICES.
+!!
+!! @verbatim
+!!   M: TETRAHEDRON
+!!   N: TRIANGLE MATRIX (BOTTOM OR SURFACE)
+!!   D: DIAGONAL MATRIX
+!!   C: CONSTANT
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON MATRICES M AND N, D AND C.
+!!   THE RESULT IS MATRIX M.
+!!      OP = 'M=M+N   '  : ADDS N TO M
+!!      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
+!! @endverbatim
+!!
+!! @verbatim
+!!  CONVENTION FOR THE STORAGE OF EXTRA-DIAGONAL TERMS:
+!!      XM(     ,1)  ---->  M(1,2)
+!!      XM(     ,2)  ---->  M(1,3)
+!!      XM(     ,3)  ---->  M(2,3)
+!!      XM(     ,4)  ---->  M(2,1)
+!!      XM(     ,5)  ---->  M(3,1)
+!!      XM(     ,6)  ---->  M(3,2)
+!! @endverbatim
+!!
+!! @param[in]     OP       OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] DM       DIAGONAL OF M
+!! @param[in,out] TYPDIM   TYPE OF DIAGONAL OF M:
+!!                         TYPDIM = 'Q' : ANY VALUE
+!!                         TYPDIM = 'I' : IDENTITY
+!!                         TYPDIM = '0' : ZERO
+!! @param[in,out] XM       OFF-DIAGONAL TERMS OF M
+!! @param[in,out] TYPEXM   TYPE OF OFF-DIAGONAL TERMS OF M:
+!!                         TYPEXM = 'Q' : ANY VALUE
+!!                         TYPEXM = 'S' : SYMMETRIC
+!!                         TYPEXM = '0' : ZERO
+!! @param[in]     DN       DIAGONAL OF N
+!! @param[in,out] TYPDIN   TYPE OF DIAGONAL OF N:
+!!                         TYPDIN = 'Q' : ANY VALUE
+!!                         TYPDIN = 'I' : IDENTITY
+!!                         TYPDIN = '0' : ZERO
+!! @param[in]     XN       OFF-DIAGONAL TERMS OF N
+!! @param[in,out] TYPEXN   TYPE OF OFF-DIAGONAL TERMS OF N:
+!!                         TYPEXN = 'Q' : ANY VALUE
+!!                         TYPEXN = 'S' : SYMMETRIC
+!!                         TYPEXN = '0' : ZERO
+!! @param[in]     SIZDN    SIZE OF DIAGONAL DN
+!! @param[in]     SZMDN    MAXIMUM SIZE OF DIAGONAL DN
+!! @param[in]     SIZXN    SIZE OF OFF-DIAGONAL TERMS XN
+!! @param[in,out] NETAGE   NUMBER OF PLANES - 1
+!! @param[in]     NELMAX3D MAXIMUM NUMBER OF 3D ELEMENTS
+      SUBROUTINE OM5111
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,
      & SIZDN,SZMDN,SIZXN,NETAGE, NELMAX3D)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS ON MATRICES.
-!code
-!+   M: TETRAHEDRON
-!+   N: TRIANGLE MATRIX (BOTTOM OR SURFACE)
-!+   D: DIAGONAL MATRIX
-!+   C: CONSTANT
-!+
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON MATRICES M AND N, D AND C.
-!+
-!+   THE RESULT IS MATRIX M.
-!+
-!+      OP = 'M=M+N   '  : ADDS N TO M
-!+      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
-!
-!code
-!+  CONVENTION FOR THE STORAGE OF EXTRA-DIAGONAL TERMS:
-!+
-!+      XM(     ,1)  ---->  M(1,2)
-!+      XM(     ,2)  ---->  M(1,3)
-!+      XM(     ,3)  ---->  M(2,3)
-!+      XM(     ,4)  ---->  M(2,1)
-!+      XM(     ,5)  ---->  M(3,1)
-!+      XM(     ,6)  ---->  M(3,2)
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/08/02
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DM             |<->| DIAGONAL OF M
-!| DN             |-->| DIAGONAL OF N
-!| NELMAX3D       |-->| MAXIMUM NUMBER OF 3D ELEMENTS
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| SIZDN          |-->| SIZE OF DIAGONAL DN
-!| SIZXN          |-->| SIZE OF OFF-DIAGONAL TERMS XN
-!| SZMDN          |-->| MAXIMUM SIZE OF DIAGONAL DN
-!| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
-!|                |   | TYPDIM = 'Q' : ANY VALUE
-!|                |   | TYPDIM = 'I' : IDENTITY
-!|                |   | TYPDIM = '0' : ZERO
-!| TYPDIN         |<->| TYPE OF DIAGONAL OF N:
-!|                |   | TYPDIN = 'Q' : ANY VALUE
-!|                |   | TYPDIN = 'I' : IDENTITY
-!|                |   | TYPDIN = '0' : ZERO
-!| TYPEXM         |-->| TYPE OF OFF-DIAGONAL TERMS OF M:
-!|                |   | TYPEXM = 'Q' : ANY VALUE
-!|                |   | TYPEXM = 'S' : SYMMETRIC
-!|                |   | TYPEXM = '0' : ZERO
-!| TYPEXN         |-->| TYPE OF OFF-DIAGONAL TERMS OF N:
-!|                |   | TYPEXN = 'Q' : ANY VALUE
-!|                |   | TYPEXN = 'S' : SYMMETRIC
-!|                |   | TYPEXN = '0' : ZERO
-!| XM             |-->| OFF-DIAGONAL TERMS OF M
-!| XN             |-->| OFF-DIAGONAL TERMS OF N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

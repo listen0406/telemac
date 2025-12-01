@@ -63,7 +63,7 @@ class VNV_bedload_dambreak_qs():
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 3
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['CRITICAL SHIELDS'] = mpm_tausc
         self.cases.append(case_inputs)
         
         # MPM formula / Approx derivatives
@@ -74,7 +74,7 @@ class VNV_bedload_dambreak_qs():
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 3
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['CRITICAL SHIELDS'] = mpm_tausc
         self.cases.append(case_inputs)
         
         # STANDARD MPM
@@ -87,7 +87,7 @@ class VNV_bedload_dambreak_qs():
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 4
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['CRITICAL SHIELDS'] = mpm_tausc
         case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF A'] = 10.24
         case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF B'] = 0.7
         self.cases.append(case_inputs)
@@ -100,7 +100,7 @@ class VNV_bedload_dambreak_qs():
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 4
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['CRITICAL SHIELDS'] = mpm_tausc
         case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF A'] = 10.24
         case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF B'] = 0.7
         self.cases.append(case_inputs)

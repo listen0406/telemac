@@ -1,152 +1,5 @@
-!                   **************************
-                    SUBROUTINE POINT_TELEMAC2D
-!                   **************************
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Memory allocation of structures, aliases, blocks...
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2009
-!+
-!+   T2D_FILES(T2DGEO)%LU REPLACES NGEO
-!
-!history
-!+        26/11/2009
-!+
-!+   SPECIFIC ADVECTION IF EQUA='SAINT-VENANT VF', NO
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/03/2011
-!+        V6P1
-!+   Allocation of KFRO_B as an integer instead of a real BIEF_OBJ
-!+   An overlooked bug for a long time!
-!
-!history  C.COULET (ARTELIA)
-!+        30/03/2012
-!+        V6P2
-!+   Modification for culvert management (no declared sources)
-!+   Allocation for Tubes/Bridges
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        12/02/2013
-!+        V6P3
-!+   Treatment of drogues (floats) changed.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        14/03/2013
-!+        V6P3
-!+   Treatment of latitude-longitude coordinates (call to almesh).
-!
-!history  C. COULET (ARTELIA)
-!+        23/04/2013
-!+        V6P3
-!+   Correction of a bug in BUSE.F
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        22/05/2013
-!+        V6P3
-!+   Size of arrays in TB modified in case of floats.
-!
-!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
-!+        12/06/2013
-!+        V6P3
-!+   Adaptation to the dynamic allocation of weirs.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        18/06/2013
-!+        V6P3
-!+   Size of IT1,2,3,4 modified in case of weak characteristics.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        31/03/2014
-!+        V7P0
-!+   SLVTRA is now an array.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/04/2014
-!+        V7P0
-!+   Mixing strong and weak characteristics now possible, two new blocks
-!+   FTILD2 and FNCAR2 for this.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/05/2014
-!+        V7P0
-!+   Discontinuous elements better treated: new types 15, 16 and 17 for
-!+   discontinuous linear, quasi-bubble, and quadratic, rather than
-!+   using component DIMDISC=11, 12 or 13. Here case of ZFLATS.
-!
-!history  D. WANG & P. TASSI (EDF LAB, LNHE)
-!+        23/09/2014
-!+        V7P0
-!+   Adding variables for secondary currents.
-!
-!history R. ATA (EDF LAB, LNHE)
-!+        10/11/2014
-!+        V7P0
-!+   Adding variables for waq, wind and rain
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+        15/03/2016
-!+        V7P2
-!+   Advection scheme ADV_NSC_NC removed.
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+        20/07/2016
-!+        V7P2
-!+   In VARSOR bief_obj T10 put instead of VISC when Elder model of
-!+   turbulence is asked.
-!
-!history R. ATA (EDF LAB, LNHE)
-!+        28/09/2016
-!+        V7P2
-!+   add SA turbulence model's tools
-!
-!history J-M HERVOUET (jubilado)
-!+        07/09/2017
-!+        V7P3
-!+   Hack corrected in the allocation of W. If it is correctly allocated
-!+   before, the previous implementation triggered an error because ERR
-!+   was not initialised. Other modifications and simplifications to
-!+   enable several successive calls allocating the same objects, for
-!+   the refinement procedure. No more extra argument REF for
-!+   BIEF_ALLVEC and BIEF_ALLMAT.
-!
-!history A. LEROY (LNHE) & J-M HERVOUET (jubilado)
-!+        26/09/2017
-!+        V7P3
-!+   Allocation of FINEMESH must be done once, unlike MESH.
-!+   FINEMESH at same level than the finest computation (was one level
-!+   more before).
-!
-!history  B.GLANDER (BAW)
-!+        06/12/2017
-!+        V7P2
-!+   add new variable ZRL (reference level for Nestor)
-!
-!history  S.E.BOURBAN (HRW)
-!+        20/01/2018
-!+        V7P4
-!+   YASMI is now done in POINT_TELEMAC2D, ahead of logical YESIMP
-!+   for the memory allocation of implicit arrays.
-!+   This includes water quality processes and secondary currents.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Memory allocation of structures, aliases, blocks...
+      SUBROUTINE POINT_TELEMAC2D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -1576,7 +1429,8 @@
         CALL BIEF_ALLVEC(1,FLUX_OLD ,'FLUOLD',0 , 1,0,MESH)
       ENDIF
 !
-      IF(EQUA(1:10).EQ.'BOUSSINESQ') THEN
+      IF(EQUA(1:10).EQ.'BOUSSINESQ'.OR.SORLEO(47).OR.SORIMP(47)
+     &   .OR.SORLEO(46).OR.SORIMP(46)) THEN
         CALL BIEF_ALLVEC(1,H0  ,'H0    ',IELMH,1,1 ,MESH)
       ELSE
         CALL BIEF_ALLVEC(1,H0  ,'H0    ',0    ,1,0 ,MESH)
@@ -1622,6 +1476,13 @@
         CALL BIEF_ALLVEC(1,TMAXQ,'TMAXQ ',IELM1,1,1 ,MESH)
       ELSE
         CALL BIEF_ALLVEC(1,TMAXQ,'TMAXQ ',0    ,1,0 ,MESH)
+      ENDIF
+      IF(SORLEO(46).OR.SORIMP(46)) THEN
+        CALL BIEF_ALLVEC(1,TSAR,'TSAR  ',IELM1,1,1 ,MESH)
+        CALL BIEF_ALLVEC(1,FIND_TSAR_RST,'ARTRST',IELM1,1,1 ,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,TSAR,'TSAR  ',0    ,1,0 ,MESH)
+        CALL BIEF_ALLVEC(1,FIND_TSAR_RST,'ARTRST',0    ,1,0 ,MESH)
       ENDIF
 !
 !    FOR FOURIER ANALYSES
@@ -1783,6 +1644,12 @@
       CALL ADDBLO(VARSOR,MAXQ)
 ! 45  TIME OF MAXIMUM FLOWRATE
       CALL ADDBLO(VARSOR,TMAXQ)
+! 46  TIME OF SURGE ARRIVAL
+      CALL ADDBLO(VARSOR,TSAR)
+! 47  INITIAL WATER DEPTH
+      CALL ADDBLO(VARSOR,H0)
+! 48  IF TIME OF SURGE ARRIVAL HAS BEEN FOUND, FOR RESTART MODE
+      CALL ADDBLO(VARSOR,FIND_TSAR_RST)
 !
 !     THE LAST RANK IN VARSOR (SO FAR ADR_TRAC)
 !

@@ -1,61 +1,46 @@
-!                   *******************************
-                    SUBROUTINE POSITIVE_DEPTHS_NERD
-!                   *******************************
-!
+!> @brief Suppresses negative depths by a limitation of fluxes, with the
+!!        NERD technique.
+!!
+!! @param[in,out] T1             WORK ARRAY
+!! @param[in,out] T2             WORK ARRAY
+!! @param[in,out] T4             WORK ARRAY
+!! @param[in,out] H              NEW DEPTH
+!! @param[in]     HN             OLD DEPTH
+!! @param[in,out] MESH           MESH STRUCTURE
+!! @param[in,out] FLODEL         FLUXES GIVEN BY SEGMENT
+!!                               MAY BE COMPUTED HERE (SEE COMPUTE-FLODEL)
+!!                               OR SIMPLY GIVEN. AT THE EXIT, THE REAL FLUX
+!!                               TRANSMITTED IS GIVEN BACK.
+!! @param[in]     COMPUTE_FLODEL IF YES, COMPUTE FLODEL HERE
+!! @param[in,out] FLBOR          BOUNDARY FLUXES
+!! @param[in]     DT             TIME STEP
+!! @param[in]     UNSV2D         INVERSE OF INTEGRAL OF BASIS FUNCTIONS
+!! @param[in]     NPOIN          NUMBER OF POINTS IN THE MESH
+!! @param[in]     GLOSEG1        FIRST POINT OF SEGMENTS
+!! @param[in]     GLOSEG2        SECOND POINT OF SEGMENTS
+!! @param[in]     NBOR           GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in]     NPTFR          NUMBER OF BOUNDARY POINTS
+!! @param[in]     SMH            SOURCE TERMS
+!! @param[in]     YASMH          IF(YES) SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in,out] PLUIE          RAIN IN A BIEF_OBJ, IN M/S
+!! @param[in]     RAIN           IF YES, THERE IS RAIN OR EVAPORATION
+!! @param[in]     OPTSOU         OPTION FOR SOURCES 1: NORMAL 2: DIRAC
+!! @param[in,out] FLULIM         PER SEGMENT: PERCENTAGE OF FLUX THAT HAS NOT
+!!                               BEEN TRANSMITTED AT THE END OF THE ALGORITHM
+!! @param[in]     LIMPRO         TYPE OF BOUNDARY CONDITIONS
+!!                               IF EQUAL TO KDIR: PRESCRIBED DEPTH.
+!! @param[in]     HBOR           PRESCRIBED DEPTHS AT BOUNDARIES
+!! @param[in]     KDIR           CONVENTION FOR DIRICHLET BOUNDARY CONDITION
+!! @param[in]     INFO           IF YES, PRINTING INFORMATION ON LISTING
+!! @param[in,out] FLOPOINT       FLUXES GIVEN BY POINTS (ELEMENT BY ELEMENT)
+!! @param[in]     NAMECODE       NAME OF CALLING CODE (GAIA, TELEMAC2D, ETC.)
+!! @param[in]     NITMAX         MAXIMUM NUMBER OF ITERATIONS
+!! @param[in]     MAKEFLULIM
+      SUBROUTINE POSITIVE_DEPTHS_NERD
      &(T1,T2,T4,H,HN,MESH,FLODEL,COMPUTE_FLODEL,FLBOR,DT,
      & UNSV2D,NPOIN,GLOSEG1,GLOSEG2,NBOR,NPTFR,
      & SMH,YASMH,PLUIE,RAIN,OPTSOU,FLULIM,LIMPRO,HBOR,KDIR,INFO,
      & FLOPOINT,NAMECODE,NITMAX,MAKEFLULIM)
-!
-!***********************************************************************
-! BIEF   V8P3
-!***********************************************************************
-!
-!brief    Suppresses negative depths by a limitation of fluxes, with the
-!+        NERD technique.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/11/2016
-!+        V7P3
-!+   First version, taken out of previous positive_depths.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COMPUTE_FLODEL |-->| IF YES, COMPUTE FLODEL HERE
-!| DOFLULIM       |-->| OPTIONAL, IF YES DOES ARRAY FLULIM
-!| DT             |-->| TIME STEP
-!| FLBOR          |<->| BOUNDARY FLUXES
-!| FLODEL         |<->| FLUXES GIVEN BY SEGMENT
-!|                |   | MAY BE COMPUTED HERE (SEE COMPUTE-FLODEL)
-!|                |   | OR SIMPLY GIVEN. AT THE EXIT, THE REAL FLUX
-!|                |   | TRANSMITTED IS GIVEN BACK.
-!| FLOPOINT       |-->| FLUXES GIVEN BY POINTS (ELEMENT BY ELEMENT)
-!| FLULIM         |<--| PER SEGMENT: PERCENTAGE OF FLUX THAT HAS NOT
-!|                |   | BEEN TRANSMITTED AT THE END OF THE ALGORITHM
-!| GLOSEG1        |-->| FIRST POINT OF SEGMENTS
-!| GLOSEG2        |-->| SECOND POINT OF SEGMENTS
-!| H              |<->| NEW DEPTH
-!| HBOR           |-->| PRESCRIBED DEPTHS AT BOUNDARIES
-!| HN             |-->| OLD DEPTH
-!| INFO           |-->| IF YES, PRINTING INFORMATION ON LISTING
-!| KDIR           |-->| CONVENTION FOR DIRICHLET BOUNDARY CONDITION
-!| LIMPRO         |-->| TYPE OF BOUNDARY CONDITIONS
-!|                |   | IF EQUAL TO KDIR: PRESCRIBED DEPTH.
-!| MESH           |<->| MESH STRUCTURE
-!| NAMECODE       |-->| NAME OF CALLING CODE (GAIA, TELEMAC2D, ETC.)
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
-!| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPTSOU         |-->| OPTION FOR SOURCES 1: NORMAL 2: DIRAC
-!| PLUIE          |-->| RAIN IN A BIEF_OBJ, IN M/S.
-!| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
-!| SMH            |-->| SOURCE TERMS
-!| T1             |-->| WORK ARRAY
-!| T2             |-->| WORK ARRAY
-!| T4             |-->| WORK ARRAY
-!| UNSV2D         |-->| INVERSE OF INTEGRAL OF BASIS FUNCTIONS
-!| YASMH          |-->| IF(YES) SMH MUST BE TAKEN INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_POSITIVE_DEPTHS_NERD => POSITIVE_DEPTHS_NERD
       USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT_NERD,INDIC_PDEPT_NERD

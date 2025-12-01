@@ -1,37 +1,5 @@
-!       **********************************************
-                  MODULE DECLARATIONS_WAQTEL
-!       **********************************************
-!
-!
-!***********************************************************************
-! WAQTEL   V8P4
-!***********************************************************************
-!
-!brief    DECLARATION OF PRINCIPAL WAQTEL VARIABLES
-!
-!history  R. ATA (EDF-LNHE)
-!+
-!+
-!history  M.JODEAU (EDF-LNHE)
-!+        08/2016
-!+        V7P3
-!+        AED2 coupling
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes.
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/09/2017
-!+        V7P3
-!+        WAQPROCESS is now a prime number, so that multiple processes
-!+        can be called by multiplication of the prime numbers.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DECLARATION OF PRINCIPAL WAQTEL VARIABLES
+      MODULE DECLARATIONS_WAQTEL
 !
       USE BIEF_DEF
 !

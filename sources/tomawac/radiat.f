@@ -1,62 +1,29 @@
-!                   *****************
-                    SUBROUTINE RADIAT
-!                   *****************
-!
+!> @brief COMPUTES THE RADIATION STRESSES AND DRIVING FORCES
+!!        FOR THE GENERATION OF WAVE-INDUCED CURRENTS.
+!!        (SEE NOTES FOR METHODOLOGY)
+!!
+!! @verbatim
+!!  THE RESULT OF THIS COMPUTATION IS GIVEN AS :
+!!       FI = - 1/D D( SIJ )/D( XJ )    UNIT : M/S**2
+!! @endverbatim
+!!
+!! @note COMPUTATION ACCORDING TO THE "THEORICAL" FORMULATION, WITH
+!!       COMPUTATION OF THE TERMS IN THE TENSOR OF THE RADIATION
+!!       STRESSES, AND THEN THEIR GRADIENTS IN SPACE.
+!!
+!! @param[in,out] FX1
+!! @param[in,out] FY1
+!! @param[in]     XK1    DISCRETIZED WAVE NUMBER
+!! @param[in]     FS     DIRECTIONAL SPECTRUM
+!! @param[in]     CG1    DISCRETIZED GROUP VELOCITY
+!! @param[in,out] CGSUC1 WORK TABLE
+!! @param[in,out] DSXXDX WORK TABLE
+!! @param[in,out] DSXYDX WORK TABLE
+!! @param[in,out] DSXYDY WORK TABLE
+!! @param[in,out] DSYYDY WORK TABLE
+      SUBROUTINE RADIAT
      &     ( FX1    , FY1, XK1   ,FS, CG1,
      &  CGSUC1,DSXXDX, DSXYDX, DSXYDY, DSYYDY)
-!
-!***********************************************************************
-! TOMAWAC   V7P0
-!***********************************************************************
-!
-!brief    COMPUTES THE RADIATION STRESSES AND DRIVING FORCES
-!+                FOR THE GENERATION OF WAVE-INDUCED CURRENTS.
-!+
-!+           (SEE NOTES FOR METHODOLOGY)
-!code
-!+  THE RESULT OF THIS COMPUTATION IS GIVEN AS :
-!+       FI = - 1/D D( SIJ )/D( XJ )    UNIT : M/S**2
-!
-!note     COMPUTATION ACCORDING TO THE "THEORICAL" FORMULATION, WITH
-!+          COMPUTATION OF THE TERMS IN THE TENSOR OF THE RADIATION
-!+          STRESSES, AND THEN THEIR GRADIENTS IN SPACE.
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        13/12/95
-!+        V1P0
-!+
-!history  J-M HERVOUET (EDF - LNHE)
-!+        08/01/2014
-!+        V7P0
-!+   CALL PARCOM suppressed by using new argument ASSPAR in VECTOR
-!
-!history  C. VILLARET (HR-WALLINGFORD)
-!+        15/09/2014
-!+        V7P0
-!+   Cancellation of radiation stresses below a given depth hmin.
-!
-!history T. Fouquet (made by C Raoul)
-!        01/02/2018
-!        V7P3
-!        Forces calculated in spherical coordinates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CG1            |-->| DISCRETIZED GROUP VELOCITY
-!| CGSUC1         |<--| WORK TABLE
-!| DEPTH1         |-->| WATER DEPTH
-!| DSXXDX         |<->| WORK TABLE
-!| DSXYDX         |<->| WORK TABLE
-!| DSXYDY         |<->| WORK TABLE
-!| DSYYDY         |<->| WORK TABLE
-!| FS             |-->| DIRECTIONAL SPECTRUM
-!| FX             |<--| DRIVING FORCE ALONG X
-!| FY             |<--| DRIVING FORCE ALONG Y
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| SXX            |<--| RADIATION STRESS ALONG XX
-!| SXY            |<--| RADIATION STRESS ALONG XY
-!| SYY            |<--| RADIATION STRESS ALONG YY
-!| XK1            |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC

@@ -1,50 +1,19 @@
-!                   **********************
-                    SUBROUTINE SOLVE_MUMPS
-!                   **********************
-!
+!> @brief CALLS THE DIRECT SOLVER MUMPS
+!!        IF MUMPS IS NOT INSTALLED : EMPTY SUBROUTINES ARE USED INSTEAD.
+!!
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NSEGB  NUMBER OF SEGMENTS
+!! @param[in]     GLOSEG NUMEROS GLOBAUX DES POINTS DES SEGMENTS
+!! @param[in]     MAXSEG MAXIMUM NUMBER OF SEGMENTS
+!! @param[in,out] DA     DIAGONALE DE LA MATRICE
+!! @param[in,out] XA     TERMES EXTRA-DIAGONAUX DE LA MATRICE
+!! @param[in,out] XINC   SOLUTION
+!! @param[in,out] RHS    SECOND MEMBRE
+!! @param[in]     INFOGR IF, YES INFORMATIONS ON LISTING
+!! @param[in]     TYPEXT TYPE OF MATRIX STORAGE
+!! @param[in]     LT
+      SUBROUTINE SOLVE_MUMPS
      &(NPOIN,NSEGB,GLOSEG,MAXSEG,DA,XA,XINC,RHS,INFOGR,TYPEXT,LT)
-!
-!***********************************************************************
-! MUMPSVOID   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    CALLS THE DIRECT SOLVER MUMPS
-!+                IF MUMPS IS NOT INSTALLED : EMPTY SUBROUTINES ARE USED INSTEAD.
-!
-!history  F. ZAOUI / C. DENIS (LNHE/SINETICS)
-!+        14/10/2009
-!+
-!+
-!
-!history  C. DENIS (SINETICS)
-!+        02/11/2009
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DA,XA          |-->| DIAGONALE ET TERMES EXTRA-DIAGONAUX DE LA MATRICE
-!| GLOSEG         |-->| NUMEROS GLOBAUX DES POINTS DES SEGMENTS
-!| INFOGR         |-->| IF, YES INFORMATIONS ON LISTING
-!| LT             |---|
-!| MAXSEG         |---|
-!| NPOIN          |-->| NOMBRE D'INCONNUES
-!| NSEGB          |-->| NOMBRE DE SEGMENTS
-!| RHS            |-->| SECOND MEMBRE
-!| TYPEXT         |---|
-!| XINC           |<--| SOLUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

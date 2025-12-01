@@ -1,49 +1,22 @@
-!                   *****************
-                    SUBROUTINE SD_MDP
-!                   *****************
-!
+!> @brief PURGES INACTIVE ELEMENTS AND DOES MASS ELIMINATION.
+!!
+!! @note INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
+!!
+!! @param[in,out] K
+!! @param[in]     EK
+!! @param[in,out] TAIL
+!! @param[in,out] V    INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
+!! @param[in,out] L    INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
+!! @param[in,out] HEAD INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
+!! @param[in,out] LAST INTEGER ONE-DIMENSIONAL ARRAY USED TO RETURN THE
+!!                     PERMUTATION OF THE ROWS AND COLUMNS OF M
+!!                     CORRESPONDING TO THE MINIMUM DEGREE ORDERING;
+!!                     DIMENSION = N
+!! @param[in,out] NEXT INVERSE OF THE PERMUTATION RETURNED IN LAST
+!!                     DIMENSION = N
+!! @param[in,out] MARK INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
+      SUBROUTINE SD_MDP
      &(K,EK,TAIL,V,L,HEAD,LAST,NEXT,MARK)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/07/2011
-!***********************************************************************
-!
-!brief    PURGES INACTIVE ELEMENTS AND DOES MASS ELIMINATION.
-!
-!note     IMPORTANT : INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
-!
-!history  E. RAZAFINDRAKOTO (LNH)
-!+        20/11/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EK             |-->|
-!| HEAD           |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
-!| K              |-->|
-!| L              |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
-!| LAST           |---| INTEGER ONE-DIMENSIONAL ARRAY USED TO RETURN THE
-!|                |   | PERMUTATION OF THE ROWS AND COLUMNS OF M
-!|                |   | CORRESPONDING TO THE MINIMUM DEGREE ORDERING;
-!|                |   | DIMENSION = N
-!| MARK           |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
-!| NEXT           |---| INVERSE OF THE PERMUTATION RETURNED IN LAST
-!|                |   | DIMENSION = N
-!| TAIL           |---|
-!| V              |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SD_MDP => SD_MDP
 !

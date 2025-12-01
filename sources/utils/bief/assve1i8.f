@@ -1,28 +1,12 @@
-!                   *******************
-                    SUBROUTINE ASSVE1I8
-!                   *******************
-!
+!> @brief Assembly loop for a vector of I8 integers.
+!!
+!! @param[in,out] IX    ASSEMBLED VECTOR
+!! @param[in]     IKLE  CONNECTIVITY TABLE
+!! @param[in]     IW    WORK ARRAY WITH A NON ASSEMBLED FORM OF THE
+!!                      RESULT
+!! @param[in]     NELEM NUMBER OF ELEMENTS IN THE MESH
+      SUBROUTINE ASSVE1I8
      &(IX, IKLE,IW,NELEM)
-!
-!***********************************************************************
-! BIEF   V7P0                                   13/01/2014
-!***********************************************************************
-!
-!brief    Assembly loop for a vector of I8 integers.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        13/01/2014
-!+        V7P0
-!+   First version, inspired of assve1 (but masking not treated here)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| IW             |-->| WORK ARRAY WITH A NON ASSEMBLED FORM OF THE
-!|                |   | RESULT
-!| IX             |<->| ASSEMBLED VECTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

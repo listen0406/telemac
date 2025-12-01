@@ -1,16 +1,9 @@
-!                   ******************
-                    SUBROUTINE SHIELDS
-!                   ******************
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Compute the critical shields parameter according to
-!!       the Shields formulation only for non cohesive sediments.
-!!       For cohesive sediment the Partheniades formula is used.
+!> @brief Compute the critical shields parameter according to
+!!        the Shields formulation only for non cohesive sediments.
+!!        For cohesive sediment the Partheniades formula is used.
 !!
-!
-!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!!        -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+      SUBROUTINE SHIELDS
 !
       USE DECLARATIONS_GAIA
       IMPLICIT NONE

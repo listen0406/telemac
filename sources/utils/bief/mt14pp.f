@@ -1,79 +1,27 @@
-!                   *****************
-                    SUBROUTINE MT14PP
-!                   *****************
-!
+!> @brief BUILDS COEFFICIENTS LAMBDA(I,J) FOR N-TYPE MURD SCHEME.
+!!        THE ELEMENT IS THE P1 PRISM.
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @par Reference
+!! J-M HERVOUET THESIS OR BOOK: MURD SCHEME IN 3 DIMENSIONS
+!! CHAPTER 6.
+!!
+!! @param[in,out] T      WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
+!! @param[in,out] XM     OFF-DIAGONAL TERMS
+!! @param[in]     PPQ    STORAGE IN XM OF OFF-DIAGONAL ELEMENTS
+!! @param[in]     LEGO   LOGICAL. IF YES RESULT ASSEMBLED
+!! @param[in]     XMUL   COEFFICIENT FOR MULTIPLICATION
+!! @param[in]     SW     BIEF_OBJ STRUCTURE OF W
+!! @param[in]     W      FUNCTION USED IN THE FORMULA
+!! @param[in]     H      FUNCTION USED IN THE FORMULA
+!! @param[in]     SURFAC AREA OF 2D ELEMENTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in,out] NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE MT14PP
      &( T,XM,PPQ,LEGO,XMUL,SW,W,H,
      &  SURFAC,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P3                                  21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS COEFFICIENTS LAMBDA(I,J) FOR N-TYPE MURD SCHEME.
-!+
-!+            THE ELEMENT IS THE P1 PRISM.
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!reference  J-M HERVOUET THESIS OR BOOK: MURD SCHEME IN 3 DIMENSIONS
-!+             CHAPTER 6.
-!
-!history  J-M JANIN (LNH)
-!+        28/11/1994
-!+
-!+
-!
-!history  JMH
-!+        16/08/1999
-!+
-!+   EPS ADDED FOR THE DIVISION BY 0 TESTS
-!
-!history  JMH
-!+        21/10/2004
-!+
-!+   MASS-LUMPING FOR COMPATIBILITY WITH NEW VERSION OF TRIDW2,
-!
-!history  JMH
-!+        04/08/2008
-!+
-!+   INVERTED DIMENSIONS OF XM (SEE ALSO MURD3D)
-!
-!history  J-M HERVOUET / A. DECOENE (LNHE)
-!+        27/04/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        11/01/2013
-!+        V6P3
-!+   Arguments X,Y,Z removed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H              |-->| FUNCTION USED IN THE FORMULA
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| LEGO           |-->| LOGICAL. IF YES RESULT ASSEMBLED.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| PPQ            |-->| STORAGE IN XM OF OFF-DIAGONAL ELEMENTS
-!| SW             |-->| BIEF_OBJ STRUCTURE OF W
-!| SURFAC         |-->| AREA OF 2D ELEMENTS
-!| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| W              |-->| FUNCTION USED IN THE FORMULA
-!| XM             |<->| OFF-DIAGONAL TERMS
-!| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT14PP => MT14PP
 !

@@ -154,9 +154,9 @@ use M_LecFicConcIni_I      ! Module d'interface
         Erreur%Numero = 408
         Erreur%ft   = err_408
         Erreur%ft_c = err_408c
-        call TRAITER_ERREUR (Erreur, 'Le nombre de points &
-                                      Concentration Init.',  &
-                                      '> ou egal a 0')
+        call TRAITER_ERREUR (Erreur, 'Le nombre de points ' // &
+                                     'Concentration Init.',  &
+                                     '> ou egal a 0')
         return
       Endif
 

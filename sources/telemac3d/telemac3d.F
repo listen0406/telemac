@@ -1,233 +1,9 @@
-!                   ********************
-                    SUBROUTINE TELEMAC3D
-!                   ********************
-!
+!> @brief
+!!
+!! @param[in]     PASS
+!! @param[in]     NIT_ORI
+      SUBROUTINE TELEMAC3D
      &(PASS, NIT_ORI)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        01/03/1999
-!+
-!+   FORTRAN95 VERSION
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/05/2010
-!+        V6P0
-!+   K-OMEGA MODEL BY HOLGER WEILBEER (ISEB/UHA)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/08/2011
-!+        V6P1
-!+   CALL MITTIT(18,AT,LT) changed into CALL MITTIT(19,AT,LT)
-!+   CALL MITTIT(19,AT,LT) changed into CALL MITTIT(20,AT,LT)
-!+   2 fractional steps were not correctly labelled in the listing
-!
-!history  J-M HERVOUET (LNHE)
-!+        12/08/2011
-!+        V6P2
-!+   Calls to CHECK and BIL3D changed
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2012
-!+        V6P2
-!+   Clean restart implemented.
-!
-!history  J-M HERVOUET (LNHE)
-!+        01/06/2012
-!+        V6P2
-!+   Call to vector before call to Tel4del corrected (GRAZCO)
-!+   Initialisation of TAN after call to condim.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/129/2012
-!+        V6P3
-!+   Call to IFAB3DT added, arguments of cstkep removed.
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/01/2013
-!+        V6P3
-!+   TAN renamed TRN, copy of TRN on TA moved from after CONDIM to
-!+   after BIEF_SUITE, FLULIM set to 1 before first call to PREADV
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/03/2013
-!+        V6P3
-!+   Call to METEO modified. Stop if variables not found for a 2D
-!+   continuation.
-!
-!history  R. KOPMANN (EDF R&D, LNHE)
-!+        16/04/2013
-!+        V6P3
-!+   Adding the file format in calls to FIND_IN_SEL.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/03/2013
-!+        V6P3
-!+   Dealing with the newly created FILE FOR 2D CONTINUATION.
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/04/2013
-!+        V6P3
-!+   AKN and EPN initialised in case of computation continued, for the
-!+   first call to PREADV.
-!+   Mesh better updated in case of coupling with Sisyphe.
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/09/2013
-!+        V6P3
-!+   CALL PLANE_BOTTOM added at the beginning of time loop (otherwise
-!+   when calling kepcl3 IPBOT is done with ZPROP at the first iteration
-!+   and with Z for the others, while ZPROP is always sent as argument.
-!+   This could trigger unexpected divisions by 0.
-!
-!history  J-M HERVOUET (LNHE)
-!+        15/11/2013
-!+        V6P3
-!+   After second call to bief_suite, checking that Z has been found,
-!+   otherwise stop
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/03/2014
-!+        V7P0
-!+   CALL BIL3D put out of the IF(S3D_SEDI) test. Address of depth-averaged
-!+   tracers from 38 to 37+NTRAC in ALIRE2D.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Boundary segments have now their own numbering, independent of
-!+   boundary points numbering. Differents calls changed accordingly.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        02/05/2014
-!+        V7P0
-!+   Argument ZR added to FONVAS. S3D_HDEPupdated differently after calling
-!+   Sisyphe, to avoid truncation errors that would give S3D_HDEP<0.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        31/07/2014
-!+        V7P0
-!+   Call to METEO moved just before the first call to FSGRAD, not just
-!+   after (atmospheric pressure gradients now systematically added
-!+   to free surface gradients).
-!
-!history  C VILLARET (HRW+EDF) & J-M HERVOUET (EDF - LNHE)
-!+        18/09/2014
-!+        V7P0
-!+   Calls to sisyphe and wac chenged.
-!
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
-!+        13/10/2014
-!+        V7P0
-!+   New developments in sediment for mixed sediment transport
-!
-!history  R. ATA (EDF LAB, LNHE)
-!+        05/11/2014
-!+        V7P0
-!+   add optional variables to meteo in a sake of harmonization
-!+   with telemac-2d
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        31/03/2015
-!+        V7P1
-!+   Just a few extra debugger prints, up to CALL KEPINI, where was the
-!+   last user bug I looked for.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        26/06/2015
-!+        V7P1
-!+   2D and 3D RESULT FILE can be optional. Tests for writing them added.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        21/01/2016
-!+        V7P1
-!+   Initial conditions of results file in restart mode were forgotten
-!+   they are useless but now requested by the Hermes module...
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        08/02/2016
-!+        V7P2
-!+   Adding the argument HPROP in the call to Sisyphe.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/03/2016
-!+        V7P2
-!+   Adapting to new CVDF3D, saving Z at time T(n) in ZN.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/05/2016
-!+        V7P2
-!+   Allowing k-epsilon model on a direction and not on the other.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/05/2016
-!+        V7P2
-!+   In a continued computation, K, Epsilon and the dynamic pressure
-!+   must not be read if they are not necessary because their arrays
-!+   are not allocated.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        22/08/2016
-!+        V7P2
-!+   Adding TB2 in the call to CVDF3D.
-!
-!history  M.JODEAU (EDF LAB, LNHE)
-!+        08/2016
-!+        V7P3
-!+   Water quality: AED2 coupling
-!
-!history  R. ATA (EDF LAB, LNHE)
-!+        12/01/2017
-!+        V7P3
-!+   Bug fix in the call of DERIVE: now zchar, nplan, transf are well
-!    introduced
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        11/09/2017
-!+        V7P3
-!+   Adding NELMAX2 in list of arguments of ifab3d, ifab3dt, TBORD,
-!+   flux_ef_vf_3d and make_zconv.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -251,6 +27,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE COUPLE_MOD
+      USE OBSTACLES
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -264,7 +41,7 @@
 !
       INTEGER ITRAC,ISOUSI,IPOIN,IERR
       INTEGER SCHDVI_HOR,SCHDVI_VER,SCHCVI_HOR,SCHCVI_VER
-      INTEGER IBID,I,K,I3D,IP
+      INTEGER IBID,I,K,I3D,IP,SETDEP_TMP,S3D_SETDEP_TMP
 !
 !
       DOUBLE PRECISION TETADIVER
@@ -703,6 +480,14 @@
 !
       ENDIF
 !
+! RECIRCULATION CALCULATIONS
+!
+      IF(RECIRC) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) ' APPEL DE RECIRC_CALC'
+        CALL RECIRC_CALC
+        IF(DEBUG.GT.0) WRITE(LU,*) ' RETOUR DE RECIRC_CALC'
+      ENDIF
+!
 ! BOUNDARY CONDITIONS FOR THE VELOCITY ON LATERAL BOUNDARIES
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TBORD'
@@ -967,6 +752,12 @@
 !
 !     SOURCES AND SINKS OF WATER
 !
+!     INITIATE VARIABLES FOR FLOW THROUGH OBSTACLES
+!
+      IF(MSKOBS) THEN
+        CALL SET_OBS_VARIABLE(HN,UN,VN,TRN,ZN,VOLUNPAR)
+      ENDIF
+!
 !     TEMPORARILY PUTS ZPROP IN MESH3D%Z
       SAVEZ     =>MESH3D%Z%R
       MESH3D%Z%R=>ZPROP%R
@@ -987,8 +778,14 @@
      &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,.FALSE.,MASKEL,
      &              ASSPAR=.TRUE.)
 !
-        CALL OS('X=X-Y      ',X=SMH,Y=DUS2DX)
-        CALL OS('X=X-Y      ',X=SMH,Y=DVS2DY)
+!        CALL OS('X=X-Y      ',X=SMH,Y=DUS2DX)
+!        CALL OS('X=X-Y      ',X=SMH,Y=DVS2DY)
+        DO I=1,NPOIN2
+          IF(H%R(I).GT.HMIN_STOKES) THEN
+            SMH%R(I) = SMH%R(I) - DUS2DX%R(I)
+            SMH%R(I) = SMH%R(I) - DVS2DY%R(I)
+          ENDIF
+        ENDDO
       ENDIF
 !     RESTORES Z
       MESH3D%Z%R=>SAVEZ
@@ -1247,7 +1044,7 @@
         IF(MSK) CALL MASK3D(MESH3D%IFABOR%I,MASKEL%R,MASKPT,MASKBR%R,
      &          X2%R,Y2%R,ZF%R,ZFE%R,H%R,HMIN,AT,LT,IT1%I,
      &          MESH3D%NELBOR%I,NELMAX2,NELEM2,NPOIN2,MESH2D%NELEB,
-     &          NPLAN,NETAGE,IELM3,MESH2D)
+     &          NPLAN,NETAGE,IELM3,MESH2D,MSKUSE,MSKOBS)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MASK3D'
         ENDIF
       ENDIF
@@ -1776,11 +1573,13 @@
           MULTI2 => S3D_FLUDP
           MULTI3 => S3D_FLUER
           MULTI4 => S3D_WCHU
+          SETDEP_TMP = -1
+          S3D_SETDEP_TMP = -1
 !
           IF(INCLUS(COUPLING,'KHIONE').AND.
      &      (ITRAC.GE.IND_FRA.AND.ITRAC.LT.IND_FRA+NC_FRA)) THEN
-              SETDEP = 3
-              S3D_SETDEP = 3
+              SETDEP_TMP = 3
+              S3D_SETDEP_TMP = 3
               YAWCHU=.TRUE.
               SLVD=SLVDTA(ITRAC)
               CALL OS('X=C     ',X=WCHU%ADR(ITRAC)%P,
@@ -1789,7 +1588,7 @@
           ELSEIF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS.OR.
      &       ITRAC.EQ.IND_CSS2) THEN
             YAWCHU=.TRUE.
-            SETDEP=0
+            SETDEP_TMP=0
 !           SOLVER STRUCTURE
             SLVD=SLVDTA(ITRAC)
           ELSEIF(ITRAC.GE.IND_SED.AND.ITRAC.LE.IND_SED+NSUSP_TEL-1) THEN
@@ -1797,14 +1596,25 @@
             YAWCHU=.TRUE.
 !           SOLVER STRUCTURE
             SLVD=SLVDTA(ITRAC)
-          ELSEIF(S3D_SEDI.AND.ITRAC.EQ.NTRAC) THEN
+            !TAKE INTO ACCOUNT SETTINGS FROM GAIA
+            IF(SCHDTA(ITRAC).EQ.2) THEN
+              SETDEP_TMP = 1
+            ELSE
+              SETDEP_TMP = SETDEP
+            ENDIF
+          ELSEIF(S3D_SEDI.AND.(    ITRAC.EQ.NTRAC
+     &                         .OR.S3D_MIXTE.AND.ITRAC.EQ.NTRAC-1)) THEN
             YAWCHU=.TRUE.
 !           SOLVER STRUCTURE
             SLVD=S3D_SLVDSE
+            S3D_SETDEP_TMP=S3D_SETDEP
           ELSE
             YAWCHU=.FALSE.
 !           SOLVER STRUCTURE
             SLVD=SLVDTA(ITRAC)
+          ENDIF
+          IF(SCHDTA(ITRAC).EQ.2) THEN
+            YAWCHU=.TRUE.
           ENDIF
 !
           IF(S3D_SEDI.AND.S3D_MIXTE.AND.ITRAC.EQ.(NTRAC-1)) THEN
@@ -1835,7 +1645,7 @@
      &    FLUXBIL(1:MAXFRO+NSCE+1,5+ITRAC),
      &    FLUX%R(5+ITRAC),FLUEXT,FLUEXTPAR,
      &    TAMIN,CTAMIN,TAMAX,CTAMAX,SCHCTA(ITRAC),
-     &    SCHDTA,SLVD,TRBATA,INFOGR,NEWDIF,CALCFLU(5+ITRAC),
+     &    SCHDTA(ITRAC),SLVD,TRBATA,INFOGR,NEWDIF,CALCFLU(5+ITRAC),
      &    T2_01,T2_03,T3_01,T3_02,T3_03,T3_04,MESH3D,IKLE3,MASKEL,
      &    MTRA1,NPTFR3,MMURD,MURD_TF,VOLU,VOLUPAR,VOLUN,VOLUNPAR,
      &    NBOR3,NPOIN3,NPOIN2,DT,MSK,NELEM3,NPLAN,IELM3,MSUPG,
@@ -1848,8 +1658,8 @@
      &    MAXADV,FLUDPT%ADR(MAX(NUM_ISUSP_ICLA(MAX(ISUSP,1)),1))%P,
      &    FLUDP%ADR(MAX(NUM_ISUSP_ICLA(MAX(ISUSP,1)),1))%P,
      &    FLUER%ADR(MAX(NUM_ISUSP_ICLA(MAX(ISUSP,1)),1))%P,VOLU2D,
-     &    V2DPAR,SETDEP,
-     &    MULTI1,MULTI2,MULTI3,S3D_SETDEP,OPTSOU,
+     &    V2DPAR,SETDEP_TMP,
+     &    MULTI1,MULTI2,MULTI3,S3D_SETDEP_TMP,OPTSOU,
      &    ZN%R,OPTADV_TR(ITRAC),NCO_DIST,NSP_DIST,TB2)
 !
 !         NEWDIF=.FALSE. (POSSIBLE IF SIGMTA UNCHANGED)
@@ -1889,6 +1699,13 @@
 !
       END DO SUBITER
 !
+!     UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE(H,TA,ZPROP,MESH2D%IKLE%I,MESH2D%NELMAX,
+     &                        MESH2D%NPOIN,NPLAN,INFOGR)
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 ! SEDIMENTOLOGY : FLUDP SENT TO GAIA
@@ -1897,7 +1714,7 @@
         DO ITRAC=IND_SED, IND_SED+NSUSP_TEL-1
           ISUSP=ITRAC-IND_SED+1
 !
-          IF(SETDEP.NE.1) THEN
+          IF(SETDEP.NE.1.AND.SCHDTA(ITRAC).NE.2) THEN
             IF(OPTBAN.EQ.1) THEN
               DO IPOIN=1,NPOIN2
 !               correction for tidal flats: take the first point above crushed planes
@@ -2078,7 +1895,7 @@
 !     ALWAYS CALLED (SEE E.G. OUTPUT MAXZ)
 !
       CALL PRERES_TELEMAC3D
-      
+!
 !     TIME SERIES FILES
       IF(YAHIST) THEN
         CALL OUTHIST('T3D2DH',T3D_FILES(T3DHI2),AT,NPOIN2,1,MAXVAR,

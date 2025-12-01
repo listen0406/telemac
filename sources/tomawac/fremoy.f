@@ -1,45 +1,23 @@
-!                   *****************
-                    SUBROUTINE FREMOY
-!                   *****************
-!
+!> @brief COMPUTES THE MEAN SPECTRAL FREQUENCY FMOY FOR ALL
+!!        THE NODES IN THE 2D MESH. (THIS MEAN FREQUENCY IS
+!!        IDENTICAL TO THAT COMPUTED IN FEMEAN - WAM CYCLE 4).
+!!
+!! @verbatim
+!!                     SOMME(  F(FREQ,TETA) DFREQ DTETA  )
+!!             FMOY =  ----------------------------------------
+!!                     SOMME(  F(FREQ,TETA)/FREQ DFREQ DTETA  )
+!! @endverbatim
+!!
+!! @note THE HIGH-FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
+!!       IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 2.
+!!
+!! @param[in,out] FMOY   MEAN FREQUENCIES F-10
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE FREMOY
      &(FMOY, F, NF, NDIRE, NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   15/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE MEAN SPECTRAL FREQUENCY FMOY FOR ALL
-!+                THE NODES IN THE 2D MESH. (THIS MEAN FREQUENCY IS
-!+                IDENTICAL TO THAT COMPUTED IN FEMEAN - WAM CYCLE 4).
-!code
-!+                     SOMME(  F(FREQ,TETA) DFREQ DTETA  )
-!+             FMOY =  ----------------------------------------
-!+                     SOMME(  F(FREQ,TETA)/FREQ DFREQ DTETA  )
-!
-!note     THE HIGH-FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
-!+         IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 2.
-!
-!history  P. THELLIER; M. BENOIT
-!+        09/02/95
-!+        V1P0
-!+   CREATED
-!
-!history  WA BREUGEM. (IMDC)
-!+        06/2022
-!+        CHANGED LOOP ORDER TO PREVENT CACHE LOSSES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AUX1           |<->| WORK TABLE
-!| AUX2           |<->| WORK TABLE
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FMOY           |<--| MEAN FREQUENCIES F-10
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, FREQ, DFREQ, TAILF,
      &                                 TRA40, TRA41

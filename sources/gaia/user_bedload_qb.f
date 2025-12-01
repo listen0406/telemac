@@ -1,47 +1,39 @@
-!               **************************
-                SUBROUTINE USER_BEDLOAD_QB
-!               **************************
+!> @brief Allows the user to code their own bedload transport
+!!        formulation, best suited to their application.
+!!
+!! @warning User subroutine; sand transport formula must be coded by the user
+!!
+!! @todo Missing description of arguments
+!!
+!! @param[in]     HN
+!! @param[in]     U2D
+!! @param[in]     V2D
+!! @param[in]     THETAC
+!! @param[in]     HOULE
+!! @param[in]     HW
+!! @param[in]     TW
+!! @param[in]     THETAW     (DEG WRT OX AXIS)
+!! @param[in]     TOB
+!! @param[in]     TOBW
+!! @param[in]     TOBCW_MEAN
+!! @param[in]     TOBCW_MAX
+!! @param[in]     DCLA
+!! @param[in]     DENS
+!! @param[in]     GRAV
+!! @param[in]     DSTAR
+!! @param[in]     AC
+!! @param[in]     XMVE
+!! @param[in]     XMVS
+!! @param[in]     TETAP
+!! @param[in]     MU
+!! @param[in]     NPOIN
+!! @param[in,out] QSC
+!! @param[in,out] QSS
+!! @param[in]     CSTAEQ
+      SUBROUTINE USER_BEDLOAD_QB
      & (HN, U2D, V2D, THETAC, HOULE, HW, TW, THETAW,
      &  TOB,TOBW,TOBCW_MEAN,TOBCW_MAX, DCLA, DENS, GRAV, DSTAR, AC,
      &  XMVE, XMVS, TETAP, MU, NPOIN, QSC, QSS, CSTAEQ)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Allows the user to code their own bedload transport
-!!       formulation, best suited to their application.
-!
-!>@warning User subroutine; sand transport formula must be coded by the user
-!>@todo Missing description of arguments
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     HN
-!>@param[in]     U2D
-!>@param[in]     V2D
-!>@param[in]     THETAC
-!>@param[in]     HOULE
-!>@param[in]     HW
-!>@param[in]     TW
-!>@param[in]     THETAW (DEG WRT OX AXIS)
-!>@param[in,out] TOB
-!>@param[in,out] TOBW
-!>@param[in,out] TOBCW_MEAN
-!>@param[in,out] TOBCW_MAX
-!>@param[in]     DM
-!>@param[in]     DENS
-!>@param[in]     GRAV
-!>@param[in]     DSTAR
-!>@param[in]     AC
-!>@param[in]     XMVE
-!>@param[in]     XMVS
-!>@param[in]     TETAP
-!>@param[in]     MU
-!>@param[in]     NPOIN
-!>@param[in,out] QSC
-!>@param[in,out] QSS
-!>@param[in,out] CSTAEQ
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_USER_BEDLOAD_QB => USER_BEDLOAD_QB
       USE BIEF

@@ -97,7 +97,7 @@ SEDIMENT PARAMETERS:
   BEDLOAD FORMULA                                    : 1
   GRASS AG                                           : 0.0001
   GRASS MG                                           : 3.
-  MPM CRITICAL SHIELDS                               : 0.047
+  CRITICAL SHIELDS                                   : 0.047
 
 
 #====================================================#

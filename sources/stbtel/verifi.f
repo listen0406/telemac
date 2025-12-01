@@ -1,31 +1,19 @@
-!                       *****************
-                        SUBROUTINE VERIFI
-!                       *****************
-!
+!> @brief Removing gaps in the node numbering and re-ordering elements
+!!
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE   Connectivity
+!! @param[in,out] NCOLOR Array of node colours
+!! @param[in,out] TRAV1  Working array
+!! @param[in,out] EPSI   Minimum distance between 2 nodes
+!! @param[in]     MESH   Elements types
+!! @param[in]     NDP    Number of nodes per element
+!! @param[in,out] NPOIN  Total number of nodes in the mesh
+!! @param[in,out] NELEM  Total number of element in the mesh
+!! @param[in]     NELMAX Actual size of arrays associated to elements
+!!                       (nelmax = nelem + 0.2*nelem)
+      SUBROUTINE VERIFI
      &(X,Y,IKLE,NCOLOR,TRAV1,EPSI,MESH,NDP,NPOIN,NELEM,NELMAX)
-!
-!***********************************************************************
-! STBTEL  V5P2
-!***********************************************************************
-!
-!brief    Removing gaps in the node numbering and re-ordering elements
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y      |-->| Mesh coordinates
-!| IKLE     |<->| Connectivity
-!| TRAV1,2  |<->| Working arrays
-!| EPSI     |-->| Minimum distance between 2 nodes
-!| NCOLOR   |<--| Array of node colours
-!| COLOR    |<->| Whether node colours are stored within the geo
-!| MESH     |-->| Elements types
-!| NDP      |-->| Number of nodes per element
-!| NPOIN    |<--| Total number of nodes in the mesh
-!| NELEM    |<--| Total number of element in the mesh
-!| NPMAX    |-->| Actual size of the node-based x and y arrays
-!|          |   | (npmax = npoin + 0.2*nelem)
-!| NELMAX   |-->| Actual size of arrays associated to elements
-!|          |   | (nelmax = nelem + 0.2*nelem)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_STBTEL, EX_VERIFI => VERIFI

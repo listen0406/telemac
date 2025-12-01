@@ -1,6 +1,55 @@
 Latest changes
 ==============
 
+TELEMAC-2D: new variable for graphic printouts Time of surge arrival (TSAR)
+Associated keyword THRESHOLD TO DETECT SURGE ARRIVAL
+
+API/HERMES: convert Fortran files to simplify the use of F2PY
+
+TELEMAC-3D/TOMAWAC: fix non initialised variable AT with T3D/TOM coupling
+in homere_telemac3d
+
+TELEMAC-3D/TOMAWAC: new keyword to determine from which water depth Stokes
+velocities are taken into account in the TELEMAC-3D/TOMAWAC coupling (vortex
+formalism)
+
+TELEMAC-3D/GAIA: option 2 for SCHEME FOR DIFFUSION OF TRACERS (T3D)
+and SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D (GAIA). With this option,
+only vertical diffusion is calculated using a tridiagonal solver, thus leading
+to a substantial speedup. These 2 keywords can now be specified for each
+tracer/sediment fraction separately.
+
+BIEF: Optimisation of IO in FIND_VARIABLE. Much less IO is needed when reading
+time varying data. Must add USE MOD_FIND_VARIABLE to use FIND_VARIABLE
+
+TELEMAC-2D/TELEMAC-3D/GAIA/TOMAWAC: fix CHECKING THE MESH when coupling several
+modules
+
+GAIA: new variables Rouse number and Shields number for GAIA results file
+
+BIEF: rename SPLIT subroutine to be compliant with latest Fortran standard
+(new name SPLIT_VELTKAMP now defined out of twoprod.f)
+
+All modules: enable simulations before November 17th 1858
+
+Documentation: convert all Fortran comments for subroutines, functions,
+modules and programs to genuine Doxygen comments.
+
+TELEMAC-3D/GAIA: fix segmentation fault when setting 
+VERTICAL PROFILES OF SUSPENDED SEDIMENTS to 2 or 4
+
+TELEMAC-3D: New feature added to allow recirculation between intakes and
+outfalls when modelling power or desalination plants etc. Requires a data file
+to connectivity information, specified by the keyword RECIRCULATION DATA FILE.
+This keyword also enables the feature.
+
+NESTOR: fix no dumping in case of digging by criteria
+
+TELEMAC-2D: first version of theory guide
+
+TELEMAC-2D/3D: Simplified methodology of setting up civil works (also called
+obstacles) added to both TELEMAC-2D and TELEMAC-3D.
+
 TELEMAC-2D: fix AGGLOT = AGGLOC if TREATMENT OF NEGATIVE DEPTHS = 2 or 3 and
 MASS-LUMPING ON H not set to 1
 

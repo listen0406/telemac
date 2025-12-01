@@ -1,33 +1,20 @@
-!                       *****************
-                        SUBROUTINE LECFON
-!                       *****************
-!
+!> @brief Parsing bathymetric files
+!!
+!! @param[in,out] XRELV  Abscissae of the bathymetric coordinates
+!! @param[in,out] YRELV  Ordinates of the bathymetric coordinates
+!! @param[in,out] ZRELV  Bathymetric values
+!! @param[in]     NBAT   Number of bathymetric values
+!! @param[in]     NFOND  Logical units of the bathymetric files
+!! @param[in]     NBFOND Number of bathymetric files (5 maxi)
+!! @param[in,out] NP     Number of bathymetric values read by lecfon
+!! @param[in,out] NPT    Total number of bathymetric values
+!! @param[in]     FONTRI File pointer to the trigrid bathyemtric values
+!! @param[in]     CORTRI Corrective values for trigrid bathymetric values
+!! @param[in]     MAILLE Name of the mesh generator
+!! @param[in]     NGEO   Index for the universal file
+      SUBROUTINE LECFON
      &( XRELV , YRELV , ZRELV , NBAT , NFOND , NBFOND ,  NP ,
      &  NPT , FONTRI , CORTRI , MAILLE, NGEO )
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Parsing bathymetric files
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  XRELV,YRELV | -->| bathymetric coordinates
-!|  ZRELV       | -->| Bathymetric values
-!|  NBAT        | -->| Number of bathymetric values
-!|  NFOND       | -->| Logical units of the bathymetric files
-!|  NBFOND      | -->| Number of bathymetric files (5 maxi)
-!|  FOND        | -->| Names of the bathymetric files
-!|  NP          | -->| Number of bathymetric values read by lecfon
-!|  NPT         | -->| Total number of bathymetric values
-!|  FONTRI      | -->| File pointer to the trigrid bathyemtric values
-!|  CORTRI      | -->| Corrective values for trigrid bathymetric values
-!|  MAILLE      | -->| Name of the mesh generator
-!|  NRES        | -->| Index for the geometrie file
-!|  NGEO        | -->| Index for the universal file
-!|  NLIM        | -->| Index for the dynam file
-!|  NFO1        | -->| Index for the trigrid triangl file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

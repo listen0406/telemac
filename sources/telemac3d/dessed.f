@@ -1,87 +1,35 @@
-!                   *****************
-                    SUBROUTINE DESSED
-!                   *****************
-!
+!> @brief PROVIDES GRAPHICAL OUTPUTS
+!!        FOR THE VARIABLES DESCRIBING THE MUDDY BED.
+!!
+!! @warning ONLY WORKS WITH THE S3D_GIBSONMODEL
+!!
+!! @warning ASSUMES THAT S3D_DTCIS IN FACT AT
+!!
+!! @param[in]     NPF        NUMBER OF POINTS WITHIN THE BED ALONG THE VERTICAL
+!! @param[in]     S3D_IVIDE  VOID INDEX OF MESH POINTS
+!! @param[in]     S3D_EPAI   THICKNESS OF SOLID FRACTION OF THE BED LAYER
+!! @param[in]     S3D_HDEP   THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
+!! @param[in]     S3D_TEMP   TIME COUNTER FOR CONSOLIDATION MODEL
+!!                           (MULTILAYER MODEL)
+!! @param[in]     ZR         ELEVATION OF RIDIG BED
+!! @param[in]     NPOIN2     NUMBER OF POINTS IN 2D
+!! @param[in]     S3D_NPFMAX MAXIMUM NUMBER OF HORIZONTAL PLANES DISCRETISING
+!!                           WITHIN THE MUDDY BED (S3D_GIBSONMODEL)
+!! @param[in]     S3D_NCOUCH NUMBER OF LAYERS DISCRETISING THE MUD BED
+!!                           (MULTILAYER CONSOLIDATION MODEL)
+!! @param[in]     GRAPRD     KEYWORD 'GRAPHIC PRINTOUT PERIOD'
+!! @param[in]     LT         CURRENT TIME STEP NUMBER
+!! @param[in]     S3D_DTC    TIME STEP FOR CONSOLIDATION PHENOMENON
+!! @param[in]     S3D_TASSE  MULTILAYER SETTLING MODEL LOGICAL
+!! @param[in]     S3D_GIBSON S3D_GIBSONSETTLING MODEL
+!! @param[in]     NRSED      NUMBER OF LOGICAL UNIT OF RESULT FILE
+!! @param[in]     TITCAS     TITLE OF TEST CASE
+!! @param[in]     FMTRSED
+!! @param[in]     GRADEB     FIRST TIME STEP TO WRITE RESULTS
+      SUBROUTINE DESSED
      & (NPF,S3D_IVIDE,S3D_EPAI,S3D_HDEP,S3D_TEMP,ZR,NPOIN2,
      &  S3D_NPFMAX,S3D_NCOUCH,GRAPRD,LT,S3D_DTC,S3D_TASSE,
      &  S3D_GIBSON,NRSED,TITCAS,FMTRSED,GRADEB)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    PROVIDES GRAPHICAL OUTPUTS
-!+                FOR THE VARIABLES DESCRIBING THE MUDDY BED.
-!
-!warning  ONLY WORKS WITH THE S3D_GIBSONMODEL
-!warning  ASSUMES THAT S3D_DTCIS IN FACT AT
-!
-!history  C LE NORMANT (LNH)
-!+        12/06/92
-!+
-!+
-!
-!history
-!+        6/05/93
-!+
-!+   MODIFIED
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  S.E.BOURBAN AND N.DURAND (NRC-CHC)
-!+        27/03/06
-!+        V5P7
-!+   SELAFIN IMPLEMENTATION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GRADEB         |-->| FIRST TIME STEP TO WRITE RESULTS
-!| GRAPRD         |-->| KEYWORD 'GRAPHIC PRINTOUT PERIOD'
-!| LT             |-->| CURRENT TIME STEP NUMBER
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NPF            |<--| NUMBER OF POINTS WITHIN THE BED ALONG THE VERTICAL
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NRSED          |-->| NUMBER OF LOGICAL UNIT OF RESULT FILE
-!| S3D_BIRSED     |-->| BINARY OF FILE OF SEDIMENT TRANSPORT RESULTS
-!| S3D_DTC        |-->| TIME STEP FOR CONSOLIDATION PHENOMENON
-!| S3D_EPAI       |<--| THICKNESS OF SOLID FRACTION OF THE BED LAYER
-!| S3D_GIBSON     |-->| S3D_GIBSONSETTLING MODEL
-!| S3D_HDEP       |<--| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
-!| S3D_IVIDE      |<--| VOID INDEX OF MESH POINTS
-!| S3D_NCOUCH     |-->| NUMBER OF LAYERS DISCRETISING THE MUD BED
-!|                |   | (MULTILAYER CONSOLIDATION MODEL)
-!| S3D_NPFMAX     |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES DISCRETISING
-!|                |   | WITHIN THE MUDDY BED (S3D_GIBSONMODEL)
-!| S3D_TASSE      |-->| MULTILAYER SETTLING MODEL LOGICAL
-!| S3D_TEMP       |<--| TIME COUNTER FOR CONSOLIDATION MODEL
-!|                |   | (MULTILAYER MODEL)
-!| TITCAS         |-->| TITLE OF TEST CASE
-!| ZR             |<--| ELEVATION OF RIDIG BED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE BIEF, ONLY: NPTIR

@@ -209,7 +209,7 @@ subroutine flux_cdl_ghostcell(i, typcl, typclt, typclqs, zsu, hu, uu, qu, tu, &
 use module_data, only: eps, eps_num, h, u, t, ntrac, clhorz, clqoru, fric, &
 &                       flut_l, flut_r, exner, bedload, qsed, bedload_formula, &
 &                       zb, dx, Lx, Rh, fric, bnd_extrapolation, bnd_flusrc, &
-&                       bnd_highord, ordre, corr_bp, corr_bm
+&                       bnd_highord, ordre, corr_bp, corr_bm, bnd_warnings
 use module_bedload, only: qs
 implicit none
 integer, intent(in)       :: i, typcl, typclqs
@@ -221,14 +221,17 @@ real(kind=dp)             :: hi, ui, ci, zi, zip, zim, qsedi
 real(kind=dp)             :: fh_bord, fq_bord, ft_bord, fqsed_bord
 real(kind=dp)             :: lamb1, lamb2, regime, sgn, gradz, dz, dz_rec
 integer                   :: k, j, shift, bnd_highord_loc
+character*5               :: bnd_side
 ! -----------------------------------------------------------------------------
 bnd_highord_loc = bnd_highord
 
 ! sign for left/right bnd
 if (i.eq.1) then
   sgn = -1d0
+  bnd_side = "LEFT "
 else
   sgn = 1d0
+  bnd_side = "RIGHT"
 endif
 
 ! internal state
@@ -292,9 +295,9 @@ if (typcl == 1) then
   bnd_highord_loc = 0
   he = max(0d0, hi + dz) ! +dz to get constant free surface
   ue = -ui
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! h imposed (fluvial or torrential inflow)
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~~~~~~~~
+! h imposed
+! ~~~~~~~~~
 elseif (typcl == 2) then
   ! free surface imposed ~> compute water depth
   if (clhorz.eq.0) then
@@ -314,33 +317,45 @@ elseif (typcl == 2) then
   lamb1 = ui - ci
   lamb2 = ui + ci
   regime = lamb1*lamb2
-  if ((regime.lt.0d0).or.(ui.le.0d0)) then
-    ! fluvial or torrential inflow
-    if (hi>eps) then
-      if (regime.lt.0d0) then
-        ! fluvial: conservation of Riemann invariant 
-        ue = ui + sgn*2.d0*(ci-ce)
+  ! fluvial
+  if (regime.lt.0d0) then
+    ! fluvial: conservation of Riemann invariant
+    ue = ui + sgn*2.d0*(ci-ce)
+  ! torrential
+  else
+    if (sgn*ui.le.0d0) then
+      ! torrential inflow: imposition of h and u
+      if (clqoru.eq.1) then
+        qe = qu
+        ue = qe/max(eps, he)
       else
-        ! torrential inflow: imposition of h and u
-        if (clqoru.eq.1) then
-          qe = qu
-          ue = qe/max(eps, he)
-        else
-          ue = uu
-        endif
+        ue = uu
+      endif
+      if (bnd_warnings.eqv..True.) then
+        write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+        write(*,*) ' WARNING : '//bnd_side//' BC'
+        write(*,*) ' h imposed but torrential inflow : ' 
+        write(*,*) ' he = ', he
+        write(*,*) ' ue = ', ue
+        write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
       endif
     else
-      ! dry cell
-      ue = 0d0
+      ! torrential outflow: no need to impose h nor u
+      he = hi
+      ue = ui
+      if (bnd_warnings.eqv..True.) then
+        write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+        write(*,*) ' WARNING : '//bnd_side//' BC'
+        write(*,*) ' h imposed but torrential outflow : ' 
+        write(*,*) ' he = ', he
+        write(*,*) ' ue = ', ue
+        write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+      endif
     endif
-  else
-    ! torrential outflow: no need to impose h nor u
-    he = 0d0
-    ue = ui
   endif
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! u imposed (fluvial or torrential inflow)
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~~~~~~~~
+! u imposed
+! ~~~~~~~~~
 elseif (typcl == 3) then
   ! flowrate imposed ~> compute velocity
   if (clqoru.eq.1) then
@@ -361,23 +376,40 @@ elseif (typcl == 3) then
     he = hi + dz
     ue = ui
   else
-    if ((regime.lt.0d0).or.(ui.le.0d0)) then
-      ! fluvial or torrential inflow
-      if (regime.lt.0d0) then
-        ! fluvial: conservation of Riemann invariant
-        he = ((ui - ue + sgn*2d0*sqrt(g*hi))**2)/(4d0*g) 
-      else
+    ! fluvial
+    if (regime.lt.0d0) then
+      ! fluvial: conservation of Riemann invariant
+      he = ((ui - ue + sgn*2d0*sqrt(g*hi))**2)/(4d0*g) 
+    ! torrential
+    else
+      if (sgn*ui.le.0d0) then
         ! torrential inflow: imposition of h and u
         if (clhorz.eq.0) then
           he = zsu - ze
         else
           he = hu
         endif
+        if (bnd_warnings.eqv..True.) then
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' WARNING : '//bnd_side//' BC'
+          write(*,*) ' u imposed but torrential inflow : ' 
+          write(*,*) ' he = ', he
+          write(*,*) ' ue = ', ue
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+        endif
+      else
+        ! torrential outflow: no need to impose h nor u
+        he = hi
+        ue = ui
+        if (bnd_warnings.eqv..True.) then
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' WARNING : '//bnd_side//' BC'
+          write(*,*) ' u imposed but torrential outflow : ' 
+          write(*,*) ' he = ', he
+          write(*,*) ' ue = ', ue
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+        endif
       endif
-    else
-      ! torrential outflow: no need to impose h nor u
-      he = 0d0
-      ue = ui
     endif
   endif
 ! ~~~~~~~~~~~~~~~~~~~~~~~~

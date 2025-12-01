@@ -1,19 +1,9 @@
-!                       *****************
-                        SUBROUTINE SHUFLE
-!                       *****************
-!
+!> @brief Renumbering of the elements
+!!
+!! @param[in,out] IKLE Connectivity
+!! @param[in]     X    Meworking array
+      SUBROUTINE SHUFLE
      &(IKLE,X)
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Renumbering of the elements
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE      |<->| Connectivity
-!| X         |-->| Meworking array
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL

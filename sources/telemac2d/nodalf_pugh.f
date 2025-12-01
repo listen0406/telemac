@@ -1,30 +1,14 @@
-!                       **********************
-                        SUBROUTINE NODALF_PUGH
-!                       **********************
-!
+!> @brief COMPUTES NODAL FACTORS F FROM PUGH FORMULAE
+!!
+!! @param[out]    FFMN2     NODAL FACTOR FOR WAVES M2 AND N2
+!! @param[out]    FFM4      NODAL FACTOR FOR WAVE  M4
+!! @param[in]     NODALCORR OPTION FOR CALCULATION OF NODAL FACTOR CORRECTION
+!! @param[in]     TEMPS     TIME
+!! @param[in]     DEJA      LOGICAL FOR 1ST TIME STEP
+!! @param[in]     MARDAT    DATE (YEAR_NP,MONTH,DAY)
+!! @param[in]     MARTIM    TIME (HOUR_NP,MINUTE_NP,SECOND_NP)
+      SUBROUTINE NODALF_PUGH
      &(FFMN2,FFM4,NODALCORR,TEMPS,DEJA,MARDAT,MARTIM)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   23/03/2011
-!***********************************************************************
-!
-!brief    COMPUTES NODAL FACTORS F FROM PUGH FORMULAE
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        23/03/2011
-!+        V6P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFMN2          |<--| NODAL FACTOR FOR WAVES M2 AND N2
-!| FFM4           |<--| NODAL FACTOR FOR WAVE  M4
-!| MARDAT         |-->| DATE (YEAR_NP,MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR_NP,MINUTE_NP,SECOND_NP)
-!| NODALCORR      |-->| OPTION FOR CALCULATION OF NODAL FACTOR CORRECTION
-!| TEMPS          |-->| TIME
-!| DEJA           |-->| LOGICAL FOR 1ST TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_NODALF_PUGH => NODALF_PUGH
       USE DECLARATIONS_TELEMAC2D, ONLY : YEAR_NP,HOUR_NP,MINUTE_NP,

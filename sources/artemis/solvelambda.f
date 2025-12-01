@@ -1,27 +1,19 @@
-!                 **********************
-                  SUBROUTINE SOLVELAMBDA
-!                 **********************
-!
+!> @brief RESOLUTION OF DISPERSION EQUATION WITH CURRENT
+!!        USING  DICHOTOMIE
+!!
+!! @verbatim
+!!                             ->->
+!!      Eq solved on k : omega-k.U = sqrt(gk tanh(kH))
+!! @endverbatim
+!!
+!! @param[in,out] XK  K : NOMBRE D'ONDE AU POINT I
+!! @param[in]     XUC
+!! @param[in]     XVC
+!! @param[in]     XKX
+!! @param[in]     XKY
+!! @param[in]     XH
+      SUBROUTINE SOLVELAMBDA
      &(XK,XUC,XVC,XKX,XKY,XH)
-!
-!***********************************************************************
-! ARTEMIS   V6P3                                     06/2013
-!***********************************************************************
-!
-!brief    RESOLUTION OF DISPERSION EQUATION WITH CURRENT
-!+        USING  DICHOTOMIE
-!
-!code                          ->->
-!+      Eq solved on k : omega-k.U = sqrt(gk tanh(kH))
-!
-!history  D.IDIER / J.PARISI / C.PEYRARD
-!+        30/06/2013
-!+        V6P3
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| XK             |<-->| K : NOMBRE D'ONDE AU POINT I
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_ARTEMIS
 !

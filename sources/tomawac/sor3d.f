@@ -1,45 +1,18 @@
-!                   ****************
-                    SUBROUTINE SOR3D
-!                   ****************
-!
+!> @brief WRITES DATA NECESSARY TO RESUME COMPUTATION
+!!        AT A LATER DATE.
+!!
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     VENT   INDICATES IF WIND IS TAKEN INTO ACCOUNT
+!! @param[in]     COURAN LOGICAL INDICATING IF THERE IS A CURRENT
+!! @param[in]     MAREE  LOGICAL INDICATING CONSIDERATION OF TIDE
+!! @param[in]     TITRE  TITLE
+!! @param[in,out] TRA01  DOUBLE PRECISION WORK TABLE OF SIZE NPOIN2*NDIRE
+!! @param[in]     MESH3D MESH STRUCTURE IN 3D (I.E. INCLUDING DIRECTIONS)
+      SUBROUTINE SOR3D
      &(F,NDIRE,NF,NPOIN2,VENT,COURAN,MAREE,TITRE,TRA01,MESH3D)
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   28/06/2011
-!***********************************************************************
-!
-!brief    WRITES DATA NECESSARY TO RESUME COMPUTATION
-!+                AT A LATER DATE.
-!
-!history  F MARCOS (LNH)
-!+        01/02/95
-!+        V1P0
-!+
-!history  J-M HERVOUET (EDF - LNHE)
-!+        26/11/2012
-!+        V6P3
-!+   Correction of bugs and double precision.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
-!| FMTR3D         |-->| GLOBAL RESULT FILE FORMAT
-!| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| MAREE          |-->| LOGICAL INDICATING CONSIDERATION OF TIDE
-!| MESH3D         |-->| MESH STRUCTURE IN 3D (I.E. INCLUDING DIRECTIONS)
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NR3D           |-->| LOGICAL UNIT NUMBER OF GLOBAL RESULT FILE
-!| TITRE          |-->| TITLE
-!| TRA01          |-->| DOUBLE PRECISION WORK TABLE OF SIZE NPOIN2*NDIRE
-!| VENT           |-->| INDICATES IF WIND IS TAKEN INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_HERMES

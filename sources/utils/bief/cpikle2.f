@@ -1,43 +1,16 @@
-!                   ******************
-                    SUBROUTINE CPIKLE2
-!                   ******************
-!
+!> @brief EXTENDS THE CONNECTIVITY TABLE.
+!!        CASE OF A MESH OF PRISMS, IKLE BUILT FROM THE
+!!        CONNECTIVITY OF THE TRIANGLE MESH.
+!!
+!! @param[in,out] IKLE3   3D CONNECTIVITY TABLE
+!! @param[in,out] KLEI3   LIKE IKLE3 BUT WITH SWAPPED DIMENSIONS
+!! @param[in]     IKLES   2D CONNECTIVITY TABLE WITH DIMENSION (3,NELEM2)
+!! @param[in]     NELEM2  NUMBER OF ELEMENTS IN 2D
+!! @param[in,out] NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in,out] NPLAN   NUMBER OF PLANES
+      SUBROUTINE CPIKLE2
      &(IKLE3,KLEI3,IKLES,NELEM2,NELMAX2,NPOIN2,NPLAN)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    EXTENDS THE CONNECTIVITY TABLE.
-!+                CASE OF A MESH OF PRISMS, IKLE BUILT FROM THE
-!+                CONNECTIVITY OF THE TRIANGLE MESH.
-!
-!history  J-M HERVOUET (LNH)
-!+        23/08/99
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE3          |<->| 3D CONNECTIVITY TABLE
-!| IKLES          |-->| 2D CONNECTIVITY TABLE WITH DIMENSION (3,NELEM2)
-!| KLEI3          |<--| LIKE IKLE3 BUT WITH SWAPPED DIMENSIONS
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

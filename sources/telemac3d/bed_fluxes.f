@@ -1,27 +1,6 @@
-!                   *********************
-                    SUBROUTINE BED_FLUXES
-!                   *********************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V7P1                                   27/04/2015
-!***********************************************************************
-!
-!brief    BUILDS THE SOURCE TERMS CALCULATED FROM THE BED FLUXES
-!+                TO ADD IN THE 3D CONTINUITY EQUATIONS.
-!
-!history  A JOLY (LNHE)
-!+        27/04/2015
-!+        V7P1
-!+  First version
-!
-!history  A JOLY (LNHE)
-!+        07/01/2016
-!+        V7P1
-!+  Correction of a bug: SMH IS ASSEMBLED IN PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief BUILDS THE SOURCE TERMS CALCULATED FROM THE BED FLUXES
+!!        TO ADD IN THE 3D CONTINUITY EQUATIONS.
+      SUBROUTINE BED_FLUXES
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -1,25 +1,9 @@
-!               *************************
-                SUBROUTINE CONDIN_DROGUES
-!               *************************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V8P0
-!***********************************************************************
-!
-!brief    Initialise the physical characteristics of drogues given
-!+          mapped locations set from the GEO file.
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/08/2018
-!+        V8P0
-!+        New subroutine created to let users define initial layout of
-!+        drogues.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Initialise the physical characteristics of drogues given
+!!        mapped locations set from the GEO file.
+      SUBROUTINE CONDIN_DROGUES
 !
       USE BIEF
+      USE MOD_FIND_VARIABLE
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D, ONLY : T2D_FILES,T2DGEO, MESH,
      &  NFLOT,NFLOT_MAX,XFLOT,YFLOT, TAGFLO,CLSFLO,ELTFLO,SHPFLO,

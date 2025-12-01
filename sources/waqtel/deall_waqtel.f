@@ -1,21 +1,5 @@
-!                     ***********************
-                      SUBROUTINE DEALL_WAQTEL
-!                     ***********************
-!
-!
-!***********************************************************************
-! WAQTEL   V8P4
-!***********************************************************************
-!
-!brief    Memory allocation of structures, aliases, blocks...
-!
-!history  S.E.BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        First implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Memory allocation of structures, aliases, blocks...
+      SUBROUTINE DEALL_WAQTEL
 !
       USE BIEF
       USE DECLARATIONS_WAQTEL

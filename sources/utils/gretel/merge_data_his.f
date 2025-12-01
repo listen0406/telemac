@@ -1,34 +1,21 @@
-!                   *************************
-                    SUBROUTINE MERGE_DATA_HIS
-!                   *************************
-!
+!> @brief MERGES THE RESULTS OF A PARALLEL COMPUTATION
+!!        TO WRITE A SINGLE FILE IN A GIVEN FORMAT.
+!!
+!! @param[in]     NPOIN_RES
+!! @param[in]     NVAR_RES
+!! @param[in]     NTIMESTEP_RES
+!! @param[in]     NPROC         Number of processors
+!! @param[in,out] RESFORMAT     Format of the result file
+!! @param[in]     NRES
+!! @param[in]     TYP_ELEM
+!! @param[in]     TEXTELU
+!! @param[in]     RES           Name of the result file
+!! @param[in]     METHOD
+!! @param[in]     FIRST_FILE    Number of the first non-empty file
+!! @param[in]     USE_RESPAR    Mask whether a file is used
+      SUBROUTINE MERGE_DATA_HIS
      &(NPOIN_RES,NVAR_RES,NTIMESTEP_RES,NPROC,RESFORMAT,NRES,TYP_ELEM,
      & TEXTELU,RES,METHOD,FIRST_FILE,USE_RESPAR)
-!
-!***********************************************************************
-! PARALLEL   V8P5
-!***********************************************************************
-!
-!brief    MERGES THE RESULTS OF A PARALLEL COMPUTATION
-!+                TO WRITE A SINGLE FILE IN A GIVEN FORMAT.
-!
-!
-!history W.A. Breugem (IMDC)
-!+        19/11/2022
-!+
-!+   Creation from merge_data, for time series files
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] GEO Name of the geometry file
-!>@param[in,out] GEOFORMAT Format of the geometry file
-!>@param[in] BND Name of the boudnary file
-!>@param[in] RES Name of the result file
-!>@param[in,out] RESFORMAT Format of the result file
-!>@param[in] NPROC Number of processors
-!>@param[in] FIRST_FILE Number of the first non-empty file
-!>@param[in] USE_RESPAR Mask whether a file is used
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL

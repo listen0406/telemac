@@ -1,105 +1,64 @@
-!                   *****************
-                    SUBROUTINE VC04PP
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!     IF FORMUL ENDS WITH 'HOR'
+!!     IN THE TRANSFORMED MESH
+!!                 /            D(PSII*)           D(PSII*)
+!!     V  = XMUL  /    H * U * -------- +  H * V * --------   D(OMEGA*)
+!!      I        /OMEGA*          DX                 DY
+!!     BEWARE : TRANSFORMED MESH HERE !!!!
+!!     IF FORMUL ENDS WITH 'TOT'
+!!     IN THE REAL MESH
+!!                 /     ->  --->
+!!     V  = XMUL  /      U * GRAD(PSI)   D(OMEGA*)
+!!      I        /OMEGA
+!!     BEWARE : REAL MESH HERE !!!!
+!!     PSII IS OF TYPE P1 PRISM
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @warning IF SPECAD=.TRUE., THE ADVECTING FIELD IS NOT ONLY
+!!          U AND V BUT U+DM1*GRAD(ZCONV). ZCONV IS HERE G, DM1 IS F
+!!          GRAD(ZCONV) IS HERE H, DM1 IS F
+!!
+!! @warning VERSION 6.1: WITH MASS-LUMPING ON THE VERTICAL
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     SW     BIEF_OBJ STRUCTURE OF W
+!! @param[in]     U      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     V      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     W      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     H      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Z      ELEVATIONS OF POINTS IN THE MESH, PER POINT !!!
+!! @param[in]     IKLE1  FIRST POINT OF PRISMS
+!! @param[in]     IKLE2  SECOND POINT OF PRISMS
+!! @param[in]     IKLE3  THIRD POINT OF PRISMS
+!! @param[in]     IKLE4  FOURTH POINT OF PRISMS
+!! @param[in]     IKLE5  FIFTH POINT OF PRISMS
+!! @param[in]     IKLE6  SIXTH POINT OF PRISMS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W5     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W6     RESULT IN NON ASSEMBLED FORM
+!! @param[in]     SPECAD IF YES, SPECIAL ADVECTION FIELD, SEE ABOVE
+!! @param[in]     FORMUL STRING WITH FORMULA OF VECTOR
+!! @param[in]     NELEM2
+      SUBROUTINE VC04PP
      &( XMUL,SU,SV,SW,U,V,W,F,H,X,Y,Z,
      &  IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,
      &  W1,W2,W3,W4,W5,W6,SPECAD,FORMUL,NELEM2)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+     IF FORMUL ENDS WITH 'HOR'
-!+     IN THE TRANSFORMED MESH
-!+
-!+                 /            D(PSII*)           D(PSII*)
-!+     V  = XMUL  /    H * U * -------- +  H * V * --------   D(OMEGA*)
-!+      I        /OMEGA*          DX                 DY
-!+
-!+     BEWARE : TRANSFORMED MESH HERE !!!!
-!+
-!+
-!+     IF FORMUL ENDS WITH 'TOT'
-!+     IN THE REAL MESH
-!+
-!+                 /     ->  --->
-!+     V  = XMUL  /      U * GRAD(PSI)   D(OMEGA*)
-!+      I        /OMEGA
-!+
-!+     BEWARE : REAL MESH HERE !!!!
-!+
-!+     PSII IS OF TYPE P1 PRISM
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!warning  IF SPECAD=.TRUE., THE ADVECTING FIELD IS NOT ONLY
-!+        U AND V BUT U+DM1*GRAD(ZCONV). ZCONV IS HERE G, DM1 IS F
-!+        GRAD(ZCONV) IS HERE H, DM1 IS F
-!+
-!warning  VERSION 6.1: WITH MASS-LUMPING ON THE VERTICAL
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/06/06
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/09/2011
-!+        V6P2
-!+   Case SPECAD=.TRUE. differently treated, with gradient of ZCONV
-!+   now given as argument.
-!
-!history  J-M HERVOUET (EDF R&D LNHE)
-!+        07/01/2013
-!+        V6P3
-!+   X and Y are now given per element.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| H              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| FORMUL         |-->| STRING WITH FORMULA OF VECTOR
-!| IKLE1          |-->| FIRST POINT OF PRISMS
-!| IKLE2          |-->| SECOND POINT OF PRISMS
-!| IKLE3          |-->| THIRD POINT OF PRISMS
-!| IKLE4          |-->| FOURTH POINT OF PRISMS
-!| IKLE5          |-->| FIFTH POINT OF PRISMS
-!| IKLE6          |-->| SIXTH POINT OF PRISMS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE MESH OF PRISMS
-!| SPECAD         |-->| IF YES, SPECIAL ADVECTION FIELD, SEE ABOVE
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| SW             |-->| BIEF_OBJ STRUCTURE OF W
-!| U              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| V              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| W4             |<--| RESULT IN NON ASSEMBLED FORM
-!| W5             |<--| RESULT IN NON ASSEMBLED FORM
-!| W6             |<--| RESULT IN NON ASSEMBLED FORM
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH, PER POINT !!!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC04PP => VC04PP
 !

@@ -1,63 +1,26 @@
-!                   *****************
-                    SUBROUTINE FRICTI
-!                   *****************
-!
+!> @brief COMPUTES THE FRICTION TERMS IN THEIR IMPLICIT FORM.
+!!        THEY WILL BE ADDED TO MATRICES AM2 AND AM3 IN PROCU3.
+!!
+!! @param[in,out] FU_IMP IMPLICIT SOURCE TERM DUE TO FRICTION, ALONG X
+!! @param[in,out] FV_IMP IMPLICIT SOURCE TERM DUE TO FRICTION, ALONG Y
+!! @param[in,out] FUDRAG DRAG FORCE ALONG X
+!! @param[in,out] FVDRAG DRAG FORCE ALONG Y
+!! @param[in]     UN
+!! @param[in]     VN
+!! @param[in]     HN     WATER DEPTH AT TIME TN
+!! @param[in]     CF     COEFFICIENT DE FROTTEMENT VARIABLE EN ESPACE
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] T1     WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2     WORK BIEF_OBJ STRUCTURE
+!! @param[in]     VERTIC IF YES TAKE INTO ACCOUNT VERTICAL STRUCTURES
+!! @param[in]     UNSV2D INVERSE OF INTEGRALS OF TEST FUNCTIONS
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     HFROT  KEY-WORD 'DEPTH IN FRICTION TERMS'
+      SUBROUTINE FRICTI
      &(FU_IMP,FV_IMP,FUDRAG,FVDRAG,UN,VN,HN,CF,MESH,T1,T2,VERTIC,
      & UNSV2D,MSK,MASKEL,HFROT)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FRICTION TERMS IN THEIR IMPLICIT FORM.
-!+                THEY WILL BE ADDED TO MATRICES AM2 AND AM3 IN PROCU3.
-!
-!history
-!+        31/07/2009
-!+
-!+   POINTER HHN TO AVOID A COPY
-!
-!history  J-M HERVOUET (LNHE)
-!+        03/08/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/07/2011
-!+        V6P1
-!+   Bug correction in the case quasi-bubble and hfrot=2
-!+
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| COEFFICIENT DE FROTTEMENT VARIABLE EN ESPACE
-!| FUDRAG         |<--| DRAG FORCE ALONG X
-!| FU_IMP         |<--| IMPLICIT SOURCE TERM DUE TO FRICTION, ALONG X
-!| FVDRAG         |<--| DRAG FORCE ALONG Y
-!| FV_IMP         |<--| IMPLICIT SOURCE TERM DUE TO FRICTION, ALONG Y
-!| HFROT          |-->| KEY-WORD 'DEPTH IN FRICTION TERMS'
-!| HN             |-->| WATER DEPTH AT TIME TN
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| VERTIC         |-->| IF YES TAKE INTO ACCOUNT VERTICAL STRUCTURES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_FRICTI => FRICTI

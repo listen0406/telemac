@@ -1,51 +1,18 @@
-!                   ****************
-                    SUBROUTINE OPASS
-!                   ****************
-!
+!> @brief FRONTAL MATRIX-VECTOR PRODUCT FOR ELEMENT 11-11.
+!!        OMITS THE DIAGONAL TERMS HERE.
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] X      FINAL ASSEMBLED VECTOR
+!! @param[in]     W      OFF-DIAGONAL TERMS OF MATRIX
+!! @param[in]     IW     ADDRESSES IN W
+!! @param[in]     Y      X=AY WHERE OFF-DIAGONAL TERMS OF A ARE HERE W
+!! @param[in]     IY     ADDRESSES IN Y
+!! @param[in]     LIMVOI LIMVOI(N,1): LOWER RANK OF POINTS WITH N NEIGHBOURS
+!!                       LIMVOI(N,2): UPPER RANK OF POINTS WITH N NEIGHBOURS
+!! @param[in]     MXPTVS MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
+!! @param[in]     NPMAX  MAXIMUM NUMBER OF POINTS
+      SUBROUTINE OPASS
      &(OP,X,W,IW,Y,IY,LIMVOI,MXPTVS,NPMAX)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    FRONTAL MATRIX-VECTOR PRODUCT FOR ELEMENT 11-11.
-!+
-!+            OMITS THE DIAGONAL TERMS HERE.
-!
-!history  J-M HERVOUET (LNH)    ; F  LEPEINTRE (LNH)
-!+        05/02/91
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        11/03/2013
-!+        V6P3
-!+   Dimension of LIMVOI now set to 11.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IW             |-->| ADDRESSES IN W
-!| IY             |-->| ADDRESSES IN Y
-!| LIMVOI         |-->| LIMVOI(N,1): LOWER RANK OF POINTS WITH N NEIGHBOURS
-!|                |   | LIMVOI(N,2): UPPER RANK OF POINTS WITH N NEIGHBOURS
-!| MXPTVS         |-->| MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
-!| NPMAX          |-->| MAXIMUM NUMBER OF POINTS
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| W              |-->| OFF-DIAGONAL TERMS OF MATRIX
-!| X              |<->| FINAL ASSEMBLED VECTOR
-!| Y              |-->| X=AY WHERE OFF-DIAGONAL TERMS OF A ARE HERE W
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

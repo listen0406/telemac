@@ -1,92 +1,55 @@
-!                   **************
-                    SUBROUTINE TVF
-!                   **************
-!
+!> @brief COMPUTES THE TRACER FOR FINITE VOLUME SCHEME.
+!!        TO COMPLETE.
+!!
+!! @param[in,out] F            VALUES OF F AT TIME N+1 OF SUB-ITERATION
+!! @param[in]     FC           VALUES OF F AT TIME N OF SUB-ITERATION
+!! @param[in]     H            WATER DEPTH AT TIME N+1
+!!                             (VALUE COMPATIBLE WITH CONTINUITY)
+!! @param[in]     FXMAT        FLUXES (NON ASSEMBLED IN PARALLEL)
+!! @param[in]     FXMATPAR     FLUXES (ASSEMBLED IN PARALLEL)
+!! @param[in]     VOLU2D
+!! @param[in]     UNSV2D       INVERSE OF INTEGRALS OF TEST FUNCTIONS
+!! @param[in]     DT           TIME-STEP
+!! @param[in]     FXBOR        FLUXES ON BOUNDARIES
+!! @param[in]     FXBORPAR     FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
+!!                             AND ASSEMBLED IN PARALLEL)
+!! @param[in,out] T7           BIEF_OBJ STRUCTURE FOR A WORK ARRAY
+!! @param[in]     FBOR         VALUES OF F AT THE PRESCRIBED BOUNDARIES
+!! @param[in]     SMH          SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     YASMH        IF YES, SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in]     FSCEXP       EXPLICIT SOURCE TERM FOR F
+!! @param[in]     NSEG         NUMBER OF SEGMENTS
+!! @param[in]     NPOIN        NUMBER OF POINTS
+!! @param[in]     NPTFR        NUMBER OF BOUNDARY POINTS
+!! @param[in]     GLOSEG       GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT
+!! @param[in]     SIZGLO       FIRST DIMENSION OF GLOSEG
+!! @param[in]     NBOR         GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     LIMTRA       TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in]     KDIR         CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL         CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in]     OPTSOU       TYPE OF SOURCES
+!!                             1: NORMAL
+!!                             2: DIRAC
+!! @param[in]     HLIN         WATER DEPTH AT TIME N+1
+!!                             (WITH LINEAR INTERPOLATION IN TIME BETWEEN
+!!                             HN AND H)
+!! @param[in]     IOPT2        0: CONSERVATIVE ADVECTION FIELD
+!!                             1: NON CONSERVATIVE ADVECTION FIELD
+!! @param[in,out] FLBORTRA     FLUX OF TRACER AT THE BOUNDARIES
+!! @param[in]     SURNIT       SURNIT=1/NIT
+!! @param[in,out] MESH         MESH STRUCTURE
+!! @param[in]     RAIN         IF YES: RAIN OR EVAPORATION
+!! @param[in]     PLUIE        RAIN OR EVAPORATION, IN M/S
+!! @param[in]     TRAIN        VALUE OF TRACER IN RAIN
+!! @param[in,out] MASSOU       MASS ADDED BY SOURCE TERM
+!! @param[in]     MASS_BALANCE IF YES, ALL TERMS FOR MASS BALANCE
+!!                             WILL BE COMPUTED
+      SUBROUTINE TVF
      &(F,FC,H,FXMAT,FXMATPAR,
      & VOLU2D,UNSV2D,DT,FXBOR,FXBORPAR,T7,FBOR,SMH,YASMH,FSCEXP,
      & NSEG,NPOIN,NPTFR,GLOSEG,SIZGLO,NBOR,LIMTRA,KDIR,KDDL,OPTSOU,HLIN,
      & IOPT2,FLBORTRA,SURNIT,MESH,RAIN,PLUIE,TRAIN,MASSOU,
      & MASS_BALANCE)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES THE TRACER FOR FINITE VOLUME SCHEME.
-!+                TO COMPLETE.
-!
-!history  C-T PHAM (LNHE)
-!+        27/02/09
-!+        V5P9
-!+   JMH : DISTINGUISHES BETWEEN FXBOR AND FXBORTRA
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/02/2012
-!+        V6P2
-!+   Rain and evaporation added (after initiative by O. Boutron, from
-!+   Tour du Valat, and O. Bertrand, Artelia group)
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/06/2015
-!+        V7P1
-!+   Now mass balance done on request.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME-STEP
-!| F              |<--| VALUES OF F AT TIME N+1 OF SUB-ITERATION
-!| FBOR           |-->| VALUES OF F AT THE PRESCRIBED BOUNDARIES
-!| FC             |-->| VALUES OF F AT TIME N OF SUB-ITERATION
-!| FLBORTRA       |<->| FLUX OF TRACER AT THE BOUNDARIES
-!| FSCEXP         |-->| EXPLICIT SOURCE TERM FOR F
-!| FXBOR          |-->| FLUXES ON BOUNDARIES
-!| FXBORPAR       |-->| FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
-!|                |   | AND ASSEMBLED IN PARALLEL)
-!| FXMAT          |-->| FLUXES (NON ASSEMBLED IN PARALLEL)
-!| FXMATPAR       |-->| FLUXES (ASSEMBLED IN PARALLEL)
-!| GLOSEG         |-->| GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT.
-!| H              |-->| WATER DEPTH AT TIME N+1
-!|                |   | (VALUE COMPATIBLE WITH CONTINUITY)
-!| HLIN           |-->| WATER DEPTH AT TIME N+1
-!|                |   | (WITH LINEAR INTERPOLATION IN TIME BETWEEN
-!|                |   | HN AND H)
-!| IOPT2          |-->| 0: CONSERVATIVE ADVECTION FIELD
-!|                |   | 1: NON CONSERVATIVE ADVECTION FIELD
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| LIMTRA         |-->| TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
-!| MASS_BALANCE   |-->| IF YES, ALL TERMS FOR MASS BALANCE
-!|                |   | WILL BE COMPUTED
-!| MASSOU         |-->| MASS ADDED BY SOURCE TERM
-!| MESH           |-->| MESH STRUCTURE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| OPTSOU         |-->| TYPE OF SOURCES
-!|                |   | 1: NORMAL
-!|                |   | 2: DIRAC
-!| PLUIE          |-->| RAIN OR EVAPORATION, IN M/S
-!| RAIN           |-->| IF YES: RAIN OR EVAPORATION
-!| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SURNIT         |-->| SURNIT=1/NIT
-!| T7             |<->| BIEF_OBJ STRUCTURE FOR A WORK ARRAY
-!| TRAIN          |-->| VALUE OF TRACER IN RAIN
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_TVF => TVF
 !

@@ -1,42 +1,29 @@
-!                   *****************
-                    SUBROUTINE QMOUT1
-!                   *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE WHITECAPPING
+!!        SOURCE TERM BASED ON KOMEN ET AL. (1984).
+!!
+!! @note CMOUT1 (USED IN WAM-CYCLE 4) EQUALS 4.5.
+!!
+!!       CMOUT2 (USED IN WAM-CYCLE 4) EQUALS 0.5.
+!!
+!! @par Reference
+!! KOMEN G.J., HASSELMANN S., HASSELMANN K. (1984) :
+!! "ON THE EXISTENCE OF A FULLY DEVELOPED WINDSEA
+!!  SPECTRUM". JPO, VOL 14, PP 1271-1285.
+!!
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] TSDER  DERIVED PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     ENRJ   SPECTRUM VARIANCE
+!! @param[in,out] FMOY   MEAN SPECTRAL FRQUENCY FMOY
+!! @param[in]     XKMOY  AVERAGE WAVE NUMBER
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TAUX1  WORK TABLE
+      SUBROUTINE QMOUT1
      &( TSTOT , TSDER , F     , XK    , ENRJ  , FMOY  , XKMOY ,
      &  NF  , NDIRE , NPOIN2, TAUX1   )
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   23/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE WHITECAPPING
-!+                SOURCE TERM BASED ON KOMEN ET AL. (1984).
-!
-!note     CMOUT1 (USED IN WAM-CYCLE 4) EQUALS 4.5.
-!note   CMOUT2 (USED IN WAM-CYCLE 4) EQUALS 0.5.
-!
-!reference  KOMEN G.J., HASSELMANN S., HASSELMANN K. (1984) :
-!+                     "ON THE EXISTENCE OF A FULLY DEVELOPED WINDSEA
-!+                      SPECTRUM". JPO, VOL 14, PP 1271-1285.
-!
-!history  P. THELLIER; M. BENOIT (EDF/DER/LNH)
-!+        06/04/95
-!+        V1P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENRJ           |-->| SPECTRUM VARIANCE
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FMOY           |-->| MEAN SPECTRAL FRQUENCY FMOY
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
-!| TAUX1          |<--| WORK TABLE
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| XKMOY          |-->| AVERAGE WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT1,CMOUT2,
      &                                 PROINF, FREQ, BETAWC

@@ -1,82 +1,53 @@
-!                   ****************
-                    SUBROUTINE MER41
-!                   ****************
-!
+!> @brief PRODUCT X = U B (BEWARE: ELEMENT BY ELEMENT).
+!!        HERE: P1 PRISM ELEMENT OR ELEMENT WITH 6 POINTS.
+!!
+!! @note REVERSE OPERATION FROM THAT IN SUBROUTINE REMONT,
+!!       HENCE THE NAME.
+!!
+!! @verbatim
+!!        THE MATRIX U IS HERE THE RESULT OF A DECOMPOSITION
+!!        DONE IN SUBROUTINE DECLDU.
+!!        EACH ELEMENTARY MATRIX HAS BEEN FACTORISED IN THE FORM :
+!!        LE X DE X UE
+!!        LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!        DE : DIAGONAL
+!!        UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!                                            T
+!!        IF THE MATRIX IS SYMMETRICAL : LE =  UE
+!! @endverbatim
+!!
+!! @param[in,out] X      RESULTING VECTOR
+!! @param[in]     XA1
+!! @param[in]     XA2    OFF-DIAGONAL TERM
+!! @param[in]     XA3    OFF-DIAGONAL TERM
+!! @param[in]     XA4    OFF-DIAGONAL TERM
+!! @param[in]     XA5    OFF-DIAGONAL TERM
+!! @param[in]     XA6    OFF-DIAGONAL TERM
+!! @param[in]     XA7    OFF-DIAGONAL TERM
+!! @param[in]     XA8    OFF-DIAGONAL TERM
+!! @param[in]     XA9    OFF-DIAGONAL TERM
+!! @param[in]     XA10   OFF-DIAGONAL TERM
+!! @param[in]     XA11   OFF-DIAGONAL TERM
+!! @param[in]     XA12   OFF-DIAGONAL TERM
+!! @param[in]     XA13   OFF-DIAGONAL TERM
+!! @param[in]     XA14   OFF-DIAGONAL TERM
+!! @param[in]     XA15   OFF-DIAGONAL TERM
+!! @param[in]     IKLE1  FIRST POINTS OF PRISMS
+!! @param[in]     IKLE2  SECOND POINTS OF PRISMS
+!! @param[in]     IKLE3  THIRD POINTS OF PRISMS
+!! @param[in]     IKLE4  FOUTH POINTS OF PRISMS
+!! @param[in]     IKLE5  FIFTH POINTS OF PRISMS
+!! @param[in]     IKLE6  SIXTH POINTS OF PRISMS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     LV     VECTOR LENGTH OF THE MACHINE
+      SUBROUTINE MER41
      &(X, XA1 ,XA2 ,XA3 ,XA4 ,XA5 ,
      &    XA6 ,XA7 ,XA8 ,XA9 ,XA10,
      &    XA11,XA12,XA13,XA14,XA15,
      &    IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,
      &    NELEM,NELMAX,NPOIN,LV)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    PRODUCT X = U B (BEWARE: ELEMENT BY ELEMENT).
-!+
-!+            HERE: P1 PRISM ELEMENT OR ELEMENT WITH 6 POINTS.
-!+
-!+            REVERSE OPERATION FROM THAT IN SUBROUTINE REMONT,
-!+                HENCE THE NAME.
-!code
-!+        THE MATRIX U IS HERE THE RESULT OF A DECOMPOSITION
-!+        DONE IN SUBROUTINE DECLDU.
-!+
-!+        EACH ELEMENTARY MATRIX HAS BEEN FACTORISED IN THE FORM :
-!+
-!+        LE X DE X UE
-!+
-!+        LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+        DE : DIAGONAL
-!+        UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+
-!+                                            T
-!+        IF THE MATRIX IS SYMMETRICAL : LE =  UE
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        05/02/91
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE1          |-->| FIRST POINTS OF PRISMS
-!| IKLE2          |-->| SECOND POINTS OF PRISMS
-!| IKLE3          |-->| THIRD POINTS OF PRISMS
-!| IKLE4          |-->| FOUTH POINTS OF PRISMS
-!| IKLE5          |-->| FIFTH POINTS OF PRISMS
-!| IKLE6          |-->| SIXTH POINTS OF PRISMS
-!| LV             |-->| VECTOR LENGTH OF THE MACHINE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| X              |<--| RESULTING VECTOR
-!| XA10           |-->| OFF-DIAGONAL TERM
-!| XA11           |-->| OFF-DIAGONAL TERM
-!| XA12           |-->| OFF-DIAGONAL TERM
-!| XA13           |-->| OFF-DIAGONAL TERM
-!| XA14           |-->| OFF-DIAGONAL TERM
-!| XA15           |-->| OFF-DIAGONAL TERM
-!| XA2            |-->| OFF-DIAGONAL TERM
-!| XA3            |-->| OFF-DIAGONAL TERM
-!| XA4            |-->| OFF-DIAGONAL TERM
-!| XA5            |-->| OFF-DIAGONAL TERM
-!| XA6            |-->| OFF-DIAGONAL TERM
-!| XA7            |-->| OFF-DIAGONAL TERM
-!| XA8            |-->| OFF-DIAGONAL TERM
-!| XA9            |-->| OFF-DIAGONAL TERM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

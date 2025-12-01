@@ -1,29 +1,15 @@
-!                   *****************
-                    SUBROUTINE QTRIA2
-!                   *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE NON-LINEAR
+!!        INTERACTIONS SOURCE TERM (FREQUENCY TRIADS).
+!!        (INSPIRED FROM THE BOUSSINESQ EQUATIONS)
+!!
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+      SUBROUTINE QTRIA2
      &( F     , XK    ,  NF    , NDIRE , NPOIN2, TSTOT )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   27/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE NON-LINEAR
-!+                INTERACTIONS SOURCE TERM (FREQUENCY TRIADS).
-!+<BR>           (INSPIRED FROM THE BOUSSINESQ EQUATIONS)
-!
-!history  EDF/DER/LNH
-!+        11/06/98
-!+        V5P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, FREQ  , DFREQ ,
      &                          DEPTH , TETA  , SINTET, COSTET ,  RAISF,

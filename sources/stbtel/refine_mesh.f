@@ -1,44 +1,34 @@
-!                       **********************
-                        SUBROUTINE REFINE_MESH
-!                       **********************
-!
+!> @brief Refines RLEVELS times a mesh by successive divisions of
+!!        all the triangle elements by four
+!!
+!! @param[in,out] RLEVELS    Number of refinement levels: each divides a
+!!                           triangle by four
+!! @param[in,out] MESHINIT   Original coarse mesh to refine
+!! @param[in]     NNELMAX    Maximum number of mesh elements
+!! @param[in]     NPTFRMAX   Maximum number of boundary points
+!! @param[in]     NTRAC      Number of tracers
+!! @param[in]     EXTEND_LIM If set to true, fills in the boundary conditions
+!!                           arrays of the refined mesh based on the data
+!!                           from the original mesh
+!! @param[in,out] CORRESP    Table of correspondence between the elements
+!!                           of the coarse mesh and those of the fine mesh
+!!                           for each refinement level
+!! @param[in,out] LIHBOR     Type of boundary conditions on depth
+!! @param[in,out] LIUBOR     Type of boundary conditions on u
+!! @param[in,out] LIVBOR     Type of boundary conditions on v
+!! @param[in,out] LITBOR     Type of boundary conditions on tracer
+!! @param[in,out] HBOR       Prescribed boundary condition on depth
+!! @param[in,out] UBOR       Prescribed boundary condition on velocity u
+!! @param[in,out] VBOR       Prescribed boundary condition on velocity v
+!! @param[in,out] CHBORD     Friction coefficient at boundary
+!! @param[in,out] TBOR       Prescribed boundary condition on velocity tracer
+!! @param[in,out] ATBOR      Boundary condition coefficient for tracer flux
+!! @param[in,out] BTBOR      Boundary condition coefficient for tracer flux
+!! @param[in,out] ZF         Elevation of bottom
+      SUBROUTINE REFINE_MESH
      & (RLEVELS,MESHINIT,NNELMAX,NPTFRMAX,NTRAC,EXTEND_LIM,CORRESP,
      &  LIHBOR,LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,CHBORD,TBOR,ATBOR,
      &  BTBOR,ZF)
-!
-!***********************************************************************
-! STBTEL
-!***********************************************************************
-!
-!brief    Refines RLEVELS times a mesh by successive divisions of
-!         all the triangle elements by four
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| RLEVELS        |-->| Number of refinement levels: each divides a
-!|                |   | triangle by four
-!| MESHINIT       |<->| Original coarse mesh to refine
-!| NNELMAX        |-->| Maximum number of mesh elements
-!| NPTFRMAX       |-->| Maximum number of boundary points
-!| NTRAC          |-->| Number of tracers
-!| EXTEND_LIM     |-->| If set to true, fills in the boundary conditions
-!|                |   | arrays of the refined mesh based on the data
-!|                |   | from the original mesh
-!| CORRESP        |<->| Table of correspondence between the elements
-!|                |   | of the coarse mesh and those of the fine mesh
-!|                |   | for each refinement level
-!| LIHBOR         |<->| Type of boundary conditions on depth
-!| LIUBOR         |<->| Type of boundary conditions on u
-!| LIVBOR         |<->| Type of boundary conditions on v
-!| LITBOR         |<->| Type of boundary conditions on tracer
-!| HBOR           |<->| Prescribed boundary condition on depth
-!| UBOR           |<->| Prescribed boundary condition on velocity u
-!| VBOR           |<->| Prescribed boundary condition on velocity v
-!| CHBORD         |<->| Friction coefficient at boundary
-!| TBOR           |<->| Prescribed boundary condition on velocity tracer
-!| ATBOR          |<->| Boundary condition coefficient for tracer flux
-!| BTBOR          |<->| Boundary condition coefficient for tracer flux
-!| ZF             |<->| Elevation of bottom
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

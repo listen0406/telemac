@@ -1,55 +1,22 @@
-!                   *****************
-                    SUBROUTINE VGFPSI
-!                   *****************
-!
+!> @brief SAME AS VGRADF BUT WITH THE PSI SCHEME AND
+!!        SUB-ITERATIONS TO REACH STABILITY.
+!!
+!! @param[in,out] RES    RESULTING VECTOR
+!! @param[in]     IELM   TYPE OF ELEMENT OF RESULT
+!! @param[in]     U      X-COMPONENT OF ADVECTION FIELD
+!! @param[in]     V      Y-COMPONENT OF ADVECTION FIELD
+!! @param[in]     F      FUNCTION F
+!! @param[in]     DT     TIME-STEP
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!! @param[out]    CFLMAX MAXIMUM CFL NUMBER
+!! @param[in,out] T1     WORK ARRAY IN BIEF_OBJ STRUCTURE
+!! @param[in,out] T2     WORK ARRAY IN BIEF_OBJ STRUCTURE
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+      SUBROUTINE VGFPSI
      &(RES,IELM,U,V,F,DT,XMUL,CFLMAX,T1,T2,MESH,MSK,MASKEL)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    SAME AS VGRADF BUT WITH THE PSI SCHEME AND
-!+                SUB-ITERATIONS TO REACH STABILITY.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/02/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CFLMAX         |<--| MAXIMUM CFL NUMBER
-!| DT             |-->| TIME-STEP
-!| F              |-->| FUNCTION F
-!| IELM           |-->| TYPE OF ELEMENT OF RESULT
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| RES            |<--| RESULTING VECTOR
-!| T1             |<->| WORK ARRAY IN BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK ARRAY IN BIEF_OBJ STRUCTURE
-!| U              |-->| X-COMPONENT OF ADVECTION FIELD
-!| V              |-->| Y-COMPONENT OF ADVECTION FIELD
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VGFPSI => VGFPSI
 !
@@ -57,7 +24,7 @@
       USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER, INTENT(IN)           :: IELM
       LOGICAL, INTENT(IN)           :: MSK
@@ -71,7 +38,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: RES,T1,T2
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER IT,NIT
       DOUBLE PRECISION DDT

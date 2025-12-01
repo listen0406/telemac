@@ -1,29 +1,15 @@
-!                   ****************************
-                    SUBROUTINE CALCS3D_MICROPOLS
-!                   ****************************
+!> @brief COMPUTES SURFACIC SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
+!!        FOR SEDIMENT EROSION IN THE WATER COLUMN
+!!
+!! @param[in]     NPOIN2 NUMBER OF NODES IN THE 2D MESH
+!! @param[in,out] BTABOF FOR BOUNDARY CONDITION (BOTTOM)
+!! @param[in]     TN     TRACERS
+!! @param[in]     CF     FRICTION COEFFICIENT
+!! @param[in]     UN     U COMPONENT OF THE VELOCITY AT TIME N
+!! @param[in]     VN     V COMPONENT OF THE VELOCITY AT TIME N
+!! @param[in,out] T2_1   WORKING ARRAY
+      SUBROUTINE CALCS3D_MICROPOLS
      & (NPOIN2,BTABOF,TN,CF,UN,VN,T2_1)
-!
-!***********************************************************************
-! WAQTEL   V8P5
-!***********************************************************************
-!
-!brief    COMPUTES SURFACIC SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
-!          FOR SEDIMENT EROSION IN THE WATER COLUMN
-!
-!history  Z. AMAMA (LNHE)
-!+        //2022
-!+        V8P4
-!+        Creation from old calcs3d_micropol to split surfacic source
-!+        terms from global and volumetric source terms
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
-!| CF             |-->| FRICTION COEFFICIENT
-!| NPOIN2         |-->| NUMBER OF NODES IN THE 2D MESH
-!| TN             |-->| TRACERS
-!| T2_1           |-->| WORKING ARRAYS
-!| UN,VN          |-->| VELOCITY COMPONENTS AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

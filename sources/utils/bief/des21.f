@@ -1,67 +1,37 @@
-!                   ****************
-                    SUBROUTINE DES21
-!                   ****************
-!
+!> @brief SOLVES THE SYSTEM L X = B (ELEMENT: Q1 QUADRILATERAL).
+!!
+!! @verbatim
+!!            B IS THE SAME AS X TO START WITH
+!!            L IS THE LOWER PART OF THE MATRIX, BUILT IN
+!!            SUBROUTINE DECLDU.
+!!            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
+!!            LE X DE X UE
+!!            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!            DE : DIAGONAL
+!!            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!                                                T
+!!            IF THE MATRIX IS SYMMETRICAL : LE =  UE
+!! @endverbatim
+!!
+!! @param[in,out] X      AT THE BEGINNING : B
+!!                       AT THE END       : THE RESULT
+!! @param[in]     XA1    OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
+!! @param[in]     XA2    OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
+!! @param[in]     XA3    OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
+!! @param[in]     XA4    OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
+!! @param[in]     XA5    OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
+!! @param[in]     XA6    OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
+!! @param[in]     IKLE1  GLOBAL NUMBER OF THE FIRST POINT OF QUADRILATERALS
+!! @param[in]     IKLE2  GLOBAL NUMBER OF THE SECOND POINT OF QUADRILATERALS
+!! @param[in]     IKLE3  GLOBAL NUMBER OF THE THIRD POINT OF QUADRILATERALS
+!! @param[in]     IKLE4  GLOBAL NUMBER OF THE FOURTH POINT OF QUADRILATERALS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     LV     VECTOR LENGTH OF THE MACHINE
+      SUBROUTINE DES21
      &(X, XA1,XA2,XA3,XA4,XA5,XA6 , IKLE1,IKLE2,IKLE3,IKLE4,
      & NELEM,NELMAX,NPOIN,LV)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    SOLVES THE SYSTEM L X = B (ELEMENT: Q1 QUADRILATERAL).
-!code
-!+            B IS THE SAME AS X TO START WITH
-!+
-!+            L IS THE LOWER PART OF THE MATRIX, BUILT IN
-!+            SUBROUTINE DECLDU.
-!+
-!+            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
-!+
-!+            LE X DE X UE
-!+
-!+            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+            DE : DIAGONAL
-!+            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+
-!+                                                T
-!+            IF THE MATRIX IS SYMMETRICAL : LE =  UE
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        05/02/91
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE1          |-->| GLOBAL NUMBER OF THE FIRST POINT OF QUADRILATERALS
-!| IKLE2          |-->| GLOBAL NUMBER OF THE SECOND POINT OF QUADRILATERALS
-!| IKLE3          |-->| GLOBAL NUMBER OF THE THIRD POINT OF QUADRILATERALS
-!| IKLE4          |-->| GLOBAL NUMBER OF THE FOURTH POINT OF QUADRILATERALS
-!| LV             |-->| VECTOR LENGTH OF THE MACHINE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| X              |<->| AT THE BEGINNING : B
-!|                |   | AT THE END       : THE RESULT
-!| XA1            |<--| OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
-!| XA2            |<--| OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
-!| XA3            |<--| OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
-!| XA4            |<--| OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
-!| XA5            |<--| OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
-!| XA6            |<--| OFF-DIAGONAL TERMS OF THE LOWER PART OF MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

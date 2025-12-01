@@ -1,36 +1,21 @@
-!                   *****************
-                    SUBROUTINE TOTNRJ
-!                   *****************
-!
+!> @brief COMPUTES THE VARIANCE OF THE DIRECTIONAL SPECTRUM
+!!        FOR ALL THE NODES IN THE 2D MESH.
+!!
+!! @details
+!! IT IS COMPUTED BY INTEGRATION OVER FREQUENCIES AND DIRECTIONS
+!! AND CAN TAKE THE HIGH FREQUENCY PART OF THE SPECTRUM INTO
+!! ACCOUNT.
+!!
+!! @note THE HIGH FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
+!!       IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 1.
+!!
+!! @param[in,out] VARIAN SPECTRUM VARIANCE
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE TOTNRJ
      &(VARIAN, F, NF, NDIRE, NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   28/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE VARIANCE OF THE DIRECTIONAL SPECTRUM
-!+                FOR ALL THE NODES IN THE 2D MESH. IT IS COMPUTED BY
-!+                INTEGRATION OVER FREQUENCIES AND DIRECTIONS AND CAN
-!+                TAKE THE HIGH FREQUENCY PART OF THE SPECTRUM INTO
-!+                ACCOUNT.
-!
-!note     THE HIGH FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
-!+          IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 1.
-!
-!history  P. THELLIER; M. BENOIT
-!+        09/02/95
-!+        V1P0
-!+   CREATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| F              |---| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
-!| VARIAN         |<--| SPECTRUM VARIANCE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, TAILF, DEUPI
 !

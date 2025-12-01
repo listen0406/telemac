@@ -1,26 +1,12 @@
-!                   ***************
-                    FUNCTION QGAUSS
-!                   ***************
-!
+!> @brief COMPUTES THE INTEGRAL (0 TO INFINITY) OF THE FUNCTION
+!!        GIVEN BY 'FONCRO', USING GAUSS QUADRATURES.
+!!
+!! @param[in]     B  PARAMETER B OF THE FUNCTION TO BE INTEGRATED
+!! @param[in]     N  EXPONENT N OF THE FUNCTION TO BE INTEGRATED
+!! @param[in]     A  PARAMETER A OF THE FUNCTION TO BE INTEGRATED
+!! @param[in]     XM PARAMETER M OF THE FUNCTION TO BE INTEGRATED
+      FUNCTION QGAUSS
      &( B     , N     , A     , XM    )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   23/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE INTEGRAL (0 TO INFINITY) OF THE FUNCTION
-!+                GIVEN BY 'FONCRO', USING GAUSS QUADRATURES.
-!
-!history  F. BECQ (EDF/DER/LNH)
-!+        26/03/96
-!+        V1P1
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| PARAMETER A OF THE FUNCTION TO BE INTEGRATED
-!| B              |-->| PARAMETER B OF THE FUNCTION TO BE INTEGRATED
-!| N              |-->| EXPONENT N OF THE FUNCTION TO BE INTEGRATED
-!| XM             |-->| PARAMETER M OF THE FUNCTION TO BE INTEGRATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_QGAUSS => QGAUSS
       IMPLICIT NONE

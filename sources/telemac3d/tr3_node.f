@@ -1,27 +1,12 @@
-!                   **********************************
-                    DOUBLE PRECISION FUNCTION TR3_NODE
-!                   **********************************
-!
+!> @brief PRESCRIBES THE TRACER  FOR TRACER IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     TIME  TIME OF TIME STEP
+!! @param[in]     K     BOUNDARY NUMBER OF POINT
+!! @param[in]     ITRAC TRACER NUMBER
+!! @param[in]     ENTET LOGICAL, IF YES INFORMATION IS PRINTED
+      DOUBLE PRECISION FUNCTION TR3_NODE
      &( TIME , K, ITRAC, ENTET )
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    PRESCRIBES THE TRACER  FOR TRACER IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  M.S.TURNBULL (HRW)
-!+        27/05/2025
-!+        V9P1
-!+   Node by node boundary is implemented, based on TR3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TIME           |-->| TIME OF TIME STEP
-!| K              |-->| BOUNDARY NUMBER OF POINT
-!| ITRAC          |-->| TRACER NUMBER
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS PRINTED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

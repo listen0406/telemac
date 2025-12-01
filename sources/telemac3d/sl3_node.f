@@ -1,26 +1,11 @@
-!                   **********************************
-                    DOUBLE PRECISION FUNCTION SL3_NODE
-!                   **********************************
-!
+!> @brief PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL
+!!        IMPOSED LIQUID BOUNDARIES.
+!!
+!! @param[in]     ENTET IF YES, LISTING PRINTOUTS ALLOWED
+!! @param[in]     K     BOUNDARY NUMBER OF POINT
+!! @param[in]     TIME  TIME OF TIME STEP
+      DOUBLE PRECISION FUNCTION SL3_NODE
      &( TIME , K , ENTET )
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL
-!+                IMPOSED LIQUID BOUNDARIES.
-!
-!history  M.S.TURNBULL (HRW)
-!+        27/05/2025
-!+        V9P1
-!+   Node by node boundary is implemented, based on SL3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
-!| K              |-->| BOUNDARY NUMBER OF POINT
-!| TIME           |-->| TIME OF TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

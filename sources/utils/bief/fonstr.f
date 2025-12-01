@@ -1,77 +1,31 @@
-!                   *****************
-                    SUBROUTINE FONSTR
-!                   *****************
-!
+!> @brief LOOKS FOR 'BOTTOM' IN THE GEOMETRY FILE.
+!!        LOOKS FOR 'BOTTOM FRICTION' (COEFFICIENTS).
+!!
+!! @note THE NAMES OF THE VARIABLES HAVE BEEN DIRECTLY
+!!       WRITTEN OUT AND ARE NOT READ FROM 'TEXTE'.
+!!       THIS MAKES IT POSSIBLE TO HAVE A GEOMETRY FILE
+!!       COMPILED IN ANOTHER LANGUAGE.
+!!
+!! @param[in,out] H            WATER DEPTH
+!! @param[in,out] ZF           ELEVATION OF BOTTOM
+!! @param[in,out] Z            FREE SURFACE ELEVATION
+!! @param[in,out] CHESTR       FRICTION COEFFICIENT (DEPENDING ON FRICTION LAW)
+!! @param[in]     NGEO         LOGICAL UNIT OF GEOMETRY FILE
+!! @param[in]     FFORMAT
+!! @param[in]     NFON         LOGICAL UNIT OF BOTTOM FILE
+!! @param[in]     NOMFON       NAME OF BOTTOM FILE
+!! @param[in]     MESH         MESH STRUCTURE
+!! @param[in]     FFON         FRICTION COEFFICIENT IF CONSTANT
+!! @param[in]     LISTIN       IF YES, WILL GIVE A REPORT
+!! @param[in]     N_NAMES_PRIV NUMBER OF PRIVATE ARRAYS WITH GIVEN NAMES
+!! @param[in]     NAMES_PRIVE
+!! @param[in,out] PRIVE        BLOCK OF PRIVATE ARRAYS
+      SUBROUTINE FONSTR
      &(H,ZF,Z,CHESTR,NGEO,FFORMAT,NFON,NOMFON,MESH,FFON,LISTIN,
      & N_NAMES_PRIV,NAMES_PRIVE,PRIVE)
 !
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    LOOKS FOR 'BOTTOM' IN THE GEOMETRY FILE.
-!+
-!+            LOOKS FOR 'BOTTOM FRICTION' (COEFFICIENTS).
-!
-!note     THE NAMES OF THE VARIABLES HAVE BEEN DIRECTLY
-!+         WRITTEN OUT AND ARE NOT READ FROM 'TEXTE'.
-!+         THIS MAKES IT POSSIBLE TO HAVE A GEOMETRY FILE
-!+         COMPILED IN ANOTHER LANGUAGE.
-!
-!history  J-M HERVOUET (LNH)
-!+        17/08/94
-!+        V5P6
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R. KOPMANN (EDF R&D, LNHE)
-!+        16/04/2013
-!+        V6P3
-!+   Adding the format FFORMAT
-!
-!history Y AUDOUIN (LNHE)
-!+        25/05/2015
-!+        V7P0
-!+        Modification to comply with the hermes module
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/07/2015
-!+        V7P1
-!+   Now able to read user variables and put them in PRIVE arrays.
-!
-!history  R ATA (EDF LAB, LNHE)
-!+        24/05/2016
-!+        V7P2
-!+   BID initialised for cases of selafin files without records.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHESTR         |<--| FRICTION COEFFICIENT (DEPENDING ON FRICTION LAW)
-!| FFON           |-->| FRICTION COEFFICIENT IF CONSTANT
-!| H              |<--| WATER DEPTH
-!| LISTIN         |-->| IF YES, WILL GIVE A REPORT
-!| MESH           |-->| MESH STRUCTURE
-!| N_NAMES_PRIV   |-->| NUMBER OF PRIVATE ARRAYS WITH GIVEN NAMES
-!| NAMES_PRIV     |-->| NAMES OF PRIVATE ARRAYS GIVEN BY USER
-!| NFON           |-->| LOGICAL UNIT OF BOTTOM FILE
-!| NGEO           |-->| LOGICAL UNIT OF GEOMETRY FILE
-!| NOMFON         |-->| NAME OF BOTTOM FILE
-!| PRIVE          |<->| BLOCK OF PRIVATE ARRAYS
-!| Z              |<--| FREE SURFACE ELEVATION
-!| ZF             |-->| ELEVATION OF BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF, EX_FONSTR => FONSTR
+      USE MOD_FIND_VARIABLE
       USE INTERFACE_HERMES
 !
       USE DECLARATIONS_SPECIAL

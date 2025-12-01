@@ -1,108 +1,66 @@
-!                   ***************************
-                    SUBROUTINE PROPIN_TELEMAC2D
-!                   ***************************
-!
+!> @brief
+!!        1. CHECKS THE COMPATIBILITY OF BOUNDARY CONDITIONS.
+!!        2. FILLS ARRAYS LIMPRO AND MASK.
+!!
+!! @param[in,out] LIMPRO TYPES OF BOUNDARY CONDITIONS FOR PROPAGATION
+!!                       PER POINT   :    .1:H  .2:U  .3:V
+!!                       PER SEGMENT :    .4:H  .5:U  .6:V
+!! @param[in]     LIMDIM FIRST DIMENSION OF LIMPRO
+!! @param[in,out] MASK   BLOCK OF MASKS FOR SEGMENTS :
+!!                       MASK(NPTFR,1) : 1. IF KDIR ON U 0. SINON
+!!                       MASK(NPTFR,2) : 1. IF KDIR ON V 0. SINON
+!!                       MASK(NPTFR,3) : 1. IF KDDL ON U 0. SINON
+!!                       MASK(NPTFR,4) : 1. IF KDDL ON V 0. SINON
+!!                       MASK(NPTFR,5) : 1. IF KNEU ON U 0. SINON
+!!                       MASK(NPTFR,6) : 1. IF KNEU ON V 0. SINON
+!!                       MASK(NPTFR,7) : NOT USED
+!!                       MASK(NPTFR,8) : 1. - MASK( ,5)
+!!                       MASK(NPTFR,9) : 1. IF H DIRICHLET
+!!                       MASK(NPTFR,10): 1. IF H NEUMANN
+!!                       MASK(NPTFR,11): 1. IF H DEGREE OF FREEDOM
+!! @param[in]     LIUBOR TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in]     LIVBOR TYPE OF BOUNDARY CONDITIONS ON V
+!! @param[in]     LIHBOR TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     KENT   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU  CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     KSORT  CONVENTION FOR FREE OUTPUT
+!! @param[in]     KADH   CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG   CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     KNEU   CONVENTION FOR NEUMANN CONDITION
+!! @param[in]     KDIR   CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL   CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in,out] CLH    COPY OF LIHBOR
+!! @param[in,out] CLU    COPY OF LIUBOR
+!! @param[in,out] CLV    COPY OF LIVBOR
+!! @param[in]     IELMU  TYPE OF ELEMENT FOR U
+!! @param[in]     U
+!! @param[in]     V
+!! @param[in]     GRAV   GRAVITY
+!! @param[in]     H
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NELBOR FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
+!!                       ELEMENT.
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     NFRLIQ NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     THOMFR IF YES, THOMPSON BOUNDARY CONDITIONS
+!! @param[in]     NUMLIQ
+!! @param[in]     FRTYPE TYPE OF TREATMENT FOR LIQUID BOUNDARIES
+!! @param[in]     XNEBOR X-COMPONENT OF NORMAL AT NODES
+!! @param[in]     YNEBOR Y-COMPONENT OF NORMAL AT NODES
+!! @param[in]     IKLBOR CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS
+!! @param[in]     ENTET  IF YES, MESSAGES PRINTED
+!! @param[in]     NELEBX MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELEB  NUMBER OF BOUNDARY ELEMENTS
+      SUBROUTINE PROPIN_TELEMAC2D
      &(LIMPRO,LIMDIM,MASK,LIUBOR,LIVBOR,LIHBOR,NBOR,NPTFR,
      & KENT,KENTU,KSORT,KADH,KLOG,KNEU,KDIR,KDDL,
      & CLH,CLU,CLV,IELMU,U,V,GRAV,H,NPOIN,NELBOR,MSK,MASKEL,
      & NFRLIQ,THOMFR,NUMLIQ,FRTYPE,XNEBOR,YNEBOR,IKLBOR,ENTET,
      & NELEBX,NELEB)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    1) CHECKS THE COMPATIBILITY OF BOUNDARY CONDITIONS.
-!+
-!+        2) FILLS ARRAYS LIMPRO AND MASK.
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/06/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/05/2012
-!+        V6P2
-!+   Security added in LIMPRO in parallel, look for -9999.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/03/2014
-!+        V7P0
-!+   New implementation that enables a different numbering of boundary
-!+   points and boundary segments.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        16/05/2014
-!+        V7P0
-!+   Velocity points KLOG now treated in LIMPRO as KNEU (they were
-!+   before quoted KDDL because the treatment was the same, but some
-!+   advection schemes may now then change the KDDL into KDIR if the
-!+   flux corresponds to an entrance)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLH            |<->| COPY OF LIHBOR
-!| CLU            |<->| COPY OF LIUBOR
-!| CLV            |<->| COPY OF LIVBOR
-!| ENTET          |-->| IF YES, MESSAGES PRINTED
-!| FRTYPE         |-->| TYPE OF TREATMENT FOR LIQUID BOUNDARIES
-!| GRAV           |-->| GRAVITY
-!| IELMU          |-->| TYPE OF ELEMENT FOR U
-!| IKLBOR         |-->| CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
-!| KSORT          |-->| CONVENTION FOR FREE OUTPUT
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIMDIM         |-->| FIRST DIMENSION OF LIMPRO
-!| LIMPRO         |<--| TYPES OF BOUNDARY CONDITIONS FOR PROPAGATION
-!|                |   | PER POINT   :    .1:H  .2:U  .3:V
-!|                |   | PER SEGMENT :    .4:H  .5:U  .6:V
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| MASK           |<--| BLOCK OF MASKS FOR SEGMENTS :
-!|                |   | MASK(NPTFR,1) : 1. IF KDIR ON U 0. SINON
-!|                |   | MASK(NPTFR,2) : 1. IF KDIR ON V 0. SINON
-!|                |   | MASK(NPTFR,3) : 1. IF KDDL ON U 0. SINON
-!|                |   | MASK(NPTFR,4) : 1. IF KDDL ON V 0. SINON
-!|                |   | MASK(NPTFR,5) : 1. IF KNEU ON U 0. SINON
-!|                |   | MASK(NPTFR,6) : 1. IF KNEU ON V 0. SINON
-!|                |   | MASK(NPTFR,7) : NOT USED
-!|                |   | MASK(NPTFR,8) : 1. - MASK( ,5)
-!|                |   | MASK(NPTFR,9) : 1. IF H DIRICHLET
-!|                |   | MASK(NPTFR,10): 1. IF H NEUMANN
-!|                |   | MASK(NPTFR,11): 1. IF H DEGREE OF FREEDOM
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
-!|                |   | ELEMENT.
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| THOMFR         |-->| IF YES, THOMPSON BOUNDARY CONDITIONS
-!| XNEBOR         |<--| X-COMPONENT OF NORMAL AT NODES
-!| YNEBOR         |<--| Y-COMPONENT OF NORMAL AT NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

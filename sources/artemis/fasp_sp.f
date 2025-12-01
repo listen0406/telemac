@@ -1,29 +1,15 @@
-!                   ******************
-                    SUBROUTINE FASP_SP
-!                   ******************
-!
+!> @brief INTERPOLATES VALUES FROM A SET OF POINTS ON AN ARTEMIS BOUNDARY NODE.
+!!
+!! @param[in]     XRELV ABSCISSAE OF TOMAWAC SPECTRA
+!! @param[in]     YRELV ORDINATES OF TOMAWAC SPECTRA
+!! @param[in]     ZRELV VALUES IN TOMAWAC SPECTRA
+!! @param[in]     NP    NUMBER OF TOMAWAC SPECTRA
+!! @param[in]     X     ABSCISSAE OF THE MESH POINTS
+!! @param[in]     Y     ORDINATES OF THE MESH POINTS
+!! @param[out]    Z     INTERPOLATED VALUES
+!! @param[in]     I     ARTEMIS BOUNDARY NODE NUMBER
+      SUBROUTINE FASP_SP
      &(XRELV,YRELV,ZRELV,NP,X,Y,Z,I)
-!
-!***********************************************************************
-! BIEF   V7P3                                   15/09/2017
-!***********************************************************************
-!
-!brief    INTERPOLATES VALUES FROM A SET OF POINTS ON AN ARTEMIS BOUNDARY NODE.
-!
-!history  N.DURAND (HRW)
-!+        15/09/2017
-!+        V7P3
-!+   Adapted from FASP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP             |-->| NUMBER OF TOMAWAC SPECTRA
-!| XRELV          |-->| ABCISSAE OF TOMAWAC SPECTRA
-!| YRELV          |-->| ORDINATES OF TOMAWAC SPECTRA
-!| ZRELV          |-->| VALUES IN TOMAWAC SPECTRA
-!| I              |-->| ARTEMIS BOUNDARY NODE NUMBER
-!| X,Y            |-->| MESH COORDINATES
-!| Z              |<--| INTERPOLATED VALUES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_ARTEMIS, ONLY : NDIR, DEBUG
       USE DECLARATIONS_SPECIAL

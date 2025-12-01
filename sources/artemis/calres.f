@@ -1,44 +1,6 @@
-!                   *****************
-                    SUBROUTINE CALRES
-!                   *****************
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    COMPUTES THE WAVE HEIGHT AND PHASE, SPEEDS
-!+                AND THE FREE SURFACE ELEVATION.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        04/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   Removed unnecessary references to PI
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES THE WAVE HEIGHT AND PHASE, SPEEDS
+!!        AND THE FREE SURFACE ELEVATION.
+      SUBROUTINE CALRES
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -1,27 +1,12 @@
-!                       *****************
-                        SUBROUTINE GAULEG
-!                       *****************
-!
+!> @brief COMPUTES WEIGHTS AND ABSCISSA FOR THE GAUSS-LEGENDRE QUADRATURE.
+!!        THE OUTPUT ABSCISSA ARE INCLUDED BETWEEN -1 AND 1.
+!!        SUBROUTINE CALLED BY PRENL3
+!!
+!! @param[in,out] W_LEG WEIGHTS FOR THE GAUSS-LEGENDRE QUADRATURE
+!! @param[in,out] X_LEG ABSCICSSAE FOR THE GAUSS-LEGENDRE QUADRATURE
+!! @param[in]     NPOIN NUMBER OF INTEGRATION POINTS OVER OMEGA2
+      SUBROUTINE GAULEG
      &( W_LEG , X_LEG , NPOIN )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   15/06/2011
-!***********************************************************************
-!
-!brief  COMPUTES WEIGHTS AND ABSICSSA FOR THE GAUSS-LEGENDRE QUADRATURE.
-!+        THE OUTPUT ABSCISSA ARE INCLUDED BETWEEN -1 AND 1.
-!+        SUBROUTINE CALLED BY PRENL3
-!
-!history  E. GAGNAIRE-RENOU
-!+        04/2011
-!+        V6P1
-!+   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN          |-->| NUMBER OF INTEGRATION POINTS OVER OMEGA2
-!| X_LEG          |<--| ABSICSSAE FOR THE GAUSS-LEGENDRE QUADRATURE
-!| W_LEG          |<--| WEIGHTS FOR THE GAUSS-LEGENDRE QUADRATURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : PI
 !

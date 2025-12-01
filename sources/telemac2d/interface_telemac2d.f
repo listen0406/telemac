@@ -1,18 +1,7 @@
-!                   **************************
-                    MODULE INTERFACE_TELEMAC2D
-!                   **************************
+!> @brief Interface module for TELEMAC-2D subroutines
+      MODULE INTERFACE_TELEMAC2D
 !
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!
-!-----------------------------------------------------------------------
-!
-!     DEFINITION OF INTERFACES
-!
-!-----------------------------------------------------------------------
+!=======================================================================
 !
       INTERFACE
         SUBROUTINE AKSAIN
@@ -2123,12 +2112,16 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE POROS(TETA,ZF,HN,MESH)
+        SUBROUTINE POROS(TETA,ZF,HN,MESH,AT,LT,MSKOBS)
       USE BIEF_DEF
+      USE OBSTACLES
       IMPLICIT NONE
       TYPE(BIEF_OBJ), INTENT(IN)    :: ZF,HN
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TETA
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
+      INTEGER          , INTENT(IN) :: LT
+      DOUBLE PRECISION , INTENT(IN) :: AT
+      LOGICAL          , INTENT(IN) :: MSKOBS
         END SUBROUTINE
       END INTERFACE
 !

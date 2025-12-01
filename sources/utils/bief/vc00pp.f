@@ -1,62 +1,37 @@
-!                   *****************
-                    SUBROUTINE VC00PP
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!                    /
+!!    VEC(I) = XMUL  /    PSI(I)  D(OMEGA)
+!!                  /OMEGA
+!!    PSI(I) IS A BASE OF TYPE P1 PRISM
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     Z      ELEVATIONS OF POINTS
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     IKLE1  FIRST POINT OF PRISMS
+!! @param[in]     IKLE2  SECOND POINT OF PRISMS
+!! @param[in]     IKLE3  THIRD POINT OF PRISMS
+!! @param[in]     IKLE4  FOURTH POINT OF PRISMS
+!! @param[in]     IKLE5  FIFTH POINT OF PRISMS
+!! @param[in]     IKLE6  SIXTH POINT OF PRISMS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W5     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W6     RESULT IN NON ASSEMBLED FORM
+!! @param[in]     FORMUL STRING WITH THE FORMULA DESCRIBING THE VECTOR
+      SUBROUTINE VC00PP
      &(XMUL,Z,SURFAC,IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,
      & W1,W2,W3,W4,W5,W6,FORMUL)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+                    /
-!+    VEC(I) = XMUL  /    PSI(I)  D(OMEGA)
-!+                  /OMEGA
-!+
-!+    PSI(I) IS A BASE OF TYPE P1 PRISM
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        09/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FORMUL         |-->| STRING WITH THE FORMULA DESCRIBING THE VECTOR
-!| IKLE1          |-->| FIRST POINT OF PRISMS
-!| IKLE2          |-->| SECOND POINT OF PRISMS
-!| IKLE3          |-->| THIRD POINT OF PRISMS
-!| IKLE4          |-->| FOURTH POINT OF PRISMS
-!| IKLE5          |-->| FIFTH POINT OF PRISMS
-!| IKLE6          |-->| SIXTH POINT OF PRISMS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| W4             |<--| RESULT IN NON ASSEMBLED FORM
-!| W5             |<--| RESULT IN NON ASSEMBLED FORM
-!| W6             |<--| RESULT IN NON ASSEMBLED FORM
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| Z              |-->| ELEVATIONS OF POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

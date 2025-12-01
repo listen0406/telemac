@@ -1,17 +1,8 @@
-!                   ****************
-                    SUBROUTINE INTEG
-!                   ****************
-!
-     &(A , B , IEIN , NPOIN)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the einstein integral for suspended transport.
-!>@note
-!!\f$ I = 0.216*1.83*\frac{B^{A-1}}{(1-B)^{A}}*
-!!        \int_{B}^{1}(\frac{1-Y}{Y})^{A}*LN*\frac{33Y}{B}*DY \f$
+!> @brief Computes the einstein integral for suspended transport.
+!!
+!! @note
+!! \f$ I = 0.216*1.83*\frac{B^{A-1}}{(1-B)^{A}}*
+!!         \int_{B}^{1}(\frac{1-Y}{Y})^{A}*LN*\frac{33Y}{B}*DY \f$
 !!
 !! with \f$A = \frac{WS}{\kappa*\beta*U_{*}CW}\f$
 !! and \f$B = \frac{KR}{H}\f$
@@ -21,18 +12,18 @@
 !!
 !! See bedload_bijker.f
 !!
-!>@note From now, this subroutine is only used by the Bijker formula.
-!! For further details see Abad et al, JHE, 2016 and Garcia, 2008.
-!
-!>@note Values - calculated by simpson - are tabulated
-!!      and linearly interpolated.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     A     Rouse number
-!>@param[in]     B     Ratio bedload layer/water depth
-!>@param[in,out] IEIN  Integral value i
-!>@param[in]     NPOIN Number of points
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!! @note From now, this subroutine is only used by the Bijker formula.
+!!       For further details see Abad et al, JHE, 2016 and Garcia, 2008.
+!!
+!! @note Values - calculated by simpson - are tabulated
+!!       and linearly interpolated.
+!!
+!! @param[in]     A     Rouse number
+!! @param[in,out] B     Ratio bedload layer/water depth
+!! @param[in,out] IEIN  Integral value i
+!! @param[in]     NPOIN Number of points
+      SUBROUTINE INTEG
+     &(A , B , IEIN , NPOIN)
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

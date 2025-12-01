@@ -1,36 +1,17 @@
-!                   **************************
-                    SUBROUTINE READ_MESH_COORD
-!                   **************************
-!
+!> @brief Reads the coordinates in the geometry file.
+!!        Latitude-longitude coordinates transformed into mercator.
+!!
+!! @param[in]     FFORMAT    FORMAT FOR GEOMETRY FILE
+!! @param[in]     NFIC       LOGICAL UNIT FOR GEOMETRY FILE
+!! @param[out]    X          X COORDINATES
+!! @param[out]    Y          Y COORDINATES
+!! @param[in]     NPOIN
+!! @param[in,out] PROJECTION TYPE OF PROJECTION
+!! @param[in]     LATI0      LATITUDE
+!! @param[in]     LONGI0     LONGITUDE
+!! @param[out]    Z          Z COORDINATES
+      SUBROUTINE READ_MESH_COORD
      &(FFORMAT,NFIC,X,Y,NPOIN,PROJECTION,LATI0,LONGI0,Z)
-!
-!***********************************************************************
-! HERMES   V7P1
-!***********************************************************************
-!
-!brief    Reads the coordinates in the geometry file.
-!+        Latitude-longitude coordinates transformed into mercator.
-!
-!history  Y. AUDOUIN (EDF LAB, LNHE)
-!+        06/05/2015
-!+        V7P1
-!+   First version.
-!
-!history  M.S.TURNBULL (HRW)
-!+        18/09/2015
-!+        V7P1
-!+   Correction to the conversion from degree to Mercator projection.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT FOR GEOMETRY FILE
-!| NFIC           |-->| LOGICAL UNIT FOR GEOMETRY FILE
-!| X              |<--| X COORDINATES
-!| Y              |<--| Y COORDINATES
-!| PROJECTION     |<--| TYPE OF PROJECTION
-!| LATI0          |<--| LATITUDE
-!| LONGI0         |<--| LONGITUDE
-!| Z              |<--| Z COORDINATES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL

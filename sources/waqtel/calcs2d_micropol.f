@@ -1,55 +1,23 @@
-!                     ***************************
-                      SUBROUTINE CALCS2D_MICROPOL
-!                     ***************************
-!
+!> @brief COMPUTES SOURCE TERMS FOR MICROPOL WAQ PROCESS
+!!        WAQ PROCESS OF CODE_TRACER (MASCARET SYSTEM)
+!!
+!! @param[in]     NPOIN TOTAL NUMBER OF MESH NODES
+!! @param[in]     TN    TRACERS
+!! @param[in,out] TEXP  EXPLICIT SOURCE TERMS OF TRACERS
+!! @param[in,out] TIMP  IMPLICIT SOURCE TERMS OF TRACERS
+!! @param[in]     HPROP WATER DEPTH
+!! @param[in]     CF    FRICTION COEFFICIENT
+!! @param[in]     UN    U COMPONENT OF THE VELOCITY AT TIME N
+!! @param[in]     VN    V COMPONENT OF THE VELOCITY AT TIME N
+!! @param[in,out] T1    2D WORKING STRUCTURE
+!! @param[in,out] T2    2D WORKING STRUCTURE
+!! @param[in,out] T3    2D WORKING STRUCTURE
+!! @param[in,out] T4    2D WORKING STRUCTURE
+!! @param[in,out] T5    2D WORKING STRUCTURE
+!! @param[in,out] T6    2D WORKING STRUCTURE
+      SUBROUTINE CALCS2D_MICROPOL
      & (NPOIN,TN,TEXP,TIMP,HPROP,CF,UN,VN,
      &  T1,T2,T3,T4,T5,T6)
-!
-!***********************************************************************
-! WAQTEL   V8P4
-!***********************************************************************
-!
-!brief    COMPUTES SOURCE TERMS FOR MICROPOL WAQ PROCESS
-!          WAQ PROCESS OF CODE_TRACER (MASCARET SYSTEM)
-!
-!history  R. ATA
-!+        21/09/2014
-!+        V7P0
-!+       CREATION (VOID)
-!history  R. ATA
-!+        28/09/2015
-!+        V7P1
-!+       REAL CREATION
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
-!
-!history  C.-T. PHAM
-!+        20/11/2019
-!+        V8P1
-!+        The calculation of the 4th ad 5th equations is with RS/SF
-!+        and SEDP not RS and SED=SEDP*SS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| FRICTION COEFFICIENT
-!| HPROP          |-->| WATER DEPTH
-!| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
-!| TEXP           |<--| EXPLICIT SOURCE TERMS OF TRACERS
-!| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
-!| TN             |-->| TRACERS
-!| T1,...,T6      |<->| 2D WORKING STRUCTURES
-!| UN,VN          |-->| VELOCITY COMPONENTS AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

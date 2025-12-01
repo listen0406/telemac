@@ -1,35 +1,24 @@
-!                   *************************
-                    SUBROUTINE SOURCE_THERMAL
-!                   *************************
-!
+!> @brief COMPUTES CONTRIBUTION TO TRACER SOURCE TERMS RESULTING
+!!        FROM FRAZIL ICE PROCESSES.
+!!
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE MESH
+!! @param[in,out] TEXP   EXPLICIT SOURCE TERM
+!! @param[in,out] TN     TRACERS AT TIME N
+!! @param[in]     HN     WATER DEPTH AT TIME N
+!! @param[in]     U      X COMPONENT OF THE VELOCITY
+!! @param[in]     V      Y COMPONENT OF THE VELOCITY
+!! @param[in,out] T1     WORKING ARRAY
+!! @param[in,out] S      VOID STRUCTURE
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     DT     TIME STEP
+!! @param[in]     AT     TIME IN SECONDS
+!! @param[in]     MARDAT DATE (YEAR,MONTH,DAY)
+!! @param[in]     MARTIM TIME (HOUR,MINUTE,SECOND)
+!! @param[in]     LAMBD0 LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     NPOIN3
+      SUBROUTINE SOURCE_THERMAL
      &( NPOIN,TEXP,TN,HN,U,V,T1,S,MESH,DT,AT,MARDAT,MARTIM,LAMBD0,
      &  NPOIN3)
-!
-!***********************************************************************
-! KHIONE   V7P2                                             02/11/2016
-!***********************************************************************
-!
-!brief    COMPUTES CONTRIBUTION TO TRACER SOURCE TERMS RESULTING
-!+        FROM FRAZIL ICE PROCESSES.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT         |-->| TIME IN SECONDS
-!| DT         |-->| TIME STEP
-!| HN         |-->| WATER DEPTH AT TIME N
-!| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
-!| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!| MARDAT     |-->| DATE (YEAR,MONTH,DAY)
-!| MARTIM     |-->| TIME (HOUR,MINUTE,SECOND)
-!| MESH       |<->| MESH STRUCTURE
-!| NPOIN      |-->| NUMBER OF NODES IN THE MESH
-!| NTRAC      |-->| NUMBER OF TRACERS
-!| S          |<->| VOID STRUCTURE
-!| T1         |<->| WORKING ARRAY
-!| TEXP       |<--| EXPLICIT SOURCE TERM.
-!| TN         |-->| TRACERS AT TIME N
-!| U          |-->| X COMPONENT OF THE VELOCITY
-!| V          |-->| Y COMPONENT OF THE VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

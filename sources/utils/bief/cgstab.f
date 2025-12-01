@@ -1,71 +1,36 @@
-!                   *****************
-                    SUBROUTINE CGSTAB
-!                   *****************
-!
+!> @brief SOLVES THE LINEAR SYSTEM A X = B
+!!        USING THE SQUARED CONJUGATE GRADIENT METHOD STABILLISED.
+!!
+!! @verbatim
+!!                        PRECONDITIONING
+!!                        (ALSO SEE SOLV01)
+!!    PRECON VALUE     I                  MEANING
+!!        0            I  NO PRECONDITIONING
+!!        2            I  DIAGONAL PRECONDITIONING WITH THE MATRIX
+!!                     I  DIAGONAL
+!!        3            I  DIAGONAL PRECONDITIONING WITH THE CONDENSED
+!!                     I  MATRIX
+!!        5            I  DIAGONAL PRECONDITIONING BUT ACCEPTS 0 OR
+!!                     I  NEGATIVE VALUES ON THE DIAGONAL
+!!        7            I  CROUT
+!! @endverbatim
+!!
+!! @param[in,out] X      VALEUR INITIALE, PUIS SOLUTION
+!! @param[in]     A      MATRIX OF THE SYSTEM
+!! @param[in]     B      RIGHT-HAND SIDE OF SYSTEM
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] P      WORK STRUCTURE
+!! @param[in,out] Q      WORK STRUCTURE
+!! @param[in,out] R      WORK STRUCTURE
+!! @param[in,out] S      WORK STRUCTURE
+!! @param[in,out] T      WORK STRUCTURE
+!! @param[in,out] V      WORK STRUCTURE
+!! @param[in,out] CFG    CFG(1): STORAGE OF MATRIX
+!!                       CFG(2): MATRIX VECTOR PRODUCT
+!! @param[in]     INFOGR IF YES, INFORMATION PRINTED
+!! @param[in]     AUX    PRECONDITIONING MATRIX
+      SUBROUTINE CGSTAB
      &(X, A,B , MESH, P,Q,R,S,T,V, CFG,INFOGR,AUX)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    SOLVES THE LINEAR SYSTEM A X = B
-!+        USING THE SQUARED CONJUGATE GRADIENT METHOD STABILLISED.
-!code
-!+-----------------------------------------------------------------------
-!+                        PRECONDITIONING
-!+                        (ALSO SEE SOLV01)
-!+-----------------------------------------------------------------------
-!+    PRECON VALUE     I                  MEANING
-!+-----------------------------------------------------------------------
-!+        0            I  NO PRECONDITIONING
-!+        2            I  DIAGONAL PRECONDITIONING WITH THE MATRIX
-!+                     I  DIAGONAL
-!+        3            I  DIAGONAL PRECONDITIONING WITH THE CONDENSED
-!+                     I  MATRIX
-!+        5            I  DIAGONAL PRECONDITIONING BUT ACCEPTS 0 OR
-!+                     I  NEGATIVE VALUES ON THE DIAGONAL
-!+        7            I  CROUT
-!+-----------------------------------------------------------------------
-!
-!history  R RATKE (HANNOVER); A MALCHEREK (HANNOVER); J-M HERVOUET (LNH)    ; F  LEPEINTRE (LNH)
-!+        24/04/97
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/06/2015
-!+        V7P1
-!+   CALL PARMOY removed, and stop if Crout preconditionning is asked
-!+   in parallel.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX OF THE SYSTEM
-!| AUX            |-->| PRECONDITIONING MATRIX
-!| B              |-->| RIGHT-HAND SIDE OF SYSTEM
-!| CFG            |-->| CFG(1): STORAGE OF MATRIX
-!|                |   | CFG(2): MATRIX VECTOR PRODUCT
-!| INFOGR         |-->| IF YES, INFORMATION PRINTED
-!| MESH           |-->| MESH STRUCTURE
-!| P              |<->| WORK STRUCTURE
-!| Q              |<->| WORK STRUCTURE
-!| R              |<->| WORK STRUCTURE
-!| S              |<->| WORK STRUCTURE
-!| T              |<->| WORK STRUCTURE
-!| V              |<->| WORK STRUCTURE
-!| X              |<--| VALEUR INITIALE, PUIS SOLUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CGSTAB => CGSTAB
 !

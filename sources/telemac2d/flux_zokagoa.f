@@ -1,39 +1,23 @@
-!                       ***********************
-                        SUBROUTINE FLUX_ZOKAGOA
-!                       ***********************
+!> @brief COMPUTES ZOKAGOA FLUX AT THE INERNAL INTERFACES
+!!
+!! @par Reference
+!! "MODELING OF WETTING-DRYING TRANSITIONS IN FREE SURFACE FLOWS
+!!  OVER COMPLEX TOPOGRAPHIES" CMAME 199(2010) PP 2281-2304
+!!
+!! @param[in]     HI
+!! @param[in]     HJ
+!! @param[in]     ZFI
+!! @param[in]     ZFJ
+!! @param[in]     U1   VELOCITY U ON THE LEFT CELL
+!! @param[in]     U2   VELOCITY U ON THE RIGHT CELL
+!! @param[in]     V1   VELOCITY V ON THE LEFT CELL
+!! @param[in]     V2   VELOCITY V ON THE RIGHT CELL
+!! @param[in]     XNN  X COMPONENT OF THE INTERFACE NORMAL
+!! @param[in]     YNN  Y COMPONENT OF THE INTERFACE NORMAL
+!! @param[in,out] FLXI LEFT FLUX AT THE INTERFACE
+!! @param[in,out] FLXJ RIGHT FLUX AT THE INTERFACE
+      SUBROUTINE FLUX_ZOKAGOA
      &(HI,HJ,ZFI,ZFJ,U1,U2,V1,V2,XNN,YNN,FLXI,FLXJ)
-!
-!***********************************************************************
-! TELEMAC 2D
-!***********************************************************************
-!
-!>@brief  COMPUTES ZOKAGOA FLUX AT THE INERNAL INTERFACES
-!!   REF.:"MODELING OF WETTING-DRYING TRANSITIONS IN FREE SURFACE FLOWS
-!!             OVER COMPLEX TOPOGRAPHIES" CMAME 199(2010) PP 2281-2304
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        06/01/2012
-!!        V6P1
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        06/02/2013
-!!        V6P3
-!! remove unused variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  FLXI       LEFT FLUX AT THE INTERFACE
-!>@param  [in,out]  FLXJ       RIGHT FLUX AT THE INTERFACE
-!>@param  [in]      H1         WATER DEPTH ON LEFT CELL
-!>@param  [in]      H2         WATER DEPTH ON RIGHT CELL
-!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
-!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
-!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
-!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      ZF1        LEFT BOTTOM ELEVATION
-!>@param  [in]      ZF2        RIGHT BOTTOM ELEVATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_FLUX_ZOKAGOA => FLUX_ZOKAGOA

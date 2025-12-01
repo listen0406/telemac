@@ -55,7 +55,7 @@ use module_data, only: nx, h, u, q, t, ht,  &
                        corr_up, corr_um, corr_tp, corr_tm, &
                        exner, qsed, fluqsed_l, fluqsed_r, &
                        fluqsed_src_l, fluqsed_src_r, taub, taus, &
-                       fluz_susp, flut_susp, Ceq_susp
+                       fluz_susp, flut_susp, Ceq_susp, Czr_susp
 implicit none
 ! -----------------------------------------------------------------------------
 ! main variables
@@ -118,6 +118,7 @@ if (exner.eqv..True.) then
   allocate(fluz_susp    (1:nx))
   allocate(flut_susp    (1:nx))
   allocate(Ceq_susp     (1:nx))
+  allocate(Czr_susp     (1:nx))
 endif
 ! -----------------------------------------------------------------------------
 end subroutine
@@ -140,7 +141,7 @@ use module_data, only: x, ci, dx, zb, h, u, q, t, ht, Lx, dLx, Rh, ntrac,  &
                        corr_up, corr_um, corr_tp, corr_tm, &
                        exner, zf, qsed, fluqsed_l, fluqsed_r, &
                        fluqsed_src_l, fluqsed_src_r, taub, taus, &
-                       fluz_susp, flut_susp, Ceq_susp
+                       fluz_susp, flut_susp, Ceq_susp, Czr_susp
 implicit none
 ! -----------------------------------------------------------------------------
 ! Geometry
@@ -218,6 +219,7 @@ if (exner.eqv..True.) then
   deallocate(fluz_susp)
   deallocate(flut_susp)
   deallocate(Ceq_susp)
+  deallocate(Czr_susp)
 endif
 ! -----------------------------------------------------------------------------
 end subroutine

@@ -1,63 +1,40 @@
-!                   *****************
-                    SUBROUTINE DIRI04
-!                   *****************
-!
+!> @brief TREATS THE DIRICHLET POINTS FOR THE FOLLOWING
+!!        SYSTEM (BLOCK OF 4 MATRICES):
+!!
+!! @verbatim
+!!         (     A11          A12              )  ( X1 )   ( SM1 )
+!!         (                                   )  (    ) = (     )
+!!         (     A21          A22              )  ( X2 )   ( SM2 )
+!! @endverbatim
+!!
+!! @param[in,out] X1
+!! @param[in,out] X2
+!! @param[in,out] A11
+!! @param[in,out] A12    MATRIX IN THE 2x2 LINEAR SYSTEM
+!! @param[in,out] A21    MATRIX IN THE 2x2 LINEAR SYSTEM
+!! @param[in,out] A22    MATRIX IN THE 2x2 LINEAR SYSTEM
+!! @param[in,out] SM1    FIRST RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in,out] SM2    SECOND RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in,out] T1     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in,out] T2     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in,out] T3     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in,out] T4     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in]     XBOR1  DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 1
+!! @param[in]     XBOR2  DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 2
+!! @param[in]     LIDIR1 TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 1
+!!                       IF LIMDIR(K) = KDIR THE KTH BOUNDARY POINT
+!!                       IS OF DIRICHLET TYPE.
+!! @param[in]     LIDIR2 TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 2
+!!                       IF LIMDIR(K) = KDIR THE KTH BOUNDARY POINT
+!!                       IS OF DIRICHLET TYPE.
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     KDIR   CONVENTION FOR DIRICHLET BOUNDARY CONDITIONS
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKPT MASKING PER POINT
+!!                       =1. : NORMAL   =0. : MASKED
+      SUBROUTINE DIRI04
      &(X1,X2,A11,A12,A21,A22,SM1,SM2,T1,T2,T3,T4,
      & XBOR1,XBOR2,LIDIR1,LIDIR2,MESH,KDIR,MSK,MASKPT)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    TREATS THE DIRICHLET POINTS FOR THE FOLLOWING
-!+                SYSTEM (BLOCK OF 4 MATRICES):
-!code
-!+         (     A11          A12              )  ( X1 )   ( SM1 )
-!+         (                                   )  (    ) = (     )
-!+         (     A21          A22              )  ( X2 )   ( SM2 )
-!
-!history  J-M HERVOUET (LNH)
-!+        30/01/95
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A12            |<->| MATRIX IN THE 2x2 LINEAR SYSTEM
-!| A12            |<->| MATRIX IN THE 2x2 LINEAR SYSTEM
-!| A21            |<->| MATRIX IN THE 2x2 LINEAR SYSTEM
-!| A22            |<->| MATRIX IN THE 2x2 LINEAR SYSTEM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET BOUNDARY CONDITIONS
-!| LIDIR1         |-->| TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 1
-!|                |   | IF LIMDIR(K) = KDIR THE KTH BOUNDARY POINT
-!|                |   | IS OF DIRICHLET TYPE.
-!| LIDIR2         |-->| TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 2
-!|                |   | IF LIMDIR(K) = KDIR THE KTH BOUNDARY POINT
-!|                |   | IS OF DIRICHLET TYPE.
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| SM1            |-->| FIRST RIGHT-HAND SIDE OF THE SYSTEM.
-!| SM2            |-->| SECOND RIGHT-HAND SIDE OF THE SYSTEM.
-!| T1             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| T2             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| T3             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| T4             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| XBOR1          |-->| DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 1
-!| XBOR2          |-->| DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 2
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DIRI04 => DIRI04
 !

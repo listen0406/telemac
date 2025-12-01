@@ -1,46 +1,18 @@
-!                   *****************
-                    SUBROUTINE CONWAC
-!                   *****************
-!
+!> @brief COMPUTES THE ADVECTION FIELD (3D WITHOUT CURRENT).
+!!
+!! @warning TETA IS THE DIRECTION WRT NORTH, CLOCKWISE
+!!
+!! @param[in,out] CX     ADVECTION FIELD ALONG Y(OR LAMBDA)
+!! @param[in,out] CY     ADVECTION FIELD ALONG X(OR PHI)
+!! @param[in,out] CT     ADVECTION FIELD ALONG TETA
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     CG     DISCRETIZED GROUP VELOCITY
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     JF     INDEX OF THE FREQUENCX
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE CONWAC
      &( CX, CY, CT, XK, CG, NPOIN2, NDIRE , JF    , NF    )
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   14/068/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE ADVECTION FIELD (3D WITHOUT CURRENT).
-!
-!warning  TETA IS THE DIRECTION WRT NORTH, CLOCKWISE
-!
-!history  M. BENOIT (EDF LNHE)
-!+        19/01/2004
-!+        V5P4
-!+
-!history  J-M HERVOUET (EDF-LNHE)
-!+        27/11/2012
-!+        V6P3
-!+   Optimisation (loops on NPOIN2 and NDIRE swapped to get smaller
-!+   strides, work array TRA01 differently used, etc.).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CG             |-->| DISCRETIZED GROUP VELOCITY
-!| COSF           |-->| COSINE OF THE LATITUDES OF THE POINTS 2D
-!| CY             |<--| ADVECTION FIELD ALONG X(OR PHI)
-!| CX             |<--| ADVECTION FIELD ALONG Y(OR LAMBDA)
-!| CT             |<--| ADVECTION FIELD ALONG TETA
-!| DZY            |-->| SEA BOTTOM SLOPE ALONG X
-!| DZX            |-->| SEA BOTTOM SLOPE ALONG Y
-!| JF             |-->| INDEX OF THE FREQUENCX
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
-!| PROMIN         |-->| MINIMUM VALUE OF WATER DEPTH
-!| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
-!| TGF            |-->| TANGENT OF THE LATITUDES OF THE POINTS 2D
-!| TRA01          |<->| WORK TABLE
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : RADDEG,DEUPI,SR,GRAVIT, PROINF,
      &        SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ,
@@ -173,7 +145,7 @@
 !
       ENDIF
       IF (LIMIT_REF_VEL.GT.0.AND.DIFFRA.EQ.0) THEN
-        !note in case of diffraction, this is called in predif
+!> @note in case of diffraction, this is called in predif
         CALL LIMIT_CELERITY(NPOIN2,NDIRE,CX,CY,CT)
       ENDIF
 

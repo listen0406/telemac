@@ -1,34 +1,18 @@
-!                   **************************
-                    SUBROUTINE READ_FIC_POINTS
-!                   **************************
-!
+!> @brief Reads data from a polygon ASCII file, allowing for multiple
+!!        polygons defined within the same file.
+!!
+!! @note So far, only the I2S format (native of Blue Kenue) is
+!!       supported.
+!!
+!! @param[in]     FFORMAT   FORMAT OF THE FILE
+!! @param[in]     FID       FILE LOGICAL UNIT
+!! @param[in,out] NPOIN     NUMBER OF POINTS
+!! @param[in,out] VALUE_PLY VALUE OF POINTS
+!! @param[in,out] X_PLY     X COORDINATES OF POINTS
+!! @param[in,out] Y_PLY     Y COORDINATES OF POINTS
+!! @param[in,out] IERR      0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE READ_FIC_POINTS
      &( FFORMAT,FID,NPOIN,VALUE_PLY,X_PLY,Y_PLY,IERR )
-!
-!***********************************************************************
-! TELEMAC2D   V8P0
-!***********************************************************************
-!
-!brief    Reads data from a polygon ASCII file, allowing for multiple
-!+        polygons defined within the same file.
-!
-!note     So far, only the I2S format (native of Blue Kenue) is
-!+        supported.
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/08/2018
-!+        V8P0
-!+        New subroutine created to let users define initial zones for
-!+        the sampling of drogues.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE LOGICAL UNIT
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!| NPOIN          |<->| NUMBER OF POINTS
-!| VALUE_PLY      |<->| VALUE OF POINTS
-!| X_PLY          |<->| X COORDINATES OF POINTS
-!| Y_PLY          |<->| Y COORDINATES OF POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

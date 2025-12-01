@@ -1,49 +1,16 @@
-!                   **************************
-                    SUBROUTINE SHARE_3D_FLUXES
-!                   **************************
-!
+!> @brief Shares assembled fluxes between sub-domains.
+!!        Only one sub-domain will receive the whole flux to be treated.
+!!
+!! @warning MUST NOT BE CALLED WHEN NCSIZE = 0
+!!
+!! @param[in,out] FLUX  FLUXES TO BE SHARED
+!! @param[in]     NPLAN NUMBER OF PLANES
+!! @param[in,out] MESH2 2D MESH
+!! @param[in,out] MESH3 3D MESH
+!! @param[in]     OPT   1 : HORIZONTAL AND VERTICAL SEGMENTS ONLY
+!!                      2 : ALL SEGMENTS
+      SUBROUTINE SHARE_3D_FLUXES
      &(FLUX,NPLAN,MESH2,MESH3,OPT)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    Shares assembled fluxes between sub-domains.
-!+        Only one sub-domain will receive the whole flux to be treated.
-!
-!warning  MUST NOT BE CALLED WHEN NCSIZE = 0
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/04/2010
-!+        V6P0
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/06/2015
-!+        V7P1
-!+   The fluxes are no longer shared but given to a single processor.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FLUX           |<->| FLUXES TO BE SHARED
-!| MESH2          |-->| 2D MESH
-!| MESH3          |-->| 3D MESH
-!| NPLAN          |-->| NUMBER OF PLANES
-!| OPT            |-->| 1 : HORIZONTAL AND VERTICAL SEGMENTS ONLY
-!|                |   | 2 : ALL SEGMENTS
-!| XMUL           |-->| MULTIPLICATING FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SHARE_3D_FLUXES => SHARE_3D_FLUXES
 !

@@ -1,51 +1,21 @@
-!                   **********************
-                    INTEGER FUNCTION INTLU
-!                   **********************
-!
+!> @brief DECODES AN INTEGER, FROM COLUMN ICOL+1 OF THE LINE.
+!!        MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
+!!
+!! @details
+!! IF THE STRING IS NOT COMPLETE, GOES TO THE NEXT LINE
+!! IF NEED BE.
+!! MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
+!! OR TO ICOL=0 IF THE NEXT LINE WAS READ.
+!!
+!! @note PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @warning IF THE VALUE READ IS NOT AN INTEGER, COULD YIELD A
+!!          NON-CONTROLLED ERROR BY THE PROGRAM
+!!
+!! @param[in,out] ICOL  POSITION COURANTE DU POINTEUR DANS LA LIGNE
+!! @param[in,out] LIGNE LIGNE EN COURS DE DECODAGE
+      INTEGER FUNCTION INTLU
      &( ICOL , LIGNE )
-!
-!***********************************************************************
-! DAMOCLES   V7P1
-!***********************************************************************
-!
-!brief    DECODES AN INTEGER, FROM COLUMN ICOL+1 OF THE LINE.
-!+             MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
-!+             IF THE STRING IS NOT COMPLETE, GOES TO THE NEXT LINE
-!+             IF NEED BE.
-!+             MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
-!+             OR TO ICOL=0 IF THE NEXT LINE WAS READ.
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!
-!warning  IF THE VALUE READ IS NOT AN INTEGER, COULD YIELD A
-!+            NON-CONTROLLED ERROR BY THE PROGRAM
-!
-!history  J.M. HERVOUET (LNH); A. YESSAYAN
-!+        30/09/1993
-!+        V5P1
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.M. HERVOUET (EDF LAB, LNHE)
-!+        23/06/2015
-!+        V7P1
-!+   Mixture of French and English corrected in an error message.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ICOL           |<->| POSITION COURANTE DU POINTEUR DANS LA LIGNE
-!| LIGNE          |<->| LIGNE EN COURS DE DECODAGE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL

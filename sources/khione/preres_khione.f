@@ -1,23 +1,14 @@
-!                     ************************
-                      SUBROUTINE PRERES_KHIONE
-!                     ************************
-!
+!> @brief PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
+!!        THE RESULTS FILE OR TO THE LISTING.
+!!
+!! @param[in]     NPOIN  NUMBER OF NODES
+!! @param[in]     LT     CURRENT NUMBER OF TIME STEPS
+!! @param[in]     TELSOR OUTPUT OF TELEMAC2D
+!! @param[in]     TN     TELEMAC2D TRACER VALUES
+!! @param[in]     NPOIN3
+!! @param[in]     NPLAN
+      SUBROUTINE PRERES_KHIONE
      &(NPOIN,LT,TELSOR,TN,NPOIN3,NPLAN)
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
-!+         THE RESULTS FILE OR TO THE LISTING.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LT             |-->| CURRENT NUMBER OF OF TIME STEP
-!| L3D            |-->| TRUE IF CALLED BY T3D
-!| NPOIN          |-->| NUMBER OF NODES
-!| TELSOR         |-->| OUTPUT OF TELEMAC2D
-!| TN             |-->| TELEMAC2D TRACER VALUES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE

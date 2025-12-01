@@ -1,67 +1,35 @@
-!                   ******************
-                    SUBROUTINE COMPLIM
-!                   ******************
-!
+!> @brief SUPPLEMENTS THE BOUNDARY CONDITION FILE
+!!        FOR THE QUADRATIC ELEMENTS.
+!!
+!! @param[in,out] LIUBOR TYPE OF BOUNDARY CONDITIONS ON VELOCITY U
+!! @param[in,out] LIVBOR TYPE OF BOUNDARY CONDITIONS ON VELOCITY V
+!! @param[in,out] LITBOR TYPE OF BOUNDARY CONDITIONS ON TRACERS
+!! @param[in,out] UBOR   PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in,out] VBOR   PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in,out] TBOR   PRESCRIBED BOUNDARY CONDITION ON TRACER
+!! @param[in,out] AUBOR  COEFFICIENT DE FROTTEMENT AU BORD
+!! @param[in,out] ATBOR  BOUNDARY CONDITIONS FOR TRACERS
+!!                       NU*DT/DN=ATBOR*T+BTBOR
+!! @param[in,out] BTBOR  BOUNDARY CONDITIONS FOR TRACERS
+!!                       NU*DT/DN=ATBOR*T+BTBOR
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     TRAC   LOGICAL SAYING IF THERE ARE TRACERS
+!! @param[in]     KENT   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU  CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     KSORT  CONVENTION FOR FREE OUTPUT
+!! @param[in]     KADH   CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG   CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     IELMU  TYPE OF ELEMENT OF VELOCITY U
+!! @param[in]     IELMV  TYPE OF ELEMENT OF VELOCITY V
+!! @param[in]     IELMT  TYPE OF ELEMENT OF TRACERS
+!! @param[in]     IKLBOR CONNECTIVITY OF BOUNDARY SEGMENTS
+!! @param[in]     NELEB  NUMBER OF BOUNDARY SEGMENTS
+!! @param[in]     NELEBX MAXIMUM NUMBER OF BOUNDARY SEGMENTS
+      SUBROUTINE COMPLIM
      &(LIUBOR,LIVBOR,LITBOR,UBOR,VBOR,TBOR,
      & AUBOR,ATBOR,BTBOR,NPTFR,TRAC,
      & KENT,KENTU,KSORT,KADH,KLOG,IELMU,IELMV,IELMT,
      & IKLBOR,NELEB,NELEBX)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   27/03/2014
-!***********************************************************************
-!
-!brief    SUPPLEMENTS THE BOUNDARY CONDITION FILE
-!+                FOR THE QUADRATIC ELEMENTS.
-!
-!history  ALGIANE FROEHLY (MATMECA PLACEMENT)
-!+        23/10/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/03/2014
-!+        V7P0
-!+   Adaptation to new numbering of boundary segments in parallel.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ATBOR          |<->| BOUNDARY CONDITIONS FOR TRACERS
-!|                |   | NU*DT/DN=ATBOR*T+BTBOR
-!| BTBOR          |<->| BOUNDARY CONDITIONS FOR TRACERS
-!|                |   | NU*DT/DN=ATBOR*T+BTBOR
-!| AUBOR          |<->| COEFFICIENT DE FROTTEMENT AU BORD
-!| IELMT          |-->| TYPE OF ELEMENT OF TRACERS
-!| IELMU          |-->| TYPE OF ELEMENT OF VELOCITY U
-!| IELMV          |-->| TYPE OF ELEMENT OF VELOCITY V
-!| IKLBOR         |-->| CONNECTIVITY OF BOUNDARY SEGMENTS
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KSORT          |-->| CONVENTION FOR FREE OUTPUT
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY V
-!| LITBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON TRACERS
-!| NELEB          |-->| NUMBER OF BOUNDARY SEGMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY SEGMENTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
-!| TRAC           |-->| LOGICAL SAYING IF THERE ARE TRACERS
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

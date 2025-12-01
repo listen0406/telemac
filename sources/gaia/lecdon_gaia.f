@@ -1,24 +1,14 @@
-!                   **********************
-                    SUBROUTINE LECDON_GAIA
-!                   **********************
-!
+!> @brief Reads the steering file of GAIA through a call to damocles.
+!!
+!! @param[in,out] MOTCAR    Values of key-words of type character
+!! @param[in,out] FILE_DESC Stores strings 'submit' of dictionary
+!! @param[in]     PATH      Full path to code dictionary
+!! @param[in]     NCAR      Number of letters in string path
+!! @param[in]     CODE      Name of the code calling lecdon
+!! @param[in]     CAS_FILE  Name of steering file (api)
+!! @param[in]     DICO_FILE Name of dictionary file (api)
+      SUBROUTINE LECDON_GAIA
      &(MOTCAR,FILE_DESC,PATH,NCAR,CODE,CAS_FILE,DICO_FILE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Reads the steering file of GAIA through a call to damocles.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] MOTCAR     Values of key-words of type character
-!>@param[in,out] FILE_DESC  Stores strings 'submit' of dictionary
-!>@param[in]     PATH       Full path to code dictionary
-!>@param[in]     NCAR       Number of letters in string path
-!>@param[in]     CODE       Name of the code calling lecdon
-!>@param[in]     CAS_FILE   Name of steering file (api)
-!>@param[in]     DICO_FILE  Name of dictionary file (api)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
@@ -324,9 +314,10 @@
 !     POSITIVE DEPTH
       MAXADV = MOTINT(ADRESS(1,54))
 !
-!     VERTICAL ADVECTION SCHEME
+!     VERTICAL ADVECTION SCHEME MOVED TO LECDON_TELEMAC3D_GAIA
+!     FOR VERTICAL DIFFUSION ONLY
 !
-      SETDEP = MOTINT( ADRESS(1,62))
+!     SETDEP = MOTINT( ADRESS(1,62))
 !
       TYPE_HOULE   = MOTINT( ADRESS(1,63) )
 
@@ -648,7 +639,8 @@
 !
       SET_LAG  = MOTLOG(ADRESS(3,27) )
 !     Checking the mesh
-      CHECK_MESH = MOTLOG(ADRESS(3,29) )
+!     CHECK_MESH.OR. if already set to true in TELEMAC-2D or TELEMAC-3D
+      CHECK_MESH = CHECK_MESH.OR.MOTLOG(ADRESS(3,29) )
 !     NEW IMPLEMENTATION FOR CROSS-SECTION
 !     DOFLUX = MOTLOG(ADRESS(3,61) )
 !##> RK @ BAW

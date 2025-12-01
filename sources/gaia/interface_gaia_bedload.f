@@ -1,42 +1,23 @@
-!                   **********************************
-                    MODULE INTERFACE_GAIA_BEDLOAD !
-!                   **********************************
-!
-!
-!***********************************************************************
-! GAIA   V7P2                                   03/06/2014
-!***********************************************************************
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief INTERFACE WITH GAIA SUBROUTINES FOR BEDLOAD TRANSPORT
+      MODULE INTERFACE_GAIA_BEDLOAD
 !
         INTERFACE
-!         INTERFACE FOR THE GAIA SUBROUTINE   !
-!         FOR BEDLOAD TRANSPORT           !
-      !================================================================!    
+!
       SUBROUTINE BEDLOAD_AVALANCHE
-     &   (QSC,RATIO_SAND,XMVS,DZFDX,DZFDY,CALFA,SALFA)
-      !----------------------------------------------------------------!
-
+     &(QSC,RATIO_SAND,XMVS,DZFDX,DZFDY,CALFA,SALFA)
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY : DT,PHISED,NPOIN,MESH,MSK,MASKEL,
      & IELMT,ZF,UNSV2D,PI,VOLU2D      
       USE DECLARATIONS_SPECIAL
-
       IMPLICIT NONE
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
       DOUBLE PRECISION, INTENT (IN)   :: RATIO_SAND(NPOIN),XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZFDX, DZFDY ! -- T1,T2
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CALFA, SALFA    
-      !----------------------------------------------------------------!
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CALFA, SALFA
       END SUBROUTINE BEDLOAD_AVALANCHE
 !
-      !================================================================!
 !
-!      
-      !================================================================!
-      SUBROUTINE BEDLOAD_BAILARD !
-      !----------------------------------------------------------------!
+      SUBROUTINE BEDLOAD_BAILARD
      &(U2D,V2D,UCMOY,TOB,TOBW,THETAW,UW,FW,CF,NPOIN,PI,
      & XMVE,GRAV,DENS,XWC,ALPHAW,QSCX,QSCY,QSSX,QSSY,
      & UC3X,UC3Y,US4X,US4Y,T10,FCW,T13,QSC,QSS,HOULE,XMVS,THETAC)
@@ -56,18 +37,11 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: US4X, US4Y
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: FCW, T10, T13
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: QSC, QSS
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_BAILARD
 !
-      !================================================================!
-!
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_BIJKER
-      !----------------------------------------------------------------!
-     &  (TOBW,TOB,MU,KSP,KSR,HN,NPOIN,DCLA,DENS,XMVE,GRAV,XWC,
-     &   KARMAN,ZERO,T4,T7,T8,T9,QSC,QSS,BIJK,HOULE,XMVS)
-      !----------------------------------------------------------------!
+     & (TOBW,TOB,MU,KSP,KSR,HN,NPOIN,DCLA,DENS,XMVE,GRAV,XWC,
+     &  KARMAN,ZERO,T4,T7,T8,T9,QSC,QSS,BIJK,HOULE,XMVS)
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -81,16 +55,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T4
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T7, T8, T9
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: QSC, QSS
-      !----------------------------------------------------------------!
+!
       END SUBROUTINE BEDLOAD_BIJKER
-      !================================================================!
 !
 !
-      !================================================================!
       SUBROUTINE BEDLOAD_CALCDW
-      !----------------------------------------------------------------!
      &  (UCW, UW, TW, NPOIN, PI, UW1, UW2, TW1, TW2)
-      !----------------------------------------------------------------!
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -98,25 +68,17 @@
       INTEGER,          INTENT(IN)  :: NPOIN
       DOUBLE PRECISION, INTENT(IN)  :: PI
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: UW1, UW2, TW1, TW2
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_CALCDW
-      !================================================================!
 !
-!
-      !================================================================!
-      SUBROUTINE BEDLOAD_DIBWAT !
-      !----------------------------------------------------------------!
-!
+      SUBROUTINE BEDLOAD_DIBWAT
      &(U2D,V2D,UNORM, CF, TOB, TOBW, UW, TW, FW, THETAW, NPOIN,
      & XMVE, DENS, GRAV, DCLA, XWC, PI, ALPHAW, T2, T3, UCW, UCN,
      &     UW1, UW2, TW1, TW2, T10, FCW, T13, QSC, XMVS, THETAC,
      &     COEFCR,SLOPEFF)
-!
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_GAIA, ONLY : T14
       IMPLICIT NONE
-!
       TYPE(BIEF_OBJ),   INTENT(IN)    :: U2D,V2D,UNORM, CF, TOB, TOBW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: UW, TW, FW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAW
@@ -130,15 +92,9 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: UW1, UW2, TW1
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: TW2, T10, T13
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FCW, QSC
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_DIBWAT
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_DIFFIN
-!     *************************
-!
      &(U, V, NBOR, XNEBOR, YNEBOR, MASKEL, NELBOR, NPTFR,
      & KENT, KSORT, KLOG, KDIR, KDDL, KNEU, MSK, CLT, LITBOR,
      & MASKTR, LIMTRA,IKLBOR,NELEB,NELEBX)
@@ -153,16 +109,10 @@
       LOGICAL,        INTENT(IN)    :: MSK
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CLT
       TYPE(BIEF_OBJ), INTENT(INOUT) :: LITBOR, MASKTR, LIMTRA
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_DIFFIN
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_DIRECTION
-      !----------------------------------------------------------------!
      &  (U2D, V2D, NPOIN, PI, THETAC)
-      !----------------------------------------------------------------!
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -170,25 +120,16 @@
       INTEGER,          INTENT(IN)  :: NPOIN
       DOUBLE PRECISION, INTENT(IN)  :: PI
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: THETAC
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_DIRECTION
-      !================================================================!
 !
-!
-!
-      !================================================================!
-        SUBROUTINE BEDLOAD_EFFPNT !
-      !----------------------------------------------------------------!
-!
+      SUBROUTINE BEDLOAD_EFFPNT
      &(MASKEL,LIQBOR,S,ZF,NPOIN,NPTFR,IELMT,
      & KENT,BETA,PI,MSK,MESH,DZFDX,DZFDY,CTETA,STETA,
      & COEF,COEFCR, CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
      & TOB,XMVS,XMVE,DCLA,GRAV,UNSV2D,AC)
-!
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!
       TYPE(BIEF_OBJ),   INTENT(IN)    :: MASKEL,LIQBOR,S,UNSV2D
       TYPE(BIEF_OBJ),   INTENT(IN)    :: ZF, TOB
       INTEGER,          INTENT(IN)    :: NPOIN, NPTFR, IELMT, KENT
@@ -200,17 +141,10 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZFDX, DZFDY
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CTETA,STETA
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: COEF, COEFCR, CALFA, SALFA
-!
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_EFFPNT
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_EINST
-      !----------------------------------------------------------------!
      &(TETAP, NPOIN, DENS, GRAV, DCLA, DSTAR, QSC,XMVS)
-      !----------------------------------------------------------------!
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -218,51 +152,32 @@
       INTEGER,          INTENT(IN)    :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: DENS, GRAV, DCLA, DSTAR, XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: QSC
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_EINST
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_ENGEL
-      !----------------------------------------------------------------!
      &(TOB,CF,DENS,GRAV,DCLA,XMVE,TETA,QSC,XMVS)
-      !----------------------------------------------------------------!
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, CF
       DOUBLE PRECISION, INTENT(IN)    :: DENS, GRAV, DCLA, XMVE, XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETA ! WORK ARRAY T1
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETA
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_ENGEL
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_ENGEL_CC
-      !----------------------------------------------------------------!
      &(TETAP,CF,NPOIN,GRAV,DCLA,DENS,TETA,QSC,XMVS)
-      !----------------------------------------------------------------!
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TETAP,CF
       INTEGER, INTENT(IN)             :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: GRAV, DCLA, DENS,XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETA! WORK ARRAY T1
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETA
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_ENGEL_CC
-      !================================================================!
 !
-!
-      !================================================================!
-        SUBROUTINE BEDLOAD_EVOL
-      !----------------------------------------------------------------!
-!
+      SUBROUTINE BEDLOAD_EVOL
      &(S,COEFPN,CALFA,SALFA,LIMTEC,EBOR,MASKEL,MASK,V2DPAR,
      & UNSV2D,DEBUG,NPOIN,NPTFR,IELMT,KENT,KDIR,KDDL,
      & DT,XMVS,VF,ENTETS,MSK,MESH,QS,
@@ -290,16 +205,9 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: LIQBOR,QBOR
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: EVCL_MB
       DOUBLE PRECISION, INTENT(IN)    :: MASS_SAND(NPOIN)
-!
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_EVOL
-      !================================================================!
 !
-!
-      !============================!
-        SUBROUTINE BEDLOAD_FORMULA !
-      !----------------------------------------------------------------!
-!
+      SUBROUTINE BEDLOAD_FORMULA
      &(U2D,V2D,UNORM,HN,CF,MU,TOB,TOBW,UW,TW,THETAW,FW,
      & ACLADM, UNLADM,KSP,KSR,RATIO_SAND,NPOIN,ICF,HIDFAC,XMVS,XMVE,
      & DCLA,GRAV,VCE,HMIN,XWC,KARMAN,ZERO,
@@ -307,7 +215,6 @@
      & T11,TETAP, T13, QSC, QSS,IELMT,SECCURRENT,SLOPEFF,
      & COEFCR,CALFA,SALFA,BIJK,HOULE,H_TEL,
      & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
-!
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -323,28 +230,20 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1, T2, T3, T4, T5, T6, T7
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T8, T9, T10, T11, T13
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETAP ! WORK ARRAY T12
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETAP
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
       TYPE(BIEF_OBJ),   INTENT(INOUT) ::  COEFCR, CALFA, SALFA
       INTEGER,          INTENT(IN)    :: SLOPEFF
-!
       DOUBLE PRECISION, INTENT (IN)   :: BIJK,RATIO_SAND(NPOIN)
       TYPE(BIEF_OBJ),   INTENT(IN)    :: H_TEL
       TYPE(BIEF_OBJ),   INTENT(IN)    :: HW, THETAC
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOBCW_MEAN, TOBCW_MAX
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CSTAEQ
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
-!
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_FORMULA
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_HIDING_FACTOR
-      !----------------------------------------------------------------!
      &(ACLADM, HIDFAC, NPOIN, HIDI, DCLA, K_H_Y, HIDING)
-      !----------------------------------------------------------------!
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -352,17 +251,11 @@
       INTEGER,          INTENT(IN)    :: HIDFAC, NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: HIDI, DCLA, K_H_Y
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_HIDING_FACTOR
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_HUNZ_MEYER
-      !----------------------------------------------------------------!
      &  (TOB, MU, ACLADM, UNLADM, NPOIN, DENS, XMVE, GRAV, DCLA, AC,
      &    TETAP, AHUNZI, ACP, HIDING, QSC, XMVS, SLOPEFF, COEFCR)
-      !----------------------------------------------------------------!
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -370,18 +263,12 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: COEFCR      
       INTEGER,          INTENT(IN)    :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)    :: DENS, XMVE, GRAV, DCLA, AC,XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: AHUNZI, ACP ! WORK ARRAY T1, T2
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: AHUNZI, ACP
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING, QSC
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_HUNZ_MEYER
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_INTERACT
-      !----------------------------------------------------------------!
      &  (UCMOY, TOBW, TOB, ALPHAW, FW, CF, UW, NPOIN, XMVE, FCW)
-      !----------------------------------------------------------------!
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -390,15 +277,9 @@
       INTEGER,          INTENT(IN)  :: NPOIN
       DOUBLE PRECISION, INTENT(IN)  :: XMVE
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FCW
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_INTERACT
-      !================================================================!
 !
-!
-      !================================================================!
-        SUBROUTINE BEDLOAD_MAIN !
-      !----------------------------------------------------------------!
-!
+      SUBROUTINE BEDLOAD_MAIN
      &(ACLADM,KSP,KSR, V2DPAR,UNSV2D,CF,EBOR,FW,HN,LIQBOR,
      & MASK, MASKEL, MASKPT, QBOR, U2D,
      & V2D, S,UNLADM,UW,THETAW,MU,TOB,TOBW,TW,ZF,
@@ -417,12 +298,10 @@
      & PHISED, DEVIA, BETA2, BIJK,SEDCO,HOULE,
      & U3D,V3D,CODE,FLBCLA,MAXADV,RATIO_SAND,H_TEL,
      & HW, THETAC, TOBCW_MEAN, TOBCW_MAX, CSTAEQ)
-!
       USE BIEF_DEF
       USE DECLARATIONS_GAIA, ONLY : NOMBLAY,NSAND
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!
       TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM, KSR,V2DPAR,UNSV2D
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CF,FW,KSP,HN,LIQBOR
       TYPE(BIEF_OBJ),   INTENT(IN)    :: MASK, MASKEL, MASKPT
@@ -467,34 +346,22 @@
       CHARACTER(LEN=24), INTENT(IN)   :: CODE
       TYPE(BIEF_OBJ),   INTENT(IN)    :: H_TEL
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSTAEQ
-!
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_MAIN
-      !================================================================!
 !
-!
-      !================================================================!
-        SUBROUTINE BEDLOAD_MEYER !
-      !----------------------------------------------------------------!
+      SUBROUTINE BEDLOAD_MEYER
      &(TETAP,HIDING,HIDFAC,DENS,GRAV,DCLA,AC,ACP,QSC,SLOPEFF,COEFCR,
      & XMVS)
-!
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TETAP, HIDING, COEFCR
       INTEGER,          INTENT(IN)    :: HIDFAC, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)    :: DENS, GRAV, DCLA, AC, XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_MEYER
-      !================================================================!
 !
-!
-      !================================================================!
-      SUBROUTINE BEDLOAD_NERBED_VF !
+      SUBROUTINE BEDLOAD_NERBED_VF
      &(MESH,LIEBOR,KSORT,V2DPAR,QSX,QSY,NPOIN,NSEG,NPTFR,
      & DT,QS,T1,T2,T3,BREACH,NUBO,VNOIN,MASS_SAND)
       USE BIEF_DEF
@@ -511,13 +378,9 @@
       INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: VNOIN(3,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: MASS_SAND(NPOIN)
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_NERBED_VF
-      !================================================================!
 !
-!
-      !================================================================!
-      SUBROUTINE USER_BEDLOAD_QB !
+      SUBROUTINE USER_BEDLOAD_QB
      & (HN, U2D, V2D, THETAC, HOULE, HW, TW, THETAW,
      &  TOB,TOBW,TOBCW_MEAN,TOBCW_MAX, DCLA, DENS, GRAV, DSTAR, AC,
      &  XMVE, XMVS, TETAP, MU, NPOIN, QSC, QSS, CSTAEQ)
@@ -534,15 +397,9 @@
       INTEGER,          INTENT(IN)    :: NPOIN
       LOGICAL,          INTENT(IN)    :: HOULE
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
-      !----------------------------------------------------------------!
       END SUBROUTINE USER_BEDLOAD_QB
-      !================================================================!
 !
-!
-      !================================================================!
-        SUBROUTINE BEDLOAD_SOLIDISCHARGE !
-      !----------------------------------------------------------------!
-!
+      SUBROUTINE BEDLOAD_SOLIDISCHARGE
      &(MESH,U2D,V2D,UNORM,HN,TW,UW,MU,TOB,CF,TOBW,FW,THETAW,
      & RATIO_SAND,MASKPT,MASKEL,ACLADM,UNLADM,KSP,KSR,LIQBOR,
      & DEBUG,NPOIN,NPTFR,IELMT,ICF,KENT,OPTBAN,
@@ -557,7 +414,6 @@
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(IN)    :: U2D, V2D,  HN, TW, UW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: UNORM ,MU, KSR ,KSP
@@ -590,15 +446,9 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOBCW_MEAN, TOBCW_MAX
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CSTAEQ
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
-!
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_SOLIDISCHARGE
-      !================================================================!
 !
-!
-      !================================================================!
-      SUBROUTINE BEDLOAD_SOULSBY !
-      !----------------------------------------------------------------!
+      SUBROUTINE BEDLOAD_SOULSBY
      &  (UNORM,HN, UW, NPOIN, DENS, GRAV, DCLA, DSTAR, QSC,
      &   QSS,XMVS, UCRP, COEFCR, SLOPEFF)
       USE BIEF_DEF
@@ -608,15 +458,10 @@
       INTEGER,          INTENT(IN)  :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)  :: DENS, GRAV, DCLA, DSTAR,XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UCRP ! WORK ARRAY T1      
-      !----------------------------------------------------------------!
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UCRP
       END SUBROUTINE BEDLOAD_SOULSBY
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_SOLVS_FE
-      !----------------------------------------------------------------!
      &(MESH,S,EBOR,MASKEL,MASK,
      & QSX,QSY,IELMT,NPOIN,NPTFR,KENT,KDIR,KDDL,LIMTEC,DT,
      & MSK,ENTET,T1,T2,T3,T4,T8,
@@ -637,12 +482,8 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: HZ,EBOR,LIMTEC
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FLBCLA,EVCL_MB
       TYPE(BIEF_OBJ),   INTENT(IN)    :: HZN,UNSV2D,LIQBOR,QBOR
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_SOLVS_FE
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_SOLVS_VF
      &(MESH,QSX,QSY,LIMTEC,UNSV2D,EBOR,BREACH,NSEG,NPTFR,NPOIN,
      & KENT,KDIR,KDDL,DT,FLUX,FLBCLA,
@@ -660,35 +501,24 @@
       INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: VNOIN(3,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: RATIO_SAND(NPOIN),XMVS
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_SOLVS_VF
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE BEDLOAD_VANRIJN
      & (TETAP, NPOIN, DCLA, DENS, GRAV, DSTAR, AC, ACP, QSC,
      &  XMVS, SLOPEFF, COEFCR)
-!
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       TYPE(BIEF_OBJ),   INTENT(IN)  :: TETAP, COEFCR
       INTEGER,          INTENT(IN)  :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)  :: DCLA, DENS, GRAV, DSTAR, AC,XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1      
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
-!
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_VANRIJN
-      !================================================================!
 !
-!
-      !================================================================!
-        SUBROUTINE BEDLOAD_WILCOCK_CROWE
+      SUBROUTINE BEDLOAD_WILCOCK_CROWE
      &(TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA, QSC,
      & ACP, SLOPEFF, COEFCR)
-!
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -697,16 +527,18 @@
       DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS, GRAV, DCLA,
      &                                   RATIO_SAND(QSC%DIM1)
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(QSC%DIM1)
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP
       TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM, COEFCR
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU
-      !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_WILCOCK_CROWE
-      !================================================================!
 !
 !> CVSM
 !
-      !================================================================!
+!!
+!! @param[in]     ZFCL_W
+!! @param[in]     ZF
+!! @param[in]     NSICLA
+!! @param[in]     NPOIN
       SUBROUTINE CVSP_MAIN
      &(ZFCL_W,ZF,NSICLA,NPOIN)
       USE BIEF_DEF
@@ -714,17 +546,11 @@
       TYPE (BIEF_OBJ),  INTENT(IN)    :: ZFCL_W,ZF
       INTEGER,          INTENT(IN)    :: NSICLA,NPOIN
       END SUBROUTINE CVSP_MAIN
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_INIT
       IMPLICIT NONE
       END SUBROUTINE CVSP_INIT
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_ADD_FRACTION
      &(J, I, DZFCL)
       IMPLICIT NONE
@@ -732,85 +558,52 @@
       INTEGER,          INTENT(IN) :: I
       DOUBLE PRECISION, INTENT(IN) :: DZFCL
       END SUBROUTINE CVSP_ADD_FRACTION
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_ADD_SECTION
      &(J)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: J
       END SUBROUTINE CVSP_ADD_SECTION
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_CHECK_ANYTHING
       END SUBROUTINE CVSP_CHECK_ANYTHING
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_CHECK_MASS_BILAN
       END SUBROUTINE CVSP_CHECK_MASS_BILAN
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_CHECK_STEADY
      &(J)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: J
       END SUBROUTINE CVSP_CHECK_STEADY
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_COMPRESS_BRUT(J)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: J
       END SUBROUTINE CVSP_COMPRESS_BRUT
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_COMPRESS_CLEAN
      &(J)
       IMPLICIT NONE
       INTEGER,           INTENT(IN) :: J
       END SUBROUTINE CVSP_COMPRESS_CLEAN
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_COMPRESS_DP
      &(J, THRESHOLD)
       IMPLICIT NONE
       INTEGER,           INTENT(IN)    :: J
       DOUBLE PRECISION,  INTENT(IN)    :: THRESHOLD
       END SUBROUTINE CVSP_COMPRESS_DP
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_INIT_FROM_LAYERS
       END SUBROUTINE CVSP_INIT_FROM_LAYERS
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_MAKE_ACTLAY
       END SUBROUTINE CVSP_MAKE_ACTLAY
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_OUTPUT_INIT
       END SUBROUTINE CVSP_OUTPUT_INIT
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_P
      &(PATH_PRE,FILE_PRE,JG)
       IMPLICIT NONE
@@ -818,10 +611,7 @@
       CHARACTER(*), INTENT(IN) :: PATH_PRE
       CHARACTER(*), INTENT(IN) :: FILE_PRE
       END SUBROUTINE CVSP_P
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_RM_FRACTION
      &(J,I,DZFCL)
       IMPLICIT NONE
@@ -829,45 +619,30 @@
       INTEGER,          INTENT(IN)    :: I
       DOUBLE PRECISION, INTENT(IN)    :: DZFCL
       END SUBROUTINE CVSP_RM_FRACTION
-      !================================================================!
 !
-!
-      !================================================================!
       SUBROUTINE CVSP_WRITE_PROFILE
       END SUBROUTINE CVSP_WRITE_PROFILE
-      !================================================================!
 !
-!
-      !================================================================!
       LOGICAL FUNCTION CVSP_DB
      &(J_GLOBAL, TIMESTAMP)
       INTEGER, INTENT(IN)    :: J_GLOBAL
       INTEGER, INTENT(IN)    :: TIMESTAMP
       END FUNCTION CVSP_DB
-      !================================================================!
 !
-!
-      !================================================================!
       LOGICAL RECURSIVE FUNCTION CVSP_CHECK_F
      &(J,K, SOMETEXT)
       INTEGER,          INTENT(IN) :: J
       INTEGER,          INTENT(IN) :: K
       CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT
       END FUNCTION CVSP_CHECK_F
-      !================================================================!
 !
-!
-      !================================================================!
       LOGICAL RECURSIVE FUNCTION CVSP_CHECK_L
      &(J,K, SOMETEXT)
       INTEGER,          INTENT(IN) :: J
       INTEGER,          INTENT(IN) :: K
       CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT
       END FUNCTION CVSP_CHECK_L
-      !================================================================!
 !
-!
-      !================================================================!
       DOUBLE PRECISION FUNCTION CVSP_ALT
      &(J, FORMULA)
       USE BIEF
@@ -877,10 +652,7 @@
       INTEGER, INTENT(IN) :: J
       INTEGER, INTENT(IN) :: FORMULA
       END FUNCTION CVSP_ALT
-      !================================================================!
 !
-!
-      !================================================================!
       DOUBLE PRECISION FUNCTION CVSP_INTEGRATE_VOLUME
      &(J,I,Z_HIGH,Z_LOW,A)
       USE DECLARATIONS_GAIA
@@ -891,11 +663,6 @@
       DOUBLE PRECISION, INTENT(IN)  :: Z_LOW
       DOUBLE PRECISION, INTENT(OUT) :: A(NSICLA)
       END FUNCTION CVSP_INTEGRATE_VOLUME
-      !================================================================!
-
-! ENDFC
-!======================================================================!
-!======================================================================!
 !
       END INTERFACE
       END MODULE INTERFACE_GAIA_BEDLOAD

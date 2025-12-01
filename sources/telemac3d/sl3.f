@@ -1,55 +1,13 @@
-!                   *****************************
-                    DOUBLE PRECISION FUNCTION SL3
-!                   *****************************
-!
+!> @brief PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL
+!!        IMPOSED LIQUID BOUNDARIES.
+!!
+!! @param[in]     ENTET IF YES, LISTING PRINTOUTS ALLOWED
+!! @param[in]     I     NUMBER OF LIQUID BOUNDARY
+!! @param[in]     N     GLOBAL NUMBER OF POINT
+!!                      IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
+!! @param[in]     TIME  TIME OF TIME STEP
+      DOUBLE PRECISION FUNCTION SL3
      &( I , TIME , N , ENTET )
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL
-!+                IMPOSED LIQUID BOUNDARIES.
-!
-!history  J-M HERVOUET (LNH)
-!+        12/12/00
-!+        V5P9
-!+   Original version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification size FCT due to modification of TRACER numbering
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/09/2015
-!+        V7P1
-!+   Removing hardcoded array OK.
-!
-!history  Y. AUDOUIN (LNHE)
-!+        22/10/18
-!+        V8P1
-!+   Call of USER_SL3 User Fortran where the modifications are done
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
-!| I              |-->| NUMBER OF LIQUID BOUNDARY
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
-!| TIME           |-->| TIME OF TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

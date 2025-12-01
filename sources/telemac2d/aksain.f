@@ -1,28 +1,11 @@
-!                   *****************
-                    SUBROUTINE AKSAIN
-!                   *****************
+!> @brief INITIALISES VISCSA.
+!!
+!! @param[in,out] VISCSA SPALART-ALLMARAS VISCOSITY
+!! @param[in]     NPOIN
+!! @param[in]     NUMIN  MINIMUM VISCSA IF CLIPPING
+      SUBROUTINE AKSAIN
      &(VISCSA,NPOIN,NUMIN)
 !
-!***********************************************************************
-! TELEMAC2D   V7P0                                   31/08/2015
-!***********************************************************************
-!
-!BRIEF    INITIALISES VISCSA.
-!
-!
-!history  A BOURGOIN (LNHE)
-!+        31/08/2015
-!+        V7p0
-!+
-!history A BOURGOIN
-!+       29/07/2017
-!+        V7p2
-!         improvements
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NUMIN          |-->| MINIMUM VISCSA IF CLIPPING
-!| VISCSA         |-->| SPALART-ALLMARAS VISCOSITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_AKSAIN => AKSAIN

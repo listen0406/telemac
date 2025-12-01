@@ -1,39 +1,12 @@
-!                   ******************
-                    SUBROUTINE ZEROPSI
-!                   ******************
-!
+!> @brief ZERO OF PSI-A2 BY NEWTON'S METHOD.
+!!
+!! @param[in]     X0  INITIAL GUESS
+!! @param[in,out] X   FINAL X
+!! @param[in,out] NIT NUMBER OF ITERATIONS
+!! @param[in]     CA1 INTERMEDIATE ?
+!! @param[in]     A2  SECOND TERM
+      SUBROUTINE ZEROPSI
      &(X0,X,NIT,CA1,A2)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ZERO OF PSI-A2 BY NEWTON'S METHOD.
-!
-!history  INRIA
-!+
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A2             |-->| SECOND TERM
-!| CA1            |-->| INTERMEDIATE ?
-!| NIT            |<--| NUMBER OF ITERATIONS
-!| X              |<--| FINAL X
-!| X0             |-->| INITIAL GUESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

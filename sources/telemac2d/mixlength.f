@@ -1,34 +1,14 @@
-!                   ********************
-                    SUBROUTINE MIXLENGTH
-!                   ********************
-!
+!> @brief COMPUTES THE EDDY VISCOSITY USING THE MIXING LENGTH
+!!        FOR THE HORIZONTAL + PARABOLIC MODEL FOR THE VERTICAL
+!!
+!! @param[in,out] VISC TURBULENT DIFFUSION
+!! @param[in,out] MESH MESH STRUCTURE
+!! @param[in,out] T1   WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2   WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T3   WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T4   WORK BIEF_OBJ STRUCTURE
+      SUBROUTINE MIXLENGTH
      &(VISC,MESH,T1,T2,T3,T4)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    COMPUTES THE EDDY VISCOSITY USING THE MIXING LENGTH
-!         FOR THE HORIZONTAL + PARABOLIC MODEL FOR THE VERTICAL
-!
-!history  C. DORFMANN (TU GRAZ)
-!+        15/03/2016
-!+        V7P2
-!+   First version, with negative depths secured and some optimisation.
-!
-!history  C. DORFMANN (FLOW ENGINEERING)
-!+        22/10/2021
-!+        V9P0
-!+   New treatment for boundary nodes
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| MESH STRUCTURE
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| T3             |<->| WORK BIEF_OBJ STRUCTURE
-!| T4             |<->| WORK BIEF_OBJ STRUCTURE
-!| VISC           |-->| TURBULENT DIFFUSION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

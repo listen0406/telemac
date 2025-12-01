@@ -1,48 +1,9 @@
-!                   ***************************
-                    DOUBLE PRECISION FUNCTION Q
-!                   ***************************
-!
+!> @brief PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     I NUMBER OF THE LIQUID BOUNDARY
+      DOUBLE PRECISION FUNCTION Q
      &(I)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/01/2004
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification of FCT size due to modification of TRACER numbering
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/05/2012
-!+        V6P2
-!+   Discharge taken at mid distance between AT-DT AND AT, except
-!+   for finite volumes (DT unknown, and AT time of beginning of time
-!+   step in this case)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF THE LIQUID BOUNDARY.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -1,60 +1,24 @@
-!                   ***********************
-                    SUBROUTINE CUBEEQUATION
-!                   ***********************
-!
+!> @brief
+!!
+!! @verbatim
+!!   RESOLUTION OF THE EQUATION OF AX**3+BX**2+CX+D=0 (E1)
+!!   1/ CHANGE THE VARIABLE X BY X = X -B/(3A)
+!!                              P = (C/A) - B*B/(3A*A)
+!!                              Q = 2B**3/(27A**3)+D/A-BC/(3A*A)
+!!      =>  (E1)  X**3+PX+Q = 0 (E2)
+!!   2/ COMPUTE DELTA = (Q*Q)/4 + (P**3)/27
+!!   3/ DELTA  > 0 : SOLUTION OF CARDAN      (1 REAL ROOT)
+!!   4/ DELTA
+!! @endverbatim
+!!
+!! @param[in]     ACOF  CONSTANT FOR X**3
+!! @param[in]     BCOF  CONSTANT FOR X**2
+!! @param[in]     CCOF  CONSTANT FOR X
+!! @param[in]     DCOF  CONSTANT OF THE EQUATION
+!! @param[out]    REALS NUMBER OF REAL SOLUTIONS
+!! @param[out]    X     THE SOLUTIONS (1 OR 3)
+      SUBROUTINE CUBEEQUATION
      & (ACOF, BCOF, CCOF, DCOF, REALS, X)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief
-!
-!code
-!+   RESOLUTION OF THE EQUATION OF AX**3+BX**2+CX+D=0 (E1)
-!+
-!+   1/ CHANGE THE VARIABLE X BY X = X -B/(3A)
-!+                              P = (C/A) - B*B/(3A*A)
-!+                              Q = 2B**3/(27A**3)+D/A-BC/(3A*A)
-!+
-!+      =>  (E1)  X**3+PX+Q = 0 (E2)
-!+
-!+   2/ COMPUTE DELTA = (Q*Q)/4 + (P**3)/27
-!+
-!+   3/ DELTA  > 0 : SOLUTION OF CARDAN      (1 REAL ROOT)
-!+
-!+   4/ DELTA
-!
-!history  F. HUVELIN
-!+        20/04/2004
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  U.H.Merkel
-!+        20/07/2012
-!+        V6P2
-!+    sign   to signum due to errors with NAG
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ACOF           |-->| CONSTANT FOR X**3
-!| BCOF           |-->| CONSTANT FOR X**2
-!| CCOF           |-->| CONSTANT FOR X
-!| DCOF           |-->| CONSTANT OF THE EQUATION
-!| REALS          |<--| NUMBER OF REAL SOLUTIONS
-!| X              |<--| THE SOLUTIONS (1 OR 3)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

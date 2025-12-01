@@ -1,26 +1,17 @@
-!                       *****************
-                        SUBROUTINE DECOUP
-!                       *****************
-!
+!> @brief Split over-constrained triangles in 3 triangles
+!!        by adding a extra node at the barycentric location
+!!
+!! @param[in]     ISURC  To-be-split over-constrained element number
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE   Connectivity table
+!! @param[in,out] NCOLOR Array of node colours
+!! @param[in,out] IFABOR Array of neighbouring elements
+!! @param[in,out] NELEM2 New number of elements after split
+!! @param[in,out] NPOIN2 New number of nodes after split
+!! @param[in,out] COLOR  Colours by node from the geo file
+      SUBROUTINE DECOUP
      &(ISURC,X,Y,IKLE,NCOLOR,IFABOR, NELEM2,NPOIN2,COLOR)
-!
-!***********************************************************************
-!  STBTEL V6P2
-!***********************************************************************
-!
-!brief    Split over-constrained triangles in 3 triangles
-!+           by adding a extra node at the barycentric location
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ISURC          |-->| To-be-split over-constrained element number
-!| X,Y            |<->| Mesh coordinates
-!| IKLE           |<->| Connectivity table
-!| NCOLOR         |<->| Array of node colours
-!| IFABOR         |<->| Array of neighbouring elements
-!| NELEM2         |<->| New number of elements after split
-!| NPOIN2         |<->| New number of nodes after split
-!| COLOR          |<->| Colours by node from the geo file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELMAX

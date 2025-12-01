@@ -8,7 +8,7 @@ BOUNDARY CONDITIONS FILE : geo_sediment_canal.cli
 GEOMETRY FILE : geo_sediment_canal.slf
 RESULTS FILE : gai_sediment_canal.slf
 MASS-BALANCE : YES
-VARIABLES FOR GRAPHIC PRINTOUTS : H,B,Q,R,TOB,M,E
+VARIABLES FOR GRAPHIC PRINTOUTS : H,B,Q,R,TOB,M,E,RO1,SH1
 /----------------------------------------------------------------------/
 / SEDIMENT                                                             /
 /----------------------------------------------------------------------/

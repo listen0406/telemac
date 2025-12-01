@@ -1,55 +1,5 @@
-!                   *****************
-                    SUBROUTINE CONDIN
-!                   *****************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V8P5
-!***********************************************************************
-!
-!brief    INITIALISES THE PHYSICAL PARAMETERS H, U, V ETC.
-!
-!history  J-M HERVOUET (LNHE)
-!+        30/08/2007
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  M.S.TURNBULL (HRW), N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        06/12/2011
-!+        V6P2
-!+   Addition of the Tsunami displacement (based on Okada's model)
-!+   by calling CONDI_OKADA and of the TPXO tidal model by calling
-!+   CONDI_TPXO (the TPXO model being coded in module TPXO)
-!
-!history  C.-T. PHAM (LNHE)
-!+        03/09/2015
-!+        V7P1
-!+   Change in the number of arguments when calling CONDI_TPXO
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        01/08/2017
-!+        V7P3
-!+   Change in the number of arguments when calling CONDI_TPXO
-!
-!history  B.GLANDER (BAW)
-!+        06/12/2017
-!+        V7P2
-!+   initialise ZRL variableReferenz Level for Nestor
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief INITIALISES THE PHYSICAL PARAMETERS H, U, V ETC.
+      SUBROUTINE CONDIN
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

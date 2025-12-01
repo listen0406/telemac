@@ -1,59 +1,13 @@
-!                   *****************
-                    SUBROUTINE CONDIW
-!                   *****************
-!
+!> @brief INITIALISES THE ARRAYS WITH PHYSICAL PARAMETERS.
+!!
+!! @param[in]     PART     FLAG FOR DIRECT COUPLING WITH TELEMAC
+!! @param[in]     UTEL     X-AXIS TELEMAC CURRENT SPEED
+!! @param[in]     VTEL     Y-AXIS TELEMAC CURRENT SPEED
+!! @param[in]     HTEL     TELEMAC WATER DEPTH
+!! @param[in]     WINDUTEL TELEMAC WIND ALONG X-AXIS
+!! @param[in]     WINDVTEL TELEMAC WIND ALONG Y-AXIS
+      SUBROUTINE CONDIW
      &( PART, UTEL, VTEL, HTEL, WINDUTEL, WINDVTEL)
-!
-!***********************************************************************
-! TOMAWAC   V8P4
-!***********************************************************************
-!
-!brief    INITIALISES THE ARRAYS WITH PHYSICAL PARAMETERS.
-!
-!history  F.MARCOS (LNH)
-!+        01/02/95
-!+        V1P0
-!+
-!history  G.MATTAROLO (EDF)
-!+        05/2011
-!+        V6P1
-!+   Modification for direct coupling with TELEMAC
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        21/01/2013
-!+        V6P3
-!+   Calls modified.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history T FOUQUET (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to initialise spectrum when no wind
-!+       and speini =1,3,5
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |<--| COMPUTATION TIME
-!| HTEL           |-->| TELEMAC WATER DEPTH
-!| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
-!| NVCOU          |---| NUMBER OF VARIABLES OF THE CURRENT FILE
-!| NVHMA          |<--| N.OF VARIABLES OF THE WATER LEVEL FILE
-!| NVWIN          |<--| N.OF VARIABLES OF THE WIND FILE
-!| PART           |-->| FLAG FOR DIRECT COUPLING WITH TELEMAC
-!| TC1            |<--| TIME T1 IN THE CURRENT FILE
-!| TC2            |<--| TIME T2 IN THE CURRENT FILE
-!| TM1            |<--| TIME T1 IN THE WATER LEVEL FILE
-!| TM2            |<--| TIME T2 IN THE WATER LEVEL FILE
-!| TV1            |<--| TIME T1 IN THE WIND FILE
-!| TV2            |<--| TIME T2 IN THE WIND FILE
-!| UTEL           |-->| X-AXIS TELEMAC CURRENT SPEED
-!| VTEL           |-->| Y-AXIS TELEMAC CURRENT SPEED
-!| WINDUTEL       |-->| TELEMAC WIND ALONG X-AXIS
-!| WINDVTEL       |-->| TELEMAC WIND ALONG Y-AXIS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_TOMAWAC, EX_CONDIW=> CONDIW

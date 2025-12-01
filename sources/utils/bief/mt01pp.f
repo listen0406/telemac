@@ -1,59 +1,26 @@
-!                   *****************
-                    SUBROUTINE MT01PP
-!                   *****************
-!
+!> @brief BUILDS THE MASS MATRIX FOR P1 PRISMS.
+!!
+!! @verbatim
+!!    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
+!!                                 /
+!!                    A    = XMUL /  (P *P )*J(X,Y) DXDY
+!!                     I J       /S    I  J
+!!    BY ELEMENTARY CELL (REAL MESH)
+!!    J(X,Y) : JACOBIAN OF THE ISOPARAMETRIC TRANSFORMATION
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] T      NON ASSEMBLED DIAGONAL
+!! @param[in,out] XM     NON ASSEMBLED OFF-DIAGONAL TERMS
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!! @param[in]     Z      ELEVATIONS OF POINTS IN THE MESH
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE MT01PP
      &( T,XM,XMUL,Z,SURFAC,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS THE MASS MATRIX FOR P1 PRISMS.
-!code
-!+    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
-!+
-!+                                 /
-!+                    A    = XMUL /  (P *P )*J(X,Y) DXDY
-!+                     I J       /S    I  J
-!+
-!+    BY ELEMENTARY CELL (REAL MESH)
-!+
-!+    J(X,Y) : JACOBIAN OF THE ISOPARAMETRIC TRANSFORMATION
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNH)    ; F  LEPEINTRE (LNH)
-!+        21/05/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  U.H.MErkel
-!+        18/07/2012
-!+        V6P2
-!+   Replaced EPSILON with CHOUIA due to nag compiler problems
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| T              |<--| NON ASSEMBLED DIAGONAL
-!| XM             |<--| NON ASSEMBLED OFF-DIAGONAL TERMS
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT01PP => MT01PP
 !

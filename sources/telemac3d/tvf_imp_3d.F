@@ -1,60 +1,51 @@
-!                   *********************
-                    SUBROUTINE TVF_IMP_3D
-!                   *********************
-!
+!> @brief Equivalent of TVF_IMP (BIEF) but in 3D. Computes the solution of
+!!        the locally implicit distributive scheme.
+!!
+!! @param[in,out] F         VALUES OF F AT TIME N+1 OF SUB-ITERATION
+!! @param[in]     FC        VALUES OF F AT TIME N OF SUB-ITERATION
+!! @param[in]     FXMAT     FLUXES (NON ASSEMBLED IN PARALLEL)
+!! @param[in]     FXMATPAR  FLUXES (ASSEMBLED IN PARALLEL)
+!! @param[in]     DT        TIME-STEP
+!! @param[in]     VOLUNP1MT INTERMEDIATE VOLUME V(N+1-TETA)
+!! @param[in]     NSEG3     NUMBER OF SEGMENTS
+!! @param[in]     NPOIN3    NUMBER OF POINTS
+!! @param[in]     FLUEXT    FLUXES ON BOUNDARIES
+!! @param[in]     FLUEXTPAR FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
+!!                          AND ASSEMBLED IN PARALLEL)
+!! @param[in]     NPTFR3    NUMBER OF BOUNDARY POINTS
+!! @param[in]     NBOR3     GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     SIZGLO    FIRST DIMENSION OF GLOSEG
+!! @param[in]     GLOSEG    GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT
+!! @param[in]     TETAF     IMPLICITATION COEFFICIENT ON F
+!! @param[in]     PSIEXP
+!! @param[in]     FBOR      VALUES OF F AT THE PRESCRIBED BOUNDARIES
+!! @param[in,out] MESH3D    MESH STRUCTURE
+!! @param[in]     ICOR      CURRENT CORRECTION NUMBER
+!! @param[in]     NCOR      TOTAL NUMBER OF CORRECTIONS ASKED
+!! @param[in]     PREDICTOR IF YES, PREDICTOR STEP
+!! @param[in]     CORRECTOR IF YES, CORRECTOR STEP
+!! @param[in]     INFOGT    IF YES, PRINT INFORMATION ON SOLVER
+!! @param[in,out] SF        BIEF_OBJ STRUCTURE OF F
+!! @param[in,out] SM        BIEF_OBJ WORKING VARIABLE FOR SECOND MEMBER
+!! @param[in,out] AM2       WORKING MATRIX FOR LHS
+!! @param[in,out] SLVPSI    SOLVER CONFIGURATION FOR PSI
+!! @param[in,out] BB
+!! @param[in]     RAIN
+!! @param[in]     TRAIN
+!! @param[in]     PLUIE
+!! @param[in]     NPOIN2
+!! @param[in]     OPTSOU
+!! @param[in]     NSCE
+!! @param[in]     ISCE
+!! @param[in]     KSCE
+!! @param[in]     FSCE
+!! @param[in]     SOURCES
+      SUBROUTINE TVF_IMP_3D
      &(F,FC,FXMAT,FXMATPAR,DT,VOLUNP1MT,NSEG3,NPOIN3,FLUEXT,FLUEXTPAR,
      & NPTFR3,NBOR3,SIZGLO,GLOSEG,
      & TETAF,PSIEXP,FBOR,MESH3D,ICOR,NCOR,PREDICTOR,CORRECTOR,
      & INFOGT,SF,SM,AM2,SLVPSI,BB,RAIN,TRAIN,
      & PLUIE,NPOIN2,OPTSOU,NSCE,ISCE,KSCE,FSCE,SOURCES)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2
-!***********************************************************************
-!
-!brief Equivalent of TVF_IMP (bief) but in 3D. Computes the solution of
-!      the locally implicit distributive scheme.
-!
-!history S. PAVAN (LHSV) & J-M HERVOUET (EDF LAB, LNHE)
-!+     01/09/2016
-!+     V7P2
-!+  First version
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+     15/09/2016
-!+     V7P2
-!+  Imposing a highest maximum value in case of evaporation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AM2            |<->| WORKING MATRIX FOR LHS
-!| DT             |-->| TIME-STEP
-!| F              |<--| VALUES OF F AT TIME N+1 OF SUB-ITERATION
-!| FBOR           |-->| VALUES OF F AT THE PRESCRIBED BOUNDARIES
-!| FC             |-->| VALUES OF F AT TIME N OF SUB-ITERATION
-!| FLUEXT         |-->| FLUXES ON BOUNDARIES
-!| FLUEXTPAR      |-->| FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
-!|                |   | AND ASSEMBLED IN PARALLEL)
-!| FXMAT          |-->| FLUXES (NON ASSEMBLED IN PARALLEL)
-!| FXMATPAR       |-->| FLUXES (ASSEMBLED IN PARALLEL)
-!| GLOSEG         |-->| GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT.
-!| ICOR           |-->| CURRENT CORRECTION NUMBER
-!| IELM3          |-->| TYPE OF ELEMENT (41:PRISM, ETC.)
-!| INFOGT         |-->| IF YES, PRINT INFORMATION ON SOLVER
-!| MESH3D         |-->| MESH STRUCTURE
-!| NBOR3          |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NCOR           |-->| TOTAL NUMBER OF CORRECTIONS ASKED
-!| NPOIN3         |-->| NUMBER OF POINTS
-!| NPTFR3         |-->| NUMBER OF BOUNDARY POINTS
-!| NSEG3          |-->| NUMBER OF SEGMENTS
-!| PREDICTOR      |-->| IF YES, PREDICTOR STEP
-!| CORRECTOR      |-->| IF YES, CORRECTOR STEP
-!| SF             |<->| BIEF_OBJ STRUCTURE OF F
-!| SLVPSI         |<->| SOLVER CONFIGURATION FOR PSI
-!| SM             |<->| BIEF_OBJ WORKING VARIABLE FOR SECOND MEMBER
-!| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| TETAF          |-->| IMPLICITATION COEFFICIENT ON F
-!| VOLUNP1MT      |-->| INTERMEDIATE VOLUME V(N+1-TETA)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

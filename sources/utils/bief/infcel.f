@@ -1,68 +1,29 @@
-!                   *****************
-                    SUBROUTINE INFCEL
-!                   *****************
-!
+!> @brief REPLACE OLD INFCEL: NOW COMMON NUBO (GLOSEG) WITH FE
+!!        COMPUTES CMI, AIRST AND NORMALS (VNOIN)
+!!
+!! @param[in]     XX      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     YY      ORDINATES OF POINTS IN THE MESH
+!! @param[in,out] NUBO    FIRST AND SECOND POINT OF SEGMENTS (GLOSEG ?)
+!! @param[in,out] VNOIN   NORMAL TO THE INTERFACE
+!!                        (2 FIRST COMPONENTS) AND
+!!                        SEGMENT LENGTH (3RD COMPONENT)
+!! @param[in]     NPOIN   NUMBER OF POINTS
+!! @param[in]     NELEM   NUMBER OF ELEMENTS
+!! @param[in,out] NSEG    NUMBER OF SEGMENTS
+!! @param[in]     CMI     COORDINATES OF MID-INTERFACE POINTS
+!! @param[in,out] AIRST   AREAS OF SUB-TRIANGLES IG1G2
+!! @param[in]     GLOSEG
+!! @param[in]     COORD_G
+!! @param[in]     ELTSEG
+!! @param[in]     ORISEG
+!! @param[in]     IFABOR  IFABOR(IEL,I) IS THE ELEMENT BEHIND THE EDGE I OF
+!!                        ELEMENT IEL, OTHERWISE
+!!                        IFABOR(IEL,I) = -2 : THIS IS INTERFACE EDGE
+!!                        IFABOR(IEL,I) = 0  : THIS IS BOUNDARY EDGE
+!!                        IFABOR(IEL,I) = -1 : THIS IS LIQUID BOUNDARY EDGE
+      SUBROUTINE INFCEL
      &(XX,YY,NUBO,VNOIN,NPOIN,NELEM,NSEG,CMI,AIRST,
      & GLOSEG,COORD_G,ELTSEG,ORISEG,IFABOR)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/12/20112
-!***********************************************************************
-!
-!brief     REPLACE  OLD INFCEL: NOW COMMON NUBO (GLOSEG) WITH FE
-!          COMPUTES  CMI, AIRST AND NORMALS (VNOIN)
-!
-!history
-!+        18/06/03
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history R. ATA (EDF R&D - LNHE)
-!+        21/01/2013
-!+        V6P3
-!+   rewritten for new data structure of finite volumes
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFAPAR         |-->| IFAPAR(1:3,IELEM)=PROCESSOR NUMBERS BEHIND THE
-!|                |   | 3 ELEMENT EDGES  (NUMBERS FROM 0 TO NCSIZE-1)
-!|                |   | IFAPAR(4:6,IELEM): -LOCAL- ELEMENT NUMBERS
-!|                |   | BEHIND THE 3 EDGES
-!| AIRST          |<--| AREAS OF SUB-TRIANGLES IG1G2
-!| CMI            |<--| COORDINATES OF MID-INTERFACE POINTS
-!| INDPU          |-->| INDEX TABLE : IF 0: NOT AN INTERFACE POINT
-!|                |   |               IF NOT 0: ADDRESS IN THE LIST
-!|                |   |               OF BOUNDARY POINTS.
-!| IFABOR         |-->| IFABOR(IEL,I) IS THE ELEMENT BEHIND THE EDGE I OF
-!|                |---|  ELEMENT IEL, OTHERWISE
-!|                |---|     IFABOR(IEL,I) = -2 : THIS IS INTERFACE EDGE
-!|                |---|     IFABOR(IEL,I) = 0  : THIS IS BOUNDARY EDGE
-!|                |---|     IFABOR(IEL,I) = -1 : THIS IS LIQUID BOUNDARY EDGE
-!| KNOLG          |-->| CONVERSION FROM LOCAL TO GLOBAL NUMEBEING
-!| KP1BOR         |<--| NUMBER OF FOLLOWING AND PRECEDING NODE OF BOUNDARY POINT K.
-!| MESH           |-- | MESH STRUCTURE
-!| NB_NEIGHB_SEG  |-->| NUMBER OF NEIGHBOURING SUB-DOMAINS (FOR EDGES)
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| NUBO           |<--| FIRST AND SECOND POINT OF SEGMENTS (GLOSEG ?)
-!| VNOIN          |<--| NORMAL TO THE INTERFACE
-!|                |   | (2 FIRST COMPONENTS) AND
-!|                |   | SEGMENT LENGTH (3RD COMPONENT)
-!| XX             |-->| ABSCISSAE OF POINTS IN THE MESH
-!| YY             |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       IMPLICIT  NONE

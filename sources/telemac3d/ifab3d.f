@@ -1,63 +1,31 @@
-!                   *****************
-                    SUBROUTINE IFAB3D
-!                   *****************
-!
+!> @brief FILLS 'IFABOR' OF MESH3D.
+!!
+!! @warning WITH TIDAL FLATS, WILL BE MODIFIED BY MASK3D
+!!
+!! @param[in,out] IFABOR  CORRESPONDENCE BOUNDARY FACE - 2D ELEMENT 2D
+!! @param[in]     LIUBOF  TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
+!! @param[in]     LIUBOL  TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
+!! @param[in]     LIUBOS  TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
+!! @param[in]     KP1BOR  GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
+!! @param[in]     NELBOR  FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
+!!                        ELEMENT.
+!! @param[in]     NULONE  GOES WITH ARRAY NELBOR. NELBOR GIVES THE
+!!                        ADJACENT ELEMENT, NULONE GIVES THE LOCAL
+!!                        NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
+!!                        I.E. 1, 2 OR 3 FOR TRIANGLES.
+!!                        HERE IT IS MESH2D%NULONE%I  !!!!!!!!!!!!!!
+!! @param[in]     IKLE2   GLOBAL NUMBERS OF POINTS IN 2D ELEMENTS FROM LOCAL
+!! @param[in]     NELEM2  NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in]     NPTFR   NUMBER OF 2D BOUNDARY POINTS
+!! @param[in]     NPLAN   NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in,out] NETAGE  NUMBER OF PLANES - 1
+!! @param[in]     KLOG    CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     TRANSF  TRANSFORMATION
+      SUBROUTINE IFAB3D
      &(IFABOR,LIUBOF,LIUBOL,LIUBOS,KP1BOR,NELBOR,NULONE,
      & IKLE2,NELEM2,NELMAX2,NPOIN2,NPTFR,NPLAN,NETAGE,KLOG,TRANSF)
-!
-!***********************************************************************
-! TELEMAC3D   V9P0
-!***********************************************************************
-!
-!brief    FILLS 'IFABOR' OF MESH3D.
-!
-!warning  WITH TIDAL FLATS, WILL BE MODIFIED BY MASK3D
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+   FORTRAN 95 VERSION
-!
-!history  J-M HERVOUET (LNHE)     ; J-M JANIN (LNH)    ; F LEPEINTRE (LNH)
-!+        22/07/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFABOR         |<->| CORRESPONDENCE BOUNDARY FACE - 2D ELEMENT 2D
-!| IKLE2          |-->| GLOBAL NUMBERS OF POINTS IN 2D ELEMENTS FROM LOCAL
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KP1BOR         |-->| GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
-!| LIUBOF         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
-!| LIUBOL         |-->| TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
-!| LIUBOS         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
-!| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
-!|                |   | ELEMENT.
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR          |-->| NUMBER OF 2D BOUNDARY POINTS
-!| NULONE         |-->| GOES WITH ARRAY NELBOR. NELBOR GIVES THE
-!|                |   | ADJACENT ELEMENT, NULONE GIVES THE LOCAL
-!|                |   | NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
-!|                |   | I.E. 1, 2 OR 3 FOR TRIANGLES.
-!|                |   | HERE IT IS MESH2D%NULONE%I  !!!!!!!!!!!!!!
-!| TRANSF         |-->| TRANSFORMATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

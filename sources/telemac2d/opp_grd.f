@@ -1,30 +1,20 @@
-!                   ******************
-                    SUBROUTINE OPP_GRD
-!                   ******************
-!
+!> @brief COMPUTE GRADIENT VAR ON TRIANGLES ON EACH SIDE OF
+!!        A SEGMENT
+!!
+!! @param[in]     VAR    VARIABLE TO FIND
+!! @param[in,out] DJX1   GRADIENT X ON THE LEFT TRIANGLE
+!! @param[in,out] DJY1   GRADIENT Y ON THE LEFT TRIANGLE
+!! @param[in,out] DJX2   GRADIENT X ON THE RIGHT TRIANGLE
+!! @param[in,out] DJY2   GRADIENT Y ON THE RIGHT TRIANGLE
+!! @param[in]     IKLE   NUMBERING OF NODES IN THE TRIANGLE
+!! @param[in]     ELTSEG SEGMENTS COMPOSING AN ELEMENT
+!! @param[in]     ORISEG ORIENTATION OF SEGMENTS FORMING AN
+!!                       ELEMENT 1:ANTI 2:CLOCKWISE
+!! @param[in]     NUBO   GLOBAL INDICES OF EDGE EXTREMITIES
+!! @param[in]     DPX    GRADIENTS AT NODES
+!! @param[in]     DPY    GRADIENTS AT NODES
+      SUBROUTINE OPP_GRD
      &(VAR,DJX1,DJY1,DJX2,DJY2,IKLE,ELTSEG,ORISEG,NUBO,DPX,DPY)
-!
-!***********************************************************************
-! TELEMAC2D   V8P3
-!***********************************************************************
-!
-!brief    COMPUTE GRADIENT VAR ON TRIANGLES ON EACH SIDE OF 
-!         A SEGMENT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      VAR        VARIABLE TO FIND
-!>@param  [in,out]  DJX1       GRADIENT X ON THE LEFT TRIANGLE
-!>@param  [in,out]  DJY1       GRADIENT Y ON THE LEFT TRIANGLE
-!>@param  [in,out]  DJX2       GRADIENT X ON THE RIGHT TRIANGLE
-!>@param  [in,out]  DJY2       GRADIENT Y ON THE RIGHT TRIANGLE
-!>@param  [in]      IKLE       NUMBERING OF NODES IN THE TRIANGLE
-!>@param  [in]      ELTSEG     SEGMENTS COMPOSING AN ELEMENT
-!>@param  [in]      ORISEG     ORIENTATION OF SEGMENTS FORMING AN
-!                              ELEMENT 1:ANTI 2:CLOCKWISE
-!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
-!>@param  [in]      DPX        GRADIENTS AT NODES
-!>@param  [in]      DPY        GRADIENTS AT NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,NSEG

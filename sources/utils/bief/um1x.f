@@ -1,56 +1,29 @@
-!                   ***************
-                    SUBROUTINE UM1X
-!                   ***************
-!
+!> @brief END OF THE OPERATIONS FOR DIAGONAL PRECONDITIONING
+!!        WITH THE CONDENSED MATRIX  (OR ANY SIMILAR OPERATION).
+!!
+!! @verbatim
+!!                   -1   PRIME
+!!    OPERATION X = U    X
+!!    EXAMPLE OF A BLOCK OF 4:
+!!              (   I     D12  )
+!!              (              )
+!!         U =  (              )
+!!              (              )
+!!              (   0      I   )
+!!                                   PRIME          PRIME         PRIME
+!!              (   I    -D12  ) ( X1      )    ( X1    -   D12 X2 )
+!!  -1  PRIME   (              ) (         )    (                  )
+!! U   X     =  (              ) (         )  = (                  )
+!!              (              ) (   PRIME )    (                  )
+!!              (   0      I   ) ( X2      )    ( X2               )
+!! @endverbatim
+!!
+!! @param[in,out] X X AND X' (IN SITU TRANSFORMATION)
+!! @param[in]     D BLOCK OF DIAGONAL MATRICES
+!! @param[in]     S 2 : BLOCK WITH 4 MATRICES
+!!                  3 : BLOCK WITH 9 MATRICES
+      SUBROUTINE UM1X
      &(X,D,S)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    END OF THE OPERATIONS FOR DIAGONAL PRECONDITIONING
-!+                WITH THE CONDENSED MATRIX  (OR ANY SIMILAR OPERATION).
-!code
-!+                   -1   PRIME
-!+    OPERATION X = U    X
-!+
-!+    EXAMPLE OF A BLOCK OF 4:
-!+
-!+              (   I     D12  )
-!+              (              )
-!+         U =  (              )
-!+              (              )
-!+              (   0      I   )
-!+                                   PRIME          PRIME         PRIME
-!+              (   I    -D12  ) ( X1      )    ( X1    -   D12 X2 )
-!+  -1  PRIME   (              ) (         )    (                  )
-!+ U   X     =  (              ) (         )  = (                  )
-!+              (              ) (   PRIME )    (                  )
-!+              (   0      I   ) ( X2      )    ( X2               )
-!
-!history  J.M. HERVOUET (LNH)
-!+        23/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| D              |<--| BLOCK OF DIAGONAL MATRICES
-!| S              |-->| 2 : BLOCK WITH 4 MATRICES
-!|                |   | 3 : BLOCK WITH 9 MATRICES
-!| X              |<->| X AND X' (IN SITU TRANSFORMATION)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_UM1X => UM1X
 !

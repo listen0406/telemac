@@ -1,41 +1,24 @@
-!                   *************************
-                    SUBROUTINE READ_MESH_INFO
-!                   *************************
-!
+!> @brief READS OR COMPUTES THE VALUES OF NPOIN, NELEM, NPTFR,
+!!        MXPTVS, MXELVS IN THE GEOMETRY FILE (CHANNEL NGEO).
+!!
+!! @param[in]     FFORMAT      FORMAT OF THE FILE
+!! @param[in]     NFIC         FILE TO READ
+!! @param[out]    TITLE        TITLE OF THE MESH
+!! @param[out]    NVAR         NUMBER OF VARIABLES
+!! @param[out]    NPOIN        NUMBER OF MESH NODES
+!! @param[out]    TYP_ELEM     TYPE OF ELEMENT
+!! @param[out]    NELEM        NUMBER OF ELEMENTS
+!! @param[out]    NPTFR        NUMBER OF BOUNDARY NODES
+!! @param[out]    NPTIR        NUMBER OF INTERFACES
+!! @param[out]    NDP          NUMBER OF ELEMENT FACES
+!! @param[out]    NPLAN        NUMBER OF PLAN
+!! @param[out]    X_ORIG       Off set of the X coordinates
+!! @param[out]    Y_ORIG       Off set of the Y coordinates
+!! @param[out]    TYP_BND_ELEM TYPE OF BOUNDARY ELEMENTS
+!! @param[out]    NELEBD       NUMBER OF BOUNDARY ELEMENTS
+      SUBROUTINE READ_MESH_INFO
      &(FFORMAT,NFIC,TITLE,NVAR,NPOIN,TYP_ELEM,NELEM,NPTFR,NPTIR,
      & NDP,NPLAN,X_ORIG,Y_ORIG,TYP_BND_ELEM,NELEBD)
-!
-!***********************************************************************
-! HERMES   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!BRIEF    READS OR COMPUTES THE VALUES OF NPOIN, NELEM, NPTFR,
-!+                MXPTVS, MXELVS IN THE GEOMETRY FILE (CHANNEL NGEO).
-!
-!
-!history  Y AUDOUIN (LNHE)
-!+        21/05/2015
-!+        V7P0
-!+   First version.
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT      |-->| FORMAT OF THE FILE
-!| TITLE        |<--| TITLE OF THE MESH
-!| NVAR         |<--| NUMBER OF VARIABLES
-!| NPOIN        |<--| NUMBER OF MESH NODES
-!| TYP_ELEM     |<--| TYPE OF ELEMENT
-!| NELEM        |<--| NUMBER OF ELEMENTS
-!| NDP          |<--| NUMBER OF ELEMENT FACES
-!| NPLAN        |<--| NUMBER OF PLAN
-!| NPTFR        |<--| NUMBER OF BOUNDARY NODES
-!| NPTIR        |<--| NUMBER OF INTERFACES
-!| NFIC         |<--| FILE TO READ
-!| X_ORIG       |<--| Off set of the X coordinates
-!| Y_ORIG       |<--| Off set of the Y coordinates
-!| TYP_BND_ELEM |<--| TYPE OF BOUNDARY ELEMENTS
-!| NELEBD       |<--| NUMBER OF BOUNDARY ELEMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE BIEF, ONLY: NCSIZE

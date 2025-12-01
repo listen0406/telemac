@@ -1,40 +1,27 @@
-!                   ************************
-                    SUBROUTINE NA_FLUX3D_LIM
-!                   ************************
-!
+!> @brief LIMITS 3D HORIZONTAL FLUXES IN A NON ASSEMBLED ELEMENT BY
+!!        ELEMENT ARRAY. FOR PRISMS.
+!!
+!! @details
+!! FIRST THE FLUXES ARE COMPUTED WITH THE FINITE ELEMENT FLUXES.
+!! THEN LIMITATION IS DONE, THEN FINITE ELEMENT FLUXES ARE REASSEMBLED.
+!!
+!! @param[in,out] W       FINITE ELEMENT FLUXES (I.E. LEAVING POINTS)
+!! @param[in]     FLULIM  LIMITING FACTOR OF 2D SEGMENTS
+!! @param[in]     NSEG2D  NUMBER OF SEGMENTS IN 2D
+!! @param[in]     NELEM   NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NELEM2  NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     ELTSEG  ELEMENTS THAT FORM A TRIANGLE
+      SUBROUTINE NA_FLUX3D_LIM
      &(W,FLULIM,NSEG2D,NELEM,NELMAX,NELEM2,NELMAX2,ELTSEG)
-!
-!***********************************************************************
-! BIEF   V6P2                                   24/08/2012
-!***********************************************************************
-!
-!brief    LIMITS 3D HORIZONTAL FLUXES IN A NON ASSEMBLED ELEMENT BY
-!         ELEMENT ARRAY. FOR PRISMS. FIRST THE FLUXES ARE COMPUTED
-!         WITH THE FINITE ELEMENT FLUXES. THEN LIMITATION IS DONE,
-!         THEN FINITE ELEMENT FLUXES ARE REASSEMBLED.
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/08/2012
-!+        V6P2
-!+  First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |-->| ELEMENTS THAT FORM A TRIANGLE
-!| FLULIM         |-->| LIMITING FACTOR OF 2D SEGMENTS
-!| NELEM          |-->| NUMBER OF ELEMENTS IN 3D
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NSEG2D         |-->| NUMBER OF SEGMENTS IN 2D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| W              |-->| FINITE ELEMENT FLUXES (I.E. LEAVING POINTS)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER, INTENT(IN)             :: NSEG2D,NELMAX
       INTEGER, INTENT(IN)             :: NELEM,NELEM2,NELMAX2
@@ -42,7 +29,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: W(NELMAX,6)
       DOUBLE PRECISION, INTENT(IN)    :: FLULIM(NSEG2D)
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER IELEM,IELEM2
       DOUBLE PRECISION F12,F23,F31,A1,A2,A3,F1,F2,F3

@@ -1,62 +1,35 @@
-!                   *****************
-                    SUBROUTINE AKEPIN
-!                   *****************
-!
+!> @brief INITIALISES K AND EPSILON.
+!!
+!! @note FRICTION LAWS :
+!!
+!! @note KFROT = 0:  NO FRICTION   (NOT CODED)
+!!
+!! @note KFROT = 1:  LINEAR LAW      (NOT CODED)
+!!
+!! @note KFROT = 2:  LAW OF CHEZY
+!!
+!! @note KFROT = 3:  LAW OF STRICKLER
+!!
+!! @note KFROT = 4:  LAW OF MANNING
+!!
+!! @note KFROT = 5:  LAW OF NIKURADSE
+!!
+!! @param[in,out] AK     TURBULENT KINETIC ENERGY
+!! @param[in,out] EP     TURBULENT DISSIPATION
+!! @param[in]     U      X-COMPONENT OF VELOCITY
+!! @param[in]     V      Y-COMPONENT OF VELOCITY
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     KFROT  KEY-WORD: "LAW OF BOTTOM FRICTION"
+!!                       1:CHEZY 2:LINEAIRE 3:STRICKLER
+!! @param[in]     CMU    CONSTANT IN K-EPSILON MODEL
+!! @param[in]     C2     CONSTANT IN K-EPSILON MODEL
+!! @param[in]     ESTAR  CONSTANT IN K-EPSILON MODEL
+!! @param[in]     SCHMIT SCHMITT NUMBER
+!! @param[in]     EMIN   MINIMUM EPSILON IF CLIPPING
+!! @param[in]     CF     ADIMENSIONAL FRICTION COEFFICIENT
+      SUBROUTINE AKEPIN
      &(AK,EP,U,V,H,NPOIN,KFROT,CMU,C2,ESTAR,SCHMIT,EMIN,CF)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    INITIALISES K AND EPSILON.
-!
-!note     FRICTION LAWS :
-!+
-!note     KFROT = 0:  NO FRICTION   (NOT CODED)
-!note     KFROT = 1:  LINEAR LAW      (NOT CODED)
-!note     KFROT = 2:  LAW OF CHEZY
-!note     KFROT = 3:  LAW OF STRICKLER
-!note     KFROT = 4:  LAW OF MANNING
-!note     KFROT = 5:  LAW OF NIKURADSE
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/11/1992
-!+
-!+
-!
-!history  L. VAN HAREN (LNH)
-!+        30/05/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |<--| TURBULENT KINETIC ENERGY
-!| C2             |-->| CONSTANT IN K-EPSILON MODEL
-!| CF             |-->| ADIMENSIONAL FRICTION COEFFICIENT
-!| CMU            |-->| CONSTANT IN K-EPSILON MODEL
-!| EMIN           |-->| MINIMUM EPSILON IF CLIPPING
-!| EP             |<--| TURBULENT DISSIPATION
-!| ESTAR          |-->| CONSTANT IN K-EPSILON MODEL
-!| H              |-->| WATER DEPTH
-!| KFROT          |-->| KEY-WORD: "LAW OF BOTTOM FRICTION"
-!|                |   | 1:CHEZY 2:LINEAIRE 3:STRICKLER
-!| NPOIN          |-->| NUMBER OF POINTS
-!| SCHMIT         |-->| SCHMITT NUMBER
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

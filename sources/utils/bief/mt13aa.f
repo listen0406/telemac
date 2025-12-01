@@ -1,66 +1,41 @@
-!                   *****************
-                    SUBROUTINE MT13AA
-!                   *****************
-!
+!> @brief COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
+!!
+!! @verbatim
+!!                    /            D
+!!    A(I,J)=   XMUL /  PSI2(I) *  --( PSI1(J) ) D(OMEGA)
+!!                  /OMEGA         DX
+!!  ICOORD=2 WOULD GIVE A DERIVATIVE WRT Y
+!!  ICOORD=3 WOULD GIVE A DERIVATIVE WRT Z
+!!  PSI1: LINEAR
+!!  PSI2: LINEAR
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning SIGN CHANGED COMPARED TO 3.0
+!!
+!! @warning TRANSPOSITION COMPARED TO 3.0
+!!
+!! @param[in,out] A11    ELEMENT (1,1) OF THE MATRIX
+!! @param[in,out] A12    ELEMENT (1,2) OF THE MATRIX
+!! @param[in,out] A13    ELEMENT (1,3) OF THE MATRIX
+!! @param[in,out] A21    ELEMENT (2,1) OF THE MATRIX
+!! @param[in,out] A22    ELEMENT (2,2) OF THE MATRIX
+!! @param[in,out] A23    ELEMENT (2,3) OF THE MATRIX
+!! @param[in,out] A31    ELEMENT (3,1) OF THE MATRIX
+!! @param[in,out] A32    ELEMENT (3,2) OF THE MATRIX
+!! @param[in,out] A33    ELEMENT (3,3) OF THE MATRIX
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     ICOORD 1: DERIVATIVE ALONG X, 2: ALONG Y
+      SUBROUTINE MT13AA
      &(  A11 , A12 , A13 ,
      &   A21 , A22 , A23 ,
      &   A31 , A32 , A33 ,
      &   XMUL,XEL,YEL,NELEM,NELMAX,ICOORD)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
-!code
-!+                    /            D
-!+    A(I,J)=   XMUL /  PSI2(I) *  --( PSI1(J) ) D(OMEGA)
-!+                  /OMEGA         DX
-!+
-!+  ICOORD=2 WOULD GIVE A DERIVATIVE WRT Y
-!+  ICOORD=3 WOULD GIVE A DERIVATIVE WRT Z
-!+
-!+  PSI1: LINEAR
-!+  PSI2: LINEAR
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  SIGN CHANGED COMPARED TO 3.0
-!warning  TRANSPOSITION COMPARED TO 3.0
-!
-!history  J-M HERVOUET (LNH)    ; C MOULIN (LNH)
-!+        09/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<--| ELEMENTS OF MATRIX
-!| A12            |<--| ELEMENTS OF MATRIX
-!| A13            |<--| ELEMENTS OF MATRIX
-!| A21            |<--| ELEMENTS OF MATRIX
-!| A22            |<--| ELEMENTS OF MATRIX
-!| A23            |<--| ELEMENTS OF MATRIX
-!| A31            |<--| ELEMENTS OF MATRIX
-!| A32            |<--| ELEMENTS OF MATRIX
-!| A33            |<--| ELEMENTS OF MATRIX
-!| ICOORD         |-->| 1: DERIVATIVE ALONG X, 2: ALONG Y
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT13AA => MT13AA
 !

@@ -1,33 +1,12 @@
-!                   ******************************
-                    SUBROUTINE ORG_CHARAC_TYPE_ALG
-!                   ******************************
-!
+!> @brief RETURNS THE MPI TYPE FOR TYPE ALG_CHAR
+!!
+!! @param[in,out] ALG_CHAR MPI TYPE FOR TYPE CHARAC_TYPE - ALG_CHAR
+!! @param[in]     NOMB
+      SUBROUTINE ORG_CHARAC_TYPE_ALG
      &(ALG_CHAR,NOMB)
-!
-!***********************************************************************
-! PARALLEL   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    RETURNS THE MPI TYPE FOR TYPE ALG_CHAR
-!
-!history  A. JOLY
-!+        22/05/2013
-!+        V6P3
-!+   First version
-!
-!history  M.S.TURNBULL (HRW)
-!+        18/11/2019
-!+        V8P2
-!+   Updated to include ICLASS, DISLODGE and TEFF
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALG_CHAR       |<-->| MPI TYPE FOR TYPE CHARAC_TYPE - ALG_CHAR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_MPI_TYPE_GET_EXTENT,
-     &     P_MPI_TYPE_CREATE_STRUCT, P_MPI_TYPE_COMMIT
       IMPLICIT NONE
 !
 !

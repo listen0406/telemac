@@ -1,54 +1,29 @@
-!                     *********************
-                      SUBROUTINE CALCS2D_O2
-!                     *********************
-!
+!> @brief COMPUTES SOURCE TERMS FOR O2 WAQ PROCESS
+!!
+!! @param[in]     NPOIN   NUMBER OF NODES IN THE MESH
+!! @param[in]     WATTEMP TEMPERATURE OF WATER (DEG CELSIUS)
+!! @param[in,out] O2SATU  O2 SATURATION DENSITY OF WATER (CS)
+!! @param[in]     DEMBEN  BENTIC DEMAND
+!! @param[in]     FORMK2  FORMULA FOR COMPUTINK K2
+!! @param[in]     K1      CONST. OF DEGRADATION KINETIC OF ORGANIC LOAD
+!! @param[in]     K44     CONST. OF NITRIFICATION KINETIC
+!! @param[in,out] K22     CONST. OF REAERATION
+!! @param[in]     PHOTO   PHOTOSYNTHESIS
+!! @param[in]     RESP
+!! @param[in]     TN      TRACERS AT TIME N
+!! @param[in,out] TEXP    EXPLICIT SOURCE TERM
+!! @param[in,out] TIMP    IMPLICIT SOURCE TERM
+!! @param[in,out] T2      WORKING ARRAY
+!! @param[in,out] T3      WORKING ARRAY
+!! @param[in,out] T4      WORKING ARRAY
+!! @param[in]     HPROP   PROPAGATION DEPTH
+!! @param[in]     UN      U COMPONENT OF THE VELOCITY AT TIME N
+!! @param[in]     VN      V COMPONENT OF THE VELOCITY AT TIME N
+!! @param[in]     DEBUG   FOR DEBUGGING
+      SUBROUTINE CALCS2D_O2
      & (NPOIN,WATTEMP,O2SATU,DEMBEN,FORMK2,K1,K44,K22,
      &  PHOTO,RESP,TN,TEXP,TIMP,T2,T3,T4,HPROP,UN,VN,DEBUG)
 !
-!***********************************************************************
-! WAQTEL   V8P5
-!***********************************************************************
-!
-!brief    COMPUTES SOURCE TERMS FOR O2 WAQ PROCESS
-!
-!history  R. ATA
-!+        21/09/2014
-!+        V7P0
-!+       CREATION
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEBUG         |-->| FOR DEBUGGING
-!| DEMBEN        |-->| BENTIC DEMAND
-!| FORMK2        |-->| FORMULA FOR COMPUTINK K2
-!| K1            |-->| CONST. OF DEGRADATION KINETIC OF ORGANIC LOAD
-!| HPROP         |-->| PROPAGATION DEPTH
-!| K22           |<--| CONST. OF REAERATION
-!| K44           |-->| CONST. OF NITRIFICATION KINETIC
-!| NPOIN         |-->| NUMBER OF NODES IN THE MESH
-!| O2SATU        |<--| O2 SATURATION DENSITY OF WATER (CS)
-!| PHOTO         |-->| PHOTOSYNTHESIS
-!| WATTEMP       |-->| TEMPERATURE OF WATER (DEG CELSIUS)
-!| T2,T3,T4      |-->| WORKING ARRAY
-!| TEXP          |<--| EXPLICIT SOURCE TERM.
-!| TIMP          |<--| IMPLICIT SOURCE TERM.
-!| TN            |-->| TRACERS AT TIME N
-!| UN,VN         |-->| VELOCITY COMPONENTS AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL,ONLY: FORMCS,K2,SECTODAY,

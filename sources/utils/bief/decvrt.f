@@ -1,47 +1,17 @@
-!                   *****************
-                    SUBROUTINE DECVRT
-!                   *****************
-!
+!> @brief IDENTIFIES TIDAL FLATS.
+!!        DRYING ELEMENT : TETA = 0,
+!!        NORMAL ELEMENT : TETA = 1.
+!!        THE CRITERION FOR DRYING ELEMENTS IS THAT OF
+!!        J.-M. JANIN : BOTTOM ELEVATION OF A POINT IN AN
+!!        ELEMENT BEING HIGHER THAN THE FREE SURFACE
+!!        ELEVATION OF ANOTHER.
+!!
+!! @param[in,out] TETA STATES IF AN ELEMENT IS DRY OR NOT
+!! @param[in]     SL   FREE SURFACE
+!! @param[in]     ZF   BOTTOM ELEVATION
+!! @param[in]     MESH MESH STRUCTURE
+      SUBROUTINE DECVRT
      &(TETA,SL,ZF,MESH)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    IDENTIFIES TIDAL FLATS.
-!+
-!+            DRYING ELEMENT : TETA = 0,
-!+
-!+            NORMAL ELEMENT : TETA = 1.
-!+
-!+            THE CRITERION FOR DRYING ELEMENTS IS THAT OF
-!+                J.-M. JANIN : BOTTOM ELEVATION OF A POINT IN AN
-!+                ELEMENT BEING HIGHER THAN THE FREE SURFACE
-!+                ELEVATION OF ANOTHER.
-!
-!history  J-M HERVOUET (LNH)
-!+        09/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| MESH STRUCTURE
-!| SL             |-->| FREE SURFACE
-!| TETA           |<--| STATES IF AN ELEMENT IS DRY OR NOT
-!| ZF             |-->| BOTTOM ELEVATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DECVRT => DECVRT
 !

@@ -1,7 +1,63 @@
-!                   *****************
-                    SUBROUTINE CHARAC
-!                   *****************
-!
+!> @brief CALLS THE METHOD OF CHARACTERISTICS
+!!        (SUBROUTINE CARACT).
+!!
+!! @warning So far the size of some arrays cannot be checked:
+!!          FRE, ELT, ETA, IT3, ISUB, FREBUF, it would be better to send
+!!          BIEF_OBJ structures.
+!!
+!! @param[in]     FN      VARIABLES AT TIME N
+!! @param[in,out] FTILD   VARIABLES AFTER ADVECTION
+!! @param[in]     NOMB    NUMBER OF VARIABLES TO BE ADVECTED
+!! @param[in]     UCONV   X-COMPONENT OF ADVECTION FIELD
+!! @param[in]     VCONV   Y-COMPONENT OF ADVECTION FIELD
+!! @param[in]     WCONV   Z-COMPONENT OF ADVECTION FIELD IN THE TRANSFORMED MESH
+!! @param[in]     FRCONV  FREQUENCY COMPONENT OF ADVECTION FIELD
+!! @param[in]     ZSTAR   TRANSFORMED VERTICAL COORDINATES IN 3D
+!! @param[in]     FREQ    DISCRETISED FREQUENCIES (IN 4D)
+!!                        IF NOT TOMAWAC, MUST BE ZSTAR !!!!!!!!!!!
+!! @param[in]     DT      TIME STEP
+!! @param[in]     IFAMAS  A MODIFIED IFABOR WHEN ELEMENTS ARE MASKED
+!! @param[in,out] IELM    TYPE OF ELEMENT : 11 : TRIANGLE P1
+!!                        41 : PRISM IN TELEMAC3D
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN THE 2D MESH
+!! @param[in]     NPLAN   NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     JF      FREQUENCY (IN A RANGE OF 1 TO NF)
+!! @param[in]     NF      NUMBER OF FREQUENCIES (IN 4D)
+!! @param[in]     MSK     IF YES, THERE IS MASKED ELEMENTS
+!! @param[in,out] SHP     BARYCENTRIC COORDINATES OF POINTS IN TRIANGLES
+!! @param[in,out] SHZ     BARYCENTRIC COORDINATES ON VERTICAL
+!! @param[in,out] SHF     BARYCENTRIC COORDINATES ON THE FREQUENCY AXIS
+!! @param[in,out] TB      BLOCK CONTAINING THE BIEF_OBJ WORK ARRAYS
+!! @param[in,out] ELT     ARRIVAL ELEMENT
+!! @param[in,out] ETA     ARRIVAL LAYER (IN 3D WITH PRISMS)
+!! @param[in,out] FRE     ARRIVAL FREQUENCY (IN 4D)
+!! @param[in,out] IT3     INTEGER WORK ARRAY
+!! @param[in,out] ISUB    ARRIVAL SUB-DOMAIN (IN PARALLEL)
+!! @param[in,out] FREBUF  INTEGER WORK ARRAY (IN 4D)
+!! @param[in,out] MESH    MESH STRUCTURE
+!! @param[in]     NELEM2  NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     IKLE2   CONNECTIVITY TABLE FOR TRIANGLES
+!! @param[in]     SURDET2 GEOMETRIC COEFFICIENT USED IN PARAMETRIC TRANSFORMATION
+!! @param[in,out] AM1     A MATRIX (FOR WEAK FORM)
+!! @param[in,out] RHS     A RIGHT-HAND SIDE (FOR WEAK FORM)
+!! @param[in,out] SLV     A SOLVER CONFIGURATION (FOR WEAK FORM)
+!! @param[in]     AGGLO   MASS-LUMPING (FOR WEAK FORM)
+!! @param[in]     LISTIN  IF YES, PRINTS INFORMATIONS ON LISTING (WEAK FORM)
+!! @param[in]     NGAUSS  NUMBER OF GAUSS POINTS (WEAK FORM)
+!! @param[in]     UNSV    1/(INTEGRAL OF TEST FUNCTIONS)
+!! @param[in]     OPTCHA  OPTION FOR THE FORM OF CHARACTERISTICS
+!!                        1 : STRONG (CLASSICAL) FORM
+!!                        2 : BACKWARD WEAK FORM
+!! @param[in]     POST    IF YES, DATA MUST BE KEPT FOR A POSTERIORI
+!!                        INTERPOLATION
+!! @param[in]     PERIO   IF YES, PERIODIC VERSION ON THE VERTICAL
+!! @param[in]     YA4D    IF YES, 4D VERSION FOR TOMAWAC
+!! @param[in]     SIGMA   IF YES, TRANSFORMES MESH FOR TELEMAC-3D
+!! @param[in]     STOCHA  STOCHASTIC DIFFUSION MODEL
+!!                        0: NO DIFFUSION 1: BROWNIAN MODEL
+!! @param[in]     VISC    VISCOSITY (MAY BE TENSORIAL)
+      SUBROUTINE CHARAC
      &( FN    , FTILD  , NOMB  , UCONV  , VCONV , WCONV  , FRCONV ,
      &  ZSTAR , FREQ   ,
      &  DT    , IFAMAS , IELM  , NPOIN2 , NPLAN , JF     , NF     ,
@@ -10,117 +66,6 @@
      &  NELEM2, NELMAX2, IKLE2 , SURDET2, AM1   , RHS    , SLV    ,
      &  AGGLO , LISTIN , NGAUSS, UNSV   , OPTCHA, POST   , PERIO  ,
      &  YA4D  , SIGMA  , STOCHA, VISC )
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    CALLS THE METHOD OF CHARACTERISTICS
-!+               (SUBROUTINE CARACT).
-!
-!warning  So far the size of some arrays cannot be checked:
-!+        FRE, ELT, ETA, IT3, ISUB, FREBUF, it would be better to send
-!+        BIEF_OBJ structures.
-!
-!history  J-M HERVOUET (LNHE)
-!+        12/02/2010
-!+        V6P0
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        03/01/2012
-!+        V6P2
-!+   NPOIN instead of NPOIN2 in the call to SCARACT at the position
-!+   of argument NPLOT (goes with corrections in Streamline.f)
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/04/2013
-!+        V6P3
-!+   NPOIN instead of NPOIN2 in the call to SCARACT at the position
-!+   of argument NPLOT (goes with corrections in Streamline.f)
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/05/2013
-!+        V6P3
-!+   Arguments STOCHA and VISC added. Attribute target added for some
-!+   others (it helps prepare weak form of characteristics).
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/05/2013
-!+        V6P3
-!+   Attribute target for ISUB.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/03/2013
-!+        V6P3
-!+   Now weak form of characteristics also available, see OPTCHA.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AGGLO          |-->| MASS-LUMPING (FOR WEAK FORM)
-!| AM1            |<->| A MATRIX (FOR WEAK FORM)
-!| RHS            |<->| A RIGHT-HAND SIDE (FOR WEAK FORM)
-!| DT             |-->| TIME STEP
-!| ELT            |<->| ARRIVAL ELEMENT
-!| ETA            |<->| ARRIVAL LAYER (IN 3D WITH PRISMS)
-!| FRCONV         |-->| FREQUENCY COMPONENT OF ADVECTION FIELD
-!| FRE            |<->| ARRIVAL FREQUENCY (IN 4D)
-!| FREBUF         |<->| INTEGER WORK ARRAY (IN 4D)
-!| FREQ           |-->| DISCRETISED FREQUENCIES (IN 4D).
-!|                |   | IF NOT TOMAWAC, MUST BE ZSTAR !!!!!!!!!!!
-!| FN             |-->| VARIABLES AT TIME N .
-!| FTILD          |<--| VARIABLES AFTER ADVECTION .
-!| IELM           |-->| TYPE OF ELEMENT : 11 : TRIANGLE P1
-!|                |   |                   41 : PRISM IN TELEMAC3D
-!| IFAMAS         |-->| A MODIFIED IFABOR WHEN ELEMENTS ARE MASKED
-!| IKLE2          |-->| CONNECTIVITY TABLE FOR TRIANGLES
-!| IT3            |<->| INTEGER WORK ARRAY
-!| ISUB           |<->| ARRIVAL SUB-DOMAIN (IN PARALLEL)
-!| JF             |-->| FREQUENCY (IN A RANGE OF 1 TO NF)
-!| LISTIN         |-->| IF YES, PRINTS INFORMATIONS ON LISTING (WEAK FORM)
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NF             |-->| NUMBER OF FREQUENCIES (IN 4D)
-!| NGAUSS         |-->| NUMBER OF GAUSS POINTS (WEAK FORM)
-!| NOMB           |-->| NUMBER OF VARIABLES TO BE ADVECTED
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
-!| OPTCHA         |-->| OPTION FOR THE FORM OF CHARACTERISTICS
-!|                |   | 1 : STRONG (CLASSICAL) FORM
-!|                |   | 2 : BACKWARD WEAK FORM
-!| PERIO          |-->| IF YES, PERIODIC VERSION ON THE VERTICAL
-!| POST           |-->| IF YES, DATA MUST BE KEPT FOR A POSTERIORI
-!|                |   | INTERPOLATION
-!| SHP            |<->| BARYCENTRIC COORDINATES OF POINTS IN TRIANGLES
-!| SHZ            |<->| BARYCENTRIC COORDINATES ON VERTICAL
-!| SHF            |<->| BARYCENTRIC COORDINATES ON THE FREQUENCY AXIS
-!| SIGMA          |-->| IF YES, TRANSFORMES MESH FOR TELEMAC-3D
-!| SLV            |-->| A SOLVER CONFIGURATION (FOR WEAK FORM)
-!| STOCHA         |-->| STOCHASTIC DIFFUSION MODEL
-!|                |   | 0: NO DIFFUSION 1: BROWNIAN MODEL
-!| SURDET2        |-->| GEOMETRIC COEFFICIENT USED IN PARAMETRIC TRANSFORMATION
-!| TB             |<->| BLOCK CONTAINING THE BIEF_OBJ WORK ARRAYS
-!| UCONV          |-->| X-COMPONENT OF ADVECTION FIELD
-!| UNSV           |-->| 1/(INTEGRAL OF TEST FUNCTIONS)
-!| VCONV          |-->| Y-COMPONENT OF ADVECTION FIELD
-!| VISC           |-->| VISCOSITY (MAY BE TENSORIAL)
-!| WCONV          |-->| Z-COMPONENT OF ADVECTION FIELD IN THE TRANSFORMED MESH
-!| YA4D           |-->| IF YES, 4D VERSION FOR TOMAWAC
-!| ZSTAR          |-->| TRANSFORMED VERTICAL COORDINATES IN 3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CHARAC => CHARAC
       USE STREAMLINE, ONLY : SCARACT

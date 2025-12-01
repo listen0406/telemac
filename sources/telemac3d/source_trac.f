@@ -1,51 +1,7 @@
-!                   **********************
-                    SUBROUTINE SOURCE_TRAC
-!                   **********************
-!
-!***********************************************************************
-! TELEMAC3D   V8P5
-!***********************************************************************
-!
-!brief    PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
-!
-!history  CDG/SOGREAH
-!+        **/06/2001
-!+
-!+   TRACER SOURCES
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/10/2004
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  A. GINEAU, N. DURAND, N. LORRAIN, C.-T. PHAM (LNHE)
-!+        09/07/2014
-!+        V7P0
-!+   Adding an example of the penetration of the solar radiation
-!+   for exchange with atmosphere
-!
-!history  A. LEROY (LNHE)
-!+        25/11/2015
-!+        V7P1
-!+   Remove the call to INTERPMETEO: all the meteo variables are now
-!+   read in meteo.f and stored in variables of waqtel
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LT             |-->| ITERATION NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
+!!
+!! @param[in]     LT ITERATION NUMBER
+      SUBROUTINE SOURCE_TRAC
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY : COUPLING
@@ -55,6 +11,7 @@
       USE INTERFACE_WAQTEL
       USE INTERFACE_KHIONE
       USE INTERFACE_TELEMAC3D,EX_SOURCE_TRAC =>SOURCE_TRAC
+      USE OBSTACLES, ONLY : GET_OBS_TRACRATE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -91,6 +48,7 @@
 !       CALL OS('X=C     ',X=S1TA%ADR(1)%P,C=1.D0)
 !
       ENDIF
+!
 !***********************************************************************
 !     WATER QUALITY COUPLING
 !***********************************************************************
@@ -116,6 +74,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
 !
       ENDIF
+!
 !***********************************************************************
 !     KHIONE COUPLING
 !***********************************************************************
@@ -133,7 +92,15 @@
         CALL SOURCE_RAD(NPOIN3,NPOIN2,NPLAN,ZPROP%R,RHO%R,S0TA)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OF SOURCE_RAD'
 !
+      ENDIF
 !
+!***********************************************************************
+!     DEALING WITH OSTACLES
+!***********************************************************************
+      IF(MSKOBS.AND.NTRAC.GT.0) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF GET_OBS_TRACRATE'
+        CALL GET_OBS_TRACRATE(S0TA,NPOIN3,DT,INFOGR)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GET_OBS_TRACRATE'
       ENDIF
 !
 !-----------------------------------------------------------------------

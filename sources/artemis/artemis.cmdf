@@ -80,11 +80,12 @@ files: bief_def.f
   bief_nbpts.f
   dimens.f
   assve1.f
-  ov.f
+  ov.F
   twosum.f
   assvec.f
   bief_nbseg.f
   mv0202.f
+  split_veltkamp.f
   twoprod.f
   ov_comp.f
   mv0303.f
@@ -398,7 +399,7 @@ files: bief_def.f
   bief_valida.f
   clip.f
   date_mjd2sec.f
-  find_variable.f
+  mod_find_variable.f
   crosfr.f
   fasp.f
   fond.f
@@ -460,7 +461,7 @@ files: bief_def.f
   bief_close_files.f
   inpoly.f
   read_config.f
-  bief_init.f
+  bief_init.F
   bief_open_files.f
   bief_deallvec.f
   bief_deallmat.f
@@ -493,9 +494,9 @@ files: bief_def.f
 
 [damocles]
 path: <root>|sources|utils|damocles
-files: majus.f
-  declarations_damocles.f
+files: declarations_damocles.f
   next.f
+  majus.f
   precar.f
   aidelu.f
   longlu.f
@@ -514,48 +515,48 @@ files: majus.f
 
 [hermes]
 path: <root>|sources|utils|hermes
-files: hash_table.f
-  utils_cgns.F
-  hermes_index_file.f
-  utils_med.F
-  utils_serafin.F
-  get_data_nvar.f
-  interface_hermes.f
-  get_data_ntimestep.f
-  get_data_time.f
-  get_data_timestep.f
-  get_data_value.f
-  get_data_var_list.f
-  get_mesh_npoin.f
+files: hash_table.f90
+  utils_cgns.F90
+  hermes_index_file.f90
+  utils_med.F90
+  utils_serafin.F90
+  get_data_nvar.f90
+  interface_hermes.f90
+  get_data_ntimestep.f90
+  get_data_time.f90
+  get_data_timestep.f90
+  get_data_value.f90
+  get_data_var_list.f90
+  get_mesh_npoin.f90
   lib_vtk_io.F
-  utils_vtk.F
-  add_data.f
-  update_data_mesh.f
-  get_mesh_nplan.f
-  get_mesh_title.f
-  get_mesh_date.f
-  get_mesh_coord.f
-  get_bnd_color.f
-  get_bnd_nelem.f
-  get_bnd_npoin.f
-  get_bnd_numbering.f
-  get_bnd_value.f
-  set_header.f
-  get_bnd_connectivity.f
-  set_mesh.f
-  transfer_group_info.f
-  close_bnd.f
-  close_mesh.f
-  open_bnd.f
-  open_mesh.f
-  get_mesh_l2g_numbering.f
-  get_bnd_ipobo.f
-  get_mesh_connectivity.f
-  get_mesh_dimension.f
-  get_mesh_nelem.f
-  get_mesh_npoin_per_element.f
-  get_mesh_nptir.f
-  get_mesh_orig.f
+  utils_vtk.F90
+  add_data.f90
+  update_data_mesh.f90
+  get_mesh_nplan.f90
+  get_mesh_title.f90
+  get_mesh_date.f90
+  get_mesh_coord.f90
+  get_bnd_color.f90
+  get_bnd_nelem.f90
+  get_bnd_npoin.f90
+  get_bnd_numbering.f90
+  get_bnd_value.f90
+  set_header.f90
+  get_bnd_connectivity.f90
+  set_mesh.f90
+  transfer_group_info.f90
+  close_bnd.f90
+  close_mesh.f90
+  open_bnd.f90
+  open_mesh.f90
+  get_mesh_l2g_numbering.f90
+  get_bnd_ipobo.f90
+  get_mesh_connectivity.f90
+  get_mesh_dimension.f90
+  get_mesh_nelem.f90
+  get_mesh_npoin_per_element.f90
+  get_mesh_nptir.f90
+  get_mesh_orig.f90
 
 [parallel]
 path: <root>|sources|utils|parallel
@@ -584,7 +585,7 @@ files: declarations_parallel.F
   p_mpi_alltoallv_charac.F
   p_mpi_alltoallv_i.F
   p_mpi_alltoallv_oil.F
-  interface_parallel.f
+  interface_parallel.F
   p_wait_paraco.F
   p_dsumerr.F
   p_exit.F

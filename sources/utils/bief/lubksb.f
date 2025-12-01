@@ -1,49 +1,24 @@
-!                   *****************
-                    SUBROUTINE LUBKSB
-!                   *****************
-!
+!> @brief SOLVES THE SET OF N LINEAR EQUATIONS A \ DELTA X = B.
+!!
+!! @details
+!! HERE A IS INPUT, NOT AS THE MATRIX A BUT AS ITS LU
+!! FACTORISATION, GIVEN BY THE SUBROUTINE LUDCMP. INDX
+!! IS INPUT AS THE PERMUTATION VECTOR RETURNED BY LUDCMP.
+!! B(1:N) IS INPUT AS THE RIGHT-HAND SIDE VECTOR B, AND
+!! RETURNS WITH THE SOLUTION VECTOR X. A, N, NP, AND
+!! INDX ARE NOT MODIFIED BY THIS SUBROUTINE AND CAN BE LEFT
+!! IN PLACE FOR SUCCESSIVE CALLS WITH DIFFERENT RIGHT-HAND
+!! SIDES B. THIS ROUTINE TAKES INTO ACCOUNT THE POSSIBILITY
+!! THAT B WILL BEGIN WITH A LOT OF 0 ELEMENTS, SO IT IS
+!! EFFICIENT FOR USE IN MATRIX INVERSION.
+!!
+!! @param[in]     A    MATRIX OF THE SYSTEM
+!! @param[in]     N    SIZE OF B
+!! @param[in]     NP   RANK OF MATRIX A
+!! @param[in]     INDX ADDRESS IN RIGHT-HAND SIDE
+!! @param[in,out] B    RIGHT-HAND SIDE, THEN SOLUTION
+      SUBROUTINE LUBKSB
      &(A,N,NP,INDX,B)
-!
-!***********************************************************************
-! BIEF   V6P1                                  21/08/2010
-!***********************************************************************
-!
-!brief    SOLVES THE SET OF N LINEAR EQUATIONS A \ DELTA X = B
-!+                HERE A IS INPUT, NOT AS THE MATRIX A BUT AS ITS LU
-!+                FACTORISATION, GIVEN BY THE SUBROUTINE LUDCMP. INDX
-!+                IS INPUT AS THE PERMUTATION VECTOR RETURNED BY LUDCMP.
-!+                B(1:N) IS INPUT AS THE RIGHT-HAND SIDE VECTOR B, AND
-!+                RETURNS WITH THE SOLUTION VECTOR X. A, N, NP, AND
-!+                INDX ARE NOT MODIFIED BY THIS SUBROUTINE AND CAN BE LEFT
-!+                IN PLACE FOR SUCCESSIVE CALLS WITH DIFFERENT RIGHT-HAND
-!+                SIDES B. THIS ROUTINE TAKES INTO ACCOUNT THE POSSIBILITY
-!+                THAT B WILL BEGIN WITH A LOT OF 0 ELEMENTS, SO IT IS
-!+                EFFICIENT FOR USE IN MATRIX INVERSION.
-!
-!history  CHUN WANG
-!+        28/07/2006
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX OF THE SYSTEM
-!| B              |<->| RIGHT-HAND SIDE, THEN SOLUTION
-!| INDX           |-->| ADDRESS IN RIGHT-HAND SIDE
-!| N              |-->| SIZE OF B
-!| NP             |-->| RANK OF MATRIX A
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

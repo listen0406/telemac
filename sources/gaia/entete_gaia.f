@@ -1,18 +1,10 @@
-!                   **********************
-                    SUBROUTINE ENTETE_GAIA
-!                   **********************
-!
+!> @brief Writes headings to the listing at various stages of the program.
+!!
+!! @param[in]     IETAPE Show computation steps
+!! @param[in]     AT
+!! @param[in]     LT
+      SUBROUTINE ENTETE_GAIA
      &(IETAPE,AT,LT)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Writes headings to the listing at various stages of the program.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] IETAPE  Show computation steps
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

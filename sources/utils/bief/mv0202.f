@@ -1,77 +1,48 @@
-!                   *****************
-                    SUBROUTINE MV0202
-!                   *****************
-!
+!> @brief MATRIX VECTOR OPERATIONS FOR P1 SEGMENTS.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND MATRIX M.
+!!   THE RESULT IS VECTOR X.
+!!   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
+!!   AND THE TYPE OF EXTRADIAGONAL TERMS.
+!!   IMPLEMENTED OPERATIONS:
+!!      OP = 'X=AY    '  : X = AY
+!!      OP = 'X=-AY   '  : X = -AY
+!!      OP = 'X=X+AY  '  : X = X + AY
+!!      OP = 'X=X-AY  '  : X = X - AY
+!!      OP = 'X=X+CAY '  : X = X + C AY
+!!      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
+!!      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
+!!      OP = 'X=X+TAY '  : X = X + TA Y
+!!      OP = 'X=X-TAY '  : X = X - TA Y
+!!      OP = 'X=X+CTAY'  : X = X + C TA Y
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] X      RESULT IN ASSEMBLED FORM
+!! @param[in]     DA     MATRIX DIAGONAL
+!! @param[in]     TYPDIA TYPE OF DIAGONAL:
+!!                       TYPDIA = 'Q' : ANY VALUE
+!!                       TYPDIA = 'I' : IDENTITY
+!!                       TYPDIA = '0' : ZERO
+!! @param[in]     XA12   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA21   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     TYPEXT TYPE OF OFF-DIAGONAL TERMS
+!!                       TYPEXT = 'Q' : ANY VALUE
+!!                       TYPEXT = 'S' : SYMMETRIC
+!!                       TYPEXT = '0' : ZERO
+!! @param[in]     Y      VECTOR USED IN THE OPERATION
+!! @param[in]     C      A GIVEN CONSTANT
+!! @param[in]     IKLE1  FIRST POINT OF SEGMENT
+!! @param[in]     IKLE2  SECOND POINT OF SEGMENT
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE MV0202
      &(OP, X , DA,TYPDIA,XA12,XA21,TYPEXT, Y,C,
      & IKLE1,IKLE2,NPOIN,NELEM,W1,W2)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    MATRIX VECTOR OPERATIONS FOR P1 SEGMENTS.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND MATRIX M.
-!+
-!+   THE RESULT IS VECTOR X.
-!+
-!+   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
-!+   AND THE TYPE OF EXTRADIAGONAL TERMS.
-!+
-!+   IMPLEMENTED OPERATIONS:
-!+
-!+      OP = 'X=AY    '  : X = AY
-!+      OP = 'X=-AY   '  : X = -AY
-!+      OP = 'X=X+AY  '  : X = X + AY
-!+      OP = 'X=X-AY  '  : X = X - AY
-!+      OP = 'X=X+CAY '  : X = X + C AY
-!+      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
-!+      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
-!+      OP = 'X=X+TAY '  : X = X + TA Y
-!+      OP = 'X=X-TAY '  : X = X - TA Y
-!+      OP = 'X=X+CTAY'  : X = X + C TA Y
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        05/02/91
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT
-!| DA             |-->| MATRIX DIAGONAL
-!| IKLE1          |-->| FIRST POINT OF SEGMENT
-!| IKLE2          |-->| SECOND POINT OF SEGMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPDIA         |-->| TYPE OF DIAGONAL:
-!|                |   | TYPDIA = 'Q' : ANY VALUE
-!|                |   | TYPDIA = 'I' : IDENTITY
-!|                |   | TYPDIA = '0' : ZERO
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!|                |   | TYPEXT = 'Q' : ANY VALUE
-!|                |   | TYPEXT = 'S' : SYMMETRIC
-!|                |   | TYPEXT = '0' : ZERO
-!| W1             |<->| RESULT IN NON ASSEMBLED FORM
-!| W2             |<->| RESULT IN NON ASSEMBLED FORM
-!| X              |<->| RESULT IN ASSEMBLED FORM
-!| XA12           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA21           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| Y              |-->| VECTOR USED IN THE OPERATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MV0202 => MV0202
 !

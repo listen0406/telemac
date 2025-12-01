@@ -1,17 +1,6 @@
-!                   **********************
-                    SUBROUTINE CORSTR_GAIA
-!                   **********************
-!
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Corrects the bottom friction coefficient
-!!       (if variable in time).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Corrects the bottom friction coefficient
+!!        (if variable in time).
+      SUBROUTINE CORSTR_GAIA
 !
       USE BIEF
       USE DECLARATIONS_GAIA

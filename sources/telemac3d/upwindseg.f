@@ -1,58 +1,32 @@
-!                   ********************
-                    SUBROUTINE UPWINDSEG
-!                   ********************
-!
+!> @brief UPWINDS THE ADVECTION TERM OF VERTICAL VELOCITY.
+!!
+!! @verbatim
+!!        A DIFFUSION TERM WITH DIFFUSION COEFFICIENT ABS(WCC)*DZ/2
+!!        IS ADDED TO THE MATRIX. FORMULA IS OBTAINED BY SIMPLIFYING
+!!        THE Z PART OF DIFFUSION MATRIX BUILT IN SUBROUTINE MT02PP
+!!        DZ THEN VANISHES.
+!!        THIS IS USED IN DIFF3D FOR SEDIMENT SETTLING VELOCITY
+!! @endverbatim
+!!
+!! @param[in,out] D      MATRIX DIAGONAL
+!! @param[in,out] X      MATRIX OFF-DIAGONAL TERMS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NELEM2 NUMBER OF ELEMENTS IN 2D MESH
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     NPLAN  NUMBER OF PLANES ON THE VERTICAL
+!! @param[in]     WCC    VELOCITY (NEGATIVE IF SETTLING VELOCITY)
+!!                       CAN BE ALSO WSCONV IN THE TRANSFORMED MESH
+!! @param[in]     NSEG2D NUMBER OF SEGMENTS IN 2D MESH
+!! @param[in]     NSEG3D NUMBER OF SEGMENTS IN 3D MESH
+!! @param[in]     EXT    TYPE OF OFF-DIAGONAL TERMS
+!!                       TYPEXT = 'Q' : ANY VALUE
+!!                       TYPEXT = 'S' : SYMMETRIC
+!!                       TYPEXT = '0' : ZERO
+!! @param[in]     DELTA  UPWIND COEFFICIENT (BETWEEN 0 AND 1)
+      SUBROUTINE UPWINDSEG
      &(D,X,IKLE,NELMAX,NELEM2,SURFAC,NPLAN,WCC,NSEG2D,NSEG3D,EXT,
      & DELTA)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    UPWINDS THE ADVECTION TERM OF VERTICAL VELOCITY.
-!code
-!+        A DIFFUSION TERM WITH DIFFUSION COEFFICIENT ABS(WCC)*DZ/2
-!+        IS ADDED TO THE MATRIX. FORMULA IS OBTAINED BY SIMPLIFYING
-!+        THE Z PART OF DIFFUSION MATRIX BUILT IN SUBROUTINE MT02PP
-!+        DZ THEN VANISHES.
-!+
-!+        THIS IS USED IN DIFF3D FOR SEDIMENT SETTLING VELOCITY
-!
-!history  J.M. HERVOUET  (LNHE)
-!+        12/12/05
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| D              |<->| MATRIX DIAGONAL
-!| DELTA          |-->| UPWIND COEFFICIENT (BETWEEN 0 AND 1)
-!| EXT            |-->| TYPE OF OFF-DIAGONAL TERMS
-!|                |   | TYPEXT = 'Q' : ANY VALUE
-!|                |   | TYPEXT = 'S' : SYMMETRIC
-!|                |   | TYPEXT = '0' : ZERO
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES ON THE VERTICAL
-!| NSEG2D         |---| NUMBER OF SEGMENTS IN 2D MESH
-!| NSEG3D         |---| NUMBER OF SEGMENTS IN 3D MESH
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| WCC            |-->| VELOCITY (NEGATIVE IF SETTLING VELOCITY)
-!|                |   | CAN BE ALSO WSCONV IN THE TRANSFORMED MESH
-!| X              |<->| MATRIX OFF-DIAGONAL TERMS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

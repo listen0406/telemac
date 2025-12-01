@@ -1,44 +1,18 @@
-!                   ******************
-                    SUBROUTINE COEFMAT
-!                   ******************
-!
+!> @brief ESTABLISHES THE COEFFICIENT MATRICE USED FOR SPECTRUM
+!!        ANALYSIS. THE THEORY EMPLOYED HERE IS THE LEAST MEAN
+!!        SQUARE ERROR METHOD.
+!!
+!! @par Reference
+!! "SIMULATION DES COURANTS DE MAREE EN MANCHE ET PROCHE ATLANTIQUE",
+!! EDF REPORT, J. M. JANIN ET. AL., PP 27-28.
+!!
+!! @param[in]     PERIAF  PERIOD OF WAVES
+!! @param[in]     DT      TIME INTERVAL
+!! @param[in]     M       NUMBER OF SAMPLING POINTS
+!! @param[in,out] AM      (2NPERIAF*2NPERIAF) COEFFICIENT MATRIX,
+!! @param[in]     NPERIAF NUMBER OF WAVES
+      SUBROUTINE COEFMAT
      &(PERIAF,DT,M,AM,NPERIAF)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ESTABLISHES THE COEFFICIENT MATRICE USED FOR SPECTRUM
-!+                ANALYSIS. THE THEORY EMPLOYED HERE IS THE LEAST MEAN
-!+                SQUARE ERROR METHOD.
-!
-!reference  "SIMULATION DES COURANTS DE MAREE EN MANCHE ET PROCHE ATLANTIQUE",
-!+                       EDF REPORT, J. M. JANIN ET. AL., PP 27-28.
-!
-!history  CHUN WANG
-!+        28/07/2006
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AM             |<->| (2NPERIAF*2NPERIAF) COEFFICIENT MATRIX,
-!| DT             |-->| TIME INTERVAL.
-!| M              |-->| NUMBER OF SAMPLING POINTS
-!| NPERIAF        |-->| NUMBER OF WAVES
-!| PERIAF         |-->| PERIOD OF WAVES.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

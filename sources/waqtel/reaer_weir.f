@@ -1,36 +1,23 @@
-!                  **********************
-                    SUBROUTINE REAER_WEIR
-!                   **********************
-!
+!> @brief COMPUTES THE REAERATION AT WEIRS
+!!
+!! @warning This is not a source term, this routine changes directly TN
+!!          Questions:
+!!          1- it changes TN at time tn while it has to be done in tn+1
+!!          2- it affects the mass conservation !! to adapt bilant
+!!
+!! @param[in]     FORMRS  WHICH FROMULA TO COMPUTE RS
+!! @param[in]     H1      WATER DEPTH UPSRTEAM WEIR
+!! @param[in]     H2      WATER DEPTH DOWNSTREAM WEIR
+!! @param[in]     ABRS    COEFFICIENT A AND B USED IN RS FORMUL
+!! @param[in]     WATTEMP TEMPERATURE OF WATER
+!! @param[in]     EPS     TO AVOID DIVISION BY 0
+!! @param[in]     O2SATU  O2 SATURATION DENSITY OF WATER (CS)
+!! @param[in]     TRUP    TRACER VALUE UPSTREAM WEIR
+!! @param[in,out] TN      TRACER AT TIME tn
+!! @param[in]     IND_O2
+!! @param[in]     IR      NODE NUMBER (BELONGS TO WEIR DOWNSTREAM)
+      SUBROUTINE REAER_WEIR
      &(FORMRS,H1,H2,ABRS,WATTEMP,EPS,O2SATU,TRUP,TN,IND_O2,IR)
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES THE REAERATION AT WEIRS
-!
-!warning: this is not a source term, this routine changes directly TN
-!         questions:
-!            1- it changes TN at time tn while it has to be done in tn+1
-!            2- it affects the mass conservation !! to adapt bilant
-!
-!history  R. ATA (LNHE)
-!+        02/09/2015
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ABRS           |-->| COEFFICIENT A AND B USED IN RS FORMUL
-!| EPS            |-->| TO AVOID DIVISION BY 0
-!| FORMRS         |-->| WHICH FROMULA TO COMPUTE RS
-!| H1,H2          |-->| WATER DEPTH UPSRTEAM AND DOWNSTREAM WEIR
-!| IR             |-->| NODE NUMBER (BELONGS TO WEIR DOWNSTREAM)
-!| O2SATU         |-->| O2 SATURATION DENSITY OF WATER (CS)
-!| TN             |<--| TRACER AT TIME tn
-!| TRUP           |-->| TRACER VALUE UPSTREAM WEIR
-!| WATTEMP        |-->| TEMPERATURE OF WATER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -4,17 +4,8 @@
       USE INITIAL_DROGUES, ONLY : NDRG_CLSS,NODCLSS,PARCLSS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!***********************************************************************
-! TELEMAC2D   V6P3                                   14/06/2013
-! EDF R&D                                           antoine.joly@edf.fr
-!***********************************************************************
 !
-!brief    MODULE USED FOR ALGAE TRANSPORT
-!
-!history  A. JOLY
-!+        14/06/2013
-!+        V6P3
-!+   First version
+!> @brief MODULE USED FOR ALGAE TRANSPORT
 !
 ! SUBROUTINES MADE AVAILABLE
       PUBLIC :: DEALLOC_ALGAE,ALLOC_ALGAE,INTERP_ALGAE,
@@ -85,38 +76,14 @@
 !
       CONTAINS
 !
-!                   **********************
-                    SUBROUTINE ALLOC_ALGAE
-!                   **********************
-!
+!> @brief ALLOCATES THE VARIABLES ASSOCIATED TO THE ALGAE PARTICLES
+!!
+!! @param[in]     NP_TOT TOTAL NUMBER OF ALGAE PARTICLES
+!! @param[in]     MESH   MESH STRUCTURE WITH ALL THE INFORMATIONS
+!!                       OF THE MESH TREATED
+!! @param[in]     DT     NUMERICAL TIME STEP OF THE SIMULATIONS
+      SUBROUTINE ALLOC_ALGAE
      &(NP_TOT,MESH,DT)
-!
-!***********************************************************************
-! TELEMAC 2D VERSION 6.3    MAI 2013                       ANTOINE JOLY
-! EDF R&D                                           antoine.joly@edf.fr
-!***********************************************************************
-!
-!brief    ALLOCATES THE VARIABLES ASSOCIATED TO THE ALGAE PARTICLES
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |  NAME          |MODE|                  ROLE                        |
-! |________________|____|______________________________________________|
-! | DT             | -->| NUMERICAL TIME STEP OF THE SIMULATIONS       |
-! | MESH           | -->| MESH STRUCTURE WITH ALL THE INFORMATIONS     |
-! |                |    | OF THE MESH TREATED                          |
-! | NP_TOT         | -->| TOTAL NUMBER OF ALGAE PARTICLES              |
-! |________________|____|______________________________________________|
-! MODE : -->(NON MODIFIED DATA), <--(RESULT), <-->(MODIFIED DATA)
-!
-!-----------------------------------------------------------------------
-!
-! CALLED BY : DERIVE
-!
-! SUBROUTINE CALLED : INIT_BASSET
-!
-!***********************************************************************
 !
       USE BIEF
       USE STREAMLINE
@@ -203,40 +170,14 @@
       RETURN
       END SUBROUTINE ALLOC_ALGAE
 !
-!                   **********************
-                    SUBROUTINE INIT_BASSET
-!                   **********************
-!
+!> @brief ALLOCATES THE VARIABLES USED TO CALCULATE THE BASSET
+!!        HISTORY FORCE
+!!
+!! @param[in]     N_A  TOTAL NUMBER OF ALGAE PARTICLES
+!! @param[in]     NDIM NUMBER OF DIMENSIONS TREATED IN THE SIMULATION
+!! @param[in]     DT   NUMERICAL TIME STEP OF THE SIMULATIONS
+      SUBROUTINE INIT_BASSET
      &(N_A,NDIM,DT)
-!
-!***********************************************************************
-! TELEMAC 2D VERSION 6.3    MAI 2013                       ANTOINE JOLY
-! EDF R&D                                           antoine.joly@edf.fr
-!***********************************************************************
-!
-!brief    ALLOCATES THE VARIABLES USED TO CALCULATE THE BASSET
-!+        HISTORY FORCE
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |  NAME          |MODE|                  ROLE                        |
-! |________________|____|______________________________________________|
-! | NA             | -->| TOTAL NUMBER OF ALGAE PARTICLES              |
-! | NDIM           | -->| NUMBER OF DIMENSIONS TREATED IN THE          |
-! |                |    | SIMULATION                                   |
-! | DT             | -->| NUMERICAL TIME STEP OF THE SIMULATIONS       |
-! |________________|____|______________________________________________|
-! MODE : -->(NON MODIFIED DATA), <--(RESULT), <-->(MODIFIED DATA)
-!
-!-----------------------------------------------------------------------
-!
-! CALLED BY : ALLOC_ALGAE
-!
-! SUBROUTINE CALLED : NONE
-!
-!***********************************************************************
-!
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -308,72 +249,61 @@
       RETURN
       END SUBROUTINE INIT_BASSET
 !
-!                   ************************
-                    SUBROUTINE INTERP_ALGAE
-!                   ************************
-!
+!> @brief INTERPOLATES THE MEAN FLUID VARIABLES AT THE POSITIONS
+!!        OF EACH ALGAE PARTICLE
+!!
+!! @note THIS SUBROUTINE HAS BEEN WRITTEN TO WORK IN 2D ONLY
+!!       AND IT DOES NOT WORK FOR QUADRATIC ELEMENTS (IELM=13)
+!!
+!! @param[in]     NP     NUMBER OF ALGAE PARTICLES IN THE CURRENT
+!!                       PROCESSOR
+!! @param[in]     NP_TOT
+!! @param[in]     SHP_P  2D BARYCENTRIC COORDINATES FOR EACH ALGAE
+!!                       PARTICLE
+!! @param[in]     SHZ_P
+!! @param[in]     ELT_P  NUMBER OF THE ELEMENT CONTAINING THE ALGAE
+!!                       PARTICLE
+!! @param[out]    U_X_AV U COMPONENT OF THE MEAN FLUID VELOCITY AT
+!!                       THE POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    U_Y_AV V COMPONENT OF THE MEAN FLUID VELOCITY AT
+!!                       THE POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    U_Z_AV W COMPONENT OF THE MEAN FLUID VELOCITY AT
+!!                       THE POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    K_AV   TURBULENT KINETIC ENERGY AT THE
+!!                       POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    EPS_AV TURBULENT DISSIPATION RATE AT THE
+!!                       POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    H_FLU  WATER DEPTH AT THE POSITION OF EACH ALGAE
+!!                       PARTICLE
+!! @param[in]     NPOIN  NUMBER OF POINTS IN THE MESH
+!! @param[in]     IELM   ELEMENT TYPE OF THE MESH (ASSUMED THE SAME
+!!                       FOR K, EPS AND H)
+!! @param[in]     NDP    NUMBER OF NODES PER ELEMENTS FOR IELMU
+!! @param[in]     NDP2
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     W1     TEMPORARY WORK ARRAY USED AS A BUFFER FOR
+!!                       FREQUENCY
+!! @param[in]     IELMU  ELEMENT TYPE FOR U, V AND W
+!! @param[in]     NPOINU NUMBER OF POINTS IN THE MESH FOR VARIABLES
+!!                       U, V AND W
+!! @param[in]     UCONV  U COMPONENT OF THE FLUID VELOCITY AT EACH
+!!                       NODE OF THE MESH
+!! @param[in]     VCONV  V COMPONENT OF THE FLUID VELOCITY AT EACH
+!!                       NODE OF THE MESH
+!! @param[in]     WCONV  W COMPONENT OF THE FLUID VELOCITY AT EACH
+!!                       NODE OF THE MESH
+!! @param[in]     AK     TURBULENT KINETIC ENERGY AT EACH NODE OF
+!!                       THE MESH
+!! @param[in]     EP     TURBULENT DISSIPATION RATE AT EACH NODE
+!!                       OF THE MESH
+!! @param[in]     H      WATER DEPTH AT EACH NODE OF THE MESH
+      SUBROUTINE INTERP_ALGAE
      &(NP,NP_TOT,SHP_P,SHZ_P,ELT_P,U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,
      & H_FLU,NPOIN,IELM,NDP,NDP2,NPLAN,NELMAX,IKLE,W1,
      & IELMU,NPOINU,UCONV,VCONV,WCONV,
      & AK,EP,H)
-!
-!***********************************************************************
-! TELEMAC 2D VERSION 6.3    MAI 2013                       ANTOINE JOLY
-! EDF R&D                                           antoine.joly@edf.fr
-!***********************************************************************
-!
-!brief    INTERPOLATES THE MEAN FLUID VARIABLES AT THE POSITIONS
-!+        OF EACH ALGAE PARTICLE
-!
-!note     THIS SUBROUTINE HAS BEEN WRITTEN TO WORK IN 2D ONLY
-!+        AND IT DOES NOT WORK FOR QUADRATIC ELEMENTS (IELM=13)
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |  NAME          |MODE|                  ROLE                        |
-! |________________|____|______________________________________________|
-! | NP_TOT         | -->| TOTAL NUMBER OF ALGAE PARTICLES              |
-! | NP             | -->| NUMBER OF ALGAE PARTICLES IN THE CURRENT     |
-! |                |    | PROCESSOR                                    |
-! | SHP_P          | -->| 2D BARYCENTRIC COORDINATES FOR EACH ALGAE    |
-! |                |    | PARTICLE                                     |
-! | ELT_P          | -->| NUMBER OF THE ELEMENT CONTAINING THE ALGAE   |
-! |                |    | PARTICLE                                     |
-! | U_X_AV,U_Y_AV  |<-- | MEAN FLUID VELOCITIES AT THE POSITION OF     |
-! |                |    | EACH ALGAE PARTICLE                          |
-! | K_AV,EPS_AV    |<-- | TURBULENT PROPERTIES OF THE FLOW AT THE      |
-! |                |    | POSITION OF EACH ALGAE PARTICLE              |
-! | H_FLU          |<-- | WATER DEPTH AT THE POSITION OF EACH ALGAE    |
-! |                |    | PARTICLE                                     |
-! | NPOIN          | -->| NUMBER OF POINTS IN THE MESH                 |
-! | IELM           | -->| ELEMENT TYPE OF THE MESH (ASSUMED THE SAME   |
-! |                |    | FOR K, EPS AND H)                            |
-! | NDP            | -->| NUMBER OF NODES PER ELEMENTS FOR IELM        |
-! | NDP            | -->| NUMBER OF NODES PER ELEMENTS FOR IELMU       |
-! | NPLAN          | -->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS    |
-! | NELMAX         | -->| MAXIMUM NUMBER OF ELEMENTS IN 2D             |
-! | IKLE           | -->| CONNECTIVITY TABLE                           |
-! | W1             | -->| TEMPORARY WORK ARRAY USED AS A BUFFER FOR    |
-! |                |    | FREQUENCY                                    |
-! | IELMU          | -->| ELEMENT TYPE FOR U, V AND W                  |
-! | NPOINU         | -->| NUMBER OF POINTS IN THE MESH FOR VARIABLES   |
-! |                |    | U, V AND W                                   |
-! | UCONV,VCONV,   | -->| THE X, Y AND Z COMPONENTS OF THE FLUID       |
-! |   WCONV        |    | VELOCITIES AT EACH NODE OF THE MESH          |
-! | AK,EPS         | -->| TURBULENT PROPERTIES OF THE FLOW AT EACH     |
-! |                |    | NODE OF THE MESH                             |
-! | H              | -->| WATER DEPTH AT EACH NODE OF THE MESH         |
-! |________________|____|______________________________________________|
-! MODE : -->(NON MODIFIED DATA), <--(RESULT), <-->(MODIFIED DATA)
-!
-!-----------------------------------------------------------------------
-!
-! CALLED BY : DERIVE
-!
-! SUBROUTINE CALLED : INIT_BASSET
-!
-!***********************************************************************
 !
       USE BIEF
       USE STREAMLINE, ONLY : BIEF_INTERP
@@ -437,90 +367,94 @@
       RETURN
       END SUBROUTINE INTERP_ALGAE
 !
-!                   ********************
-                    SUBROUTINE DISP_ALGAE
-!                   ********************
-!
+!> @brief CALCULATES THE TRANSPORT OF ALGAE PARTICLES AND OUTPUTS THE
+!!        ASSOCIATED VALUES
+!!
+!! @note THIS SUBROUTINE HAS BEEN WRITTEN TO WORK IN 2D ONLY
+!!
+!! @param[in]     NA_TOT    TOTAL NUMBER OF ALGAE PARTICLES
+!! @param[in]     NA        NUMBER OF ALGAE PARTICLES IN THE CURRENT
+!!                          PROCESSOR
+!! @param[in]     NDIM      NUMBER OF DIMENSIONS TREATED
+!! @param[in]     DT        TIME STEP OF THE SIMULATION RELEASED
+!! @param[in]     AT        TIME IN SECONDS
+!! @param[in]     U_X_AV_0  U COMPONENT OF THE MEAN FLUID VELOCITY AT
+!!                          THE POSITION OF EACH ALGAE PARTICLE ONE
+!!                          TIME STEP BEFORE THE CALCULATIONS
+!! @param[in]     U_Y_AV_0  V COMPONENT OF THE MEAN FLUID VELOCITY AT
+!!                          THE POSITION OF EACH ALGAE PARTICLE ONE
+!!                          TIME STEP BEFORE THE CALCULATIONS
+!! @param[in]     U_Z_AV_0  W COMPONENT OF THE MEAN FLUID VELOCITY AT
+!!                          THE POSITION OF EACH ALGAE PARTICLE ONE
+!!                          TIME STEP BEFORE THE CALCULATIONS
+!! @param[in]     K_AV_0    TURBULENT KINETIC ENERGY AT THE POSITION OF
+!!                          EACH ALGAE PARTICLE ONE TIME STEP BEFORE
+!!                          THE CALCULATIONS
+!! @param[in]     EPS_AV_0  TURBULENT DISSIPATION RATE AT THE POSITION
+!!                          OF EACH ALGAE PARTICLE ONE TIME STEP BEFORE
+!!                          THE CALCULATIONS
+!! @param[in]     H_FLU     WATER DEPTH AT THE POSITION OF EACH ALGAE
+!!                          PARTICLE
+!! @param[in]     U_X_AV    U COMPONENT OF THE MEAN FLUID VELOCITY AT
+!!                          THE POSITION OF EACH ALGAE PARTICLE
+!! @param[in]     U_Y_AV    V COMPONENT OF THE MEAN FLUID VELOCITY AT
+!!                          THE POSITION OF EACH ALGAE PARTICLE
+!! @param[in]     U_Z_AV    W COMPONENT OF THE MEAN FLUID VELOCITY AT
+!!                          THE POSITION OF EACH ALGAE PARTICLE
+!! @param[in]     U_X_0     U COMPONENT OF THE TURBULENT FLUID VELOCITY
+!!                          AT THE POSITION OF EACH ALGAE PARTICLE ONE
+!!                          TIME STEP BEFORE THE CALCULATIONS
+!! @param[in]     U_Y_0     V COMPONENT OF THE TURBULENT FLUID VELOCITY
+!!                          AT THE POSITION OF EACH ALGAE PARTICLE ONE
+!!                          TIME STEP BEFORE THE CALCULATIONS
+!! @param[in]     U_Z_0     W COMPONENT OF THE TURBULENT FLUID VELOCITY
+!!                          AT THE POSITION OF EACH ALGAE PARTICLE ONE
+!!                          TIME STEP BEFORE THE CALCULATIONS
+!! @param[in]     V_X_0     U COMPONENT OF THE BODY VELOCITY AT THE
+!!                          POSITION OF EACH ALGAE PARTICLE ONE TIME
+!!                          STEP BEFORE THE CALCULATIONS
+!! @param[in]     V_Y_0     V COMPONENT OF THE BODY VELOCITY AT THE
+!!                          POSITION OF EACH ALGAE PARTICLE ONE TIME
+!!                          STEP BEFORE THE CALCULATIONS
+!! @param[in]     V_Z_0     W COMPONENT OF THE BODY VELOCITY AT THE
+!!                          POSITION OF EACH ALGAE PARTICLE ONE TIME
+!!                          STEP BEFORE THE CALCULATIONS
+!! @param[out]    DX_A      DISPLACEMENT ALONG X OF EACH ALGAE PARTICLE
+!! @param[out]    DY_A      DISPLACEMENT ALONG Y OF EACH ALGAE PARTICLE
+!! @param[out]    DZ_A      DISPLACEMENT ALONG Z OF EACH ALGAE PARTICLE
+!! @param[in]     ELEM_ALG  NUMBER OF THE ELEMENT CONTAINING THE ALGAE
+!!                          PARTICLE
+!! @param[out]    U_X       U COMPONENT OF THE TURBULENT FLUID VELOCITY
+!!                          AT THE POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    U_Y       V COMPONENT OF THE TURBULENT FLUID VELOCITY
+!!                          AT THE POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    U_Z       W COMPONENT OF THE TURBULENT FLUID VELOCITY
+!!                          AT THE POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    V_X       U COMPONENT OF THE BODY VELOCITY AT THE
+!!                          POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    V_Y       V COMPONENT OF THE BODY VELOCITY AT THE
+!!                          POSITION OF EACH ALGAE PARTICLE
+!! @param[out]    V_Z       W COMPONENT OF THE BODY VELOCITY AT THE
+!!                          POSITION OF EACH ALGAE PARTICLE
+!! @param[in,out] X_A       ABSCISSAE OF THE ALGAE PARTICLES BEFORE AND
+!!                          AFTER DISPLACEMENT
+!! @param[in,out] Y_A       ORDINATES OF THE ALGAE PARTICLES BEFORE AND
+!!                          AFTER DISPLACEMENT
+!! @param[in,out] Z_A       ELEVATIONS OF THE ALGAE PARTICLES BEFORE AND
+!!                          AFTER DISPLACEMENT
+!! @param[in]     LT        TIME ITERATION OF THE SIMULATION
+!! @param[in]     DALGAE    DIAMETER OF THE ALGAE PARTICLES
+!! @param[in]     RALGAE    DENSITY OF THE ALGAE PARTICLES
+!! @param[in]     EALGAE    THICKNESS OF THE ALGAE PARTICLES
+!! @param[in]     TALGAE    TIME AT WHICH ALGAE PARTICLES ARE RELEASED
+!! @param[in]     YALGAE    ALGAE TYPE OF THE PARTICLES
+!! @param[in]     REL_ALGAE TYPE OF ALGAE RELEASE
+      SUBROUTINE DISP_ALGAE
      & (NA_TOT,NA,NDIM,DT,AT,U_X_AV_0,U_Y_AV_0,U_Z_AV_0,K_AV_0,
      &  EPS_AV_0,H_FLU,U_X_AV,U_Y_AV,U_Z_AV,U_X_0,U_Y_0,U_Z_0,V_X_0,
      &  V_Y_0,V_Z_0,DX_A,DY_A,DZ_A,ELEM_ALG,U_X,U_Y,U_Z,V_X,V_Y,V_Z,
      &  X_A,Y_A,Z_A,LT,DALGAE,RALGAE,EALGAE,TALGAE,YALGAE,
      &  REL_ALGAE)
-!
-!***********************************************************************
-! TELEMAC 2D VERSION 6.3    MAI 2013                       ANTOINE JOLY
-! EDF R&D                                           antoine.joly@edf.fr
-!***********************************************************************
-!
-!brief    CALCULATES THE TRANSPORT OF ALGAE PARTICLES AND OUTPUTS THE
-!+        ASSOCIATED VALUES
-!
-!note     THIS SUBROUTINE HAS BEEN WRITTEN TO WORK IN 2D ONLY
-!
-!history  A. JOLY
-!+        14/06/2013
-!+        V6P3
-!+   First version
-!
-!history  M.S.TURNBULL (HRW)
-!+        26/11/2019
-!+        V8P2
-!+   Algae Dislodgement
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |  NAME          |MODE|                  ROLE                        |
-! |________________|____|______________________________________________|
-! | AT             | -->| TIME IN SECONDS                              |
-! | NA_TOT         | -->| TOTAL NUMBER OF ALGAE PARTICLES              |
-! | NA             | -->| NUMBER OF ALGAE PARTICLES IN THE CURRENT     |
-! |                |    | PROCESSOR                                    |
-! | NDIM           | -->| NUMBER OF DIMENSIONS TREATED                 |
-! | DT             | -->| TIME STEP OF THE SIMULATION                  |
-! |                |    | RELEASED                                     |
-! | U_X_AV_0,      | -->| MEAN FLUID VELOCITIES AT THE POSITION OF     |
-! |   U_Y_AV_0,    |    | EACH ALGAE PARTICLE ONE TIME STEP BEFORE     |
-! |     U_Z_AV_0   |    | THE CALCULATIONS                             |
-! | U_X_AV,U_Y_AV, | -->| MEAN FLUID VELOCITIES AT THE POSITION OF     |
-! |   U_Y_AV       |    | EACH ALGAE PARTICLE                          |
-! | K_AV_0,        | -->| TURBULENT PROPERTIES OF THE FLOW AT THE      |
-! |   EPS_AV_0     |    | POSITION OF EACH ALGAE PARTICLE ONE TIME     |
-! |                |    | STEP BEFORE THE CALCULATIONS                 |
-! | H_FLU          | -->| WATER DEPTH AT THE POSITION OF EACH ALGAE    |
-! |                |    | PARTICLE                                     |
-! | U_X_0,U_Y_0,   | -->| TURBULENT FLUID VELOCITIES AT THE POSITION   |
-! |   U_Z_0        |    | OF EACH ALGAE PARTICLE ONE TIME STEP BEFORE  |
-! |                |    | THE CALCULATIONS                             |
-! | U_X,U_Y,U_Z    |<-- | TURBULENT FLUID VELOCITIES AT THE POSITION   |
-! |                |    | OF EACH ALGAE PARTICLE                       |
-! | V_X_0,V_Y_0,   | -->| BODY VELOCITIES AT THE POSITION OF EACH      |
-! |   V_Z_0        |    | ALGAE PARTICLE ONE TIME STEP BEFORE          |
-! |                |    | THE CALCULATIONS                             |
-! | V_X,V_Y,V_Z    |<-- | BODY VELOCITIES AT THE POSITION OF EACH      |
-! |                |    | ALGAE PARTICLE                               |
-! | X_A,Y_A,Z_A    |<-->| POSITION OF THE ALGAE PARTICLES BEFORE AND   |
-! |                |    | AFTER DISPLACEMENT                           |
-! | DX_A,DY_A,DZ_A |<-- | DISPLACEMENT OF EACH ALGAE PARTICLE          |
-! | ELEM_ALG       |<-->| NUMBER OF THE ELEMENT CONTAINING THE ALGAE   |
-! |                |    | PARTICLE                                     |
-! | LT             | -->| TIME ITERATION OF THE SIMULATION             |
-! | DALGAE         | -->| DIAMETER OF THE ALGAE PARTICLES              |
-! | RALGAE         | -->| DENSITY OF THE ALGAE PARTICLES               |
-! | EALGAE         | -->| THICKNESS OF THE ALGAE PARTICLES             |
-! | TALGAE         | -->| TIME AT WHICH ALGAE PARTICLES ARE RELEASED   |
-! | YALGAE         | -->| ALGAE TYPE OF THE PARTICLES                  |
-! | REL_ALGAE      | -->| TYPE OF ALGAE RELEASE                        |
-! |________________|____|______________________________________________|
-! MODE : -->(NON MODIFIED DATA), <--(RESULT), <-->(MODIFIED DATA)
-!
-!-----------------------------------------------------------------------
-!
-! CALLED BY : DERIVE
-!
-! SUBROUTINE CALLED : NONE
-!
-!***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1221,30 +1155,9 @@
       RETURN
       END SUBROUTINE DISP_ALGAE
 !
-!                   **********************
-                    SUBROUTINE DEALLOC_ALGAE
-!                   **********************
-!
+!> @brief DEALLOCATES THE VARIABLES ASSOCIATED TO THE ALGAE PARTICLES
+      SUBROUTINE DEALLOC_ALGAE
      &()
-!
-!***********************************************************************
-! TELEMAC 2D VERSION 6.3    MAI 2013                       ANTOINE JOLY
-! EDF R&D                                           antoine.joly@edf.fr
-!***********************************************************************
-!
-!brief    DEALLOCATES THE VARIABLES ASSOCIATED TO THE ALGAE PARTICLES
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |  NAME          |MODE|                  ROLE                        |
-! |________________|____|______________________________________________|
-! |________________|____|______________________________________________|
-! MODE : -->(NON MODIFIED DATA), <--(RESULT), <-->(MODIFIED DATA)
-!
-!-----------------------------------------------------------------------
-!
-!***********************************************************************
 !
       IF(ALLOCATED(T_TIL_P)) DEALLOCATE(T_TIL_P)
       IF(ALLOCATED(A_P)) DEALLOCATE(A_P)

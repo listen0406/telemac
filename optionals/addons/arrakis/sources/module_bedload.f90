@@ -587,6 +587,34 @@ end function
 
 
 ! *****************************************************************************
+function critical_shields(d50)
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! Compute critical shear stress from d50
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+use module_data, only: g, rho, rhos, nu_w
+implicit none
+real(kind=dp), intent(in) :: d50
+real(kind=dp)             :: dadim, critical_shields
+! -----------------------------------------------------------------------------
+dadim = d50*(((rhos-rho)/rho)*g/nu_w**2d0)**(1d0/3d0)
+if (dadim.le.4d0) then
+  critical_shields = 0.24d0*dadim**(-1d0)
+elseif (dadim.le.10d0) then
+  critical_shields = 0.14d0*dadim**(-0.64d0)
+elseif (dadim.le.20d0) then
+  critical_shields = 0.04d0*dadim**(-0.10d0)
+elseif (dadim.le.150d0) then
+  critical_shields = 0.013d0*dadim**(0.29d0)
+else
+  critical_shields = 0.045d0
+endif
+! -----------------------------------------------------------------------------
+end function
+! *****************************************************************************
+
+
+
+! *****************************************************************************
 ! *****************************************************************************
 !                   BEDLOAD FLUXES DERIVATIVES
 ! *****************************************************************************

@@ -1,36 +1,9 @@
-!                   ***********************
-                    SUBROUTINE ATTEND(ISEC)
-!                   ***********************
-!
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    WAITS FOR A PERIOD OF TIME: ISEC IN SECONDS.
-!
-!note     PLEASE ADD OR REMOVE COMMENTS ACCORDING TO YOUR COMPILER
-!
-!history  NATHALY BARBRY (UNIVERSITE DE CAEN); J-M HERVOUET (LNHE)
-!+        08/02/2001
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ISEC           |-->| THE LAPSE OF TIME TO WAIT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief WAITS FOR A PERIOD OF TIME: ISEC IN SECONDS.
+!!
+!! @note PLEASE ADD OR REMOVE COMMENTS ACCORDING TO YOUR COMPILER
+!!
+!! @param[in]     ISEC THE LAPSE OF TIME TO WAIT
+      SUBROUTINE ATTEND(ISEC)
 !
       IMPLICIT NONE
 !-----------------------------------------------------------------------

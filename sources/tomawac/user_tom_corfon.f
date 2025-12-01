@@ -1,15 +1,5 @@
-!                   **************************
-                    SUBROUTINE USER_TOM_CORFON
-!                   **************************
-!
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!brief    USER MODIFIES THE BOTTOM TOPOGRAPHY.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER MODIFIES THE BOTTOM TOPOGRAPHY.
+      SUBROUTINE USER_TOM_CORFON
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC

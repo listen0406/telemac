@@ -1,83 +1,38 @@
-!                   **********************
-                    SUBROUTINE BIEF_ININDS
-!                   **********************
-!
+!> @brief INITIALISES THE ARRAY NDS, WHICH IS USED BY
+!!        FUNCTIONS BIEF_NBPTS, BIEF_NBSEG, BIEF_NBFEL, AND NBPEL.
+!!        FUNCTIONS BIEF_NBMPTS, BIEF_NBSEGEL.
+!!
+!! @verbatim
+!! INDEX 1 OF NDS : NUMBER OF DEGREES OF FREEDOM IN THE MESH FOR THIS ELEMENT
+!! INDEX 2 OF NDS : NUMBER OF SEGMENTS IN THE MESH FOR THIS ELEMENT
+!! INDEX 3 OF NDS : NUMBER OF POINTS PER ELEMENT
+!! INDEX 4 OF NDS : NUMBER OF FACES PER ELEMENT (EX 3 FOR A TRIANGLE)
+!! INDEX 5 OF NDS : MAXIMUM NUMBER OF DEGREES OF FREEDOM IN THE MESH
+!!                  FOR THIS ELEMENT
+!! INDEX 6 OF NDS : NUMBER OF SEGMENTS FOR THIS ELEMENT
+!! FUNCTIONS IN BIEF:
+!! INDEX 1 OF NDS : NBPTS
+!! INDEX 2 OF NDS : NBSEG
+!! INDEX 3 OF NDS : NBPEL
+!! INDEX 4 OF NDS : NBFEL
+!! INDEX 5 OF NDS : NBMPTS
+!! INDEX 6 OF NDS : NBSEGEL
+!! @endverbatim
+!!
+!! @param[in]     NPOIN   NUMBER OF NODES IN THE 2D MESH
+!!                        (EXCEPT TETRAHEDRA WHERE IT IS THE TOTAL NUMBER)
+!! @param[in]     NPTFR   NUMBER OF BOUNDARY POINTS
+!! @param[in]     NELEM   NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NPMAX   MAXIMUM NUMBER OF NODES IN THE MESH
+!! @param[in]     NPTFX   MAXIMUM NUMBER OF BOUNDARY POINTS
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NPLAN   NUMBER OF PLANES
+!! @param[in]     NSEGBOR NUMBER OF BOUNDARY SEGMENTS
+!! @param[out]    NDS     ARRAY IN BIEF_MESH STRUCTURE FOR STORING
+!!                        NUMBERS
+!! @param[in]     NELEB   NUMBER OF BOUNDARY ELEMENTS
+      SUBROUTINE BIEF_ININDS
      &(NPOIN,NPTFR,NELEM,NPMAX,NPTFX,NELMAX,NPLAN,NSEGBOR,NDS,NELEB)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    INITIALISES THE ARRAY NDS, WHICH IS USED BY
-!+               FUNCTIONS BIEF_NBPTS, BIEF_NBSEG, BIEF_NBFEL, AND NBPEL.
-!+               FUNCTIONS BIEF_NBMPTS, BIEF_NBSEGEL.
-!code
-!+ INDEX 1 OF NDS : NUMBER OF DEGREES OF FREEDOM IN THE MESH FOR THIS ELEMENT
-!+ INDEX 2 OF NDS : NUMBER OF SEGMENTS IN THE MESH FOR THIS ELEMENT
-!+ INDEX 3 OF NDS : NUMBER OF POINTS PER ELEMENT
-!+ INDEX 4 OF NDS : NUMBER OF FACES PER ELEMENT (EX 3 FOR A TRIANGLE)
-!+ INDEX 5 OF NDS : MAXIMUM NUMBER OF DEGREES OF FREEDOM IN THE MESH
-!+                  FOR THIS ELEMENT
-!+ INDEX 6 OF NDS : NUMBER OF SEGMENTS FOR THIS ELEMENT
-!+
-!+ FUNCTIONS IN BIEF:
-!+
-!+ INDEX 1 OF NDS : NBPTS
-!+ INDEX 2 OF NDS : NBSEG
-!+ INDEX 3 OF NDS : NBPEL
-!+ INDEX 4 OF NDS : NBFEL
-!+ INDEX 5 OF NDS : NBMPTS
-!+ INDEX 6 OF NDS : NBSEGEL
-!
-!history  J-M HERVOUET (LNH)     ; REGINA NEBAUER; LAM MINH PHUONG
-!+        24/10/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/08/2011
-!+        V6P2
-!+   NBSEG and NBSEGEL added for element 51
-!
-!history  F. DECUNG (LNHE)
-!+        01/01/2013
-!+        V6P3
-!+   NBSEG added for elements 31 and 81
-!+
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/05/2014
-!+        V7P0
-!+   Discontinuous elements better treated: new types 15, 16 and 17 for
-!+   discontinuous linear, quasi-bubble, and quadratic, rather than
-!+   using component DIMDISC=11, 12 or 13.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NDS            |<--| ARRAY IN BIEF_MESH STRUCTURE FOR STORING
-!|                |   | NUMBERS
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN THE MESH
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NPMAX          |-->| MAXIMUM NUMBER OF NODES IN THE MESH
-!| NPOIN          |-->| NUMBER OF NODES IN THE 2D MESH
-!|                |   | (EXCEPT TETRAHEDRA WHERE IT IS THE TOTAL NUMBER)
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NPTFX          |-->| MAXIMUM NUMBER OF BOUNDARY POINTS
-!| NSEGBOR        |-->| NUMBER OF BOUNDARY SEGMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

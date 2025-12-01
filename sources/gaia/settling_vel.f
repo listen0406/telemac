@@ -1,17 +1,10 @@
-!                   ***********************
-                    SUBROUTINE SETTLING_VEL
-!                   ***********************
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief  Compute the settling velocities according to the Stokes,
-!!      Zanke and Van Rijn formulation, in case of non cohesive
-!!      sediments. Sets the default value, in case of cohesive
-!!      sediments.
+!> @brief Compute the settling velocities according to the Stokes,
+!!        Zanke and Van Rijn formulation, in case of non cohesive
+!!        sediments. Sets the default value, in case of cohesive
+!!        sediments.
 !!
-!
-!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!!        -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+      SUBROUTINE SETTLING_VEL
 !
       USE DECLARATIONS_GAIA
       IMPLICIT NONE

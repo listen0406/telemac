@@ -1,49 +1,11 @@
-!                   ***********************************
-                    DOUBLE PRECISION FUNCTION T3D_TRSCE
-!                   ***********************************
-!
+!> @brief PRESCRIBES THE TRACER AT THE SOURCES
+!!        (CAN BE A FUNCTION OF TIME).
+!!
+!! @param[in]     I     SOURCE RANK
+!! @param[in]     ITRAC TRACER RANK
+!! @param[in]     TIME  TIME
+      DOUBLE PRECISION FUNCTION T3D_TRSCE
      &( TIME , I , ITRAC )
-!
-!***********************************************************************
-! TELEMAC3D   V9P0
-!***********************************************************************
-!
-!brief    PRESCRIBES THE TRACER AT THE SOURCES
-!+               (CAN BE A FUNCTION OF TIME).
-!
-!history  J-M HERVOUET (LNHE)
-!+        04/04/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        07/10/2011
-!+        V6P2
-!+   Modification size FCT and OK due to modification of TRACER
-!+    numbering TRACER is now identified by 2 values (Isource, Itracer)
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/09/2015
-!+        V7P1
-!+   Removing hardcoded array OK.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| SOURCE RANK
-!| ITRAC          |-->| TRACER RANK
-!| TIME           |-->| TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

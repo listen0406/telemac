@@ -41,20 +41,22 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   date_mjd2sec.f
-  find_variable.f
+  mod_find_variable.f
   couple_mod.F
   declarations_telemac.f
-  bief_close_files.f
   inpoly.f
+  paracoi.f
+  parcom2i.f
+  bief_close_files.f
   read_config.f
-  bief_init.f
+  bief_init.F
   bief_open_files.f
   config_code.f
   initial_drogues.f
   streamline.f
   bief_nbmpts.f
   bief_nbpts.f
-  ov.f
+  ov.F
   bief_allvec.f
   bief_deallvec.f
   bief_deallmat.f
@@ -65,6 +67,7 @@ files: bief_def.f
   ovd.f
   ovd_2.f
   ov_2.f
+  split_veltkamp.f
   twoprod.f
   twosum.f
   ov_comp.f
@@ -402,8 +405,6 @@ files: bief_def.f
   bief_sum.f
   dots.f
   bilant.f
-  paracoi.f
-  parcom2i.f
   global_to_local_point.f
   proxim.f
   cflp11.f
@@ -541,9 +542,9 @@ files: bief_def.f
 
 [damocles]
 path: <root>|sources|utils|damocles
-files: majus.f
-  declarations_damocles.f
+files: declarations_damocles.f
   next.f
+  majus.f
   precar.f
   aidelu.f
   longlu.f
@@ -600,7 +601,7 @@ files: declarations_gaia.f
   fluxpr_gaia.f
   flusec_gaia.f
   mass_balance.f
-  gaia_balance.f
+  gaia_balance.F
   gaia_bedload_update.f
   bed1_consolidation_layer.f
   gaia_consolidation.f
@@ -645,7 +646,7 @@ files: declarations_gaia.f
   tob_gaia.f
   user_forcing.f
   zref_gaia.f
-  gaia_prepare_step.f
+  gaia_prepare_step.F
   maxslope.f
   gaia_slide.f
   bed1_suspension_deposit.f
@@ -688,49 +689,49 @@ files: declarations_gaia.f
 
 [hermes]
 path: <root>|sources|utils|hermes
-files: interface_hermes.f
-  hash_table.f
-  utils_cgns.F
-  hermes_index_file.f
-  utils_med.F
-  utils_serafin.F
-  get_data_ntimestep.f
-  get_data_nvar.f
-  get_data_time.f
-  get_data_value.f
-  get_data_var_list.f
-  get_mesh_date.f
-  close_bnd.f
+files: interface_hermes.f90
+  hash_table.f90
+  utils_cgns.F90
+  hermes_index_file.f90
+  utils_med.F90
+  utils_serafin.F90
+  get_data_ntimestep.f90
+  get_data_nvar.f90
+  get_data_time.f90
+  get_data_value.f90
+  get_data_var_list.f90
+  get_mesh_date.f90
+  close_bnd.f90
   lib_vtk_io.F
-  utils_vtk.F
-  close_mesh.f
-  open_bnd.f
-  open_mesh.f
-  get_mesh_npoin.f
-  add_data.f
-  set_header.f
-  set_mesh.f
-  update_data_mesh.f
-  get_mesh_nplan.f
-  get_mesh_title.f
-  get_bnd_nelem.f
-  get_bnd_npoin.f
-  get_mesh_dimension.f
-  get_mesh_nelem.f
-  get_mesh_npoin_per_element.f
-  get_mesh_nptir.f
-  get_mesh_orig.f
-  get_mesh_connectivity.f
-  get_mesh_coord.f
-  get_bnd_connectivity.f
-  transfer_group_info.f
-  get_mesh_l2g_numbering.f
-  get_bnd_ipobo.f
-  get_bnd_color.f
-  get_bnd_numbering.f
-  get_bnd_value.f
-  ecri2.f
-  lit.F
+  utils_vtk.F90
+  close_mesh.f90
+  open_bnd.f90
+  open_mesh.f90
+  get_mesh_npoin.f90
+  add_data.f90
+  set_header.f90
+  set_mesh.f90
+  update_data_mesh.f90
+  get_mesh_nplan.f90
+  get_mesh_title.f90
+  get_bnd_nelem.f90
+  get_bnd_npoin.f90
+  get_mesh_dimension.f90
+  get_mesh_nelem.f90
+  get_mesh_npoin_per_element.f90
+  get_mesh_nptir.f90
+  get_mesh_orig.f90
+  get_mesh_connectivity.f90
+  get_mesh_coord.f90
+  get_bnd_connectivity.f90
+  transfer_group_info.f90
+  get_mesh_l2g_numbering.f90
+  get_bnd_ipobo.f90
+  get_bnd_color.f90
+  get_bnd_numbering.f90
+  get_bnd_value.f90
+  ecri2.f90
+  lit.F90
 
 [khione]
 path: <root>|sources|khione
@@ -763,47 +764,47 @@ path: <root>|sources|nestor
 files: m_typedefs_nestor.f
   m_nestor.f
   m_typedefs_interface.f
-  m_interfaces_nestor.f
-  my_flush.f
-  errmsgandstop.f
-  inside_point_2d_d.f
-  diff_time.f
-  datestringtoseconds.f
-  isactioncompletelydefined.f
-  parsesteerline.f
-  set_action_defaults.f
-  threedigitsnumeral.f
-  write_action_visualisation.f
-  readdigactions.f
-  readpolygons.f
-  initialisenestor.f
-  interfaceinitnestor.f
-  dealloc_dump_field.f
-  infomessage.f
-  intersection.f
-  intpol_by_angular_profils.f
-  intpol_by_parallel_profils.f
-  set_by_profiles_values_for.f
-  set_reflevel_by_waterlevel.f
-  write_node_info.f
-  backfill_to_level.f
-  calcdigvolumeinradius.f
-  dump_by_rate.f
-  calculate_planarlevel.f
-  dump_by_rate_planar.f
-  dig_by_criterion.f
-  dump_by_time.f
-  dump_by_time_planar.f
-  dig_by_time.f
-  readactiontorestart.f
-  readfieldtorestart.f
-  open_file.f
-  writeactiontorestart.f
-  writefieldtorestart.f
-  readwriterestart.f
-  reset_bottom.f
-  mainnestor.f
-  interfacerunnestor.f
+  m_interfaces_nestor.F
+  my_flush.F
+  errmsgandstop.F
+  inside_point_2d_d.F
+  diff_time.F
+  datestringtoseconds.F
+  isactioncompletelydefined.F
+  parsesteerline.F
+  set_action_defaults.F
+  threedigitsnumeral.F
+  write_action_visualisation.F
+  readdigactions.F
+  readpolygons.F
+  initialisenestor.F
+  interfaceinitnestor.F
+  dealloc_dump_field.F
+  infomessage.F
+  intersection.F
+  intpol_by_angular_profils.F
+  intpol_by_parallel_profils.F
+  set_by_profiles_values_for.F
+  set_reflevel_by_waterlevel.F
+  write_node_info.F
+  backfill_to_level.F
+  calcdigvolumeinradius.F
+  dump_by_rate.F
+  calculate_planarlevel.F
+  dump_by_rate_planar.F
+  dig_by_criterion.F
+  dump_by_time.F
+  dump_by_time_planar.F
+  dig_by_time.F
+  readactiontorestart.F
+  readfieldtorestart.F
+  open_file.F
+  writeactiontorestart.F
+  writefieldtorestart.F
+  readwriterestart.F
+  reset_bottom.F
+  mainnestor.F
+  interfacerunnestor.F
 
 [parallel]
 path: <root>|sources|utils|parallel
@@ -832,7 +833,7 @@ files: declarations_parallel.F
   p_mpi_alltoallv_charac.F
   p_mpi_alltoallv_i.F
   p_mpi_alltoallv_oil.F
-  interface_parallel.f
+  interface_parallel.F
   p_sync.F
   p_wait_paraco.F
   p_exit.F
@@ -878,6 +879,15 @@ files: declarations_stbtel.F
 path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
+  obs_geometry.f
+  obs_closure.f
+  obs_pond.f
+  obs_ctrlloc.f
+  obs_culvert.f
+  obs_weir.f
+  obs_controls.f
+  user_wei_controls.f
+  obstacles.f
   interface_telemac2d.f
   oil_flot.f
   oilspill.f
@@ -887,7 +897,7 @@ files: friction_def.f
   lambert93.f
   conv_lambert_to_degdec.f
   conv_mercator_to_degdec.f
-  tpxo.f
+  tpxo.F
   deall_telemac2d.f
   user_analytical_solution.f
   error_computation.F
@@ -1011,7 +1021,7 @@ files: friction_def.f
   preres_telemac2d.f
   rotne0.f
   propag.F
-  propag_adj.f
+  propag_adj.F
   propin_telemac2d.f
   astro.f
   marast.f
@@ -1062,6 +1072,7 @@ files: friction_def.f
   lecsng.f
   lecsng2.f
   masbas2d.f
+  point_obstacle.f
   read_fic_curves.f
   read_source_data.f
   read_grid_data.f

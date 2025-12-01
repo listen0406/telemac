@@ -1,72 +1,37 @@
-!                       *****************
-                        SUBROUTINE PREDIF
-!                       *****************
-!
+!> @brief PREPARES DIFFRACTION.
+!!        COMPUTES THE ADVECTION FIELD; TRACES BACK THE
+!!        CHARACTERISTICS.
+!!
+!! @param[in,out] CX     ADVECTION FIELD ALONG X(OR PHI)
+!! @param[in,out] CY     ADVECTION FIELD ALONG Y(OR LAMBDA)
+!! @param[in]     IKLE2  TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
+!!                       OF THE 2D MESH
+!! @param[in,out] IFABOR ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                       IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID,
+!!                       SOLID OR PERIODIC BOUNDARY
+!! @param[in,out] ELT    NUMBERS OF THE ELEMENTS 2D OF THE
+!!                       POINTS TO BE ADVECTED
+!! @param[in,out] ETA    NUMBERS OF THE LAYERS OF THE
+!!                       POINTS TO BE ADVECTED
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     CG     DISCRETIZED GROUP VELOCITY
+!! @param[in,out] ITR01  WORK TABLE
+!! @param[in]     NPOIN3 NPOIN2*NDIRE
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NELEM2 NUMBER OF ELEMENTS IN 2D MESH
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     COURAN LOGICAL INDICATING IF THERE IS A CURRENT
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     RX     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RY     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RXX    ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RYY    ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     NEIGB  NEIGHBOUR POINTS FOR MESHFREE METHOD
+      SUBROUTINE PREDIF
      &(CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   , XK    ,
      & CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NDIRE , NF    ,
      & COURAN, F     , RX    , RY    , RXX   , RYY   , NEIGB )
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   25/06/2012
-!***********************************************************************
-!
-!brief    PREPARES DIFFRACTION.
-!+
-!+            COMPUTES THE ADVECTION FIELD; TRACES BACK THE
-!+                CHARACTERISTICS.
-!
-!history  E. KRIEZI (LNH)
-!+        04/12/2006
-!+        V5P5
-!+
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2012
-!+        V6P2
-!+   Modification for V6P2
-!+   Taking into account both Mean Sloe Equation model (Berkhoff,1972)
-!+      and Revised Mild Slope Equation model (Porter,2003)
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        21/03/2013
-!+        V6P3
-!+   Call CONWAC added before call to DIFFRAC and DIFFRAC does only the
-!+   modification of the velocities.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CG             |-->| DISCRETIZED GROUP VELOCITY
-!| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
-!| CX             |<->| ADVECTION FIELD ALONG X(OR PHI)
-!| CY             |<->| ADVECTION FIELD ALONG Y(OR LAMBDA)
-!| ELT            |<->| NUMBERS OF THE ELEMENTS 2D OF THE
-!|                |   | POINTS TO BE ADVECTED
-!| ETA            |<->| NUMBERS OF THE LAYERS OF THE
-!|                |   | POINTS TO BE ADVECTED
-!| F              |<->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID,
-!|                |   | SOLID OR PERIODIC BOUNDARY
-!| IKLE2          |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
-!|                |   | OF THE 2D MESH
-!| ITR01          |<->| WORK TABLE
-!| NEIGB          |-->| NEIGHBOUR POINTS FOR MESHFREE METHOD
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPOIN3         |-->| NPOIN2*NDIRE
-!| RX             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RXX            |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RY             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RYY            |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| SHP            |<->| BARYCENTRIC COORDINATES OF THE NODES IN
-!|                |   | THEIR ASSOCIATED 2D ELEMENT "ELT"
-!| SHZ            |<->| BARYCENTRIC COORDINATES ALONG TETA OF THE
-!|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| TETA           |-->| DISCRETIZED DIRECTIONS
-!| TRA01          |<->| WORK TABLE
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, STETA, SCT, DT, DEPTH, 

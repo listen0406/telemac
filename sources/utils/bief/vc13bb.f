@@ -1,73 +1,40 @@
-!                   *****************
-                    SUBROUTINE VC13BB
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!                    /            --->
+!!    VEC(I) = XMUL  /    PSI(I) * GRAD(F)  D(OMEGA)
+!!                  /OMEGA
+!!    PSI(I) IS A BASE OF QUASI-BUBBLE TYPE
+!! @endverbatim
+!!
+!! @note IF F IS OF TYPE P0, THE RESULT IS 0.
+!!       HERE, IF F IS P0, IT REALLY MEANS THAT F IS
+!!       P1, BUT GIVEN BY ELEMENTS.
+!!       THE SIZE OF F SHOULD THEN BE : F(NELMAX,4).
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     IKLE1  FIRST POINT OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINT OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINT OF TRIANGLES
+!! @param[in]     IKLE4  QUASI-BUBBLE POINT OF TRIANGLES
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in]     ICOORD 1: DERIVATIVE ALONG X, 2: ALONG Y
+      SUBROUTINE VC13BB
      &(XMUL,SF,F,XEL,YEL,
      & IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NELMAX,W1,W2,W3,W4,ICOORD)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+                    /            --->
-!+    VEC(I) = XMUL  /    PSI(I) * GRAD(F)  D(OMEGA)
-!+                  /OMEGA
-!+
-!+    PSI(I) IS A BASE OF QUASI-BUBBLE TYPE
-!
-!note     IMPORTANT : IF F IS OF TYPE P0, THE RESULT IS 0.
-!+                     HERE, IF F IS P0, IT REALLY MEANS THAT F IS
-!+                     P1, BUT GIVEN BY ELEMENTS.
-!+                     THE SIZE OF F SHOULD THEN BE : F(NELMAX,4).
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!
-!history  J-M HERVOUET (LNH)    ; C MOULIN (LNH)
-!+        10/01/95
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/05/2014
-!+        V7P0
-!+   Discontinuous elements better treated: new types 15, 16 and 17 for
-!+   discontinuous linear, quasi-bubble, and quadratic, rather than
-!+   using component DIMDISC=11, 12 or 13.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| ICOORD         |-->| 1: DERIVATIVE ALONG X, 2: ALONG Y
-!| IKLE1          |-->| FIRST POINT OF TRIANGLES
-!| IKLE2          |-->| SECOND POINT OF TRIANGLES
-!| IKLE3          |-->| THIRD POINT OF TRIANGLES
-!| IKLE4          |-->| QUASI-BUBBLE POINT OF TRIANGLES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| W4             |<--| RESULT IN NON ASSEMBLED FORM
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC13BB => VC13BB
 !

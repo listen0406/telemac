@@ -1,29 +1,12 @@
-!                   ***********************
-                    SUBROUTINE POINT_WAQTEL
-!                   ***********************
-!
+!> @brief Memory allocation of structures, aliases, blocks...
+!!
+!! @param[in,out] MESH2D
+!! @param[in]     IELM1
+!! @param[in,out] MESH3D
+!! @param[in]     IELM3
+!! @param[in]     PROTYP
+      SUBROUTINE POINT_WAQTEL
      &(MESH2D,IELM1,MESH3D,IELM3,PROTYP)
-!
-!***********************************************************************
-! WAQTEL
-!***********************************************************************
-!
-!brief    Memory allocation of structures, aliases, blocks...
-!
-!history  R ATA (LNHE)
-!+        13/05/2015
-!+        V7P1
-!+
-!+        Creation of the file
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/09/2017
-!+        V7P3
-!+        WAQPROCESS is now a prime number, so that multiple processes
-!+        can be called by multiplication of the prime numbers.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

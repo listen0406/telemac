@@ -1,7 +1,4 @@
-!                       ***************************
-                        CHARACTER(LEN=7) FUNCTION EXTEN2
-!                       ***************************
-!
+      CHARACTER(LEN=7) FUNCTION EXTEN2
      &(N,IPID)
 !
       USE DECLARATIONS_SPECIAL

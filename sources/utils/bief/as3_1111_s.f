@@ -1,46 +1,18 @@
-!                   *********************
-                    SUBROUTINE AS3_1111_S
-!                   *********************
-!
+!> @brief ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
+!!        IN THE CASE OF EDGE-BASED STORAGE.
+!!        CASE OF LINEAR-LINEAR ELEMENT
+!!        AND SYMMETRICAL MATRIX.
+!!
+!! @param[in,out] XM      ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
+!! @param[in]     NSEG1   NUMBER OF SEGMENTS (HERE JOINING LINEAR POINTS)
+!! @param[in,out] XMT     ELEMENT BY ELEMENT STORAGE OF MATRIX
+!! @param[in]     NELMAX  FIRST DIMENSION OF IKLE AND W
+!! @param[in]     NELEM   NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     ELTSEG1 FIRST SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG2 SECOND SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG3 THIRD SEGMENT OF A TRIANGLE
+      SUBROUTINE AS3_1111_S
      &(XM,NSEG1,XMT,NELMAX,NELEM,ELTSEG1,ELTSEG2,ELTSEG3)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
-!+                IN THE CASE OF EDGE-BASED STORAGE.
-!+
-!+            CASE OF LINEAR-LINEAR ELEMENT
-!+                AND SYMMETRICAL MATRIX.
-!
-!history  J-M HERVOUET (LNH)
-!+        30/06/99
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG1        |-->| FIRST SEGMENT OF A TRIANGLE
-!| ELTSEG2        |-->| SECOND SEGMENT OF A TRIANGLE
-!| ELTSEG3        |-->| THIRD SEGMENT OF A TRIANGLE
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| FIRST DIMENSION OF IKLE AND W.
-!| NSEG1          |-->| NUMBER OF SEGMENTS (HERE JOINING LINEAR POINTS)
-!| XM             |<--| ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
-!| XMT            |-->| ELEMENT BY ELEMENT STORAGE OF MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,39 +1,25 @@
-!                       *******************
-                        SUBROUTINE RPI_INVR
-!                       *******************
-!
+!> @brief DIFFRACTION
+!!        CALCULATION OF THE RADIAL FUNCTION FOR THE
+!!        FREE-MESH METHOD
+!!
+!! @param[in]     X        ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y        ORDINATES OF POINTS IN THE MESH
+!! @param[in]     NEIGB    NEIGHBOUR POINTS FOR MESHFREE METHOD
+!! @param[in]     NB_CLOSE ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in,out] RK_D     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in,out] RX_D     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in,out] RY_D     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in,out] RXX_D    ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in,out] RYY_D    ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     NPOIN2   NUMBER OF POINTS IN 2D MESH
+!! @param[in]     I        POINT INDEX
+!! @param[in]     QUO      CONSTANT FOR RADIAL FUNCTION COMPUT
+!! @param[in]     AC       CONSTANT FOR RADIAL FUNCTION COMPUT
+!! @param[in]     MAXNSP   CONSTANT FOR MESHFREE TECHNIQUE
+!! @param[in]     MINDIST  CONSTANT FOR RADIAL FUNCTION COMPUT
+      SUBROUTINE RPI_INVR
      &( X     , Y     , NEIGB , NB_CLOSE, RK_D , RX_D , RY_D  , RXX_D ,
      &  RYY_D , NPOIN2, I     , QUO   , AC    , MAXNSP, MINDIST )
-!
-!***********************************************************************
-! TOMAWAC   V6P2                                   25/06/2012
-!***********************************************************************
-!
-!brief    DIFFRACTION
-!+         CALCULATION OF THE RADIAL FUNCTION FOR THE
-!+         FREE-MESH METHOD
-!
-!history  E. KRIEZI (LNH)
-!+        04/12/2006
-!+        V5P5
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AC             |-->| CONSTANT FOR RADIAL FUNCTION COMPUT.
-!| I              |-->| POINT INDEX
-!| MAXNSP         |-->| CONSTANT FOR MESHFREE TECHNIQUE
-!| MINDIST        |-->| CONSTANT FOR RADIAL FUNCTION COMPUT.
-!| NB_CLOSE       |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| NEIGB          |-->| NEIGHBOUR POINTS FOR MESHFREE METHOD
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| QUO            |-->| CONSTANT FOR RADIAL FUNCTION COMPUT.
-!| RK_D           |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RX_D           |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RXX_D          |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RY_D           |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RYY_D          |<->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEJA_RPI,RK_I,RN,RX_I,RY_I,
      &                                 RXX_I,RYY_I,RAD1

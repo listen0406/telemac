@@ -1,147 +1,54 @@
-!                   *****************
-                    SUBROUTINE BERKHO
-!                   *****************
-!
+!> @brief SOLVES THE BERKHOFF EQUATION MODIFIED BY
+!!        THE INTRODUCTION OF DISSIPATION TERMS.
+!!
+!! @verbatim
+!!      DIV (C*CG*GRAD(PHI)) + C*CG*( K**2 + I*K*MU ) * PHI = 0
+!! PHI IS A COMPLEX FUNCTION (REAL COMPONENT: PHIR AND IMAGINARY
+!! COMPONENT: PHII)
+!! MU IS A DISSIPATION COEFFICIENT (A PRIORI UNKNOWN)
+!! THE BOUNDARY CONDITIONS COUPLE THE EQUATIONS IN PHIR AND PHII
+!! THEY ARE:
+!! D (PHI) /DN - I*K*PHI = D (F) /DN - I*K*F (N: EXTERNAL NORMAL)
+!! FOR A LIQUID BOUNDARY WITH INCIDENT WAVE CONDITION DEFINED
+!! BY THE POTENTIAL F (F=0 FOR A FREE EXIT)
+!! D (PHI) /DN - I* (1-R*EXP (I*ALFA))/(1 + R*EXP (I*ALFA))*K*COS (TETA) *PHI = 0
+!! FOR A SOLID BOUNDARY, WITH WALL REFLEXION COEFFICIENT: R,
+!! ANGLE OF INCIDENCE OF THE WAVES ON THE WALL: TETA, AND DEPHASING
+!! CAUSED BY THE WALL: ALFA.
+!! THUS GENERALLY :
+!! D(PHIR)/DN = APHIRB*PHII + BPHIRB*PHIR + CPHIRB
+!! D(PHII)/DN =-APHIRB*PHIR + BPHIRB*PHII + DPHIRB
+!! AFTER VARIATIONAL FORMULATION :
+!!         (  AM1          BM1     )  ( PHIR )   ( CV1 )
+!!         (                       )  (      ) = (     )
+!!         (                       )  (      )   (     )
+!!         (  -BM1         AM1     )  ( PHII )   ( CV2 )
+!!           /
+!! AM1 =    / C*CG * GRAD(PSII)*GRAD(PSIJ) DS
+!!         /S
+!!           /
+!!       -  / OMEGA**2 * CG/C * PSII*PSIJ  DS
+!!         /S
+!!           /
+!!       -  /  BPHIRB * PSII*PSIJ  DB
+!!         /B
+!!           /                         /
+!! BM1 =  - /  APHIR * PSII*PSIJ DB + /  C*CG* K * MU * PSII * PSIJ DS
+!!         /B                        /S
+!!          /
+!! CV1 =   /   CPHIR * PSII DB
+!!        /B
+!!          /
+!! CV2 =   /   CPHII * PSII DB
+!!        /B
+!! WHERE S IS THE COMPUTATIONAL DOMAIN AND B ITS BOUNDARY
+!!       PSII AND PSIJ ARE THE BASIC FUNCTIONS AT NODES I AND J
+!! GIVEN THAT APHII=-APHIR, BM1 IS ALSO IN THE EQUATION IN PHII.
+!! @endverbatim
+!!
+!! @param[in]     LF INDICATOR OF FIRST RESOLUTION FOR DISSIPATION LOOP
+      SUBROUTINE BERKHO
      &(LF)
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    SOLVES THE BERKHOFF EQUATION MODIFIED BY
-!+                THE INTRODUCTION OF DISSIPATION TERMS.
-!code
-!+      DIV (C*CG*GRAD(PHI)) + C*CG*( K**2 + I*K*MU ) * PHI = 0
-!+                                           ------
-!+
-!+ PHI IS A COMPLEX FUNCTION (REAL COMPONENT: PHIR AND IMAGINARY
-!+ COMPONENT: PHII)
-!+
-!+ MU IS A DISSIPATION COEFFICIENT (A PRIORI UNKNOWN)
-!+
-!+ THE BOUNDARY CONDITIONS COUPLE THE EQUATIONS IN PHIR AND PHII
-!+ THEY ARE:
-!+
-!+ D (PHI) /DN - I*K*PHI = D (F) /DN - I*K*F (N: EXTERNAL NORMAL)
-!+ FOR A LIQUID BOUNDARY WITH INCIDENT WAVE CONDITION DEFINED
-!+ BY THE POTENTIAL F (F=0 FOR A FREE EXIT)
-!+
-!+ D (PHI) /DN - I* (1-R*EXP (I*ALFA))/(1 + R*EXP (I*ALFA))*K*COS (TETA) *PHI = 0
-!+ FOR A SOLID BOUNDARY, WITH WALL REFLEXION COEFFICIENT: R,
-!+ ANGLE OF INCIDENCE OF THE WAVES ON THE WALL: TETA, AND DEPHASING
-!+ CAUSED BY THE WALL: ALFA.
-!+
-!+ THUS GENERALLY :
-!+ D(PHIR)/DN = APHIRB*PHII + BPHIRB*PHIR + CPHIRB
-!+ D(PHII)/DN =-APHIRB*PHIR + BPHIRB*PHII + DPHIRB
-!+
-!+
-!+ AFTER VARIATIONAL FORMULATION :
-!+
-!+         (  AM1          BM1     )  ( PHIR )   ( CV1 )
-!+         (                       )  (      ) = (     )
-!+         (                       )  (      )   (     )
-!+         (  -BM1         AM1     )  ( PHII )   ( CV2 )
-!+
-!+           /
-!+ AM1 =    / C*CG * GRAD(PSII)*GRAD(PSIJ) DS
-!+         /S
-!+
-!+           /
-!+       -  / OMEGA**2 * CG/C * PSII*PSIJ  DS
-!+         /S
-!+
-!+           /
-!+       -  /  BPHIRB * PSII*PSIJ  DB
-!+         /B
-!+
-!+           /                         /
-!+ BM1 =  - /  APHIR * PSII*PSIJ DB + /  C*CG* K * MU * PSII * PSIJ DS
-!+         /B                        /S
-!+
-!+          /
-!+ CV1 =   /   CPHIR * PSII DB
-!+        /B
-!+
-!+          /
-!+ CV2 =   /   CPHII * PSII DB
-!+        /B
-!+
-!+
-!+ WHERE S IS THE COMPUTATIONAL DOMAIN AND B ITS BOUNDARY
-!+       PSII AND PSIJ ARE THE BASIC FUNCTIONS AT NODES I AND J
-!+
-!+ GIVEN THAT APHII=-APHIR, BM1 IS ALSO IN THE EQUATION IN PHII.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        04/06/1999
-!+        V5P1
-!+
-!
-!history
-!+        02/04/2007
-!+
-!+   INVERSION OF THE SECOND EQUATION BEFORE CALL TO SOLVE IF DIRECT
-!+   SOLVEUR IS USED
-!
-!history  C. DENIS (SINETICS)
-!+        18/03/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C.PEYRARD (EDF)
-!+        2011
-!+        V6P1
-!+        2ND ORDER BOTTOM EFFECTS ADDED TO BERKHOF EQUATION
-!
-!history  C.PEYRARD (EDF)
-!+        2012
-!+        V6P2
-!+        NEW TYPE OF BOUNDARY CONDITIONS ADDED
-!+        DIFFERENT IMPLEMENTATION OF CV1/CV2
-!
-!history  C.PEYRARD (EDF)
-!+        2013
-!+        V6P3
-!+        INTEGRATION OF WAVE/CURRENT INTERACTION
-!+        AND LOOP ON WAVE VECTOR DIRECTION ADDED
-!
-!history  C.PEYRARD (EDF)
-!+        2014
-!+        V7P0
-!+        AUTOMATIC ANGLE CALCULATION
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   DEGRAD and RADDEG now defined in DECLARATIONS_ARTEMIS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LF             |-->| INDICATOR OF FIRST RESOLUTION FOR DISSIPATION LOOP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

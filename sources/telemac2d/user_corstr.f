@@ -1,23 +1,6 @@
-!                   **********************
-                    SUBROUTINE USER_CORSTR
-!                   **********************
-!
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    USER CORRECTS THE FRICTION COEFFICIENT ON THE BOTTOM
-!+                WHEN IT IS VARIABLE IN TIME.
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/08/1994
-!+        V5P6
-!+
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER CORRECTS THE FRICTION COEFFICIENT ON THE BOTTOM
+!!        WHEN IT IS VARIABLE IN TIME.
+      SUBROUTINE USER_CORSTR
 !
       USE BIEF
 !     !2D: EXAMPLE FOR TELEMAC-2D

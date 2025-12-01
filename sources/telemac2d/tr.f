@@ -1,46 +1,13 @@
-!                   ****************************
-                    DOUBLE PRECISION FUNCTION TR
-!                   ****************************
-!
+!> @brief PRESCRIBES THE TRACER VALUES FOR TRACER IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     I     BOUNDARY RANK
+!! @param[out]    IERR  IF 0, OK, IF 1: PROBLEM
+!! @param[in]     ITRAC TRACER RANK
+!! @param[in]     N     GLOBAL NUMBER OF POINT
+!!                      IN PARALLEL NUMBER IN THE ORIGINAL MESH
+      DOUBLE PRECISION FUNCTION TR
      &( I , ITRAC , N, IERR )
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    PRESCRIBES THE TRACER VALUES FOR TRACER IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification size FCT and OK due to modification of TRACER
-!+    numbering TRACER is now identified by 2 values (Ifront, Itracer)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| BOUNDARY RANK
-!| IERR           |<--| IF 0, OK, IF 1: PROBLEM
-!| ITRAC          |-->| TRACER RANK
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER IN THE ORIGINAL MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

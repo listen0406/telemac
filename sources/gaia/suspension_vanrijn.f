@@ -1,33 +1,23 @@
-!                     *****************************
-                      SUBROUTINE SUSPENSION_VANRIJN
-!                     *****************************
-!
+!> @todo Add brief
+!!
+!! @param[in]     DCLA       Sediment diameter for each class
+!! @param[in]     TAUP       Shear stress modified by skin friction
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     GRAV       Acceleration of gravity
+!! @param[in]     XMVE       Fluid density
+!! @param[in]     XMVS       Sediment density
+!! @param[in]     VCE        Water viscosity
+!! @param[in]     ZERO       Parameter used for clipping variables or
+!!                           testing values against zero
+!! @param[in]     AC         Critical shields parameter
+!! @param[in,out] CSTAEQ     Sediment equilibrium concentration
+!! @param[in]     ZREF       Reference elevation
+!! @param[in]     RATIO_TOCE Ratio between critical shear stress of
+!!                           pure sediment and mixed sediment in the
+!!                           same layer
+      SUBROUTINE SUSPENSION_VANRIJN
      &(DCLA,TAUP,NPOIN,GRAV,XMVE,XMVS,VCE,ZERO,AC,CSTAEQ,ZREF,
      & RATIO_TOCE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@todo Add brief
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DCLA       Sediment diameter for each class
-!>@param[in]     TAUP       Shear stress modified by skin friction
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     GRAV       Acceleration of gravity
-!>@param[in]     XMVE       Fluid density
-!>@param[in]     XMVS       Sediment density
-!>@param[in]     VCE        Water viscosity
-!>@param[in]     ZERO       Parameter used for clipping variables or
-!!                          testing values against zero
-!>@param[in,out] AC         Critical shields parameter
-!>@param[in]     CSTAEQ     Sediment equilibrium concentration
-!>@param[in]     ZREF       Reference elevation
-!>@param[in]     RATIO_TOCE Ratio between critical shear stress of
-!!                          pure sediment and mixed sediment in the
-!!                          same layer
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

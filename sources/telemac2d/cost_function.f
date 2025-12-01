@@ -1,45 +1,13 @@
-!                   ************************
-                    SUBROUTINE COST_FUNCTION
-!                   ************************
-!
+!> @brief PARTIALLY COMPUTES (ONE TIMESTEP) THE COST FUNCTION.
+!!
+!! @param[in,out] JCOUT  COST FUNCTION
+!! @param[in]     OPTION 1: COST FUNCTION COMPUTED WITH DEPTH
+!!                       2: COST FUNCTION COMPUTED WITH CELERITY
+!! @param[in]     MODE   FCT: COST FUNCTION
+!!                       GRD: GRADIENT COST FUNCTION
+!!                       RHS: RIGHT HAND SIDE
+      SUBROUTINE COST_FUNCTION
      &(JCOUT,OPTION,MODE)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    PARTIALLY COMPUTES (ONE TIMESTEP) THE COST FUNCTION.
-!
-!history  E. BARROS
-!+        25/06/1993
-!+
-!+
-!
-!history  A. LEOPARDI (UNINA)
-!+        02/10/2000
-!+        V5P2
-!+   UPGRADE
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| JCOUT          |<->| COST FUNCTION
-!| MODE           |-->| FCT: COST FUNCTION
-!|                |   | GRD: GRADIENT COST FUNCTION
-!|                |   | RHS: RIGHT HAND SIDE
-!| OPTION         |-->| 1: COST FUNCTION COMPUTED WITH DEPTH
-!|                |   | 2: COST FUNCTION COMPUTED WITH CELERITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

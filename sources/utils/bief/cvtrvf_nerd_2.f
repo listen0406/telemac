@@ -1,7 +1,88 @@
-!                   ************************
-                    SUBROUTINE CVTRVF_NERD_2
-!                   ************************
-!
+!> @brief FINITE VOLUMES, UPWIND, EXPLICIT AND MONOTONIC
+!!        ADVECTOR EVEN WITH TIDAL FLATS.
+!!        THIS IS A COPY OF CVTRVF_POS, WRITTEN FOR 2 VARIABLES.
+!!
+!! @warning AFBOR AND BFBOR MUST BE 0 FOR THE BOUNDARY ELEMENTS
+!!          WITH NO FRICTION
+!!
+!! @warning DISCRETISATION OF VISC
+!!
+!! @param[in,out] F1        F1 AT TIME T(N+1)
+!! @param[in]     F1N       F1 AT TIME T(N)
+!! @param[in]     F1SCEXP   EXPLICIT PART OF THE F1 SOURCE TERM
+!!                          EQUAL TO ZERO EVERYWHERE BUT ON SOURCES
+!!                          WHERE THERE IS FSCE - (1-TETAT) FN
+!!                          SEE DIFSOU
+!! @param[in,out] F2        F2 AT TIME T(N+1)
+!! @param[in]     F2N       F2 AT TIME T(N)
+!! @param[in]     F2SCEXP   EXPLICIT PART OF THE F1 SOURCE TERM
+!! @param[in]     H
+!! @param[in]     HN
+!! @param[in]     HPROP     PROPAGATION DEPTH (DONE IN CVDFTR)
+!! @param[in]     UDEL      X-COMPONENT OF ADVECTION VELOCITY
+!! @param[in]     VDEL      X-COMPONENT OF ADVECTION VELOCITY
+!! @param[in]     DM1       THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                          IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in]     ZCONV     THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                          IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in]     SOLSYS    1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
+!! @param[in,out] SM1       SOURCE TERMS OF F1
+!! @param[in,out] SM2       SOURCE TERMS OF F2
+!! @param[in]     SMH       SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     YASMH     IF YES, SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in]     SMI1      IMPLICIT SOURCE TERM OF F1
+!! @param[in]     SMI2      IMPLICIT SOURCE TERM OF F2
+!! @param[in]     YASMI     IF YES, SMI MUST BE TAKEN INTO ACCOUNT
+!! @param[in]     F1BOR     DIRICHLET CONDITIONS ON F1
+!! @param[in]     F2BOR     DIRICHLET CONDITIONS ON F2
+!! @param[in]     MASKTR
+!! @param[in]     MESH      MESH STRUCTURE
+!! @param[in,out] T1        WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2        WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T3        WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T4        WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T5        WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T6        WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T7        WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T8        WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] HT        WORK ARRAYS (MODIFIED DEPTHS TO TAKE MASS-LUMPING
+!!                          INTO ACCOUNT)
+!! @param[in]     DT        TIME STEP
+!! @param[in]     ENTET     LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
+!!                          CONSERVATION.
+!! @param[in]     MSK       IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL    MASKING OF ELEMENTS
+!!                          =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     OPTSOU    TYPE OF SOURCES
+!!                          1: NORMAL
+!! @param[in]     LIMTRA1   BOUNDARY CONDITIONS OF F1 ON BOUNDARY POINTS
+!! @param[in]     LIMTRA2   BOUNDARY CONDITIONS OF F2 ON BOUNDARY POINTS
+!! @param[in]     KDIR      CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL      CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in]     NPTFR     NUMBER OF BOUNDARY POINTS
+!! @param[in,out] FLBOR     FLUXES AT BOUNDARIES
+!! @param[in]     YAFLBOR   IF YES FLBOR IS GIVEN
+!! @param[in]     UNSV2D    INVERSE OF V2DPAR
+!! @param[in]     IOPT      OPTIONS FOR COMPUTATION (NUMBER BETWEEN 0 AND 13)
+!!                          THE TENS (IOPT2, I.E. 0 OR 1):
+!!                          0: UCONV OBEYS THE CONTINUITY EQUATION
+!!                          1: UCONV DOES NOT OBEY THE CONTINUITY EQUATION
+!!                          THE UNITS (IOPT1, I.E. 0 TO 3): VARIANT FOR FLUXES
+!!                          0: CONSTANT PER ELEMENT = 0
+!!                          1: CHI-TUAN PHAM'S CONSTANT
+!!                          2: N SCHEME
+!!                          3: PSI SCHEME
+!! @param[in,out] FLBORTRA1
+!! @param[in,out] FLBORTRA2
+!! @param[in]     GLOSEG1   FIRST POINT OF SEGMENTS
+!! @param[in]     GLOSEG2   SECOND POINT OF SEGMENTS
+!! @param[in]     NBOR      GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in]     RAIN      IF YES, RAIN OR EVAPORATION
+!! @param[in]     PLUIE     RAIN OR EVAPORATION IN MM/S IN A BIEF_OBJ
+!! @param[in]     TRAIN1    VALUE OF TRACER 1 IN THE RAIN
+!! @param[in]     TRAIN2    VALUE OF TRACER 2 IN THE RAIN
+!! @param[in]     NITMAX    MAXIMUM NUMBER OF ITERATIONS
+      SUBROUTINE CVTRVF_NERD_2
      &(F1,F1N,F1SCEXP,F2,F2N,F2SCEXP,H,HN,HPROP,UDEL,VDEL,DM1,
      & ZCONV,SOLSYS,SM1,SM2,SMH,YASMH,SMI1,SMI2,YASMI,
      & F1BOR,F2BOR,MASKTR,MESH,T1,T2,T3,T4,T5,T6,T7,T8,HT,
@@ -9,135 +90,6 @@
      & LIMTRA1,LIMTRA2,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,UNSV2D,IOPT,
      & FLBORTRA1,FLBORTRA2,GLOSEG1,GLOSEG2,NBOR,
      & RAIN,PLUIE,TRAIN1,TRAIN2,NITMAX)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    FINITE VOLUMES, UPWIND, EXPLICIT AND MONOTONIC
-!+               ADVECTOR EVEN WITH TIDAL FLATS.
-!+               THIS IS A COPY OF CVTRVF_POS, WRITTEN FOR 2 VARIABLES.
-!
-!warning  AFBOR AND BFBOR MUST BE 0 FOR THE BOUNDARY ELEMENTS
-!+            WITH NO FRICTION
-!warning  DISCRETISATION OF VISC
-!
-!history  J-M HERVOUET   (LNHE)
-!+        19/11/2010
-!+        V6P0
-!+   OPTIMIZATION (2 ABS SUPPRESSED)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        12/07/2012
-!+        V6P2
-!+   T2 set to 0 to start with required in parallel
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        16/04/2013
-!+        V6P2
-!+   Intent of FLBOR changed and conditional building of FLBOR added.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        30/05/2013
-!+        V6P2
-!+   Argument NITMAX added.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/06/2015
-!+        V7P1
-!+   Adaptation to the fact that MESH%FAC is now replaced by MESH%IFAC.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!| DT             |-->| TIME STEP
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
-!|                |   | CONSERVATION.
-!| F1             |<--| F1 AT TIME T(N+1)
-!| F2             |<--| F2 AT TIME T(N+1)
-!| F1BOR          |-->| DIRICHLET CONDITIONS ON F1.
-!| F2BOR          |-->| DIRICHLET CONDITIONS ON F2.
-!| FLBOR          |-->| FLUXES AT BOUNDARIES
-!| FLBORTRA       |<->| TRACER FLUXES AT BOUNDARIES
-!| F1N            |-->| F1 AT TIME T(N)
-!| F2N            |-->| F2 AT TIME T(N)
-!| F1SCEXP        |-->| EXPLICIT PART OF THE F1 SOURCE TERM
-!|                |   | EQUAL TO ZERO EVERYWHERE BUT ON SOURCES
-!|                |   | WHERE THERE IS FSCE - (1-TETAT) FN
-!|                |   | SEE DIFSOU
-!| F2SCEXP        |-->| EXPLICIT PART OF THE F1 SOURCE TERM
-!| GLOSEG1        |-->| FIRST POINT OF SEGMENTS
-!| GLOSEG2        |-->| SECOND POINT OF SEGMENTS
-!| HT             |<--| WORK ARRAYS (MODIFIED DEPTHS TO TAKE MASS-LUMPING
-!|                |   | INTO ACCOUNT)
-!| HPROP          |-->| PROPAGATION DEPTH (DONE IN CVDFTR).
-!| IOPT           |-->| OPTIONS FOR COMPUTATION (NUMBER BETWEEN 0 AND 13)
-!|                |   | THE TENS (IOPT2, I.E. 0 OR 1):
-!|                |   | 0: UCONV OBEYS THE CONTINUITY EQUATION
-!|                |   | 1: UCONV DOES NOT OBEY THE CONTINUITY EQUATION
-!|                |   | THE UNITS (IOPT1, I.E. 0 TO 3): VARIANT FOR FLUXES
-!|                |   | 0: CONSTANT PER ELEMENT = 0
-!|                |   | 1: CHI-TUAN PHAM'S CONSTANT
-!|                |   | 2: N SCHEME
-!|                |   | 3: PSI SCHEME
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| LIMTRA1        |-->| BOUNDARY CONDITIONS OF F1 ON BOUNDARY POINTS
-!| LIMTRA2        |-->| BOUNDARY CONDITIONS OF F2 ON BOUNDARY POINTS
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
-!| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPTSOU         |-->| TYPE OF SOURCES
-!|                |   | 1: NORMAL
-!| PLUIE          |-->| RAIN OR EVAPORATION IN MM/S IN A BIEF_OBJ
-!| RAIN           |-->| IF YES, RAIN OR EVAPORATION
-!| SM1            |-->| SOURCE TERMS OF F1.
-!| SM2            |-->| SOURCE TERMS OF F2.
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SMI1           |-->| IMPLICIT SOURCE TERM OF F1.
-!| SMI2           |-->| IMPLICIT SOURCE TERM OF F2.
-!| SOLSYS         |-->| 1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| T3             |<->| WORK BIEF_OBJ STRUCTURE
-!| T4             |<->| WORK BIEF_OBJ STRUCTURE
-!| T5             |<->| WORK BIEF_OBJ STRUCTURE
-!| T6             |<->| WORK BIEF_OBJ STRUCTURE
-!| T7             |<->| WORK BIEF_OBJ STRUCTURE
-!| T8             |<->| WORK BIEF_OBJ STRUCTURE
-!| TRAIN1         |-->| VALUE OF TRACER 1 IN THE RAIN
-!| TRAIN2         |-->| VALUE OF TRACER 2 IN THE RAIN
-!| UDEL           |-->| X-COMPONENT OF ADVECTION VELOCITY
-!| UNSV2D         |-->| INVERSE OF V2DPAR
-!| VDEL           |-->| X-COMPONENT OF ADVECTION VELOCITY
-!| YAFLBOR        |-->| IF YES FLBOR IS GIVEN
-!| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
-!| YASMI          |-->| IF YES, SMI MUST BE TAKEN INTO ACCOUNT
-!| ZCONV          |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CVTRVF_NERD_2 => CVTRVF_NERD_2
       USE DECLARATIONS_TELEMAC, ONLY : DEJA_CPOS2, INDIC_CPOS2

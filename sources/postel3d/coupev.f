@@ -1,68 +1,35 @@
-!                       *****************
-                        SUBROUTINE COUPEV
-!                       *****************
-!
+!> @brief ECRIT POUR CHAQUE COUPE VERTICALES LES VARIABLES
+!!        D'UN PAS DE TEMPS
+!!
+!! @param[in]     AT      TEMPS CORRESPONDANT AU PAS TRAITE
+!! @param[in]     Z       COTES DES NOEUDS
+!! @param[in]     U       COMPOSANTES U DE LA VITESSE
+!! @param[in]     V       COMPOSANTES V DE LA VITESSE
+!! @param[in]     W       COMPOSANTES W DE LA VITESSE
+!! @param[in,out] SHP     COORDONNEES BARYCENTRIQUES DES PTS DE COUPE
+!! @param[in]     IMSEG   NOMBRE DE POINTS PAR SEGMENTS
+!! @param[in]     X2DV    ABSCISSES DES SOMMETS DES COUPES VERTICALES
+!! @param[in]     Y2DV    ORDONNEES DES SOMMETS DES COUPES VERTICALES
+!! @param[in]     DISTOR  DISTORSION SUIVANT Z DE CHAQUE COUPE VERTICALE
+!! @param[in]     IKLES   TABLE DE CONNECTIVITE
+!! @param[in]     ELEM    NUMERO DES ELEMENTS CONTENANT LES PTS DE COUPE
+!! @param[in]     NC2DV   NOMBRE DE COUPES VERTICALES
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in]     NELEM2  NOMBRE D'ELEMENTS DU MAILLAGE 2D
+!! @param[in,out] NCOU    NUMERO DE CANAL - 1 DE LA PREMIERE COUPE
+!! @param[in,out] FFORMAT
+!! @param[in]     IM      NOMBRE DE PTS DE COUPE SUIVANT L'HORIZONTALE
+!! @param[in]     JM      NOMBRE DE PTS DE COUPE SUIVANT LA VERTICALE
+!! @param[in]     TITCAS  TITRE A PORTER SUR CHAQUE COUPE
+!! @param[in,out] NVA3
+!! @param[in,out] TAB
+!! @param[in]     TEXTLU
+!! @param[in]     IENRE
+      SUBROUTINE COUPEV
      &(AT,Z,U,V,W,
      & SHP,IMSEG,X2DV,Y2DV,DISTOR,IKLES,
      & ELEM,NC2DV,NPOIN2,NELEM2,NCOU,FFORMAT,IM,JM,
      & TITCAS,NVA3,TAB,TEXTLU,IENRE)
-!
-!***********************************************************************
-! POSTEL3D VERSION 6.2   01/09/99   T. DENOT (LNH) 01 30 87 74 89
-! FORTRAN90
-!***********************************************************************
-!
-!     FONCTION  : ECRIT POUR CHAQUE COUPE VERTICALES LES VARIABLES
-!                      D'UN PAS DE TEMPS
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !   IREC         ! -->! PAS DE TEMPS TRAITE                          !
-! !   AT           ! -->! TEMPS CORRESPONDANT AU PAS TRAITE            !
-! !   Z            ! -->! COTES DES NOEUDS                             !
-! !   U,V,W        ! -->! COMPOSANTES 3D DE LA VITESSE                 !
-! !   TA,TP        ! -->! CONCENTRATIONS DES TRACEURS                  !
-! !   NUX,NUY,NUZ  ! -->! COEFFICIENTS DE VISCOSITE POUR LES VITESSES  !
-! !   NAX,NAY,NAZ  ! -->! COEFFICIENTS DE VISCOSITE POUR LES TR.ACTIFS !
-! !   NPX,NPY,NPZ  ! -->! COEFFICIENTS DE VISCOSITE POUR LES TR.PASSIFS!
-! !   RI           ! -->! NOMBRE DE RICHARDSON                         !
-! !   AK,EP        ! -->! VARIABLES DU MODELE K-EPSILON                !
-! !   RHO          ! -->! ECARTS RELATIFS DE DENSITE                   !
-! !   SHP          ! -->! COORDONNEES BARYCENTRIQUES DES PTS DE COUPE  !
-! !   TAB1,2,3     !<-- ! TABLEAU DE TRAVAIL POUR PROJETER LES VAR.    !
-! !   NSEG         ! -->! NOMBRE DE SEGMENTS CONSTITUANT CHAQUE COUPE  !
-! !   IMSEG        ! -->! NOMBRE DE POINTS PAR SEGMENTS                !
-! !   X2DV         ! -->! ABSCISSES DES SOMMETS DES COUPES VERTICALES  !
-! !   Y2DV         ! -->! ORDONNEES DES SOMMETS DES COUPES VERTICALES  !
-! !   DISTOR       ! -->! DISTORSION SUIVANT Z DE CHAQUE COUPE VERTICALE
-! !   IKLES        ! -->! TABLE DE CONNECTIVITE                        !
-! !   ELEM         ! -->! NUMERO DES ELEMENTS CONTENANT LES PTS DE COUPE
-! !   NC2DV        ! -->! NOMBRE DE COUPES VERTICALES                  !
-! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
-! !   NELEM2       ! -->! NOMBRE D'ELEMENTS DU MAILLAGE 2D             !
-! !   NCOU         ! -->! NUMERO DE CANAL - 1 DE LA PREMIERE COUPE     !
-! !   IM (LU)      ! -->! NOMBRE DE PTS DE COUPE SUIVANT L'HORIZONTALE !
-! !   JM (=NPLAN)  ! -->! NOMBRE DE PTS DE COUPE SUIVANT LA VERTICALE  !
-! !   SORG3D       ! -->! INDICATEUR DES VARIABLES ENREGISTREES        !
-! !   TITCAS       ! -->! TITRE A PORTER SUR CHAQUE COUPE              !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! SOUS-PROGRAMME APPELE PAR : POSTEL3D
-! SOUS-PROGRAMME APPELES : ECRDEB , ECRI2
-!
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-
-! JUNE 2012 - P.LANG / INGEROP : SERAFIN OUTPUT FORMAT
-!**********************************************************************
 !
       USE BIEF
       USE INTERFACE_HERMES

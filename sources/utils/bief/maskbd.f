@@ -1,68 +1,37 @@
-!                   *****************
-                    SUBROUTINE MASKBD
-!                   *****************
-!
+!> @brief MASKS DRY OR PARTIALLY DRY ELEMENTS.
+!!
+!! @verbatim
+!!     ALGORITHM:
+!!    - AN ELEMENT IS MASKED IF THE BOTTOM ELEVATION ZFE IS HIGHER THAN
+!!      THE FREE SURFACE ELEVATION AT ITS BARYCENTRE
+!!    - ANY ELEMENT WHICH BOTTOM ELEVATION ZFE IS HIGHER THAN THE
+!!      ELEVATION ZFE OF A MASKED NEIGHBOUR IS IN TURN MASKED
+!!      WHEN TURNING AROUND A NODE, FUNCTION ZFE ONLY HAS A MIN AND
+!!      A MAX (SEE TOPOGR). THE SECOND PHASE OF THE ALGORITHM THUS
+!!      ENSURES THAT NO 2 PARTS OF THE DOMAIN ARE ONLY CONNECTED BY
+!!      1 VERTEX. THIS TREATMENT ALSO PREVENTS INOPPORTUNE MASKING-
+!!      DEMASKING, IN PARTICULAR IN TIDAL FLAT AREAS.
+!!      DISADVANTAGES:
+!!      THIS ALGORITHM ASSUMES THAT THE FREE SURFACE IS QUASI HORIZONTAL.
+!!      IT IS WELL SUITED TO STUDY EVOLUTIONS DUE TO TIDAL EFFECTS, BUT
+!!      NOT TO STUDY DAM BREAKS.
+!! @endverbatim
+!!
+!! @param[in,out] MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     ZFE    ELEVATION OF BOTTOM, PER ELEMENT
+!! @param[in]     ZF     ELEVATION OF BOTTOM
+!! @param[in]     HN     WATER DEPTH AT TIME N
+!! @param[in]     HMIN   MINIMUM VALUE OF DEPTH
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     IFABOR ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                       IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
+!!                       BOUNDARY
+!! @param[in,out] ITRA01 WORK ARRAY OF INTEGERS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+      SUBROUTINE MASKBD
      &(MASKEL,ZFE,ZF,HN,HMIN,IKLE,IFABOR,ITRA01,NELEM,NPOIN)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    MASKS DRY OR PARTIALLY DRY ELEMENTS.
-!code
-!+     ALGORITHM:
-!+
-!+    - AN ELEMENT IS MASKED IF THE BOTTOM ELEVATION ZFE IS HIGHER THAN
-!+      THE FREE SURFACE ELEVATION AT ITS BARYCENTRE
-!+
-!+    - ANY ELEMENT WHICH BOTTOM ELEVATION ZFE IS HIGHER THAN THE
-!+      ELEVATION ZFE OF A MASKED NEIGHBOUR IS IN TURN MASKED
-!+
-!+      WHEN TURNING AROUND A NODE, FUNCTION ZFE ONLY HAS A MIN AND
-!+      A MAX (SEE TOPOGR). THE SECOND PHASE OF THE ALGORITHM THUS
-!+      ENSURES THAT NO 2 PARTS OF THE DOMAIN ARE ONLY CONNECTED BY
-!+      1 VERTEX. THIS TREATMENT ALSO PREVENTS INOPPORTUNE MASKING-
-!+      DEMASKING, IN PARTICULAR IN TIDAL FLAT AREAS.
-!+
-!+
-!+      DISADVANTAGES:
-!+
-!+      THIS ALGORITHM ASSUMES THAT THE FREE SURFACE IS QUASI HORIZONTAL.
-!+      IT IS WELL SUITED TO STUDY EVOLUTIONS DUE TO TIDAL EFFECTS, BUT
-!+      NOT TO STUDY DAM BREAKS.
-!
-!history  J-M JANIN (LNH)
-!+        11/08/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HMIN           |-->| MINIMUM VALUE OF DEPTH
-!| HN             |-->| WATER DEPTH AT TIME N
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
-!|                |   | BOUNDARY
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| ITRA01         |-->| WORK ARRAY OF INTEGERS
-!| MASKEL         |<--| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| ZF             |-->| ELEVATION OF BOTTOM
-!| ZFE            |-->| ELEVATION OF BOTTOM, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

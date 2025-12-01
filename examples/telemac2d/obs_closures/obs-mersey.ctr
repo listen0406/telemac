@@ -1,0 +1,14 @@
+#
+#   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+#
+#_____________________________________________________________
+#
+ NUMBER OF CLOSURES :     2
+#
+ NAME OF THE CLOSURE   =    BARRAGE 1
+   TYPE OF IMPLEMENTATION = 1
+ NAME OF THE CLOSURE   :    BARRAGE 2
+   TYPE OF IMPLEMENTATION : 2
+   POROSITY OF THE OBSTACLE = 0.1
+#_____________________________________________________________
+#

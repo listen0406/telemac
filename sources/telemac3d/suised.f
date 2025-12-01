@@ -1,75 +1,26 @@
-!                   *****************
-                    SUBROUTINE SUISED
-!                   *****************
-!
+!> @brief READS SEDIMENTOLOGICAL DATA
+!!        FOR A RESUMING COMPUTATION.
+!!
+!! @warning IMPLEMENTATION WITH SELAFIN ONLY WORKS WITH S3D_GIBSON
+!!
+!! @param[in,out] S3D_EPAI   THICKNESS OF SOLID BED LAYER
+!! @param[in,out] S3D_HDEP   TOTAL THICKNESS OF MUD DEPOSIT
+!! @param[out]    ZR         ELEVATION OF RIGID BED
+!! @param[in]     ZF         ELEVATION OF BED
+!!                           (FROM GEOMETRY OR 3D PREVIOUS COMPUTATION FILE)
+!! @param[in,out] T2
+!! @param[in]     NPOIN2     NUMBER OF 2D POINTS
+!! @param[in,out] S3D_NCOUCH NUMBER OF LAYERS WITHIN THE BED
+!! @param[in]     S3D_ITASS
+!! @param[in]     NSUIS      LOGICAL UNIT NUMBER OF THE PREVIOUS SEDIMENT
+!!                           COMPUTATION FILE
+!! @param[in]     FFORMAT    BINARY OF PREVIOUS SEDIMENT COMPUTATION FILE
+      SUBROUTINE SUISED
      &(S3D_EPAI,S3D_HDEP,ZR,ZF,T2,NPOIN2,S3D_NCOUCH,S3D_ITASS,
      & NSUIS,FFORMAT)
 !
-!***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    READS SEDIMENTOLOGICAL DATA
-!+                FOR A RESUMING COMPUTATION.
-!
-!warning  IMPLEMENTATION WITH SELAFIN ONLY WORKS WITH S3D_GIBSON
-!
-!history  C LE NORMANT (LNH)
-!+        05/05/93
-!+
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  S.E.BOURBAN AND N.DURAND (NRC-CHC)
-!+        27/03/06
-!+        V5P7
-!+   SELAFIN IMPLEMENTATION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history T. BENSON (HR-WALLINGFORD)
-!+        15/08/2014
-!+        V7P0
-!+        Major rewrite to use 2D result file (simplified)
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| BINARY OF PREVIOUS SEDIMENT COMPUTATION FILE
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NSUIS          |-->| LOGICAL UNIT NUMBER OF THE PREVIOUS SEDIMENT
-!|                |   | COMPUTATION FILE
-!| S3D_EPAI       |<->| THICKNESS OF SOLID BED LAYER
-!| S3D_HDEP       |<->| TOTAL THICKNESS OF MUD DEPOSIT
-!| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
-!| ZF             |-->| ELEVATION OF BED
-!|                |   | (FROM GEOMETRY OR 3D PREVIOUS COMPUTATION FILE)
-!| ZR             |<--| ELEVATION OF RIGID BED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF
+      USE MOD_FIND_VARIABLE
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

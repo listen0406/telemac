@@ -1,34 +1,19 @@
-!                   ******************************
-                    SUBROUTINE CALCS3D_DEGRADATION
-!                   ******************************
-!
+!> @brief COMPUTES SOURCE TERMS FOR DEGRADATION LAWS PROCESSES
+!!
+!! @param[in]     NPOIN3     NUMBER OF NODES IN THE 3D MESH
+!! @param[in]     NPOIN2     NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     NPLAN      NUMBER OF VERTICAL PLANES
+!! @param[in]     TN         TRACERS AT TIME N
+!! @param[in,out] TEXP       EXPLICIT SOURCE TERM
+!! @param[in,out] TIMP       IMPLICIT SOURCE TERM
+!! @param[in]     Z          Z COORDINATES FOR NODES
+!! @param[in]     NWAQ_DEGRA NUMBER OF TRACERS WITH A DEGRADATION LAW
+!! @param[in]     RANK_DEGRA GROUP TRACERS WITH A DEGRADATION LAW
+!! @param[in]     LOITRAC    LAW OF TRACERS DEGRADATION
+!! @param[in]     COEF1TRAC  COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION
+      SUBROUTINE CALCS3D_DEGRADATION
      &(NPOIN3,NPOIN2,NPLAN,TN,TEXP,TIMP,Z,NWAQ_DEGRA,RANK_DEGRA,
      & LOITRAC,COEF1TRAC)
-!
-!***********************************************************************
-! WAQTEL   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES SOURCE TERMS FOR DEGRADATION LAWS PROCESSES
-!
-!history  C.-T. PHAM
-!+        26/07/2020
-!+        V8P2
-!+        Creation from SOURCE_WAQ
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COEF1TRAC      |-->| COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION
-!| LOITRAC        |-->| LAW OF TRACERS DEGRADATION
-!| NPLAN          |-->| NUMBER OF VERTICAL PLANES
-!| NPOIN2         |-->| NUMBER OF NODES IN THE 2D MESH
-!| NPOIN3         |-->| NUMBER OF NODES IN THE 3D MESH
-!| NWAQ_DEGRA     |-->| NUMBER OF TRACERS WITH A DEGRADATION LAW
-!| RANK_DEGRA     |-->| GROUP TRACERS WITH A DEGRADATION LAW
-!| TEXP           |-->| EXPLICIT SOURCE TERM
-!| TIMP           |-->| IMPLICIT SOURCE TERM
-!| TN             |-->| TRACERS AT TIME N
-!| Z              |-->| Z COORDINATES FOR NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

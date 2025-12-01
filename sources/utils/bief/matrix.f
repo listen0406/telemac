@@ -1,103 +1,49 @@
-!                   *****************
-                    SUBROUTINE MATRIX
-!                   *****************
-!
+!> @brief OPERATIONS BETWEEN MATRICES.
+!!        THE MATRIX IS IDENTIFIED BY THE FORMULATION IN
+!!        CHARACTER STRING FORMUL.
+!!
+!! @verbatim
+!!     OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES HOW M IS
+!!     MODIFIED. THE SYNTAX IS THE SAME AS THAT OF OM, FOR EXAMPLE.
+!!     OP='M=N     '
+!!     OP='M=TN    '
+!!     OP='M=M+N   '
+!!     OP='M=M+TN  '
+!!     ALL THE OPERATIONS IN OM WHICH HAVE N ON THE RIGHT OF THE
+!!     = SIGN ARE VALID.
+!! @endverbatim
+!!
+!! @verbatim
+!!  MEANING OF IELM AND IELM2
+!!  TYPE OF ELEMENT      NUMBER OF POINTS
+!!  10 : P0 TRIANGLE            1
+!!  11 : P1 TRIANGLE            3
+!!  12 : QUASI-BUBBLE TRIANGLE  4
+!!  20 : Q0 QUADRILATERAL       1
+!!  21 : Q1 QUADRILATERAL       4
+!!  40 : TELEMAC-3D P0 PRISMS   1
+!!  41 : TELEMAC-3D P1 PRISMS   6
+!! @endverbatim
+!!
+!! @param[in,out] M      MATRIX TO BE BUILT OR MODIFIED
+!! @param[in]     OP     OPERATION TO BE DONE. IF '=' THEN M=..
+!!                       IF '+' THEN M=M+
+!! @param[in]     FORMUL FORMULA DESCRIBING THE RESULTING MATRIX
+!! @param[in]     IELM1  TYPE OF ELEMENT FOR LINES
+!! @param[in]     IELM2  TYPE OF ELEMENT FOR COLUMNS
+!! @param[in]     XMUL   COEFFICIENT FOR MULTIPLICATION
+!! @param[in]     F      FUNCTION USED IN THE FORMULA
+!! @param[in]     G      FUNCTION USED IN THE FORMULA
+!! @param[in]     H      FUNCTION USED IN THE FORMULA
+!! @param[in]     U      FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
+!! @param[in]     V      FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
+!! @param[in]     W      FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+      SUBROUTINE MATRIX
      &(M,OP,FORMUL,IELM1,IELM2,XMUL,F,G,H,U,V,W,MESH,MSK,MASKEL)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS BETWEEN MATRICES.
-!+
-!+            THE MATRIX IS IDENTIFIED BY THE FORMULATION IN
-!+                CHARACTER STRING FORMUL.
-!code
-!+     OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES HOW M IS
-!+     MODIFIED. THE SYNTAX IS THE SAME AS THAT OF OM, FOR EXAMPLE.
-!+
-!+     OP='M=N     '
-!+     OP='M=TN    '
-!+     OP='M=M+N   '
-!+     OP='M=M+TN  '
-!+
-!+     ALL THE OPERATIONS IN OM WHICH HAVE N ON THE RIGHT OF THE
-!+     = SIGN ARE VALID.
-!
-!code
-!+-----------------------------------------------------------------------
-!+  MEANING OF IELM AND IELM2
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS
-!+
-!+  10 : P0 TRIANGLE            1
-!+  11 : P1 TRIANGLE            3
-!+  12 : QUASI-BUBBLE TRIANGLE  4
-!+
-!+  20 : Q0 QUADRILATERAL       1
-!+  21 : Q1 QUADRILATERAL       4
-!+
-!+  40 : TELEMAC-3D P0 PRISMS   1
-!+  41 : TELEMAC-3D P1 PRISMS   6
-!+
-!+-----------------------------------------------------------------------
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        25/06/2008
-!+
-!+   DOES NOT CALL MATRIY IF NUMBER OF ELEMENTS IS 0
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        14/10/2009
-!+        V6P0
-!+   ARGUMENTS ADDED TO ASSEX3
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        11/01/2013
-!+        V6P3
-!+   Arguments added to MATRIY
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/03/2014
-!+        V7P0
-!+   Cases where there is no boundary element secured.
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+      ADD MODASS=3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| FORMUL         |-->| FORMULA DESCRIBING THE RESULTING MATRIX
-!| G              |-->| FUNCTION USED IN THE FORMULA
-!| H              |-->| FUNCTION USED IN THE FORMULA
-!| IELM1          |-->| TYPE OF ELEMENT FOR LINES
-!| IELM2          |-->| TYPE OF ELEMENT FOR COLUMNS
-!| M              |<->| MATRIX TO BE BUILT OR MODIFIED
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| OP             |-->| OPERATION TO BE DONE. IF '=' THEN M=...
-!|                |   |                       IF '+' THEN M=M+
-!| U              |-->| FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
-!| V              |-->| FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
-!| W              |-->| FUNCTION USED IN THE FORMULA (COMPONENT OF VECTOR)
-!| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MATRIX => MATRIX
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

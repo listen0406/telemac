@@ -1,66 +1,52 @@
-!                   ******************
-                    SUBROUTINE SD_NNFC
-!                   ******************
-!
+!> @brief NUMERICAL LDU-FACTORIZATION OF SPARSE NONSYMMETRIC MATRIX AND
+!!        SOLUTION OF SYSTEM OF LINEAR EQUATIONS (COMPRESSED POINTER
+!!        STORAGE)
+!!
+!! @verbatim
+!!       INPUT VARIABLES..  N, R, C, IC, IA, JA, A, B,
+!!                          IL, JL, IJL, LMAX, IU, JU, IJU, UMAX
+!!       OUTPUT VARIABLES.. Z, L, D, U, FLAG
+!! FIA   \ ROW   - HOLDS INTERMEDIATE VALUES IN CALCULATION OF  U AND L.
+!!       \           SIZE = N.
+!! FIA   \ TMP   - HOLDS NEW RIGHT-HAND SIDE  B*  FOR SOLUTION OF THE
+!!       \           EQUATION UX = B*.
+!!       \           SIZE = N.
+!! @endverbatim
+!!
+!! @note INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
+!!
+!! @param[in]     N    RANK OF MATRIX
+!! @param[in]     R    ORDERING OF THE ROWS OF MATRIX
+!! @param[in]     C    ORDERING OF THE COLUMNS OF MATRIX
+!! @param[in]     IC   INVERSE OF THE ORDERING OF THE COLUMNS OF MATRIX
+!! @param[in]     IA   STRUCTURE OF A NONSYMMETRICAL MATRIX
+!! @param[in]     JA   STRUCTURE OF A NONSYMMETRICAL MATRIX
+!! @param[in]     A    NONZERO ENTRIES OF THE COEFFICIENT MATRIX M,
+!!                     STORED BY ROWS
+!! @param[out]    Z    SOLUTION X
+!! @param[in]     B    RIGHT-HAND SIDE B
+!! @param[in]     LMAX PREVISIONAL MAXIMUM DIMENSION OF JL
+!! @param[in]     IL   STRUCTURE OF LOWER FACTORISED TRIANGULAR MATRIX
+!! @param[in]     JL   STRUCTURE OF LOWER FACTORISED TRIANGULAR MATRIX
+!! @param[in]     IJL  USED TO COMPRESS STORAGE OF JL
+!! @param[out]    L    LOWER FACTORIZED TRIANGULAR MATRIX
+!! @param[out]    D    DIAGONAL FACTORIZED OF MATRIX
+!! @param[in]     UMAX PREVISIONAL MAXIMUM DIMENSION OF JU
+!! @param[in]     IU   STRUCTURE OF UPPER FACTORISED TRIANGULAR MATRIX
+!! @param[in]     JU   STRUCTURE OF UPPER FACTORISED TRIANGULAR MATRIX
+!! @param[in]     IJU  USED TO COMPRESS STORAGE OF JU
+!! @param[out]    U    UPPER FACTORIZED TRIANGULAR MATRIX
+!! @param[in,out] ROW  REAL ONE-DIMENSIONAL WORK ARRAY
+!! @param[in,out] TMP  REAL ONE-DIMENSIONAL WORK ARRAY
+!! @param[in]     IRL  VECTOR USED TO FIND THE ROWS OF L, AT THE KTH STEP
+!! @param[in]     JRL  VECTOR USED TO FIND THE ROWS OF L, AT THE KTH STEP
+!! @param[out]    FLAG INDICATOR ERROR:
+!!                     = 4*N + 1: INSUFFICIENT STORAGE FOR L
+!!                     = 7*N + 1: INSUFFICIENT STORAGE FOR U
+!!                     = 8*N + K: ZERO PIVOT
+      SUBROUTINE SD_NNFC
      &(N,R,C,IC,IA,JA,A,Z,B,LMAX,IL,JL,IJL,L,D,UMAX,IU,JU,IJU,U,
      & ROW,TMP,IRL,JRL,FLAG)
-!
-!***********************************************************************
-! BIEF   V6P3                                   30/06/2013
-!***********************************************************************
-!
-!brief NUMERICAL LDU-FACTORIZATION OF SPARSE NONSYMMETRIC MATRIX AND
-!+      SOLUTION OF SYSTEM OF LINEAR EQUATIONS (COMPRESSED POINTER
-!+      STORAGE)
-!+
-!+
-!+       INPUT VARIABLES..  N, R, C, IC, IA, JA, A, B,
-!+                          IL, JL, IJL, LMAX, IU, JU, IJU, UMAX
-!+       OUTPUT VARIABLES.. Z, L, D, U, FLAG
-!+
-!+ FIA   \ ROW   - HOLDS INTERMEDIATE VALUES IN CALCULATION OF  U AND L.
-!+       \           SIZE = N.
-!+ FIA   \ TMP   - HOLDS NEW RIGHT-HAND SIDE  B*  FOR SOLUTION OF THE
-!+       \           EQUATION UX = B*.
-!+       \           SIZE = N.
-!+
-!+
-!note     IMPORTANT : INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
-!
-!         DON'T HESITATE TO CHANGE IN/OUTPUT VARIABLES COMMENTS
-!         FOR CLARITY
-!
-!history  C. PEYRARD (LNHE)
-!+        30/06/13
-!+        V6P3
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| NONZERO ENTRIES OF THE COEFFICIENT MATRIX M,
-!|                |   | STORED BY ROWS
-!| B              |-->| RIGHT-HAND SIDE B ;
-!| C              |-->| ORDERING OF THE COLUMNS OF MATRIX
-!| D              |<--| DIAGONAL FACTORIZED OF MATRIX
-!| FLAG           |<--| INDICATOR ERROR :
-!|                |   |= 4*N + 1:INSUFFICIENT STORAGE FOR L
-!|                |   |= 7*N + 1:INSUFFICIENT STORAGE FOR U
-!| IA, JA         |-->| STRUCTURE OF A NONSYMMETRICAL MATRIX
-!| IA, JA         |-->| STRUCTURE OF A NONSYMMETRICAL MATRIX
-!| IC             |-->| INVERSE OF THE ORDERING OF THE COLUMNS OF MATRIX
-!| IL, JL         |-->| STRUCTURE OF LOWER FACTORISED TRIANGULAR MATRIX
-!| IU, JU         |-->| STRUCTURE OF UPPER FACTORISED TRIANGULAR MATRIX
-!| IJU,IJL        |-->| USED TO COMPRESS STORAGE OF JU and JL
-!| IRL,JRL        |-->| VECTORS USED TO FINDTHE ROWS OF L, AT THE kth STEP
-!| L              |<--| LOWER FACTORIZED TRIANGULAR MATRIX
-!| LMAX           |-->| PREVISIONAL MAXIMUM DIMENSION OF JL
-!| N              |-->| RANK OF MATRIX
-!| R              |-->| ORDERING OF THE ROWS OF MATRIX
-!| ROW            |---| REAL ONE-DIMENSIONAL WORK ARRAY
-!| TMP            |---| REAL ONE-DIMENSIONAL WORK ARRAY
-!| U              |<--| UPPER FACTORIZED TRIANGULAR MATRIX
-!| UMAX           |-->| PREVISIONAL MAXIMUM DIMENSION OF JU
-!| Z              |<--| SOLUTION X
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

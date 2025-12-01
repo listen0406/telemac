@@ -1,14 +1,11 @@
-!                   ********************
-                    SUBROUTINE ZREF_GAIA
-!                   ********************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief After computing fluer, set compute_susp.eq.true for coupling
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief After computing fluer, set compute_susp.eq.true for coupling
+!!
+!! @todo Prepares the advection eq:
+!!       Takes details of the continuity equation into account
+!!       in charac ielmt is intent(inout)
+!!
+!!       ielmt=ielm
+      SUBROUTINE ZREF_GAIA
 !
       USE BIEF
       USE DECLARATIONS_GAIA
@@ -16,11 +13,6 @@
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
-!>@todo: Prepares the advection eq:
-!!     Takes details of the continuity equation into account
-!!     in charac ielmt is intent(inout)
-!!
-!!     ielmt=ielm
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! 1.  COMPUTES THE REFERENCE ELEVATION  -->  ZREF

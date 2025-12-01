@@ -1,19 +1,9 @@
-!                       *****************
-                        SUBROUTINE INIFAS
-!                       *****************
-!
+!> @brief Initialisation of variables in the case of FASTAB
+!!
+!! @param[in,out] TYPELE Type of elements (triangles)
+!! @param[in]     NGEO   Unit number of the mesh generator file
+      SUBROUTINE INIFAS
      &(TYPELE,NGEO)
-!
-!***********************************************************************
-!   STBTEL V5P2
-!***********************************************************************
-!
-!brief    Initialisation of variables in the case of FASTAB
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TYPELE        | <->| Type of elements (triangles)
-!| NGEO          |<-->| Unit number of the mesh generator file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN

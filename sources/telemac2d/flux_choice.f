@@ -1,38 +1,27 @@
-!                       **********************
-                        SUBROUTINE FLUX_CHOICE
-!                       **********************
+!> @brief Computes the inteface flux depending on the selected scheme
+!!
+!! @param[in]     HG    WATER DEPTH ON THE LEFT CELL
+!! @param[in]     HD    WATER DEPTH ON THE RIGHT CELL
+!! @param[in]     HRG   RECONSTRUCTED WATER DEPTH ON LEFT CELL
+!! @param[in]     HRD   RECONSTRUCTED WATER DEPTH ON RIGHT CELL
+!! @param[in]     UG    VELOCITY U ON THE LEFT CELL
+!! @param[in]     UD    VELOCITY U ON THE RIGHT CELL
+!! @param[in]     VG    VELOCITY V ON THE LEFT CELL
+!! @param[in]     VD    VELOCITY V ON THE RIGHT CELL
+!! @param[in]     ZG    BOTTOM ELEVATION ON THE LEFT CELL
+!! @param[in]     ZD    BOTTOM ELEVATION ON THE RIGHT CELL
+!! @param[in]     XNN   X COMPONENT OF THE INTERFACE NORMAL
+!! @param[in]     YNN   Y COMPONENT OF THE INTERFACE NORMAL
+!! @param[in,out] FLXG  LEFT FLUX AT THE INTERFACE
+!! @param[in,out] FLXD  RIGHT FLUX AT THE INTERFACE
+!! @param[in]     HG_UP LEFT WATER DEPTH ON THE NEIGBOR CELL
+!! @param[in]     HD_UP RIGHT WATER DEPTH ON THE NEIGBOR CELL
+!! @param[in]     VG_UP LEFT VELOCITY ON THE NEIGBOR CELL
+!! @param[in]     VD_UP RIGHT VELOCITY ON THE NEIGBOR CELL
+!! @param[in]     DX    SPACE STEP
+      SUBROUTINE FLUX_CHOICE
      &(HG,HD,HRG,HRD,UG,UD,VG,VD,ZG,ZD,XNN,YNN,FLXG,FLXD,HG_UP,HD_UP,
      & VG_UP,VD_UP,DX)
-!
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief  Computes the inteface flux depending on the selected scheme
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      DX         SPACE STEP
-!>@param  [in,out]  FLXD       RIGHT FLUX AT THE INTERFACE
-!>@param  [in,out]  FLXG       LEFT FLUX AT THE INTERFACE
-!>@param  [in]      G          GRAVITY CONSTANT
-!>@param  [in]      HG         WATER DEPTH ON THE LEFT CELL
-!>@param  [in]      HG_UP      LEFT WATER DEPTH ON THE NEIGBOR CELL
-!>@param  [in]      HD         WATER DEPTH ON THE RIGHT CELL
-!>@param  [in]      HD_UP      RIGHT WATER DEPTH ON THE NEIGBOR CELL
-!>@param  [in]      HRG        RECONSTRUCTED WATER DEPTH ON LEFT CELL
-!>@param  [in]      HRD        RECONSTRUCTED WATER DEPTH ON RIGHT CELL
-!>@param  [in]      UD         VELOCITY U ON THE RIGHT CELL
-!>@param  [in]      UG         VELOCITY U ON THE LEFT CELL
-!>@param  [in]      VD         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      VD_UP      RIGHT VELOCITY ON THE NEIGBOR CELL
-!>@param  [in]      VG         VELOCITY V ON THE LEFT CELL
-!>@param  [in]      VG_UP      LEFT VELOCITY ON THE NEIGBOR CELL
-!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      ZD         BOTTOM ELEVATION ON THE RIGHT CELL
-!>@param  [in]      ZG         BOTTOM ELEVATION ON THE LEFT CELL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_CHOICE => FLUX_CHOICE
       USE DECLARATIONS_TELEMAC2D, ONLY: ICIN

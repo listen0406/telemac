@@ -1,43 +1,16 @@
-!                   *************************************
-                    DOUBLE PRECISION FUNCTION STA_DIS_CUR
-!                   *************************************
-!
+!> @brief PRESCRIBES THE FREE SURFACE ELEVATION AS A FUNCTION OF
+!!        THE DISCHARGE BY INTERPOLATING FROM A STAGE-DISCHARGE
+!!        CURVE.
+!!
+!! @param[in]     FLUX          ACTUAL FLUX AT THIS BOUNDARY
+!! @param[in]     IFRLIQ        LIQUID BOUNDARY NUMBER
+!! @param[in]     NFRLIQ        NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     PTS           NUMBER OF POINTS IN THE STAGE-DISCHARGE CURVE
+!! @param[in]     QZ            ARRAY WITH STAGE-DISCHARGE CURVES
+!! @param[in]     RELAX_STA_DIS RELAXATION COEFFICIENT FOR STAGE-DISCHARGE CURVE
+!! @param[in]     ZN            PREVIOUS ELEVATION (FOR RELAXATION)
+      DOUBLE PRECISION FUNCTION STA_DIS_CUR
      &(IFRLIQ,FLUX,PTS,QZ,NFRLIQ,ZN,RELAX_STA_DIS)
-!
-!***********************************************************************
-! TELEMAC2D   V8P3
-!***********************************************************************
-!
-!brief    PRESCRIBES THE FREE SURFACE ELEVATION AS A FUNCTION OF
-!+                THE DISCHARGE BY INTERPOLATING FROM A STAGE-DISCHARGE
-!+                CURVE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/08/1994
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FLUX           |-->| ACTUAL FLUX AT THIS BOUNDARY
-!| IFRLIQ         |-->| LIQUID BOUNDARY NUMBER
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| PTS            |-->| NUMBER OF POINTS IN THE STAGE-DISCHARGE CURVE
-!| QZ             |-->| ARRAY WITH STAGE-DISCHARGE CURVES
-!| RELAX_STA_DIS  |-->| RELAXATION COEFFICIENT FOR STAGE-DISCHARGE CURVE
-!| ZN             |-->| PREVIOUS ELEVATION (FOR RELAXATION)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

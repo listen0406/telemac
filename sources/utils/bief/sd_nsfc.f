@@ -1,92 +1,85 @@
-!                 ******************
-                  SUBROUTINE SD_NSFC
-!                 ******************
-!
+!> @brief SYMBOLIC LDU-FACTORIZATION OF NONSYMMETRIC SPARSE MATRIX
+!!        (COMPRESSED POINTER STORAGE)
+!!
+!! @verbatim
+!!       INPUT VARIABLES.. N, R, IC, IA, JA, JLMAX, JUMAX.
+!!       OUTPUT VARIABLES.. IL, JL, IJL, IU, JU, IJU, FLAG.
+!!       PARAMETERS USED INTERNALLY..
+!! NIA   \ Q    - SUPPOSE  M*  IS THE RESULT OF REORDERING  M.  IF
+!!       \          PROCESSING OF THE ITH ROW OF  M*  (HENCE THE ITH
+!!       \          ROW OF  U) IS BEING DONE,  Q(J)  IS INITIALLY
+!!       \          NONZERO IF  M*(I,J) IS NONZERO (J.GE.I).  SINCE
+!!       \          VALUES NEED NOT BE STORED, EACH ENTRY POINTS TO THE
+!!       \          NEXT NONZERO AND  Q(N+1)  POINTS TO THE FIRST.  N+1
+!!       \          INDICATES THE END OF THE LIST.  FOR EXAMPLE, IF N=9
+!!       \          AND THE 5TH ROW OF  M*  IS
+!!       \             0 X X 0 X 0 0 X 0
+!!       \          THEN  Q  WILL INITIALLY BE
+!!       \             A A A A 8 A A 10 5    (A - ARBITRARY).
+!!       \          AS THE ALGORITHM PROCEEDS, OTHER ELEMENTS OF  Q
+!!       \          ARE INSERTED IN THE LIST BECAUSE OF FILLIN.
+!!       \           Q  IS USED IN AN ANALOGOUS MANNER TO COMPUTE THE
+!!       \           ITH COLUMN OF  L.
+!!       \           SIZE = N+1.
+!! NIA   \ IRA,  - VECTORS USED TO FIND THE COLUMNS OF  M.  AT THE KTH
+!! NIA   \ JRA,      STEP OF THE FACTORIZATION,  IRAC(K)  POINTS TO THE
+!! NIA   \ IRAC      HEAD OF A LINKED LIST IN  JRA  OF ROW INDICES I
+!!       \           SUCH THAT I .GE. K AND  M(I,K)  IS NONZERO.  ZERO
+!!       \           INDICATES THE END OF THE LIST.  IRA(I)  (I.GE.K)
+!!       \           POINTS TO THE SMALLEST J SUCH THAT J .GE. K AND
+!!       \           M(I,J)  IS NONZERO.
+!!       \           SIZE OF EACH = N.
+!! NIA   \ IRL,  - VECTORS USED TO FIND THE ROWS OF  L.  AT THE KTH STEP
+!! NIA   \ JRL      OF THE FACTORIZATION,  JRL(K)  POINTS TO THE HEAD
+!!       \           OF A LINKED LIST IN  JRL  OF COLUMN INDICES J
+!!       \           SUCH J .LT. K AND  L(K,J)  IS NONZERO.  ZERO
+!!       \           INDICATES THE END OF THE LIST.  IRL(J)  (J.LT.K)
+!!       \           POINTS TO THE SMALLEST I SUCH THAT I .GE. K AND
+!!       \           L(I,J)  IS NONZERO.
+!!       \           SIZE OF EACH = N.
+!! NIA   \ IRU,  - VECTORS USED IN A MANNER ANALOGOUS TO  IRL AND JRL
+!! NIA   \ JRU      TO FIND THE COLUMNS OF  U.
+!!       \           SIZE OF EACH = N.
+!!  INTERNAL VARIABLES..
+!!    JLPTR - POINTS TO THE LAST POSITION USED IN  JL.
+!!    JUPTR - POINTS TO THE LAST POSITION USED IN  JU.
+!!    JMIN,JMAX - ARE THE INDICES IN  A OR U  OF THE FIRST AND LAST
+!!                ELEMENTS TO BE EXAMINED IN A GIVEN ROW.
+!!                FOR EXAMPLE,  JMIN=IA(K), JMAX=IA(K+1)-1.
+!! @endverbatim
+!!
+!! @note INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
+!!
+!! @param[in]     N     RANK OF MATRIX
+!! @param[in]     R     ORDERING OF THE ROWS OF MATRIX
+!! @param[in]     IC    INVERSE OF THE ORDERING OF THE COLUMNS OF MATRIX
+!! @param[in]     IA    STRUCTURE OF A NONSYMMETRICAL MATRIX
+!! @param         JA
+!! @param[in]     JLMAX PREVISIONAL MAXIMUM DIMENSION OF JL
+!! @param[out]    IL    STRUCTURE OF LOWER FACTORISED TRIANGULAR MATRIX
+!! @param[out]    JL    STRUCTURE OF LOWER FACTORISED TRIANGULAR MATRIX
+!! @param[out]    IJL   USED TO COMPRESS STORAGE OF JL
+!! @param[in]     JUMAX PREVISIONAL MAXIMUM DIMENSION OF JU
+!! @param[out]    IU    STRUCTURE OF UPPER FACTORISED TRIANGULAR MATRIX
+!! @param[out]    JU    STRUCTURE OF UPPER FACTORISED TRIANGULAR MATRIX
+!! @param[out]    IJU   USED TO COMPRESS STORAGE OF JU
+!! @param[in,out] Q     INTEGER ONE-DIMENSIONAL WORK ARRAY;SIZE = N+1
+!! @param         IRA
+!! @param         JRA
+!! @param         IRAC
+!! @param         IRL
+!! @param         JRL
+!! @param         IRU
+!! @param         JRU
+!! @param[out]    FLAG  INDICATOR ERROR:
+!!                      = N + R(K):  NULL ROW IN A
+!!                      = 2*N + R(K):DUPLICATE ENTRY IN A
+!!                      = 3*N + K:INSUFFICIENT STORAGE FOR JL
+!!                      = 6*N + K:INSUFFICIENT STORAGE FOR JU
+!!                      = 5*N + K: ZERO PIVOT
+      SUBROUTINE SD_NSFC
      &(N,R,IC,IA,JA,JLMAX,IL,JL,IJL,JUMAX,IU,JU,IJU,Q,IRA,JRA,IRAC,
      & IRL,JRL,IRU,JRU,FLAG)
-!
-!***********************************************************************
-! BIEF   V6P3                                   30/06/2013
-!***********************************************************************
-!
-!brief     SYMBOLIC LDU-FACTORIZATION OF NONSYMMETRIC SPARSE MATRIX
-!+            (COMPRESSED POINTER STORAGE)
-!code
-!+       INPUT VARIABLES.. N, R, IC, IA, JA, JLMAX, JUMAX.
-!+       OUTPUT VARIABLES.. IL, JL, IJL, IU, JU, IJU, FLAG.
-!+
-!+       PARAMETERS USED INTERNALLY..
-!+ NIA   \ Q    - SUPPOSE  M*  IS THE RESULT OF REORDERING  M.  IF
-!+       \          PROCESSING OF THE ITH ROW OF  M*  (HENCE THE ITH
-!+       \          ROW OF  U) IS BEING DONE,  Q(J)  IS INITIALLY
-!+       \          NONZERO IF  M*(I,J) IS NONZERO (J.GE.I).  SINCE
-!+       \          VALUES NEED NOT BE STORED, EACH ENTRY POINTS TO THE
-!+       \          NEXT NONZERO AND  Q(N+1)  POINTS TO THE FIRST.  N+1
-!+       \          INDICATES THE END OF THE LIST.  FOR EXAMPLE, IF N=9
-!+       \          AND THE 5TH ROW OF  M*  IS
-!+       \             0 X X 0 X 0 0 X 0
-!+       \          THEN  Q  WILL INITIALLY BE
-!+       \             A A A A 8 A A 10 5    (A - ARBITRARY).
-!+       \          AS THE ALGORITHM PROCEEDS, OTHER ELEMENTS OF  Q
-!+       \          ARE INSERTED IN THE LIST BECAUSE OF FILLIN.
-!+       \           Q  IS USED IN AN ANALOGOUS MANNER TO COMPUTE THE
-!+       \           ITH COLUMN OF  L.
-!+       \           SIZE = N+1.
-!+ NIA   \ IRA,  - VECTORS USED TO FIND THE COLUMNS OF  M.  AT THE KTH
-!+ NIA   \ JRA,      STEP OF THE FACTORIZATION,  IRAC(K)  POINTS TO THE
-!+ NIA   \ IRAC      HEAD OF A LINKED LIST IN  JRA  OF ROW INDICES I
-!+       \           SUCH THAT I .GE. K AND  M(I,K)  IS NONZERO.  ZERO
-!+       \           INDICATES THE END OF THE LIST.  IRA(I)  (I.GE.K)
-!+       \           POINTS TO THE SMALLEST J SUCH THAT J .GE. K AND
-!+       \           M(I,J)  IS NONZERO.
-!+       \           SIZE OF EACH = N.
-!+ NIA   \ IRL,  - VECTORS USED TO FIND THE ROWS OF  L.  AT THE KTH STEP
-!+ NIA   \ JRL      OF THE FACTORIZATION,  JRL(K)  POINTS TO THE HEAD
-!+       \           OF A LINKED LIST IN  JRL  OF COLUMN INDICES J
-!+       \           SUCH J .LT. K AND  L(K,J)  IS NONZERO.  ZERO
-!+       \           INDICATES THE END OF THE LIST.  IRL(J)  (J.LT.K)
-!+       \           POINTS TO THE SMALLEST I SUCH THAT I .GE. K AND
-!+       \           L(I,J)  IS NONZERO.
-!+       \           SIZE OF EACH = N.
-!+ NIA   \ IRU,  - VECTORS USED IN A MANNER ANALOGOUS TO  IRL AND JRL
-!+ NIA   \ JRU      TO FIND THE COLUMNS OF  U.
-!+       \           SIZE OF EACH = N.
-!+
-!+  INTERNAL VARIABLES..
-!+    JLPTR - POINTS TO THE LAST POSITION USED IN  JL.
-!+    JUPTR - POINTS TO THE LAST POSITION USED IN  JU.
-!+    JMIN,JMAX - ARE THE INDICES IN  A OR U  OF THE FIRST AND LAST
-!+                ELEMENTS TO BE EXAMINED IN A GIVEN ROW.
-!+                FOR EXAMPLE,  JMIN=IA(K), JMAX=IA(K+1)-1.
-!+
-!note     IMPORTANT : INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
-!         DON'T HESITATE TO CHANGE IN/OUTPUT VARIABLES COMMENTS
-!         FOR CLARITY
-!
-!history  C. PEYRARD (LNHE)
-!+        30/01/13
-!+        V6P3
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FLAG           |<--| INDICATOR ERROR :
-!|                |   |= N + R(K):  NULL ROW IN A
-!|                |   |= 2*N + R(K):DUPLICATE ENTRY IN A
-!|                |   |= 3*N + K:INSUFFICIENT STORAGE FOR JL
-!|                |   |= 6*N + K:INSUFFICIENT STORAGE FOR JU
-!|                |   |= 5*N + K: ZERO PIVOT
-!| IA, JA         |-->| STRUCTURE OF A NONSYMMETRICAL MATRIX
-!| IC             |-->| INVERSE OF THE ORDERING OF THE COLUMNS OF MATRIX
-!| IL, JL         |<--| STRUCTURE OF LOWER FACTORISED TRIANGULAR MATRIX
-!| IU, JU         |<--| STRUCTURE OF UPPER FACTORISED TRIANGULAR MATRIX
-!| IJU,IJL        |-->| USED TO COMPRESS STORAGE OF JU and JL
-!| IM             |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;SIZE = N
-!| JLMAX          |-->| PREVISIONAL MAXIMUM DIMENSION OF JL
-!| JUMAX          |-->| PREVISIONAL MAXIMUM DIMENSION OF JU
-!| N              |-->| RANK OF MATRIX
-!| Q              |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;SIZE = N+1
-!| R              |-->| ORDERING OF THE ROWS OF MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

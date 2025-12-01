@@ -1,110 +1,27 @@
-!                   *****************
-                    SUBROUTINE INBIEF
-!                   *****************
-!
+!> @brief PREPARES THE DATA STRUCTURE FOR BIEF.
+!!        THE INTEGER AND REAL ARRAYS DESCRIBING THE MESH
+!!        ARE BUILT AND STORED IN MESH.
+!!
+!! @param[in]     LIHBOR TYPES OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     KLOG   CONVENTION FOR SOLID BOUNDARY
+!! @param[in,out] IT1    INTEGER WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] IT2    INTEGER WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] IT3    INTEGER WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in]     LVMAC  VECTOR LENGTH (IF VECTOR MACHINE)
+!! @param[in]     IELMX  THE MORE COMPLEX ELEMENT USED (FOR MEMORY)
+!! @param[in]     LAMBD0 LATITUDE OF ORIGIN POINT (SPHERICAL COORDINATES)
+!! @param[in]     SPHERI LOGICAL, IF YES : SPHERICAL COORDINATES
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] T1     WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2     WORK BIEF_OBJ STRUCTURE
+!! @param[in]     OPTASS OPTION FOR MATRIX STORAGE
+!! @param[in]     PRODUC OPTION FOR MATRIX x VECTOR PRODUCT
+!! @param[in]     EQUA   IDENTIFICATION OF PROGRAM OR EQUATIONS SOLVED
+!! @param[in,out] MESH2D UNDERLYING 2D MESH (FOR PRISMS AND PRISMS SPLIT
+!!                       INTO TETRAHEDRONS)
+      SUBROUTINE INBIEF
      &(LIHBOR,KLOG,IT1,IT2,IT3,LVMAC,IELMX,
      & LAMBD0,SPHERI,MESH,T1,T2,OPTASS,PRODUC,EQUA,MESH2D)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    PREPARES THE DATA STRUCTURE FOR BIEF.
-!+                THE INTEGER AND REAL ARRAYS DESCRIBING THE MESH
-!+                ARE BUILT AND STORED IN MESH.
-!
-!history  J-M HERVOUET (LNHE) ; REGINA NEBAUER; LAM MINH PHUONG; EMILE RAZAFINDRAKOTO
-!+        05/02/2010
-!+        V6P0
-!+   COMP_SEG UPDATED FOR QUADRATIC TRIANGLES
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE) ; REGINA NEBAUER; LAM MINH PHUONG; EMILE RAZAFINDRAKOTO
-!+        07/12/2011
-!+        V6P2
-!+   Checking elements for building GLOSEG. New optional argument MESH2D.
-!+   for prisms split into tetrahedrons (call of STOSEG51)
-!
-!history  J-M HERVOUET (LNHE)
-!+        10/09/2012
-!+        V6P2
-!+   Different call to VOISIN31, and call added for IELM=51
-!
-!history  J-M HERVOUET (LNHE)
-!+        06/03/2013
-!+        V6P3
-!+   XEL, YEL now built in 3D. SURFAC based on XEL and YEL. Mercator
-!+   projection treated in 3D.
-!
-!history R. ATA (EDF R&D - LNHE)
-!+        21/05/2013
-!+        V6P3
-!+   add centre_mass_seg, new infcel, hloc.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        28/03/2014
-!+        V7P0
-!+   Now written to enable different numbering of boundary points and
-!+   boundary segments.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   Allocation of new vectors of I8 integers MESH%WI8 and MESH%TI8
-!+   for finite element assembly with integers.
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+        ALLOCATE BUF_SEND_ERR AND BUD_RECV_ERR
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/07/2015
-!+        V7P1
-!+   Call of make_eltcar modified to compute IFAC. FAC suppressed.
-!
-!history  M.S.TURNBULL (HRW)
-!+        24/09/2015
-!+        V7P1
-!+   Correction to the computation of the both Y and XDEL in spherical
-!+      coordinates, accounting for the fact that the Earth is round.
-!
-!history  J-M HERVOUET (Jubilado)
-!+        10/09/2017
-!+        V7P3
-!+   MESH%IKLE%DIM1 replaced with MESH%IKLE%MAXDIM1 in calls to VOISIN,
-!+   VOISIN31 and ELEBD. NELEM replaced with MESH%ELTSEG%DIM1 in the
-!+   call to COMP_NH_COM_SEG.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EQUA           |-->| IDENTIFICATION OF PROGRAM OR EQUATIONS SOLVED
-!| IELMX          |-->| THE MORE COMPLEX ELEMENT USED (FOR MEMORY)
-!| IT1            |<->| INTEGER WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| IT2            |<->| INTEGER WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| IT3            |<->| INTEGER WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| LAMBD0         |-->| LATITUDE OF ORIGIN POINT (SPHERICAL COORDINATES)
-!| LIHBOR         |-->| TYPES OF BOUNDARY CONDITIONS ON DEPTH
-!| LVMAC          |-->| VECTOR LENGTH (IF VECTOR MACHINE)
-!| MESH           |-->| MESH STRUCTURE
-!| MESH2D         |-->| UNDERLYING 2D MESH (FOR PRISMS AND PRISMS SPLIT
-!|                |   | INTO TETRAHEDRONS)
-!| OPTASS         |-->| OPTION FOR MATRIX STORAGE.
-!| PRODUC         |-->| OPTION FOR MATRIX x VECTOR PRODUCT.
-!| SPHERI         |-->| LOGICAL, IF YES : SPHERICAL COORDINATES.
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_INBIEF => INBIEF
       USE DECLARATIONS_TELEMAC, ONLY : MODASS, CHECK_MESH

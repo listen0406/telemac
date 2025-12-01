@@ -1,90 +1,47 @@
-!                   *****************
-                    SUBROUTINE DOWNUP
-!                   *****************
-!
+!> @brief SOLVES THE SYSTEM A X = B.
+!!        THE MATRIX A IS HERE THE RESULT OF A DECOMPOSITION
+!!        DONE IN SUBROUTINE DECLDU.
+!!
+!! @verbatim
+!!            EACH ELEMENTARY MATRIX WAS FACTORISED IN THE FORM :
+!!            LE X DE X UE
+!!            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!            DE : DIAGONAL
+!!            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!                                                T
+!!            IF THE MATRIX IS SYMMETRICAL : LE =  UE
+!!            "DE" MATRICES ARE CONSIDERED LIKE DIAGONALS OF SIZE
+!!            NPOIN X NPOIN, WHICH ARE FILLED WITH 1S FOR THE POINTS
+!!            WHICH DO NOT BELONG TO THE CONSIDERED ELEMENT
+!!            THEN PERFORMS THE PRODUCT OF ALL THESE DIAGONALS
+!!            YIELDING DIAGONAL DB
+!! !!!!!!!!!  FINALLY: DB HAS BEEN INVERTED BECAUSE THAT'S HOW
+!!                     IT IS USED IN THIS SUBROUTINE
+!!            MATRIX A IS HERE :
+!!            THE PRODUCT FROM 1 TO NELEM OF ALL THE MATRICES: LE
+!!            MULTIPLIED BY :
+!!            THE DIAGONAL: DB
+!!            MULTIPLIED BY :
+!!            THE PRODUCT FROM NELEM TO 1 OF ALL THE MATRICES: UE
+!! @endverbatim
+!!
+!! @verbatim
+!!  MEANING OF IELM :
+!!  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
+!!  11 : P1 TRIANGLE            3                       YES
+!!  12 : QUASI-BUBBLE TRIANGLE  4                       YES
+!!  21 : Q1 QUADRILATERAL       4                       YES
+!!  41 : TELEMAC-3D PRISMS      6                       YES
+!! @endverbatim
+!!
+!! @param[in,out] X    SOLUTION OF SYSTEM AX = B
+!! @param[in]     A    MATRIX A
+!! @param[in]     B    RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in]     DITR OPTION  'D' : MATRIX A IS TAKEN
+!!                     'T' : MATRIX TRANSPOSED(A)
+!! @param[in]     MESH MESH STRUCTURE
+      SUBROUTINE DOWNUP
      &(X, A,B ,DITR,MESH)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    SOLVES THE SYSTEM A X = B.
-!+
-!+            THE MATRIX A IS HERE THE RESULT OF A DECOMPOSITION
-!+                DONE IN SUBROUTINE DECLDU.
-!code
-!+            EACH ELEMENTARY MATRIX WAS FACTORISED IN THE FORM :
-!+
-!+            LE X DE X UE
-!+
-!+            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+            DE : DIAGONAL
-!+            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+
-!+                                                T
-!+            IF THE MATRIX IS SYMMETRICAL : LE =  UE
-!+
-!+            "DE" MATRICES ARE CONSIDERED LIKE DIAGONALS OF SIZE
-!+            NPOIN X NPOIN, WHICH ARE FILLED WITH 1S FOR THE POINTS
-!+            WHICH DO NOT BELONG TO THE CONSIDERED ELEMENT
-!+
-!+            THEN PERFORMS THE PRODUCT OF ALL THESE DIAGONALS
-!+            YIELDING DIAGONAL DB
-!+
-!+
-!+ !!!!!!!!!  FINALLY: DB HAS BEEN INVERTED BECAUSE THAT'S HOW
-!+                     IT IS USED IN THIS SUBROUTINE
-!+
-!+            MATRIX A IS HERE :
-!+
-!+            THE PRODUCT FROM 1 TO NELEM OF ALL THE MATRICES: LE
-!+
-!+            MULTIPLIED BY :
-!+
-!+            THE DIAGONAL: DB
-!+
-!+            MULTIPLIED BY :
-!+
-!+            THE PRODUCT FROM NELEM TO 1 OF ALL THE MATRICES: UE
-!
-!code
-!+-----------------------------------------------------------------------
-!+  MEANING OF IELM :
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
-!+
-!+  11 : P1 TRIANGLE            3                       YES
-!+  12 : QUASI-BUBBLE TRIANGLE  4                       YES
-!+  21 : Q1 QUADRILATERAL       4                       YES
-!+  41 : TELEMAC-3D PRISMS      6                       YES
-!+
-!+-----------------------------------------------------------------------
-!
-!history  J-M HERVOUET (LNH)
-!+        24/04/97
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX A
-!| B              |<--| RIGHT-HAND SIDE OF THE SYSTEM
-!| DITR           |-->| OPTION  'D' : MATRIX A IS TAKEN
-!|                |   |         'T' : MATRIX TRANSPOSED(A)
-!| MESH           |-->| MESH STRUCTURE
-!| X              |<--| SOLUTION OF SYSTEM AX = B
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DOXNUP => DOWNUP
 !

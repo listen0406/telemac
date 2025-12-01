@@ -1,24 +1,17 @@
-!                       *****************
-                        SUBROUTINE CIRCUL
-!                       *****************
-!
+!> @brief Compute the area within the 3 points I1,I2,I3 and swap points
+!!        I2 and I3 when the area is negative.
+!!
+!! @param[in,out] IKLE    Connectivity table
+!! @param[in,out] ITEST1  Interator
+!! @param[in]     IELEM   Element number
+!! @param[in]     I1      Index of the first point
+!! @param[in]     I2      Index of the second point
+!! @param[in]     I3      Index of the third point
+!! @param[in]     X       Abscissae of the mesh points
+!! @param[in]     Y       Ordinates of the mesh points
+!! @param[in]     NNELMAX
+      SUBROUTINE CIRCUL
      &(IKLE,ITEST1 ,IELEM,I1,I2,I3,X,Y,NNELMAX)
-!
-!***********************************************************************
-!  STBTEL V5P2
-!***********************************************************************
-!
-!brief
-!+    Compute the area within the 3 points I1,I2,I3 and swap points
-!+       I2 and I3 when the area is negative.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| Connectivity table
-!| ITEST1         |-->| Interator
-!| IELEM          |-->| Element number
-!| I1,I2,I3       |-->| Ikle indices
-!| X,Y            |-->| Coordinates
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL

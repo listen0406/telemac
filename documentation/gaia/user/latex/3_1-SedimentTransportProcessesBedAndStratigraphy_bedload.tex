@@ -245,7 +245,7 @@ Prediction of sediment transport rates can be corrected with the
 The Meyer-Peter \& M\"uller formula with \emph{hiding-exposure} correction
 factor $\zeta_i$ is:
 \begin{equation}\label{eq:MPMhiding}
-\Phi_{b_i}  = 8 p_i \left(\zeta_i \theta_i' -\theta_{cr} \right)^{3/2} 
+\Phi_{b_i}  = 8 p_i \left(\zeta_i \theta_i' -\theta_{cr} \right)^{3/2}
 \end{equation}
 with $p_i$ the fraction of class $i$ in the active layer, $\theta_i'$ the
 Shields parameter (corrected by skin friction), $\theta_{cr}$ the critical
@@ -255,14 +255,14 @@ In \gaia, the keyword {\ttfamily CLASSES HIDING FACTOR} (real type list, set to
 {\ttfamily = 1., 1.,...} by default) sets the value of hiding factor for a
 particular size class and the keyword {\ttfamily HIDING FACTOR FORMULA} (integer
 type, set to {\ttfamily = 0} by default) allows the user to choose among
-different formulations. 
+different formulations.
 
 The Egiazaroff~\cite{Egiazaroff} and Ashida \& Michiue~\cite{Ashida}
 formulations modify the critical Shields parameter. The Karim and
 Kennedy~\cite{Karim} formula modifies the bedload transport rate
 \begin{itemize}
 \item \texttt{= 0}: ask for keyword {\ttfamily CLASSES HIDING FACTOR}
-\item \texttt{= 1}: formulation of Egiazaroff 
+\item \texttt{= 1}: formulation of Egiazaroff
   \begin{equation*}
  \theta_{cr} = 0.047\zeta_i,\quad\text{with}\,\, \zeta_i = \left[\frac{\log (19)}{\log (19 D_i /D_m)} \right]^2 ,
 \end{equation*}
@@ -278,10 +278,10 @@ The Hunziker's formula is an adaptation of the Meyer-Peter \& M\"{u}ller formula
 for fractional transport~\cite{Hunziker}.
 The volumetric sediment transport per sediment class is given by:
 \begin{equation}\label{eq:Hunziker}
-\Phi_{b_i}  = 5 p_i \left[\zeta_i\left( \theta_i' -\theta_{cm} \right) \right]^{3/2} \quad\text{if}\quad \theta_i' > \theta_{cm}, 
+\Phi_{b_i}  = 5 p_i \left[\zeta_i\left( \theta_i' -\theta_{cm} \right) \right]^{3/2} \quad\text{if}\quad \theta_i' > \theta_{cm},
 \end{equation}
 with $p_i$ the fraction of class $i$ in the active layer, $\theta_i'$ the
-Shields parameter (corrected by skin friction), 
+Shields parameter (corrected by skin friction),
 $\theta_{cm} = \theta_{cr}\left(D_{mo}/D_m\right)^{0.33}$ the corrected critical
 Shields parameter, $\theta_{cr}$ the critical Shields parameter,
 $\zeta_{i} =\left(D_i/D_m\right)^{-\alpha_{hu}}$ the hiding factor, $\alpha_{hu}$
@@ -628,6 +628,18 @@ Time-series values of sediment discharge are specified in a file through the key
 \begin{lstlisting}[frame=trBL]
 4 (*@\color{PantoneRed}5@*) 5 1.0 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
+
+The \telkey{LIQUID BOUNDARIES FILE} takes the form:
+\begin{lstlisting}[frame=trBL]
+#
+#  Boundary bedload file
+#
+T QG(2)
+s kg/s
+0.  0.
+1800. 0.000064528
+\end{lstlisting}
+
 
 The keyword \telkey{PRESCRIBED SOLID DISCHARGES} must be also included in the steering file, with an arbitrary value.
 

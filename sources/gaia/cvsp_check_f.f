@@ -4,36 +4,12 @@
 !
      &(J,K, SOMETEXT) RESULT(RET)
 !
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief   CHECKS IF SUM OF FRACTIONS = 1 FOR
+!> @brief CHECKS IF SUM OF FRACTIONS = 1 FOR
 !!        A SECTION IN THE VERTICAL SORTING PROFILE
 !
-!>@history UWE MERKEL
-!!        19/08/2011
-!!        V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!>@history UWE MERKEL, R. KOPMANN (BAW)
-!!        19/08/2016 / 2017
-!!        V6P3 / V7P2
-!!        many changes!
-!
-!>@history R. KOPMANN (BAW)
-!!        25/02/2019
-!!        V7P2
-!!        inserting check PRO_F>1, removing 1/NSICLA
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J Index of a point in mesh
-!>@param[in] K Index of a section in vertical sorting profile
-!>@param[in] SOMETEXT Debuging text for log-output
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @param[in]     J        Index of a point in mesh
+!> @param[in]     K        Index of a section in vertical sorting profile
+!> @param[in]     SOMETEXT Debuging text for log-output
 !
       USE BIEF_DEF, ONLY : NCSIZE
       USE BIEF

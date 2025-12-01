@@ -1,27 +1,17 @@
-!                   ******************
-                    SUBROUTINE ICE_BUO
-!                   ******************
-!
+!> @brief Advection of frasil ice with buoyancy velocity
+!!
+!! @param[in,out] FC     VARIABLE AFTER CONVECTION
+!! @param[in]     FN     VARIABLE F AFTER ADVECTION WITH VELOCITY BUT WC
+!! @param[in]     WCHU   VELOCITY (POSITIVE IF SEDIMENT SETTLING VELOCITY)
+!! @param[in,out] MESH3D 3D MESH
+!! @param[in]     DT     TIME STEP
+!! @param[in]     VOLU   VOLUME AROUND POINTS AT TIME N+1
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN THE 2D MESH
+!! @param[in]     NPOIN3 NUMBER OF POINTS IN THE 3D MESH
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 2D MESH
+!! @param[in,out] T1     WORK ARRAY IN BIEF_OBJ
+      SUBROUTINE ICE_BUO
      &(FC,FN,WCHU,MESH3D,DT,VOLU,NPOIN2,NPOIN3,NPLAN,T1)
-!
-!***********************************************************************
-! TELEMAC3D   V8P4                                    2022
-!***********************************************************************
-!
-!brief    Advection of frasil ice with buoyancy velocity
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP
-!| FC             |<->| VARIABLE AFTER CONVECTION
-!| FN             |<->| VARIABLE F AFTER ADVECTION WITH VELOCITY BUT WC
-!| MESH3D         |<->| 3D MESH
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 2D MESH
-!| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
-!| NPOIN3         |-->| NUMBER OF POINTS IN THE 3D MESH
-!| T1             |<->| WORK ARRAY IN BIEF_OBJ
-!| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| WCHU           |-->| VELOCITY (POSITIVE IF SEDIMENT SETTLING VELOCITY)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

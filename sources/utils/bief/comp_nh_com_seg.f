@@ -1,60 +1,30 @@
-!                   **************************
-                    SUBROUTINE COMP_NH_COM_SEG
-!                   **************************
-!
+!> @brief COMPLETES THE REAL ADDRESS OF SEGMENTS IN NH_COM_SEG.
+!!
+!! @details
+!! SEE PARINI WHERE NH_COM_SEG IS INITIALISED AT -999999
+!! AND THEN FILLED WITH 4*IELEM+IFACE TO STORE IELEM AND
+!! IFACE.
+!!
+!! THEN THE ADDRESSES ARE ORDERED WITH RESPECT TO THE
+!! GLOBAL NUMBER OF THE FIRST AND SECOND POINT OF
+!! EVERY SEGMENT, SO THAT THE PROCESSORS SHARE THE
+!! INFORMATION ON THE SAME SEGMENTS.
+!!
+!! @param[in]     ELTSEG           GIVES THE SEGMENT NUMBER OF EDGES OF ELEMENTS
+!! @param[in]     DIM1ELTSEG       FIRST DIMENSION OF ELTSEG
+!! @param[in,out] NH_COM_SEG       ADDRESSES OF INTERFACE SEGMENTS
+!! @param[in]     DIM1NHCOM        FIRST DIMENSION OF NH_COM_SEG
+!! @param[in,out] NB_NEIGHB_SEG    NUMBER OF NEIGHBOUR PROCESSOR (FOR SEGMENTS)
+!! @param[in]     NB_NEIGHB_PT_SEG
+!! @param[in]     GLOSEG           GLOBAL NUMBERS (IN SUB-DOMAIN) OF POINTS
+!!                                 OF A SEGMENT
+!! @param[in]     DIMGLO           FIRST DIMENSION OF GLOSEG
+!! @param[in]     KNOLG            GLOBAL NUMBERS (WHOLE MESH) FUNCTION OF
+!!                                 LOCAL NUMBERS OF POINTS
+!! @param[in]     NPOIN            NUMBER OF POINTS
+      SUBROUTINE COMP_NH_COM_SEG
      &(ELTSEG,DIM1ELTSEG,NH_COM_SEG,DIM1NHCOM,NB_NEIGHB_SEG,
      & NB_NEIGHB_PT_SEG,GLOSEG,DIMGLO,KNOLG,NPOIN)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPLETES THE REAL ADDRESS OF SEGMENTS IN NH_COM_SEG.
-!+                SEE PARINI WHERE NH_COM_SEG IS INITIALISED AT -999999
-!+                AND THEN FILLED WITH 4*IELEM+IFACE TO STORE IELEM AND
-!+                IFACE.
-!+
-!+            THEN THE ADDRESSES ARE ORDERED WITH RESPECT TO THE
-!+                GLOBAL NUMBER OF THE FIRST AND SECOND POINT OF
-!+                EVERY SEGMENT, SO THAT THE PROCESSORS SHARE THE
-!+                INFORMATION ON THE SAME SEGMENTS.
-!
-!history  C. DENIS
-!+        22/07/2009
-!+        V6P0
-!+   AVOIDS THE (TOO) LARGE INTEGERS OF 5.9 RELEASE
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET
-!+        09/09/2017
-!+        V7P3
-!+   Local NELEM renamed DIM1ELTSEG, it is not always equal to NELEM,
-!+   it is in fact NELMAX.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM1ELTSEG     |-->| FIRST DIMENSION OF ELTSEG
-!| DIM1NHCOM      |-->| FIRST DIMENSION OF NH_COM_SEG
-!| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| ELTSEG         |-->| GIVES THE SEGMENT NUMBER OF EDGES OF ELEMENTS
-!| GLOSEG         |-->| GLOBAL NUMBERS (IN SUB-DOMAIN) OF POINTS
-!|                |   | OF A SEGMENT
-!| KNOLG          |-->| GLOBAL NUMBERS (WHOLE MESH) FUNCTION OF
-!|                |   | LOCAL NUMBERS OF POINTS
-!| NB_NEIGHB_SEG  |-->| NUMBER OF NEIGHBOUR PROCESSOR (FOR SEGMENTS)
-!| NH_COM_SEG     |-->| ADDRESSES OF INTERFACE SEGMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

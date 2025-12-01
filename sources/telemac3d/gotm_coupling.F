@@ -29,23 +29,8 @@
 
       CONTAINS
 
-!                   *****************************
-                    SUBROUTINE GOTM_COUPLING_INIT
-!                   *****************************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V8P1
-!***********************************************************************
-!
-!brief    Initialization of the coupling between GOTM and TELEMAC-3D
-!
-!history  WA BREUGEM (IMDC)
-!+        13/08/2015
-!+        V8P1
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Initialization of the coupling between GOTM and TELEMAC-3D
+      SUBROUTINE GOTM_COUPLING_INIT
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -142,23 +127,9 @@
       CALL PLANTE(1)
 #endif
       END SUBROUTINE GOTM_COUPLING_INIT
-!                   *****************************
-                    SUBROUTINE GOTM_COUPLING_STEP
-!                   *****************************
 !
-!
-!***********************************************************************
-! TELEMAC3D   V8P1
-!***********************************************************************
-!
-!brief    Calculation of the vertical turbulence profiles using GOTM
-!
-!history  WA BREUGEM (IMDC)
-!+        13/08/2015
-!+        V8P1
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Calculation of the vertical turbulence profiles using GOTM
+      SUBROUTINE GOTM_COUPLING_STEP
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -291,24 +262,9 @@
       CALL PLANTE(1)
 #endif
       END SUBROUTINE GOTM_COUPLING_STEP
-!                   ***********************
-                    SUBROUTINE DEALLOC_GOTM
-!                   ***********************
 !
-!***********************************************************************
-! TELEMAC3D   V8P1
-!***********************************************************************
-!
-!brief    Deallocation of memory used by GOTM
-!
-!history  WA BREUGEM (IMDC) + C.-T. PHAM (LNHE)
-!+        24/07/2019
-!+        V8P1
-!+
-!+        From original GOTM_COUPLING_END
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Deallocation of memory used by GOTM
+      SUBROUTINE DEALLOC_GOTM
 !
       IMPLICIT NONE
 !

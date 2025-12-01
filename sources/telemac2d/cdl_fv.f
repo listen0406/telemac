@@ -1,26 +1,16 @@
-!                       *****************
-                        SUBROUTINE CDL_FV
-!                       *****************
-!
-     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,UBOR,VBOR)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief  COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
+!> @brief COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
 !!        FOR FINITE VOLUME SCHEMES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  CE         FLUX
-!>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
-!>@param  [in,out]  FLUENT     ENTERING MASS FLUX
-!>@param  [in,out]  FLUSORT    EXITING MASS FLUX
-!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
-!>@param  [in]      W          WORKING TABLE CONTAINING H,HU,HV
-!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
-!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     LIMPRO  TYPES OF BOUNDARY CONDITION
+!! @param[in]     W       WORKING TABLE CONTAINING H,HU,HV
+!! @param[in,out] CE      FLUX
+!! @param[in,out] FLUENT  ENTERING MASS FLUX
+!! @param[in,out] FLUSORT EXITING MASS FLUX
+!! @param[in,out] FLBOR   IN AND OUT WATER MASS FLUX
+!! @param[in,out] UBOR    PRESCRIBED VALUES ON BOUNDARIES FOR U
+!! @param[in,out] VBOR    PRESCRIBED VALUES ON BOUNDARIES FOR V
+      SUBROUTINE CDL_FV
+     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,UBOR,VBOR)
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU

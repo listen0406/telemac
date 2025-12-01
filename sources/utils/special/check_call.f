@@ -1,25 +1,9 @@
-!                   *********************
-                    SUBROUTINE CHECK_CALL
-!                   *********************
-!
+!> @brief Check the value of ierr and if different from 0 calls plante
+!!
+!! @param[in]     IERR
+!! @param[in]     CHFILE
+      SUBROUTINE CHECK_CALL
      &(IERR, CHFILE)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    Check the value of ierr and if different from 0 calls plante
-!+
-!
-!history  Y AUDOUIN (LNHE)
-!+        11/07/2008
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| N              |-->| TOTAL NUMBER OF PROCESSORS
-!| I              |-->| RANK OF THE PROCESSOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

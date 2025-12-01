@@ -1,17 +1,11 @@
-!                   ***********************
-                    SUBROUTINE POINT_KHIONE
-!                   ***********************
-!
+!> @brief Memory allocation of structures, aliases, blocks...
+!!
+!! @param[in]     MESH
+!! @param[in]     IELMX
+!! @param[in,out] MESH3D
+!! @param[in]     IELM3
+      SUBROUTINE POINT_KHIONE
      &( MESH,IELMX,MESH3D,IELM3 )
-!
-!***********************************************************************
-! KHIONE   V9P0
-!***********************************************************************
-!
-!brief    Memory allocation of structures, aliases, blocks...
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

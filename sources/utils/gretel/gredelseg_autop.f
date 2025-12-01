@@ -1,49 +1,6 @@
-!                   ***********************
-                    PROGRAM GREDELSEG_AUTOP
-!                   ***********************
-!
-!
-!***********************************************************************
-! PARALLEL   V7P0                                   27/03/2014
-!***********************************************************************
-!
-!brief    MERGES THE RESULTS OF A PARALLEL COMPUTATION (COUPLING
-!+                WITH DELWAQ) TO WRITE A SINGLE FILE IN DELWAQ FORMAT.
-!
-!history  JAJ
-!+        2001/2
-!+
-!+   SLIGHTLY CHANGED TO DEAL WITH:
-!
-!history  HW, BAW-HAMBURG
-!+        20/02/2003
-!+
-!+   IMPROVED READING OF DATASETS
-!
-!history  JAJ
-!+        14/03/2003
-!+
-!+   ADDED EXIT CODES
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/03/2014
-!+        V7P0
-!+   Calls of stoseg and elebd modified.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief MERGES THE RESULTS OF A PARALLEL COMPUTATION (COUPLING
+!!        WITH DELWAQ) TO WRITE A SINGLE FILE IN DELWAQ FORMAT.
+      PROGRAM GREDELSEG_AUTOP
 !
       USE BIEF, ONLY : NCSIZE
       USE DECLARATIONS_SPECIAL

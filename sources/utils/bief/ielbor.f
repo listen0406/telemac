@@ -1,40 +1,12 @@
-!                   ***********************
-                    INTEGER FUNCTION IELBOR
-!                   ***********************
-!
+!> @brief GIVES THE BOUNDARY ELEMENT TYPE CORRESPONDING TO
+!!        A GIVEN ELEMENT TYPE IN THE DOMAIN.
+!!        WHEN THERE ARE SEVERAL TYPES (AS IS THE CASE FOR THE
+!!        PRISMS FOR EXAMPLE) USES INDEX I TO DISTINGUISH THEM.
+!!
+!! @param[in]     I    CASE OF SEVERAL BOUNDARY ELEMENTS
+!! @param[in]     IELM TYPE OF ELEMENT IN THE DOMAIN
+      INTEGER FUNCTION IELBOR
      &( IELM , I )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    GIVES THE BOUNDARY ELEMENT TYPE CORRESPONDING TO
-!+                A GIVEN ELEMENT TYPE IN THE DOMAIN.
-!+
-!+            WHEN THERE ARE SEVERAL TYPES (AS IS THE CASE FOR THE
-!+                PRISMS FOR EXAMPLE) USES INDEX I TO DISTINGUISH THEM.
-!
-!history  J-M HERVOUET
-!+        06/02/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| CASE OF SEVERAL BOUNDARY ELEMENTS
-!| IELM           |-->| TYPE OF ELEMENT IN THE DOMAIN
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

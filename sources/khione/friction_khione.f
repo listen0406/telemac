@@ -1,36 +1,26 @@
-!                   **************************
-                    SUBROUTINE FRICTION_KHIONE
-!                   **************************
-!
+!> @brief Sets the friction coefficient under the ice cover.
+!!
+!! @verbatim
+!!     FRICTION LAWS PROGRAMMED :
+!!     KFROT = 0 :  NO FRICTION
+!!     KFROT = 1 :  LAW OF HAALAND
+!!     KFROT = 2 :  LAW OF CHEZY
+!!     KFROT = 3 :  LAW OF STRICKLER
+!!     KFROT = 4 :  LAW OF MANNING
+!!     KFROT = 5 :  LAW OF NIKURADSE
+!! @endverbatim
+!!
+!! @param[in]     NPOIN  NUMBER OF NODES
+!! @param[in]     KFROT  LAW USED FOR THE CALCULATION
+!! @param[in]     GRAV   GRAVITY ACCELERATION
+!! @param[in]     KARMAN VON KARMAN'S CONSTANT
+!! @param[in]     CHESTR FRICTION PARAMETER
+!! @param[in,out] CF     ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     U      X COMPONENT OF THE VELOCITY
+!! @param[in]     V      Y COMPONENT OF THE VELOCITY
+      SUBROUTINE FRICTION_KHIONE
      &( NPOIN, KFROT, GRAV,KARMAN, CHESTR, CF, H,U,V )
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    Sets the friction coefficient under the ice cover.
-!
-!code
-!+     FRICTION LAWS PROGRAMMED :
-!+
-!+     KFROT = 0 :  NO FRICTION
-!+     KFROT = 1 :  LAW OF HAALAND
-!+     KFROT = 2 :  LAW OF CHEZY
-!+     KFROT = 3 :  LAW OF STRICKLER
-!+     KFROT = 4 :  LAW OF MANNING
-!+     KFROT = 5 :  LAW OF NIKURADSE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
-!| CHESTR         |-->| FRICTION PARAMETER
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| H              |-->| WATER DEPTH
-!| KARMAN         |-->| VON KARMAN'S CONSTANT
-!| KFROT          |-->| LAW USED FOR THE CALCULATION
-!| NPOIN          |-->| NUMBER OF NODES
-!| U              |-->| X COMPONENT OF THE VELOCITY
-!| V              |-->| Y COMPONENT OF THE VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

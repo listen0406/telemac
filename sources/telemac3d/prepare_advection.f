@@ -1,62 +1,30 @@
-!                   ****************************
-                    SUBROUTINE PREPARE_ADVECTION
-!                   ****************************
-!
+!> @brief PREPARES ADVECTION FOR ADVECTED VARIABLES
+!!
+!! @param[in,out] FN        VARIABLE F AT TIME N
+!! @param[in,out] S0F       EXPLICIT SOURCE TERM (DIM=F/T)
+!! @param[in,out] FBORL     DIRICHLET CONDITIONS
+!! @param[in,out] LIFBOL    PHYSICAL BOUNDARY CONDITIONS TYPE
+!! @param[in,out] FLUXF     GLOBAL FLUX GLOBAL TO UPDATE
+!! @param[in]     SCHCF     ADVECTION SCHEME FOR F
+!! @param[in]     CALFLU    INDICATE IF FLUX IS CALCULATED FOR BALANCE
+!! @param[in,out] MESH3D    3D MESH
+!! @param[in]     MASKEL    MASKING OF ELEMENTS
+!!                          =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     NPTFR3    NUMBER OF LATERAL BOUNDARY POINTS IN 3D
+!! @param[in]     VOLUNPAR  VOLUME AROUND POINTS AT TIME N IN PARALLEL
+!! @param[in]     FLUEXT    OUTPUT FLUX BY NODE
+!! @param[in]     FLUEXTPAR OUTPUT FLUX BY NODE IN PARALLEL
+!! @param[in]     NBOR3     GLOBAL NUMBER OF 3D BOUNDARY POINTS
+!! @param[in]     DT        TIME STEP
+!! @param[in]     MSK       IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     IELM3     TYPE OF 3D DISCRETISATION
+!! @param[in]     NUMLIQ    LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     DIRFLU    TYPE OF BOUNDARY CONDITION FOR FLUXES
+!! @param[in]     NFRLIQ    NUMBER OF LIQUID BOUNDARIES
+      SUBROUTINE PREPARE_ADVECTION
      & (FN,S0F,FBORL,LIFBOL,FLUXF,
      &  SCHCF,CALFLU,MESH3D,MASKEL,NPTFR3,VOLUNPAR,FLUEXT,FLUEXTPAR,
      &  NBOR3,DT,MSK,IELM3,NUMLIQ,DIRFLU,NFRLIQ)
-!
-!***********************************************************************
-! TELEMAC3D   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    PREPARES ADVECTION FOR ADVECTED VARIABLES
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+   FORTRAN95 VERSION
-!
-!history  J.M. HERVOUET (LNHE)
-!+        18/12/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
-!| DIRFLU         |-->| TYPE OF BOUNDARY CONDITION FOR FLUXES
-!| DT             |-->| TIME STEP
-!| FBORL          |<->| DIRICHLET CONDITIONS
-!| FLUEXT         |-->| OUTPUT FLUX BY NODE
-!| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE IN PARALLEL
-!| FLUXF          |<->| GLOBAL FLUX GLOBAL TO UPDATE
-!| FN             |<->| VARIABLE F AT TIME N
-!| IELM3          |-->| TYPE OF 3D DISCRETISATION
-!| LIFBOL         |<->| PHYSICAL BOUNDARY CONDITIONS TYPE
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NBOR3          |-->| GLOBAL NUMBER OF 3D BOUNDARY POINTS
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NPTFR3         |-->| NUMBER OF LATERAL BOUNDARY POINTS IN 3D
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| S0F            |<->| EXPLICIT SOURCE TERM (DIM=F/T)
-!| SCHCF          |-->| ADVECTION SCHEME FOR F
-!| VOLUNPAR       |-->| VOLUME AROUND POINTS AT TIME N IN PARALLEL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

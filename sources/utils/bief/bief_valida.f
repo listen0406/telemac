@@ -1,72 +1,30 @@
-!                   **********************
-                    SUBROUTINE BIEF_VALIDA
-!                   **********************
-!
+!> @brief VALIDATES THE RESULTS AGAINST AN ANALYTICAL SOLUTION
+!!        OR AGAINST RESULTS IN THE COMPUTATION REFERENCE FILE.
+!!
+!! @note THE LAST TIMESTEP ONLY IS COMPARED.
+!!
+!! @note EXCEPT FOR THE BOTTOM, ASSUMES THAT THE REFERENCE
+!!       FILE DOES HOLD THE VARIABLES TO BE COMPARED.
+!!
+!! @warning THIS SUBROUTINE MUST BE MODIFIED ACCORDING TO EACH
+!!          PARTICULAR CASE
+!!
+!! @param[in,out] VARREF    BLOCK OF VARIABLES IN REFERENCE FILE
+!! @param[in]     TEXTREF   NAMES & UNITS OF VARIABLES IN THE REFERENCE FILE
+!! @param[in]     UREF      LOGICAL UNIT OF REFERENCE FILE
+!! @param[in]     REFFORMAT FORMAT OF REFERENCE FILE
+!! @param[in,out] VARRES    BLOCK OF VARIABLES IN RESULTS FILE
+!! @param[in]     TEXTRES   NAMES & UNITS OF VARIABLES IN THE RESULTS FILE
+!! @param[in]     URES      LOGICAL UNIT OF RESULTS FILE
+!! @param[in]     RESFORMAT FORMAT OF RESULTS FILE
+!! @param[in]     MAXTAB    TOTAL NUMBER OF VARIABLES
+!! @param[in]     NP        NUMBER OF POINTS TO BE CHECKED
+!! @param[in]     IT        TIME STEP NUMBER
+!! @param[in]     MAXIT     MAXIMUM NUMBER OF ITERATIONS
+!! @param[in]     ACOMPARER INDICATES WHICH VARIABLE TO COMPARE
+      SUBROUTINE BIEF_VALIDA
      &(VARREF,TEXTREF,UREF,REFFORMAT,VARRES,TEXTRES,URES,RESFORMAT,
      & MAXTAB,NP,IT,MAXIT,ACOMPARER)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    VALIDATES THE RESULTS AGAINST AN ANALYTICAL SOLUTION
-!+                OR AGAINST RESULTS IN THE COMPUTATION REFERENCE FILE.
-!
-!note     THE LAST TIMESTEP ONLY IS COMPARED.
-!note  EXCEPT FOR THE BOTTOM, ASSUMES THAT THE REFERENCE
-!+         FILE DOES HOLD THE VARIABLES TO BE COMPARED.
-!
-!warning  THIS SUBROUTINE MUST BE MODIFIED ACCORDING TO EACH
-!+            PARTICULAR CASE
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/08/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/08/2009
-!+        V6P3
-!+   Name of code now printed in the listing.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ACOMPARER      |-->| INDICATES WHICH VARIABLE TO COMPARE
-!| IT             |-->| TIME STEP NUMBER
-!| MAXIT          |-->| MAXIMUM NUMBER OF ITERATIONS
-!| MAXTAB         |-->| TOTAL NUMBER OF VARIABLES
-!| NP             |-->| NUMBER OF POINTS TO BE CHECKED
-!| REFFORMAT      |-->| FORMAT OF REFERENCE FILE
-!| RESFORMAT      |-->| FORMAT OF RESULTS FILE
-!| TEXTREF        |-->| NAMES & UNITS OF VARIABLES IN THE REFERENCE FILE
-!| TEXTRES        |-->| NAMES & UNITS OF VARIABLES IN THE RESULTS FILE
-!| UREF           |-->| LOGICAL UNIT OF REFERENCE FILE
-!| URES           |-->| LOGICAL UNIT OF RESULTS FILE
-!| VARREF         |-->| BLOCK OF VARIABLES IN REFERENCE FILE
-!| VARRES         |-->| BLOCK OF VARIABLES IN RESULTS FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_BIEF_VALIDA => BIEF_VALIDA
       USE BIEF_DEF

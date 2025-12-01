@@ -1,63 +1,18 @@
-!                   ************************
-                    SUBROUTINE FRICTION_READ
-!                   ************************
-!
+!> @brief FRICTION FILE READ.
+!!
+!! @param[in]     NCOF       LOGICAL UNIT OF FRICTION FILE
+!! @param[in]     NZONMX     MAXIMUM NUMBER OF FRICTION ZONES
+!! @param[in]     ITURB      TURBULENCE MODEL
+!! @param[in]     LISRUG     TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
+!! @param[in]     VEGETATION IF YES, THERE IS VEGETATION FRICTION
+!! @param[in]     NOMCOF     NAME OF FRICTION FILE
+!! @param[out]    NZONES     NUMBER OF FRICTION ZONES
+!! @param[in,out] FRTAB      FRICTION_OBJ STRUCTURE WITH DATA ON FRICTION
+!! @param[in]     KFROTL     LAW OF FRICTION ON LATERAL BOUNDARIES
+!! @param[in]     SB         ROUGHNESS COEFFICIENT OF BOUNDARIES
+      SUBROUTINE FRICTION_READ
      &(NCOF,NZONMX,ITURB,LISRUG,VEGETATION,NOMCOF,NZONES,FRTAB,KFROTL,
      & SB) 
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    FRICTION FILE READ.
-!
-!history  F. HUVELIN
-!+        20/04/2004
-!+        V5P4
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/05/2015
-!+        V7P1
-!+   Data on lateral friction are now asked as soon as LISRUG=2
-!+   and not only in case of k-epsilon model.
-!
-!history  J-M HERVOUET (LNHE)
-!+        29/09/2015
-!+        V7P1
-!+   Bug corrected when the number of zones is the maximum.
-!
-!history R.KOPMANN (BAW)
-!+        31/10/2019
-!+        V8P2
-!+   Lateral boundary roughness coefficient is not read from table
-!+   but will set in the steering file or from the boundary file
-!+   15 possible coefficients, read of vegetation law
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FRTAB          |-->| FRICTION_OBJ STRUCTURE WITH DATA ON FRICTION
-!| ITURB          |-->| TURBULENCE MODEL
-!| KFROTL         |-->| LAW OF FRICTION ON LATERAL BOUNDARIES
-!| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
-!| NCOF           |-->| LOGICAL UNIT OF FRICTION FILE
-!| NOMCOF         |-->| NAME OF FRICTION FILE
-!| NZONES         |<--| NUMBER OF FRICTION ZONES
-!| NZONMX         |-->| MAXIMUM NUMBER OF FRICTION ZONES
-!| SB             |-->| ROUGHNESS COEFFICIENT OF BOUNDARIES
-!| VEGETATION     |-->| IF YES, THERE IS VEGETATION FRICTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE FRICTION_DEF
       USE INTERFACE_TELEMAC2D, EX_FRICTION_READ => FRICTION_READ

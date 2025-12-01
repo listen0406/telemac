@@ -69,10 +69,16 @@ class vanrijn(Study):
             ax[1,1].plot(x, C, label=RES, color=colors[i], marker=markers[i], markersize=2, lw=1.)
             ax[1,1].plot(x, Ceq, label=RES+" (Ceq)", color='k', marker='o', markersize=2, lw=1.)
 
+        # reference
+        ref = np.loadtxt("REF/OBS.txt", delimiter=',')
+        ax[1,0].plot(x, zb0, c='k', ls='--', lw=1, label="$z_b(0)$ (m)") 
+        ax[1,0].plot(ref[:,0], ref[:,1], c='k', marker='o', markersize=4, lw=0, label="$Obs.$") 
+
         ax[0,0].legend(loc=2)
         ax[0,0].set_ylabel("$z_b+h$ (m)")
         ax[0,0].set_xlabel("$x$ (m)")
         ax[0,0].grid()
+
         ax[0,1].legend(loc=2)
         ax[0,1].set_ylabel("$q$ (m$^2$/s)")
         ax[0,1].set_xlabel("$x$ (m)")
@@ -82,9 +88,11 @@ class vanrijn(Study):
         ax[1,1].set_ylabel("$C$ (kg/m$^3$)")
         ax[1,1].set_xlabel("$x$ (m)")
         ax[1,1].grid()
+
         ax[1,0].set_ylabel("$z_b$ (-)")
         ax[1,0].set_xlabel("$x$ (m)")
         ax[1,0].legend(loc=2)
+        ax[1,0].set_ylim([-0.2, 0.1])
         ax[1,0].grid()
 
         plt.savefig("FIG/{}.png".format(self.name), dpi=300)

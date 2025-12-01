@@ -276,9 +276,10 @@ use module_data, only: use_ini_file, ini_file, exner, ordre, pi, nx, eps_num, &
                        bedload, g, rhos, rho, d50, tau_adim, &
                        type_init, bnd_extrapolation, ub, qa, qb, qsa, qsb, &
                        d16, dm, d84, eps_b_damping, eps_b, suspension, &
-                       ws_susp, difu, nu_u
+                       ws_susp, difu, nu_u, tau_c
 use module_io, only: integer_to_string, split_string, count_vars
 use module_forward, only: update_Rh
+use module_bedload, only: critical_shields
 use module_suspension, only: settling_velocity
 implicit none
 real(kind=dp), pointer           :: x_tmp (:)
@@ -524,6 +525,10 @@ endif
 if (exner.eqv..True.) then
   ! init adim factor : tau_adim = taus/taub
   tau_adim = 1d0/((rhos-rho)*g*d50)
+  ! init critical shear stress
+  if (tau_c.eq.0d0) then
+    tau_c = critical_shields(d50)
+  endif
   ! erodible bed damping region
   if(eps_b_damping.eq.1)then
     ! compute min(zb-zf)

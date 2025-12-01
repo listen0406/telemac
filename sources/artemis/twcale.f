@@ -1,45 +1,11 @@
-!                   *****************
-                    SUBROUTINE TWCALE
-!                   *****************
-!
+!> @brief DISCRETISES AN ENERGY SPECTRUM IN NDALE x NPALE CELLS
+!!        OF EQUAL ENERGY. THE RESULT IS A LIST OF
+!!        DIRECTIONS CORRESPONDING TO EACH BAND AND
+!!        A MATRIX GIVING PERIODS FOR EACH CELL.
+!!
+!! @param[in]     ISPEC SPECTRAL POINT NUMBER
+      SUBROUTINE TWCALE
      &(ISPEC)
-!
-!***********************************************************************
-! ARTEMIS   V7P4                                     Nov 2017
-!***********************************************************************
-!
-!brief    DISCRETISES AN ENERGY SPECTRUM IN NDALE x NPALE CELLS
-!+                OF EQUAL ENERGY. THE RESULT IS A LIST OF
-!+                DIRECTIONS CORRESPONDING TO EACH BAND AND
-!+                A MATRIX GIVING PERIODS FOR EACH CELL.
-!
-!history  C.PEYRARD
-!+        07/2014
-!+        V7P0
-!+  creation
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+  1. tidying up
-!+  2. DEGRAD now defined in DECLARATIONS_ARTEMIS
-!
-!history  N.DURAND (HRW)
-!+        November 2017
-!+        V7P4
-!+  Added IPSEC as argument to TWCALE to extend use to CHAINTWC=2
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DALE           |<--| ISO ENERGY DIRECTIONS
-!| PDALE          |<--| MATRIX : GIVES ISO-ENERGY FREQUENCIES
-!|                |   |          FOR EACH ISO-ENERGY DIRECTION
-!| PMIN           |-->| MINIMUM FREQUENCY FOR SPECTRUM
-!| PMAX           |-->| MAXIMUM FREQUENCY FOR SPECTRUM
-!| TETMIN         |-->| MAXIMUM VALUE FOR THE PROPAGATION ANGLE
-!| TETMAX         |-->| MAXIMUM VALUE FOR THE PROPAGATION ANGLE
-!| NPALE          |-->| NUMBER OF DISCRETISATION BAND FOR PERIODS
-!| NDALE          |-->| NUMBER OF DISCRETISATION BAND FOR DIRECTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_ARTEMIS

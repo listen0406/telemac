@@ -1,77 +1,18 @@
-!                   *****************
-                    SUBROUTINE PROXIM
-!                   *****************
-!
+!> @brief IDENTIFIES THE POINTS OF THE MESH CLOSEST TO A SET
+!!        OF GIVEN POINTS.
+!!
+!! @param[in,out] IP     ADDRESSES OF NEAREST POINTS
+!! @param[in]     XP     ABSCISSAE OF POINTS IN THE SET
+!! @param[in]     YP     ORDINATES OF POINTS IN THE SET
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     NP     NUMBER OF POINTS IN THE SET
+!! @param[in]     NPOIN  NUMBER OF POINTS IN THE MESH
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE PROXIM
      &(IP,XP,YP,X,Y,NP,NPOIN,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    IDENTIFIES THE POINTS OF THE MESH CLOSEST TO A SET
-!+                OF GIVEN POINTS.
-!
-!history  J-M HERVOUET (LNHE)
-!+        03/07/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/11/2012
-!+        V6P3
-!+   Write statements added.
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/12/2013
-!+        V7P0
-!+   In parallel the distance between given points and points in the
-!+   mesh must be now less than 1.D-8 instead of 1.D-4 (to avoid
-!+   problems with subroutine ecrspe in Tomawac)
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/11/2014
-!+        V7P0
-!+   Checking that a point belongs to at least one sub-domain in
-!+   parallel mode.
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/06/2016
-!+        V7P2
-!+   Reverting to the original algorithm in sequential mode, for parallel
-!+   also: choosing the nearest point in the mesh. In case of parallelism
-!+   the nearest of all points in all sub-domains is chosen.
-!
-!history  J-M HERVOUET (LNHE)
-!+        29/10/2017
-!+        V7P3
-!+   Once a processor has found a source point, it must be communicated
-!+   to others in case this point is on an interface. This is done by
-!+   simply comparing the coordinates.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| IP             |<--| ADDRESSES OF NEAREST POINTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NP             |-->| NUMBER OF POINTS IN THE SET
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XP             |-->| ABSCISSAE OF POINTS IN THE SET
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| YP             |-->| ORDINATES OF POINTS IN THE SET
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_PARALLEL
       USE BIEF, EX_PROXIM => PROXIM

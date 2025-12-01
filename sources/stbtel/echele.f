@@ -1,19 +1,10 @@
-!                       *****************
-                        SUBROUTINE ECHELE
-!                       *****************
-!
+!> @brief Swap numbers for two elements
+!!
+!! @param[in,out] IKLE Global numbering of all nodes by element
+!! @param[in]     IEL1 First element number
+!! @param[in]     IEL2 Second element number
+      SUBROUTINE ECHELE
      &(IKLE, IEL1 , IEL2 )
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Swap numbers for two elements
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE          |<->| Global numbering of all nodes by element
-!| IEL1, IEL2    |-->| Node numbers to be swapped
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL

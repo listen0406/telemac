@@ -1,71 +1,20 @@
-!                   ******************
-                    SUBROUTINE P_DREAD
-!                   ******************
-!
+!> @brief RECEIVES DATA.
+!!
+!! @param[in,out] BUFFER   RECEIVE DATA BUFFER
+!! @param[in]     N        NUMBER OF ELEMENTS TO RECEIVE
+!! @param[in]     BYTES    SIZE OF AN ELEMENT IN BYTES
+!! @param[in]     SOURCE   ID OF THE SOURCE
+!! @param[in]     DATATYPE DATATYPE OF THE ELEMENTS
+!!                         0 - STRING
+!!                         1 - BYTE1
+!!                         2 - INTEGER2
+!!                         3 - INTEGER4
+!!                         4 - REAL4
+!!                         5 - COMPLEX8
+!!                         6 - REAL8
+!!                         7 - COMPLEX16
+      SUBROUTINE P_DREAD
      &(BUFFER,N,BYTES,SOURCE,DATATYPE)
-!
-!***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    RECEIVES DATA.
-!
-!history  REINHARD HINKELMANN (HANOVER)
-!+        08/06/1996
-!+
-!+   MODIFIED
-!
-!history  J-M MERVOUET (LNH)
-!+        17/12/1996
-!+
-!+   MODIFIED
-!
-!history  HANS HERRMANN (HANOVRE)
-!+        08/01/1997
-!+
-!+
-!
-!history  RAINER JOHANNI (SGI MUNICH)
-!+        **/10/1999
-!+
-!+   ADAPTED FOR MPI
-!
-!history  J.A. JANKOWSKI (BAW KARLSRUHE)
-!+        28/12/1999
-!+
-!+   RELEASE 5.0 MODIFIED
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BUFFER         |<--| ZONE TAMPON POUR LES DONNEES
-!|                |   | BUFFER / PUFFERFELD
-!|  N             |-->| NOMBRE DE ELEMENTS A TRANSMETTRE
-!|                |   | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE
-!|  BYTES         |-->| NOMBRE DE BYTES A ELEMTENT
-!|                |   | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE
-!| SOURCE         |-->| ORIGINE DES DONNEES
-!|                |   | TID OF THE SENDER / KNOTEN-ID DES SENDER
-!| DATATYPE           |-->| TYPE DES DONNEES (MSGTAG DE PVM)
-!|                |   | 0 - STRING
-!|                |   | 1 - BYTE1
-!|                |   | 2 - INTEGER2
-!|                |   | 3 - INTEGER4
-!|                |   | 4 - REAL4
-!|                |   | 5 - COMPLEX8
-!|                |   | 6 - REAL8
-!|                |   | 7 - COMPLEX16
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

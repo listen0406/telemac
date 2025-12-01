@@ -1,34 +1,19 @@
-!                   *****************
-                    SUBROUTINE USTAR2
-!                   *****************
-!
+!> @brief COMPUTES THE FRICTION VELOCITY U*
+!!        FOR ALL THE NODES IN THE 2D MESH.
+!!
+!! @note USES A DRAG COEFFICIENT WHICH VARIES LINEARLY WITH
+!!       WIND SPEED. THE FORMULATION IS IDENTICAL TO THAT
+!!       USED IN WAM-CYCLE 3 (WAMDI GROUP, 1988).
+!!
+!! @par Reference
+!! WAMDI GROUP (1988) :
+!! "A THIRD GENERATION OCEAN WAVE PREDICTION MODEL".
+!! JPO, VOL 18, PP 1775-1810.
+!!
+!! @param[in,out] USTAR  FRICTION VELOCITY
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE USTAR2
      &( USTAR, NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   29/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE FRICTION VELOCITY U*
-!+                FOR ALL THE NODES IN THE 2D MESH.
-!+
-!+            USES A DRAG COEFFICIENT WHICH VARIES LINEARLY WITH
-!+                WIND SPEED. THE FORMULATION IS IDENTICAL TO THAT
-!+                USED IN WAM-CYCLE 3 (WAMDI GROUP, 1988).
-!
-!reference  WAMDI GROUP (1988) :
-!+                     "A THIRD GENERATION OCEAN WAVE PREDICTION MODEL".
-!+                      JPO, VOL 18, PP 1775-1810.
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        26/03/96
-!+        V1P1
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| USTAR          |<--| FRICTION VELOCITY
-!| UV             |-->| WIND VELOCITY ALONG X AT THE MESH POINTS
-!| VV             |-->| WIND VELOCITY ALONG Y AT THE MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : UV, VV
       USE INTERFACE_TOMAWAC, EX_USTAR2 => USTAR2

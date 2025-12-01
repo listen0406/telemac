@@ -1,29 +1,14 @@
-!                   ****************************
-                    SUBROUTINE INTEGER_TO_DOUBLE
-!                   ****************************
-!
+!> @brief Retrieving a double precision array from an I8 integer.
+!!
+!! @warning See also double_to_integer.
+!!
+!! @param[in]     OP IF '=', X REINITIALISED, IF '+' ADDITION TO X
+!! @param[in]     IX INTEGER ARRAY CODING THE REAL ARRAY
+!! @param[in,out] X  DOUBLE PRECISION ARRAY TO BE CODED
+!! @param[in]     N  NUMBER OF POINTS IN THE ARRAYS X AND IX
+!! @param[in]     QT THE QUANTUM USED FOR CODING
+      SUBROUTINE INTEGER_TO_DOUBLE
      &(OP,IX,X,N,QT)
-!
-!***********************************************************************
-! BIEF   V7P0                                   13/01/2014
-!***********************************************************************
-!
-!brief    Retrieving a double precision array from an I8 integer.
-!
-!warning  See also double_to_integer.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        13/01/2014
-!+        V7P0
-!+   First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IX             |-->| INTEGER ARRAY CODING THE REAL ARRAY
-!| N              |-->| NUMBER OF POINTS IN THE ARRAYS X AND IX
-!| OP             |-->| IF '=', X REINITIALISED, IF '+' ADDITION TO X
-!| QT             |-->| THE QUANTUM USED FOR CODING
-!| X              |<--| DOUBLE PRECISION ARRAY TO BE CODED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_INTEGER_TO_DOUBLE => INTEGER_TO_DOUBLE
 !

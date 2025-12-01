@@ -1,35 +1,18 @@
-!                   *****************
-                    SUBROUTINE SPETMA
-!                   *****************
-!
+!> @brief COMPUTES A TMA FREQUENCY SPECTRUM BASED
+!!        ON A SERIES OF FREQUENCIES.
+!!
+!! @param[in,out] SPEC   TMA VARIANCE DENSITY FREQUENCY SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     AL     PHILLIPS CONSTANT (ALPHA)
+!! @param[in]     FP     JONSWAP SPECTRUM PEAK FREQUENCY
+!! @param[in]     GAMMA  JONSWAP SPECTRUM PEAK FACTOR
+!! @param[in]     SIGMAA VALUE OF SIGMA FOR JONSWAP SPECTRUM (F<FP)
+!! @param[in]     SIGMAB VALUE OF SIGMA FOR JONSWAP SPECTRUM (F>FP)
+!! @param[in]     FPMIN  MINIMUM PEAK FREQUENCY VALUE
+!! @param[in]     DEPTH  WATER DEPTH
+      SUBROUTINE SPETMA
      &( SPEC  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
      &  FPMIN , DEPTH  )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   28/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES A TMA FREQUENCY SPECTRUM BASED
-!+                ON A SERIES OF FREQUENCIES.
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        10/01/96
-!+        V1P1
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AL             |-->| PHILLIPS CONSTANT (ALPHA)
-!| DEPTH          |-->| WATER DEPTH
-!| DEUPI          |-->| 2.PI
-!| FP             |-->| JONSWAP SPECTRUM PEAK FREQUENCY
-!| FPMIN          |-->| MINIMUM PEAK FREQUENCY VALUE
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| GAMMA          |-->| JONSWAP SPECTRUM PEAK FACTOR
-!| GRAVIT         |-->| GRAVITY ACCELERATION
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| SIGMAA         |-->| VALUE OF SIGMA FOR JONSWAP SPECTRUM (F<FP)
-!| SIGMAB         |-->| VALUE OF SIGMA FOR JONSWAP SPECTRUM (F>FP)
-!| SPEC           |<--| TMA VARIANCE DENSITY FREQUENCY SPECTRUM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, DEUPI, FREQ, E2FMIN
       USE INTERFACE_TOMAWAC, EX_SPETMA => SPETMA

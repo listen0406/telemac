@@ -1,40 +1,30 @@
-!                   **********************
-                    SUBROUTINE FLUXPR_GAIA
-!                   **********************
-!
-     &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,
-     & FLXS,VOLNEGS,VOLPOSS,SUSP,FLXC,VOLNEGC,VOLPOSC,CHARR)
-!
-!***********************************************************************
-! GAIA   V7P0                                         21/07/2011
-!***********************************************************************
-!
-!>@brief Computes fluxes through control sections
-!!       and adds them up to obtain oscillating volumes.
-!
-!>@note  This subroutine prints out discharges through control
+!> @brief Computes fluxes through control sections
+!!        and adds them up to obtain oscillating volumes.
+!!
+!! @note This subroutine prints out discharges through control
 !!       sections. You can rewrite it to divert these printouts
 !!       to a file or to change the format.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] CHARR   Logical, bedload or not
-!>@param[in] CTRLSC  Numbers of points in the control sections
-!>@param[in] FLX     Fluxes through control sections
-!>@param[in] FLXC    Bedload discharge
-!>@param[in] FLXS    Suspended load discharge
-!>@param[in] INFO    If yes : information is printed
-!>@param[in] NCSIZE  Number of processors (parallel)
-!>@param[in] NSEC    Number of control sections
-!>@param[in] NSEG    Number of segments per control section
-!>@param[in] SUSP    Logical, suspension or not
-!>@param[in] TPS     Time
-!>@param[in] VOLNEG  Cumulated negative volume through sections
-!>@param[in] VOLNEGC Cumulated negative volume for the bedload
-!>@param[in] VOLNEGS Cumulated negative volume for the suspension
-!>@param[in] VOLPOS  Cumulated positive volume through sections
-!>@param[in] VOLPOSC Cumulated positive volume for the bedload
-!>@param[in] VOLPOSS Cumulated positive volume for the suspended load
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     NSEC    Number of control sections
+!! @param[in]     CTRLSC  Numbers of points in the control sections
+!! @param[in]     FLX     Fluxes through control sections
+!! @param[in]     VOLNEG  Cumulated negative volume through sections
+!! @param[in]     VOLPOS  Cumulated positive volume through sections
+!! @param[in]     INFO    If yes : information is printed
+!! @param[in]     TPS     Time
+!! @param[in]     NSEG    Number of segments per control section
+!! @param[in]     NCSIZE  Number of processors (parallel)
+!! @param[in]     FLXS    Suspended load discharge
+!! @param[in]     VOLNEGS Cumulated negative volume for the suspension
+!! @param[in]     VOLPOSS Cumulated positive volume for the suspended load
+!! @param[in]     SUSP    Logical, suspension or not
+!! @param[in]     FLXC    Bedload discharge
+!! @param[in]     VOLNEGC Cumulated negative volume for the bedload
+!! @param[in]     VOLPOSC Cumulated positive volume for the bedload
+!! @param[in]     CHARR   Logical, bedload or not
+      SUBROUTINE FLUXPR_GAIA
+     &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,
+     & FLXS,VOLNEGS,VOLPOSS,SUSP,FLXC,VOLNEGC,VOLPOSC,CHARR)
 !
       USE BIEF_DEF, ONLY: IPID
       USE DECLARATIONS_GAIA, ONLY: GAI_FILES,GAISEO,CHAIN,

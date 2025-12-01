@@ -1,22 +1,12 @@
-!                   ****************************
-                    SUBROUTINE BEDLOAD_DIRECTION
-!                   ****************************
-!
+!> @brief Computes the thetac angle (flow direction).
+!!
+!! @param[in]     U2D    Depth-averaged velocity x-direction
+!! @param[in]     V2D    Depth-averaged velocity y-direction
+!! @param[in]     NPOIN  Number of points
+!! @param[in]     PI     Pi
+!! @param[in,out] THETAC Current angle to the x axis
+      SUBROUTINE BEDLOAD_DIRECTION
      &  (U2D, V2D, NPOIN, PI, THETAC)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the thetac angle (flow direction).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     NPOIN  Number of points
-!>@param[in]     PI     Pi
-!>@param[in]     U2D    Depth-averaged velocity x-direction
-!>@param[in]     V2D    Depth-averaged velocity y-direction
-!>@param[in,out] THETAC Current angle to the x axis
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,
      &    EX_BEDLOAD_DIRECTION => BEDLOAD_DIRECTION

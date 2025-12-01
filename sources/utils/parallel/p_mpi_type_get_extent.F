@@ -1,38 +1,11 @@
-!                   ********************************
-                    SUBROUTINE P_MPI_TYPE_GET_EXTENT
-!                   ********************************
-!
+!> @brief CALLS FUNCTION MPI_TYPE_GET_EXTENT.
+!!
+!! @param[in]     DATATYPE    DATATYPE
+!! @param[in,out] LOWER_BOUND LOWER BOUND OF THE DATATYPE
+!! @param[in,out] EXTENT      EXTENT OF THE DATATYPE
+!! @param[out]    IERR        ERROR VALUE
+      SUBROUTINE P_MPI_TYPE_GET_EXTENT
      &(DATATYPE,LOWER_BOUND,EXTENT,IERR)
-!
-!***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    CALLS FUNCTION MPI_TYPE_GET_EXTENT.
-!
-!history  C. DENIS (SINETICS)
-!+        27/10/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DATATYPE       |-->|  DATATYPE
-!| LOWER_BOUND    |<--|  LOWER BOUND OF THE DATATYPE
-!| EXTENT         |<--|  EXTENT OF THE DATATYPE
-!| IERR           |<--|  ERROR VALUE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

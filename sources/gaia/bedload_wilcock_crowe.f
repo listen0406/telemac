@@ -1,36 +1,21 @@
-!                   ********************************
-                    SUBROUTINE BEDLOAD_WILCOCK_CROWE
-!                   ********************************
-!
+!> @brief WILCOCK AND CROWE NON-UNIFORM TRANSPORT FORMULATION.
+!!
+!! @param[in]     TOB        Bed shear stress
+!! @param[in]     MU         Skin friction correction factor for bed roughness
+!! @param[in]     ACLADM     Mean diameter of active-layer
+!! @param[in]     DCLA       Sediment grain diameter
+!! @param[in]     RATIO_SAND Ratio of sand to all sands, for isand,ilayer,ipoin
+!! @param[in]     GRAV       Acceleration of gravity
+!! @param[in]     XMVE       Water density
+!! @param[in]     XMVS       Sand density
+!! @param[in]     SANFRA     Sand fraction for Wilcock & Crowe transport formula
+!! @param[in,out] QSC        Bed load transport
+!! @param[in,out] ACP        Coefficient to modify Shields reference
+!! @param[in]     SLOPEFF    Logical, sloping bed effect or not
+!! @param[in]     COEFCR
+      SUBROUTINE BEDLOAD_WILCOCK_CROWE
      &(TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA, QSC,
      & ACP, SLOPEFF,COEFCR)
-!
-!***********************************************************************
-! GAIA  V8P3
-!***********************************************************************
-!
-!brief    WILCOCK AND CROWE NON-UNIFORM TRANSPORT FORMULATION.
-!
-!history  F.CORDIER & P. TASSI (EDF-LNHE)
-!+        16/09/2018
-!+        V8P0 (in GAIA)
-!+  Implementation of the Wilcock and Crowe formula
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     TOB        Bed shear stress
-!>@param[in]     MU         Skin friction correction factor for bed roughness
-!>@param[in]     ACLADM     Mean diameter of active-layer
-!>@param[in]     DCLA       Sediment grain diameter
-!>@param[in]     RATIO_SAND Ratio of sand to all sands, for isand,ilayer,ipoin
-!>@param[in]     GRAV       Acceleration of gravity
-!>@param[in]     XMVE       Water density
-!>@param[in]     XMVS       Sand density
-!>@param[in]     SANFRA     Sand fraction for Wilcock & Crowe transport formula
-!>@param[in,out] QSC        Bed load transport
-!>@param[in,out] ACP        Coefficient to modify Shields reference
-!>@param[in]     SLOPEFF    Logical, sloping bed effect or not
-!>@param[in,out] COEFPN     Correction critical Shields for sloping bed effect
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_GAIA,

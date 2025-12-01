@@ -1,48 +1,19 @@
-!                   *****************
-                    SUBROUTINE SOLAUX
-!                   *****************
-!
+!> @brief TB IS A BLOCK OF VECTORS AND TBB A BLOCK OF BLOCKS.
+!!        SOLAUX PREPARES A TBB BLOCK BY FILLING IT IN WITH
+!!        MAX(1,S) VECTORS FROM TB.
+!!        THE OUTPUT ADDRESS IS AN ADDRESS RELATIVE TO TBB.
+!!        IN PRACTICE TB OBJECTS ARE VECTORS.
+!!
+!! @param[in,out] IPT  POINTER IN TBB OF THE BIEF_OBJ STRUCTURE ASKED
+!! @param[in,out] TB   BLOCK OF WORKING BIEF_OBJ STRUCTURES
+!! @param[in,out] TBB  BLOCK OF BLOCKS
+!! @param[in,out] ITB  FIRST FREE VECTOR IN TB
+!! @param[in,out] ITBB FIRST FREE BLOCK IN TBB
+!! @param[in]     S    SIZE OF SYSTEM 1: 1 MATRIX
+!!                     2: 4 MATRICES
+!!                     3: 9 MATRICES
+      SUBROUTINE SOLAUX
      &(IPT, TB,TBB,ITB,ITBB,S)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    TB IS A BLOCK OF VECTORS AND TBB A BLOCK OF BLOCKS.
-!+                SOLAUX PREPARES A TBB BLOCK BY FILLING IT IN WITH
-!+                MAX(1,S) VECTORS FROM TB.
-!+
-!+            THE OUTPUT ADDRESS IS AN ADDRESS RELATIVE TO TBB.
-!+
-!+            IN PRACTICE TB OBJECTS ARE VECTORS.
-!
-!history  J.M. HERVOUET (LNH)
-!+        01/02/95
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IPT            |<--| POINTER IN TBB OF THE BIEF_OBJ STRUCTURE ASKED
-!| ITB            |-->| FIRST FREE VECTOR IN TB
-!| ITBB           |-->| FIRST FREE BLOCK IN TBB
-!| S              |-->| SIZE OF SYSTEM 1: 1 MATRIX
-!|                |   |                2: 4 MATRICES
-!|                |   |                3: 9 MATRICES
-!| TB             |-->| BLOCK OF WORKING BIEF_OBJ STRUCTURES
-!| TBB            |-->| BLOCK OF BLOCKS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SOLAUX => SOLAUX
 !

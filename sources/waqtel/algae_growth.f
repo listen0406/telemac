@@ -1,33 +1,15 @@
-!                   ************************
-                    SUBROUTINE ALGAE_GROWTH
-!                   ************************
-!
+!> @brief COMPUTES THE GROWTH RATE OF ALGAE
+!!
+!! @param[in,out] ALG   ALGAE GROWTH
+!! @param[in]     CMAX  MAXIMAL GROWTH RATE AT 20C
+!! @param[in]     RAY   EFFECT OF SUNSHINE in [0,1]
+!! @param[in]     GT    EFFECT OF TEMPERATURE ON ALGAE GROWTH
+!!                      GT=T/20,  T: WATER TEMPERATURE
+!! @param[in]     NUTR  EFFECT OF PHOSPHORED AND NITROGENIOUS NUTRIMENTS
+!! @param[in]     TOX   COEFFICIENT OF WATER TOXICITY
+!! @param[in]     NPOIN
+      SUBROUTINE ALGAE_GROWTH
      &(ALG,CMAX,RAY,GT,NUTR,TOX,NPOIN )
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES THE GROWTH RATE OF ALGAE
-!
-!history  R. ATA (LNHE)
-!+        02/09/2015
-!+        V7P1
-!+
-!history  R. ATA (LNHE)
-!+        02/04/2016
-!+        V7P2
-!+        VARIABLE TEMPERATURE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALG            |<--| ALGAE GROWTH
-!| CMAX           |-->| MAXIMAL GROWTH RATE AT 20C
-!| RAY            |-->| EFFECT OF SUNSHINE in [0,1]
-!| GT             |-->| EFFECT OF OF TEMPERATURE ON ALGAE GROWTH
-!|                |   | GT=T/20,  T: WATER TEMPERATURE
-!| NUTR           |-->| EFFECT OF PHOSPHORED AND NITROGENIOUS NUTRIMENTS
-!| TOX            |-->| COEFFICIENT OF WATER TOXICITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_WAQTEL, EX_ALGAE_GROWTH => ALGAE_GROWTH

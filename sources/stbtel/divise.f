@@ -1,24 +1,23 @@
-!                       *****************
-                        SUBROUTINE DIVISE
-!                       *****************
-!
+!> @brief dividing all elements in 4 elements
+!!
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE   Connectivity table
+!! @param[in,out] NCOLOR Array of node colours
+!! @param[in,out] NPOIN  New number of nodes after split
+!! @param[in,out] NELEM  New number of elements after split
+!! @param[in]     NELMAX Effective sizes of relevant arrays
+!! @param[in]     NSOM2
+!! @param[in,out] INDICP
+!! @param[in,out] INDICE
+!! @param[in,out] SHP
+!! @param[in,out] ELT
+!! @param[in]     NPMAX
+!! @param[in,out] CORR
+!! @param[in]     LEVEL
+      SUBROUTINE DIVISE
      &(X,Y,IKLE,NCOLOR,NPOIN,NELEM,NELMAX,NSOM2,INDICP,INDICE,
      & SHP,ELT,NPMAX,CORR,LEVEL)
-!
-!***********************************************************************
-! STBTEL    V7P2
-!***********************************************************************
-!
-!brief    dividing all elements in 4 elements
-!
-!-----------------------------------------------------------------------
-!| X,Y            |<->| Mesh coordinates
-!| IKLE           |<->| Connectivity table
-!| NCOLOR         |<->| Array of node colours
-!| NPOIN          |<->| New number of nodes after split
-!| NELEM          |<->| New number of elements after split
-!| NELMAX         |<->| Effective sizes of relevant arrays
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

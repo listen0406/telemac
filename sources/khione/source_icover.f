@@ -1,28 +1,13 @@
-!                   ************************
-                    SUBROUTINE SOURCE_ICOVER
-!                   ************************
-!
+!> @brief COMPUTES CONTRIBUTION TO TRACER SOURCE TERMS RESULTING
+!!        FROM FRAZIL ICE PROCESSES.
+!!
+!! @param[in]     NPOIN NUMBER OF NODES IN THE MESH
+!! @param[in,out] TEXP  EXPLICIT SOURCE TERM
+!! @param[in,out] TN
+!! @param[in]     HN    WATER DEPTH AT TIME N
+!! @param[in]     DT    TIME STEP
+      SUBROUTINE SOURCE_ICOVER
      &(NPOIN,TEXP,TN,HN,DT)
-!
-!***********************************************************************
-! KHIONE   V7P2                                             02/11/2016
-!***********************************************************************
-!
-!brief    COMPUTES CONTRIBUTION TO TRACER SOURCE TERMS RESULTING
-!+        FROM FRAZIL ICE PROCESSES.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT         |-->| TIME IN SECONDS
-!| DT         |-->| TIME STEP
-!| HN         |-->| WATER DEPTH AT TIME N
-!| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
-!| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!| MARDAT     |-->| DATE (YEAR,MONTH,DAY)
-!| MARTIM     |-->| TIME (HOUR,MINUTE,SECOND)
-!| NPOIN      |-->| NUMBER OF NODES IN THE MESH
-!| NTRAC      |-->| NUMBER OF TRACERS
-!| TEXP       |<--| EXPLICIT SOURCE TERM.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -1,67 +1,44 @@
-!                       **************************
-                        SUBROUTINE CENTRE_MASS_SEG
-!                       **************************
-!
+!> @brief GIVES COORDINATES OF CENTRE OF GRAVITY OF TRIANGLES RIGHT AND
+!!        LEFT OF SEGMENTS
+!!
+!! @details
+!! FOR A SEGMENT ISEG:
+!! - COORD_G(1,ISEG) AND COORD_G(2,ISEG) ARE THE COORDINATES OF
+!!   THE CENTRE OF GRAVITY OF THE FIRST NEIGHBORING TRIANGLE
+!! - COORD_G(3,ISEG) AND COORD_G(4,ISEG) ARE THE COORDINATES OF
+!!   THE CENTRE OF GRAVITY OF THE SECOND NEIGHBORING TRIANGLE
+!!   GIVES COORDINATES OF THE MIDDLE POINT OF SEGMENT G1G2 (STOCKED
+!!   AT CMI(1,ISEG) AND CMI(2,ISEG)) AND THE ELEMENT NUMBER TO
+!!   TO WHICH BELONGS CMI
+!!
+!! @param[in]     X       ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y       ORDINATES OF POINTS IN THE MESH
+!! @param[in,out] COORD_G CENTER OF MASS OF ELEMENTS NEIGHBORS OF AN EDGE
+!!                        COORD_G(1,ISEG) AND COORD_G(2,ISEG) ARE X1 AND Y1
+!!                        COORD_G(3,ISEG) AND COORD_G(4,ISEG) ARE X2 AND Y2
+!! @param[in]     IKLE    CONNECTIVITY TABLE
+!! @param[in]     NPOIN   NUMBER OF POINTS
+!! @param[in]     ELTSEG  SEGMENTS FORMING AN ELEMENT
+!! @param[in]     ORISEG  ORIENTATION OF SEGMENTS FORMING AN
+!!                        ELEMENT 1:ANTI 2:CLOCKWISE
+!! @param[in]     NELEM   NUMBER OF ELEMENTS
+!! @param[in,out] NSEG    NUMBER OF SEGMENTS
+!! @param[in,out] JMI     NUMBER OF TRIANGLE TO WHICH BELONGS THE
+!!                        MID-INTERFACE POINT.
+!! @param[in,out] CMI     COORDINATES OF MID-INTERFACE POINTS
+!! @param[in]     GLOSEG  GLOBAL NUMBERS OF VERTICES OF SEGMENTS
+!! @param[in]     IFABOR  IFABOR(IEL,I) IS THE ELEMENT BEHIND THE EDGE I OF
+!!                        ELEMENT IEL, OTHERWISE
+!!                        IFABOR(IEL,I) = -2 : THIS IS INTERFACE EDGE
+!!                        IFABOR(IEL,I) = 0  : THIS IS BOUNDARY EDGE
+!!                        IFABOR(IEL,I) = -1 : THIS IS LIQUID BOUNDARY EDGE
+!! @param[in,out] COORD_S OPPOSITE NODE OF ELEMENTS NEIGHBORS OF AN EDGE
+!!                        COORD_S(1,ISEG) AND COORD_S(2,ISEG) ARE X1 AND Y1
+!!                        COORD_S(3,ISEG) AND COORD_S(4,ISEG) ARE X2 AND Y2
+!! @param[in,out] MESH    MESH STRUCTURE
+      SUBROUTINE CENTRE_MASS_SEG
      &(X,Y,COORD_G,IKLE,NPOIN,ELTSEG,ORISEG,NELEM,NSEG,JMI,CMI,GLOSEG,
      & IFABOR,COORD_S,MESH)
-!
-!***********************************************************************
-! BIEF   V6P3                                                18/12/2012
-!***********************************************************************
-!
-!brief    GIVES COORDINATES OF CENTRE OF GRAVITY OF TRIANGLES RIGHT AND
-!           LEFT OF SEGMENTS I.E. FOR A SEGMENT ISEG:
-!            - COORD_G(1,ISEG) AND COORD_G(2,ISEG) ARE THE COORDINATES OF
-!              THE CENTRE OF GRAVITY OF THE FIRST NEIGHBORING TRIANGLE
-!            - COORD_G(3,ISEG) AND COORD_G(4,ISEG) ARE THE COORDINATES OF
-!              THE CENTRE OF GRAVITY OF THE SECOND NEIGHBORING TRIANGLE
-!         GIVES COORDINATES OF THE MIDDLE POINT OF SEGMENT G1G2 (STOCKED
-!             AT CMI(1,ISEG) AND CMI(2,ISEG)) AND THE ELEMENT NUMBER TO
-!             TO WHICH BELONGS CMI
-!
-!history  R.ATA
-!+        18/12/12
-!+        V6P3
-!+
-!history  R. ATA & J-M HERVOUET
-!+        19/11/2013
-!+        V6P3
-!+    Optimisation and simplification.
-!
-!history  R. ATA & J-M HERVOUET
-!+        01/12/2013
-!+        V6P3
-!+    add verification tests
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CMI            |<--| COORDINATES OF MID-INTERFACE POINTS
-!| COORD_G        |<--| CENTER OF MASS OF ELEMENTS NEIGHBORS OF AN EDGE
-!|                |   |  COORD_G(1,ISEG) AND COORD_G(2,ISEG) ARE X1 AND Y1
-!|                |   |  COORD_G(3,ISEG) AND COORD_G(4,ISEG) ARE X2 AND Y2
-!| COORD_S        |<--| OPPOSITE NODE OF ELEMENTS NEIGHBORS OF AN EDGE
-!|                |   |  COORD_S(1,ISEG) AND COORD_S(2,ISEG) ARE X1 AND Y1
-!|                |   |  COORD_S(3,ISEG) AND COORD_S(4,ISEG) ARE X2 AND Y2
-!| ELTSEG         |-->| SEGMENTS FORMING AN ELEMENT
-!| GLOSEG         |-->|  GLOBAL NUMBERS OF VERTICES OF SEGMENTS
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| IFABOR         |-->| IFABOR(IEL,I) IS THE ELEMENT BEHIND THE EDGE I OF
-!|                |---|  ELEMENT IEL, OTHERWISE
-!|                |---|     IFABOR(IEL,I) = -2 : THIS IS INTERFACE EDGE
-!|                |---|     IFABOR(IEL,I) = 0  : THIS IS BOUNDARY EDGE
-!|                |---|     IFABOR(IEL,I) = -1 : THIS IS LIQUID BOUNDARY EDGE
-!| JMI            |<--| NUMBER OF TRIANGLE TO WHICH BELONGS THE
-!|                |   |       MID-INTERFACE POINT.
-!| MESH           |-->| MESH STRUCTURE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| NUBO           |-->| NUMBER OF NODE COMPOSING A SEGMENT
-!|                |---|
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS FORMING AN
-!|                |   |        ELEMENT 1:ANTI 2:CLOCKWISE
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       IMPLICIT  NONE

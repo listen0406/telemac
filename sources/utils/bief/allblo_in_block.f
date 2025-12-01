@@ -1,39 +1,12 @@
-!                   **************************
-                    SUBROUTINE ALLBLO_IN_BLOCK
-!                   **************************
-!
+!> @brief ALLOCATES MEMORY FOR N BLOCKS, WHICH WILL BE PART
+!!        OF A GIVEN BLOCK.
+!!
+!! @param[in,out] BLO    BLOCK WHERE TO ALLOCATE THE BLOCK STRUCTURES
+!! @param[in]     N      NUMBER OF BLOCKS TO BE ADDED IN BLO
+!! @param[in]     NOMGEN GENERIC FORTRAN NAME OF THE BLOCKS
+!!                       IT WILL BE COMPLETED WITH THEIR RANK
+      SUBROUTINE ALLBLO_IN_BLOCK
      &( BLO , N , NOMGEN )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ALLOCATES MEMORY FOR N BLOCKS, WHICH WILL BE PART
-!+                OF A GIVEN BLOCK.
-!
-!history  J-M HERVOUET (LNH)
-!+        11/07/95
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BLO            |<->| BLOCK WHERE TO ALLOCATE THE BLOCK STRUCTURES
-!| N              |-->| NUMBER OF BLOCKS TO BE ADDED IN BLO
-!| NOMGEN         |-->| GENERIC FORTRAN NAME OF THE BLOCKS
-!|                |   | IT WILL BE COMPLETED WITH THEIR RANK
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_ALLBLO_IN_BLOCK => ALLBLO_IN_BLOCK
 !

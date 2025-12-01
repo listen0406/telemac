@@ -1,52 +1,17 @@
-!                   *****************
-                    SUBROUTINE PRECD1
-!                   *****************
-!
+!> @brief DIAGONAL PRECONDITIONING OF A SYSTEM A X = B
+!!        (SEE EXPLANATIONS IN PRECDT).
+!!        A IS A SIMPLE MATRIX HERE.
+!!
+!! @param[in,out] X      BLOCK OF UNKNOWN VECTORS IN THE SYSTEM
+!! @param[in,out] A      BLOCK OF MATRICES
+!! @param[in,out] B      BLOCK OF RIGHT-HAND SIZES
+!! @param[in,out] D      BLOCK OF DIAGONALS
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     PRECON CHOICE OF PRECONDITIONING
+!! @param[in]     PREXSM .TRUE. : PRECONDITIONING X AND B
+!! @param[in]     DIADON .TRUE. : DIAGONALS ARE GIVEN
+      SUBROUTINE PRECD1
      &(X,A,B,D,MESH,PRECON,PREXSM,DIADON)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    DIAGONAL PRECONDITIONING OF A SYSTEM A X = B
-!+               (SEE EXPLANATIONS IN PRECDT).
-!+
-!+            A IS A SIMPLE MATRIX HERE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        06/07/2009
-!+        V5P0
-!+   First version (of the header...)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/12/2015
-!+        V7P1
-!+   Rebuilding the diagonal with MESH%IFAC in parallel in case of
-!+   diagonal preconditioning and DIADON=FALSE.
-!+   Correction of a bug in parallel with preconditioning 5.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| BLOCK OF MATRICES
-!| B              |-->| BLOCK OF RIGHT-HAND SIZES
-!| D              |<--| BLOCK OF DIAGONALS
-!| DIADON         |-->| .TRUE. : DIAGONALS ARE GIVEN
-!| MESH           |-->| MESH STRUCTURE
-!| PRECON         |-->| CHOICE OF PRECONDITIONING
-!| PREXSM         |-->| .TRUE. : PRECONDITIONING X AND B
-!| X              |<->| BLOCK OF UNKNOWN VECTORS IN THE SYSTEM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PRECD1 => PRECD1
 !

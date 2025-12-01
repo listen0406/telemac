@@ -61,7 +61,8 @@ keywords by the following keywords:
 \begin{itemize}
 \item \telkey{SCHEME FOR DIFFUSION OF VELOCITIES},
 
-\item \telkey{SCHEME FOR DIFFUSION OF TRACERS} (one value common to all tracers),
+\item \telkey{SCHEME FOR DIFFUSION OF TRACERS} (since release 9.1, one value per
+tracer),
 
 \item \telkey{SCHEME FOR DIFFUSION OF K-EPSILON} for both $k-\epsilon$ model
 and Spalart-Allmaras model.
@@ -70,11 +71,23 @@ and Spalart-Allmaras model.
 The 0 value at each keyword cancels the diffusion, whereas the 1 value
 (default value) leads to the implicit calculation of diffusion.
 
-%Deleted keyword in v7.3
-%For the treatment of the diffusion, two choices are possible for the keyword
-%\telkey{OPTION FOR THE DIFFUSION}. The default value 1 means an implicit
-%treatment whereas the value 2 means an uncoupled treatment between the
-%horizontal diffusion and the vertical diffusion.
+For the treatment of the diffusion, three choices are possible for the keyword
+\telkey{SCHEME FOR DIFFUSION OF TRACERS}.
+Since release 9.1, it is possible to set 1 value per tracer.
+The default value 1 means an implicit treatment of horizontal and vertical
+diffusion, 0 means no horizontal and vertical diffusion, whereas the value 2
+means only vertical diffusion (no horizontal diffusion).
+In the latter case, the vertical diffusion is calculated using a tri-diagonal
+solver in the subroutine \telfile{SET\_DIF}.
+Using this option, a substantial reduction of the calculation time can be
+obtained, in particular when there is a large number of advected tracers.
+In many situations, the results are not very different from the results with
+horizontal diffusion switched on, especially when one of the more diffusive
+advection schemes is used (such as NERD or the N-Scheme).
+However, this option is not suited for local problems, where horizontal
+turbulent mixing is physically very important.
+On example of this is the mixing of tracers in the wake of a bridge pillar, like
+in the \telkey{pildepon} test case.
 
 
 \subsection{Propagation step}

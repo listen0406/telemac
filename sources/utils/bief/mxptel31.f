@@ -1,41 +1,14 @@
-!                   *******************
-                    SUBROUTINE MXPTEL31
-!                   *******************
-!
+!> @brief FOR TETRAHEDRA, GIVES THE MAXIMUM NUMBER OF NEIGHBOURS
+!!        FOR A GIVEN MESH NODE.
+!!
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     MXELVS MAXIMUM NUMBER OF NEIGHBOURING ELEMENTS
+!! @param[in]     IKLES  LIKE CONNECTIVITY TABLE BUT IN SELAFIN FORMAT
+!!                       IKLES(4,NELEM) INSTEAD OF IKLE(NELEM,4)
+!! @param[out]    MXPTVS MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
+      SUBROUTINE MXPTEL31
      & (NELEM,NPOIN,MXELVS,IKLES,MXPTVS)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FOR TETRAHEDRA, GIVES THE MAXIMUM NUMBER OF NEIGHBOURS
-!+                FOR A GIVEN MESH NODE.
-!
-!history  LAM MINH-PHUONG; F. DECUNG
-!+        31/08/2009
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLES          |-->| LIKE CONNECTIVITY TABLE BUT IN SELAFIN FORMAT
-!|                |   | IKLES(4,NELEM) INSTEAD OF IKLE(NELEM,4)
-!| MXELVS         |-->| MAXIMUM NUMBER OF NEIGHBOURING ELEMENTS
-!| MXPTVS         |<--| MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MXPTEL31 => MXPTEL31
 !

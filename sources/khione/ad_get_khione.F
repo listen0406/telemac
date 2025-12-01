@@ -1,20 +1,10 @@
-!                     ************************
-                      SUBROUTINE AD_GET_KHIONE
-!                     ************************
-!
+!> @brief ASSOCIATE THE ARRAY ADOBJ%R TO THE APPROPRIATE
+!!        DIFFERENTED VARIBALE.
+!!
+!! @param[in]     IVAR  ONE SPECIFIC DIFERENTIABLE VARIABLE
+!! @param[in,out] ADOBJ MOST LIKELY ONE OF THE VARSOR%ADR(I_ADVAR)%P
+      SUBROUTINE AD_GET_KHIONE
      &(IVAR,ADOBJ)
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    ASSOCIATE THE ARRAY ADOBJ%R TO THE APPROPRIATE
-!         DIFFERENTED VARIBALE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IVAR       |-->| ONE SPECIFIC DIFERENTIABLE VARIABLE
-!| ADOBJ      |<->| MOST LIKELY ONE OF THE VARSOR%ADR(I_ADVAR)%P
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

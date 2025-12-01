@@ -1,43 +1,16 @@
-!                   ******************************
-                    SUBROUTINE T3D_READ_FIC_CURVES
-!                   ******************************
-!
+!> @brief READS STAGE-DISCHARGE CURVES IN THEIR FILE.
+!!
+!! @note THIS IS A MERE COPY OF READ_FIC_CURVES IN TELEMAC2D LIBRARY
+!!       ONLY THE USE DECLARATIONS IS CHANGED FROM 2D TO 3D, TO REACH
+!!       ALLOCATABLE ARRAY QZ.
+!!
+!! @param[in]     NFIC           NUMBER OF CHANNEL OF STAGE-DISCHARGE CURVES FILE
+!! @param[in]     NFRLIQ         NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     STA_DIS_CURVES STAGE-DISCHARGE CURVES
+!! @param[in,out] PTS_CURVES     NUMBER OF POINTS GIVEN
+!!                               FOR EACH DISCHARGE-ELEVATIONS CURVES
+      SUBROUTINE T3D_READ_FIC_CURVES
      &(NFIC,NFRLIQ,STA_DIS_CURVES,PTS_CURVES)
-!
-!***********************************************************************
-! TELEMAC3D   V8P2
-!***********************************************************************
-!
-!brief    READS STAGE-DISCHARGE CURVES IN THEIR FILE.
-!
-!note     THIS IS A MERE COPY OF READ_FIC_CURVES IN TELEMAC2D LIBRARY
-!+         ONLY THE USE DECLARATIONS IS CHANGED FROM 2D TO 3D, TO REACH
-!+         ALLOCATABLE ARRAY QZ.
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/04/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NFIC           |-->| NUMBER OF CHANNEL OF STAGE-DISCHARGE CURVES FILE
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| PTS_CURVES     |<->| NUMBER OF POINTS GIVEN
-!|                |---| FOR EACH DISCHARGE-ELEVATIONS CURVES
-!| STA_DIS_CURVES |-->| STAGE-DISCHARGE CURVES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY : QZ
 !

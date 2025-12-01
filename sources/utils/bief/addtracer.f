@@ -1,36 +1,21 @@
-!                       ********************
-                        SUBROUTINE ADDTRACER
-!                       ********************
-!
+!> @brief adds tracer to the existing list of tracers
+!!        Re-working NAMETRAC to avoid conflicting naming convention
+!!        between user defined tracers, water quality processes and
+!!        ice processes.
+!!        If NAME1 or NAME2 are already in NAMETRAC, then ITRAC takes
+!!        the index of that tracer. Otherwise, a new tracer is added to
+!!        NAMETRAC and MTRAC is increased by one.
+!!
+!! @param[in,out] NAMETRAC TABLE CONTAINING TRACERS' NAMES
+!! @param[in,out] MTRAC    TOTAL NUMBER OF TRACERS, COULD VARY HERE
+!! @param[in]     MAXTRA   MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
+!! @param[in,out] ITRAC    FINAL INDEX OF THE TRACER
+!! @param[in]     ADD      OPTIONAL: WHETHER TO ADD THE TRACER OR NOT
+!! @param[in]     NAME1    NAME IN FRENCH OF THE TRACER TO ADD
+!! @param[in]     NAME2    NAME IN ENGLISH OF THE TRACER TO ADD
+!! @param[in]     UNIT0    UNIT OF THE TRACER TO ADD
+      SUBROUTINE ADDTRACER
      &  (NAMETRAC,MTRAC,MAXTRA,ITRAC,ADD,NAME1,NAME2,UNIT0)
-!
-!***********************************************************************
-! BIEF      V8P3
-!***********************************************************************
-!
-!brief    adds tracer to the existing list of tracers
-!+
-!+        Re-working NAMETRAC to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes.
-!+        If NAME1 or NAME2 are already in NAMETRAC, then ITRAC takes
-!+        the index of that tracer. Otherwise, a new tracer is added to
-!+        NAMETRAC and MTRAC is increased by one.
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        First implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ITRAC          |<--| FINAL INDEX OF THE TRACER
-!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
-!| MTRAC          |<->| TOTAL NUMBER OF TRACERS, COULD VARY HERE
-!| NAME1,NAME2    |-->| NAMES IN FRENCH AND ENGLISH OF THE TRACER TO ADD
-!| NAMETRAC       |<->| TABLE CONTAINING TRACERS' NAMES
-!| UNIT0          |-->| UNIT OF THE TRACER TO ADD
-!| ADD            |-->| OPTIONAL: WHETHER TO ADD THE TRACER OR NOT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF, EX_ADDTRACER => ADDTRACER

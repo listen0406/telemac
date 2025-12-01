@@ -1,75 +1,10 @@
-!                   *****************
-                    SUBROUTINE LECSNG
-!                   *****************
-!
+!> @brief READS THE DATA DEFINING SINGULARITIES
+!!        FROM FORMATTED FILE 1.
+!!
+!! @param[in,out] IOPTAN OPTION FOR TANGENTIAL VELOCITIES
+!! @param[in]     IFIC   LOGICAL UNIT OF FORMATED DATA FILE 1
+      SUBROUTINE LECSNG
      &(IOPTAN,IFIC)
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    READS THE DATA DEFINING SINGULARITIES
-!+                FROM FORMATTED FILE 1.
-!
-!history  V. GUINOT (LHF)
-!+        19/04/1996
-!+
-!+
-!
-!history  J.-M. HERVOUET (LNH)
-!+        03/10/1996
-!+        V5P2
-!+   MODIFIED
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.-M. HERVOUET (LNH)
-!+        04/08/2011
-!+        V6P2
-!+   Numdig in file is now the global number of points
-!+   it is read here as such, and then changed into the former
-!+   definition, boundary points numbers. This allows a treatment
-!+   in parallel.
-!
-!history  C.COULET (ARTELIA)
-!+        30/03/2012
-!+        V6P2
-!+   Separation of weirs and culvert file
-!
-!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
-!+        21/03/2013
-!+        V6P3
-!+   Modification for new treatment of weirs and dynamic allocation
-!
-!history  J.-M. HERVOUET (EDF LAB, LNHE)
-!+        05/08/2013
-!+        V6P3
-!+   Setting QP0 to 0 must be protected by a test on TYPSEUIL
-!
-!history  J.-M. HERVOUET (EDF LAB, LNHE)
-!+        01/04/2014
-!+        V7P0
-!+   ERR= statements added in READ commands.
-!
-!history  C.COULET (ARTELIA)
-!+        01/09/2016
-!+        V7P2
-!+   Simplification of this subroutine (only called if typseuil=1)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC           |-->| LOGICAL UNIT OF FORMATED DATA FILE 1
-!| IOPTAN         |<--| OPTION FOR TANGENTIAL VELOCITIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

@@ -272,6 +272,13 @@ The keyword \telkey{SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D} (integer 
 \begin{itemize}
 \item \texttt{= 0}: the diffusion terms are not taken into account
 \item \texttt{= 1}: the diffusion terms are solved by a scheme with a variable implicitation coefficient
+\item \texttt{= 2}: only the vertical diffusion term is solved, using a
+tri-diagonal solver in the subroutine \telfile{SET\_DIF}.
+Using this option, a substantial reduction of the calculation time can be
+obtained, in particular when there is a large number of advected tracers.
+In many situations, the results are not very different from the results with
+horizontal diffusion switched on, especially when one of the more diffusive
+advection schemes is used (such as NERD or the N-Scheme).
 \end{itemize}
 The implicitation coefficient used for option {\ttfamily = 1} can be set through
 the keyword \telkey{IMPLICITATION FOR DIFFUSION} (real type, set {\ttfamily = 1.}

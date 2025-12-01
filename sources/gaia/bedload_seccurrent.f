@@ -1,20 +1,10 @@
-!                 *****************************
-                  SUBROUTINE BEDLOAD_SECCURRENT
-!                 *****************************
-!
+!> @brief Computes the new tau from secondary currents.
+!!
+!! @param[in]     IELMU Type of element for velocity
+!! @param[in,out] CALFA Cosinus of the angle between mean flow and transport
+!! @param[in,out] SALFA Sinus of the angle between mean flow and transport
+      SUBROUTINE BEDLOAD_SECCURRENT
      &(IELMU,CALFA,SALFA)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the new tau from secondary currents.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     IELMU  Type of element for velocity
-!>@param[in,out] CALFA  Cosinus of the angle between mean flow and transport
-!>@param[in,out] SALFA  Sinus of the angle between mean flow and transport
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_GAIA
       USE BIEF

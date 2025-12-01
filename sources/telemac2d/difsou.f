@@ -1,136 +1,47 @@
-!                   *****************
-                    SUBROUTINE DIFSOU
-!                   *****************
-!
+!> @brief PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION
+!!        FOR THE TRACER.
+!!
+!! @warning BEWARE OF NECESSARY COMPATIBILITIES FOR HPROP, WHICH
+!!          SHOULD REMAIN UNCHANGED UNTIL THE COMPUTATION OF THE
+!!          TRACER MASS IN CVDFTR
+!!
+!! @param[in,out] TEXP           EXPLICIT SOURCE TERM
+!! @param[in,out] TIMP           IMPLICIT SOURCE TERM
+!! @param[in,out] TSCEXP         EXPLICIT SOURCE TERM OF POINT SOURCES
+!!                               IN TRACER EQUATION, EQUAL TO:
+!!                               TSCE - ( 1 - TETAT ) TN
+!! @param[in]     HPROP          PROPAGATION DEPTH
+!! @param[in,out] TN             TRACERS AT TIME N
+!! @param[in]     TETAT          COEFFICIENT OF IMPLICITATION FOR TRACERS
+!! @param[in]     NREJET         NUMBER OF POINT SOURCES
+!! @param[in]     ISCE           NEAREST POINTS OF DISCHARGES
+!! @param[in]     DSCE           DISCHARGE OF POINT SOURCES
+!! @param[in]     TSCE           PRESCRIBED VALUES OF TRACERS AT POINT SOURCES
+!! @param[in]     MAXSCE         MAXIMUM NUMBER OF SOURCES
+!! @param[in]     MAXTRA         MAXIMUM NUMBER OF TRACERS
+!! @param[in]     AT             TIME IN SECONDS
+!! @param[in]     DT             TIME STEP
+!! @param[in,out] MASSOU         MASS OF TRACER ADDED BY SOURCE TERM
+!! @param[in]     NTRAC          NUMBER OF TRACERS
+!! @param[in]     FAC            IN PARALLEL :
+!!                               1/(NUMBER OF SUB-DOMAINS OF THE POINT)
+!! @param[in]     NBUSE          NUMBER OF CULVERTS
+!! @param[in]     ENTBUS         INDICES OF ENTRY OF TUBES IN GLOBAL NUMBERING
+!! @param[in]     SORBUS         INDICES OF TUBES EXITS IN GLOBAL NUMBERING
+!! @param[in]     DBUS           DISCHARGE OF TUBES
+!! @param[in]     TBUS           VALUES OF TRACERS AT TUBES EXTREMITY
+!! @param[in]     NWEIRS         NUMBER OF WEIRS
+!! @param[in]     TYPSEUIL       TYPE OF WEIRS (IF = 2, WEIRS TREATED AS SOURCES POINTS)
+!! @param[in]     N_NGHB_W_NODES
+!! @param[in]     NREG
+!! @param[in]     PT_IN_POLY
+!! @param[in]     TNP
+!! @param[in]     NPOIN
+      SUBROUTINE DIFSOU
      &(TEXP,TIMP,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
      & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NBUSE,ENTBUS,SORBUS,
      & DBUS,TBUS,NWEIRS,TYPSEUIL,N_NGHB_W_NODES,
      & NREG,PT_IN_POLY,TNP,NPOIN)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION
-!+                FOR THE TRACER.
-!
-!warning  BEWARE OF NECESSARY COMPATIBILITIES FOR HPROP, WHICH
-!+            SHOULD REMAIN UNCHANGED UNTIL THE COMPUTATION OF THE
-!+            TRACER MASS IN CVDFTR
-!
-!history  J-M HERVOUET (LNHE); C MOULIN (LNH)
-!+        23/02/2009
-!+        V6P0
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        01/10/2009
-!+       V6P0
-!+   MODIFIED TEST ON ICONVF(3)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C.COULET (ARTELIA)
-!+        23/05/2012
-!+        V6P2
-!+   Modification for culvert management
-!+   Addition of Tubes management
-!
-!history  C.COULET (ARTELIA)
-!+        14/06/2012
-!+        V6P2
-!+   Addition of tracer degradation law treatment
-!
-!history  J-M HERVOUET (LNHE)
-!+        26/07/2012
-!+        V6P2
-!+   In parallel, P_SUM on MASSOU must be done once at the end
-!
-!history  C.COULET (ARTELIA)
-!+        14/06/2013
-!+        V6P2
-!+   Modification for weirs (type 2) management
-!
-!history  D WANG & P TASSI (LNHE)
-!+        10/07/2014
-!+        V7P0
-!+   Secondary flow correction:
-!+   first calculate the local radius r_sec,
-!+   then set the production and dissipation terms of Omega,
-!
-!history  R. ATA (LNHE)
-!+        10/11/2014
-!+        V7P0
-!+   add new water quality processes
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/06/2015
-!+        V7P1
-!+   Treatment of sources modified for distributive schemes.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/09/2015
-!+        V7P1
-!+   FAC is now an integer. NREJET is now the number of sources, before
-!+   NREJTR was sent by telemac2d.f.
-!
-!history  R. ATA (LNHE)
-!+        02/11/2015
-!+        V7P1
-!+   Updates for water quality: new subroutine for weir reaeration
-!
-!history  C. COULET (ARTELIA)
-!+        01/09/2016
-!+        V7P2
-!+   Tentative update for weirs type 2 (parallel treatment)
-!
-!history  S.E.BOURBAN (HRW)
-!+        20/01/2018
-!+        V7P4
-!+   Removal of local YASMI setup, now done in POINT_TELEMAC2D, ahead
-!+   of logical YESIMP for the memory allocation of implicit arrays.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| DBUS           |-->| DISCHARGE OF TUBES.
-!| DSCE           |-->| DISCHARGE OF POINT SOURCES
-!| DT             |-->| TIME STEP
-!| ENTBUS         |-->| INDICES OF ENTRY OF TUBES IN GLOBAL NUMBERING
-!| FAC            |-->| IN PARALLEL :
-!|                |   | 1/(NUMBER OF SUB-DOMAINS OF THE POINT)
-!| HPROP          |-->| PROPAGATION DEPTH
-!| ISCE           |-->| NEAREST POINTS OF DISCHARGES
-!| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
-!| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
-!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
-!| NBUSE          |-->| NUMBER OF CULVERTS
-!| NREJET         |-->| NUMBER OF POINT SOURCES.
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| NWEIRS         |-->| NUMBER OF WEIRS
-!| SORBUS         |-->| INDICES OF TUBES EXITS IN GLOBAL NUMBERING
-!| TBUS           |-->| VALUES OF TRACERS AT TUBES EXTREMITY
-!| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
-!| TEXP           |-->| EXPLICIT SOURCE TERM.
-!| TIMP           |-->| IMPLICIT SOURCE TERM.
-!| TN             |-->| TRACERS AT TIME N
-!| TSCE           |-->| PRESCRIBED VALUES OF TRACERS AT POINT SOURCES
-!| TSCEXP         |<--| EXPLICIT SOURCE TERM OF POINT SOURCES
-!|                |   | IN TRACER EQUATION, EQUAL TO:
-!|                |   | TSCE - ( 1 - TETAT ) TN
-!| TWEIRA         |-->| VALUES OF TRACERS ON SIDE A OF WEIR
-!| TWEIRB         |-->| VALUES OF TRACERS ON SIDE B OF WEIR
-!| TYPSEUIL       |-->| TYPE OF WEIRS (IF = 2, WEIRS TREATED AS SOURCES POINTS)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -138,16 +49,17 @@
       USE DECLARATIONS_WAQTEL, ONLY: WAQTR,RANKTR
       USE DECLARATIONS_TELEMAC2D, ONLY:
      &  U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
-     &  T11,T12,MESH,MSK,
+     &  T11,T12,MESH,MSK,MSKOBS,
      &  IELMU,S,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,
      &  ICONVFT,DEBUG,MASKEL,
      &  MARDAT,MARTIM,LAMBD0,PHI0,
-     &  WNODES_PROC,WNODES,AK,EP,ITURB,LT,CSO2
+     &  WNODES_PROC,WNODES,AK,EP,ITURB,LT,CSO2,ENTET
       USE METEO_TELEMAC, ONLY: PATMOS
       USE DECLARATIONS_KHIONE, ONLY: IND_T
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS
       USE INTERFACE_WAQTEL
       USE INTERFACE_KHIONE
+      USE OBSTACLES, ONLY : GET_OBS_TRACRATE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -200,6 +112,21 @@
         CALL OS('X=0     ',X=TIMP%ADR(ITRAC)%P)
         MASSOU(ITRAC) = 0.D0
       ENDDO
+!
+!-----------------------------------------------------------------------
+!
+!    OBSTACLES
+!
+!     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
+      IF(MSKOBS.AND.NTRA.GT.0) THEN
+        CALL GET_OBS_TRACRATE(TSCEXP,NPOIN,DT,ENTET)
+        IF(NCSIZE.GT.1) THEN
+!         DID YOU KNOW PARCOM WAS LIMITED TO 3 BLOCKS ? HENCE THE LOOP
+          DO ITRAC=1,NTRA
+            CALL PARCOM(TSCEXP%ADR(ITRAC)%P,2,MESH)
+          ENDDO
+        ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -492,4 +419,3 @@
 !
       RETURN
       END
-

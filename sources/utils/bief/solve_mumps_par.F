@@ -1,34 +1,20 @@
-!                     **************************
-                      SUBROUTINE SOLVE_MUMPS_PAR
-!                     **************************
-!
+!> @brief PARALLEL SOLVING USING MUMPS
+!!
+!! @param[in]     NPOIN     NUMBER OF POINTS IN THE PROCESSOR
+!! @param[in]     NSEGB
+!! @param[in]     GLOSEG
+!! @param[in]     MAXSEG
+!! @param[in,out] DA
+!! @param[in,out] XA
+!! @param[in,out] XINC
+!! @param[in,out] RHS
+!! @param[in]     TYPEXT
+!! @param[in]     KNOLG
+!! @param[in]     NPOIN_TOT
+      SUBROUTINE SOLVE_MUMPS_PAR
      &(NPOIN,NSEGB,GLOSEG,MAXSEG,DA,XA,XINC,RHS,TYPEXT,KNOLG,
      & NPOIN_TOT)
 !
-!***********************************************************************
-!  BIEF VERSION 7.1
-!***********************************************************************
-!
-!brief    PARALLEL DIRECT SYSTEM SOLUTION
-!+
-!
-!history  C. DENIS (SINETICS)
-!+        26/02/2010
-!+        V6P0
-!+     First version
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/11/2015
-!+        V7P1
-!+   Correction in the case of non symmetric matrix.
-!+   Decommenting the deallocation of allocatable arrays.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN          |-->| NUMBER OF POINTS IN THE PROCESSOR.
-!| ...            |-->| ...
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     PARALLEL SOLVING USING MUMPS
       USE DECLARATIONS_PARALLEL
 !
       USE DECLARATIONS_SPECIAL

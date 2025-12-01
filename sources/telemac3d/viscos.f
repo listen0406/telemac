@@ -1,53 +1,16 @@
-!                   *****************
-                    SUBROUTINE VISCOS
-!                   *****************
-!
+!> @brief INITIALISES VISCOSITIES.
+!!
+!! @param[in,out] VISCVI TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
+!! @param[in,out] VISCTA TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
+!! @param[in]     DNUTAV COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
+!! @param[in]     DNUTAH COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
+!! @param[in]     DNUVIV COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUVIH COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
+!! @param[in]     NTRAC  NUMBER OF ACTIVE TRACERS
+!! @param[in]     ITURBH HORIZONTAL TURBULENCE MODEL (3= K-EPSILON)
+!! @param[in]     ITURBV VERTICAL TURBULENCE MODEL (3= K-EPSILON)
+      SUBROUTINE VISCOS
      &(VISCVI,VISCTA,DNUTAV,DNUTAH,DNUVIV,DNUVIH,NTRAC,ITURBH,ITURBV)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    INITIALISES VISCOSITIES.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  J-M HERVOUET (LNH)
-!+        14/12/00
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/06/2015
-!+        V7P1
-!+   DNUTAH and DNUTAV are now arrays.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DNUTAH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACER
-!| DNUTAV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
-!| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
-!| ITURBH         |-->| HORIZONTAL TURBULENCE MODEL (3= K-EPSILON)
-!| ITURBV         |-->| VERTICAL TURBULENCE MODEL (3= K-EPSILON)
-!| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
-!| VISCTA         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
-!| VISCVI         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

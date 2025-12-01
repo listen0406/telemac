@@ -1,95 +1,62 @@
-!                   *****************
-                    SUBROUTINE OM3181
-!                   *****************
-!
+!> @brief OPERATIONS ON MATRICES.
+!!
+!! @verbatim
+!!   M: T1 TETRAHEDRON
+!!   N: BOUNDARY MATRIX, T1 TRIANGLE
+!!   D: DIAGONAL MATRIX
+!!   C: CONSTANT
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON MATRICES M AND N, D AND C.
+!!   THE RESULT IS MATRIX M.
+!!      OP = 'M=M+N   '  : ADDS N TO M
+!!      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
+!! @endverbatim
+!!
+!! @verbatim
+!!  CONVENTION FOR THE STORAGE OF EXTRA-DIAGONAL TERMS:
+!!      XM(     ,1)  ---->  M(1,2)
+!!      XM(     ,2)  ---->  M(1,3)
+!!      XM(     ,3)  ---->  M(2,3)
+!!      XM(     ,4)  ---->  M(2,1)
+!!      XM(     ,5)  ---->  M(3,1)
+!!      XM(     ,6)  ---->  M(3,2)
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] DM     DIAGONAL OF M
+!! @param[in,out] TYPDIM TYPE OF DIAGONAL OF M:
+!!                       TYPDIM = 'Q' : ANY VALUE
+!!                       TYPDIM = 'I' : IDENTITY
+!!                       TYPDIM = '0' : ZERO
+!! @param[in,out] XM     OFF-DIAGONAL TERMS OF M
+!! @param[in,out] TYPEXM TYPE OF OFF-DIAGONAL TERMS OF M:
+!!                       TYPEXM = 'Q' : ANY VALUE
+!!                       TYPEXM = 'S' : SYMMETRIC
+!!                       TYPEXM = '0' : ZERO
+!! @param[in]     DN     DIAGONAL OF N
+!! @param[in,out] TYPDIN TYPE OF DIAGONAL OF N:
+!!                       TYPDIN = 'Q' : ANY VALUE
+!!                       TYPDIN = 'I' : IDENTITY
+!!                       TYPDIN = '0' : ZERO
+!! @param[in]     XN     OFF-DIAGONAL TERMS OF N
+!! @param[in,out] TYPEXN TYPE OF OFF-DIAGONAL TERMS OF N:
+!!                       TYPEXN = 'Q' : ANY VALUE
+!!                       TYPEXN = 'S' : SYMMETRIC
+!!                       TYPEXN = '0' : ZERO
+!! @param[in]     C      A GIVEN CONSTANT USED IN OPERATION OP
+!! @param[in]     NULONE GOES WITH ARRAY NELBOR. NELBOR GIVES THE
+!!                       ADJACENT ELEMENT, NULONE GIVES THE LOCAL
+!!                       NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
+!!                       I.E. 1, 2 OR 3 FOR TRIANGLES.
+!! @param[in]     NELBOR FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
+!!                       ELEMENT.
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     SIZDN  SIZE OF DIAGONAL DN
+!! @param[in]     NELEB  NUMBER OF BOUNDARY ELEMENTS
+      SUBROUTINE OM3181
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   C,
      & NULONE,NELBOR,NBOR,NELMAX,SIZDN,NELEB)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS ON MATRICES.
-!code
-!+   M: T1 TETRAHEDRON
-!+   N: BOUNDARY MATRIX, T1 TRIANGLE
-!+   D: DIAGONAL MATRIX
-!+   C: CONSTANT
-!+
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON MATRICES M AND N, D AND C.
-!+
-!+   THE RESULT IS MATRIX M.
-!+
-!+      OP = 'M=M+N   '  : ADDS N TO M
-!+      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
-!
-!code
-!+  CONVENTION FOR THE STORAGE OF EXTRA-DIAGONAL TERMS:
-!+
-!+      XM(     ,1)  ---->  M(1,2)
-!+      XM(     ,2)  ---->  M(1,3)
-!+      XM(     ,3)  ---->  M(2,3)
-!+      XM(     ,4)  ---->  M(2,1)
-!+      XM(     ,5)  ---->  M(3,1)
-!+      XM(     ,6)  ---->  M(3,2)
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/06/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
-!| DM             |<->| DIAGONAL OF M
-!| DN             |-->| DIAGONAL OF N
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
-!|                |   | ELEMENT.
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NULONE         |-->| GOES WITH ARRAY NELBOR. NELBOR GIVES THE
-!|                |   | ADJACENT ELEMENT, NULONE GIVES THE LOCAL
-!|                |   | NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
-!|                |   | I.E. 1, 2 OR 3 FOR TRIANGLES.
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| SIZDN          |-->| SIZE OF DIAGONAL DN
-!| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
-!|                |   | TYPDIM = 'Q' : ANY VALUE
-!|                |   | TYPDIM = 'I' : IDENTITY
-!|                |   | TYPDIM = '0' : ZERO
-!| TYPDIN         |<->| TYPE OF DIAGONAL OF N:
-!|                |   | TYPDIN = 'Q' : ANY VALUE
-!|                |   | TYPDIN = 'I' : IDENTITY
-!|                |   | TYPDIN = '0' : ZERO
-!| TYPEXM         |-->| TYPE OF OFF-DIAGONAL TERMS OF M:
-!|                |   | TYPEXM = 'Q' : ANY VALUE
-!|                |   | TYPEXM = 'S' : SYMMETRIC
-!|                |   | TYPEXM = '0' : ZERO
-!| TYPEXN         |-->| TYPE OF OFF-DIAGONAL TERMS OF N:
-!|                |   | TYPEXN = 'Q' : ANY VALUE
-!|                |   | TYPEXN = 'S' : SYMMETRIC
-!|                |   | TYPEXN = '0' : ZERO
-!| XM             |-->| OFF-DIAGONAL TERMS OF M
-!| XN             |-->| OFF-DIAGONAL TERMS OF N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

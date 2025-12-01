@@ -1,31 +1,8 @@
-!                   ********************
-                    SUBROUTINE GAIA_STEP
-!                   ********************
-!
-     &(LOOPCOUNT,GRAFCOUNT,LISTCOUNT,TELNIT,
-     & U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,DELTAR,
-     & CF_TEL,KS_TEL,
-     & CODE,U3D,V3D,T_TEL,VISC_TEL,DT_TEL,CHARR_TEL,SUSP_TEL,
-     & XMVE_TEL,GRAV_TEL,
-     & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,
-     & YAGOUT,SURFROL_TEL,SURFDIS_TEL,API_ITER,GRCOMP)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief  The step part of Gaia, called within the time loop of the
+!> @brief The step part of Gaia, called within the time loop of the
 !!        hydrodynamics modules
-!
-!>@history GAIA has been created as a copy of SISYPHE, then
-!!        modified so as to clarify the role of GAIA as opposed to
-!!        TELEMAC2D and TELEMAC3D (that take care of the hydrodynamics
-!!        and of the suspension). It also proposes a unified bed
-!!        evolution framework for the 2D and 3D simulations, making it
-!!        possible to handle multiple layers with multiple sediment types
-!!        in both cases.
-!
-!> When in GAIA_STEP, there are three possibilites:
+!!
+!! @details
+!! When in GAIA_STEP, there are three possibilites:
 !! - bedload only (no suspension): GAIA only
 !!   computes the bedload, bed evolution and mass balance calculation.
 !!   It is called only once by TELEMAC2D or TELEMAC3D. SECOND_SUSP_STEP is
@@ -46,39 +23,49 @@
 !!   is called a second time with SECOND_SUSP_STEP = true, and performs the
 !!   bed evolution and mass balance calculations. SECOND_SUSP_STEP is set to
 !!   false for the next time iteration.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  CF_TEL     QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
-!>@param  [in,out]  CHARR_TEL  LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
-!>@param  [in]      CODE       NAME OF CALLING PROGRAMME (TELEMAC2D OR 3D)
-!>@param  [in]      DT_TEL     TIME STEP FROM TELEMAC
-!>@param  [in]      GRAFCOUNT  PERIOD OF GRAPHICAL OUTPUTS
-!>@param  [in]      GRCOMP     COUNTER FOR GRAPHICAL OUTPUTS
-!>@param  [in]      H_TEL      WATER DEPTH FROM TEL H (N+1)
-!>@param  [in]      HW_TEL     SIGNIFICANT WAVE HEIGHT
-!>@param  [in,out]  KS_TEL     BED ROUGHNESS SENT TO TELEMAC
-!>@param  [in]      LISTCOUNT  PERIODE DE SORTIE LISTING
-!>@param  [in]      LOOPCOUNT  NUMERO DE L'ITERATION
-!>@param  [in,out]  SUSP_TEL   LOGICAL, SUSPENDED LOAD OR NOT: Sent to TELEMAC
-!>@param  [in]      TELNIT     NUMBER OF TELEMAC ITERATIONS
-!>@param  [in]      T_TEL      CURRENT TIME IN CALLING PROGRAMME
-!>@param  [in]      THETAW_TEL WAVE DURECTION (DEG WRT OX AXIS)
-!>@param  [in]      TW_TEL     MEAN WAVE PERIOD
-!>@param  [in]     SURFROL_TEL    Surface roller energy
-!>@param  [in]     SURFDIS_TEL    Surface roller energy dissipation
-!>@param  [in]      U3D, V3D   3D VELOCITY SENT BY TELEMAC 3D
-!>@param  [in,out]  UETCAR     SQUARE OF THE FRICTION VELOCITY
-!!                             (COUPLING WITH TEL 3D)
-!>@param  [in]      U_TEL      U VELOCITY FROM TELEMAC
-!>@param  [in]      UW_TEL     ORBITAL WAVE VELOCITY
-!>@param  [in]      VISC_TEL   VELOCITY DIFFUSIVITY (TELEMAC-2D)
-!>@param  [in]      V_TEL      V VELOCITY FROM TELEMAC
-!!                             IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!>@param  [in,out]  ZF_TEL     BOTTOM ELEVATION OF THE CALLING TELEMAC
-!>@param  [in,out]  API_ITER   OPTIONAL, CURRENT ITERATION NUMBER IN THE
-!!                             API_GAIA
-!>@param  [in]      YAGOUT     LOGICAL: IF YES GRAPHIC OUTPUT (STEERED BY T2D)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     LOOPCOUNT   NUMERO DE L'ITERATION
+!! @param[in]     GRAFCOUNT   PERIOD OF GRAPHICAL OUTPUTS
+!! @param[in]     LISTCOUNT   PERIODE DE SORTIE LISTING
+!! @param[in]     TELNIT      NUMBER OF TELEMAC ITERATIONS
+!! @param[in]     U_TEL       U VELOCITY FROM TELEMAC
+!! @param[in]     V_TEL       V VELOCITY FROM TELEMAC
+!!                            IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in]     H_TEL       WATER DEPTH FROM TEL H (N+1)
+!! @param[in,out] ZF_TEL      BOTTOM ELEVATION OF THE CALLING TELEMAC
+!! @param[in,out] UETCAR      SQUARE OF THE FRICTION VELOCITY
+!!                            (COUPLING WITH TEL 3D)
+!! @param[in]     DELTAR
+!! @param[in,out] CF_TEL      QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
+!! @param[in,out] KS_TEL      BED ROUGHNESS SENT TO TELEMAC
+!! @param[in]     CODE        NAME OF CALLING PROGRAMME (TELEMAC2D OR 3D)
+!! @param[in]     U3D         U COMPONENT OF THE 3D VELOCITY SENT BY TELEMAC-3D
+!! @param[in]     V3D         U COMPONENT OF THE 3D VELOCITY SENT BY TELEMAC-3D
+!! @param[in]     T_TEL       CURRENT TIME IN CALLING PROGRAMME
+!! @param[in]     VISC_TEL    VELOCITY DIFFUSIVITY (TELEMAC-2D)
+!! @param[in]     DT_TEL      TIME STEP FROM TELEMAC
+!! @param[in,out] CHARR_TEL   LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
+!! @param[in,out] SUSP_TEL    LOGICAL, SUSPENDED LOAD OR NOT: Sent to TELEMAC
+!! @param[in]     XMVE_TEL
+!! @param[in]     GRAV_TEL
+!! @param[in]     THETAW_TEL  WAVE DURECTION (DEG WRT OX AXIS)
+!! @param[in]     HW_TEL      SIGNIFICANT WAVE HEIGHT
+!! @param[in]     TW_TEL      MEAN WAVE PERIOD
+!! @param[in]     UW_TEL      ORBITAL WAVE VELOCITY
+!! @param[in]     YAGOUT      LOGICAL: IF YES GRAPHIC OUTPUT (STEERED BY T2D)
+!! @param[in]     SURFROL_TEL Surface roller energy
+!! @param[in]     SURFDIS_TEL Surface roller energy dissipation
+!! @param[in]     API_ITER    OPTIONAL, CURRENT ITERATION NUMBER IN THE
+!!                            API_GAIA
+!! @param[in]     GRCOMP      COUNTER FOR GRAPHICAL OUTPUTS
+      SUBROUTINE GAIA_STEP
+     &(LOOPCOUNT,GRAFCOUNT,LISTCOUNT,TELNIT,
+     & U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,DELTAR,
+     & CF_TEL,KS_TEL,
+     & CODE,U3D,V3D,T_TEL,VISC_TEL,DT_TEL,CHARR_TEL,SUSP_TEL,
+     & XMVE_TEL,GRAV_TEL,
+     & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,
+     & YAGOUT,SURFROL_TEL,SURFDIS_TEL,API_ITER,GRCOMP)
 !
       USE INTERFACE_GAIA, EX_GAIA_STEP => GAIA_STEP
       USE BIEF

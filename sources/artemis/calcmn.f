@@ -1,43 +1,9 @@
-!                   *****************
-                    SUBROUTINE CALCMN
-!                   *****************
-!
-!
-!***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES APPROXIMATE VALUES FOR THE MOMENTUMS M0, M1,
-!+                M2 OF THE WAVE SPECTRUM TO CALCULATE THE MEAN PERIOD
-!+                AND DIRECTION.
-!+
-!+           (DEFINITIONS IN THE LIST OF PARAMETERS ESTABLISHED
-!+                BY THE IAHR)
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        04/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES APPROXIMATE VALUES FOR THE MOMENTUMS M0, M1,
+!!        M2 OF THE WAVE SPECTRUM TO CALCULATE THE MEAN PERIOD
+!!        AND DIRECTION.
+!!        (DEFINITIONS IN THE LIST OF PARAMETERS ESTABLISHED
+!!        BY THE IAHR)
+      SUBROUTINE CALCMN
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

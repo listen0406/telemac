@@ -1,29 +1,18 @@
-!                 ***************************
-                  SUBROUTINE BEDLOAD_ENGEL_CC
-!                 ***************************
-!
+!> @brief Engelund-Hansen bedload transport formulation.
+!!
+!! @warning Formulation is different from that in bedload_engel
+!!
+!! @param[in]     TETAP Adimensional skin friction
+!! @param[in]     CF    Quadratic friction coefficient
+!! @param[in]     NPOIN Number of points
+!! @param[in]     GRAV  Acceleration of gravity
+!! @param[in]     DCLA  Sediment grain diameter
+!! @param[in]     DENS  Relative density of sediment
+!! @param[in,out] TETA  Dimensionless bed shear stress
+!! @param[in,out] QSC   Bed load transport rate
+!! @param[in]     XMVS  Sediment density
+      SUBROUTINE BEDLOAD_ENGEL_CC
      &(TETAP,CF,NPOIN,GRAV,DCLA,DENS,TETA,QSC,XMVS)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Engelund-Hansen bedload transport formulation.
-!
-!>@warning  Formulation is different from that in bedload_engel
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     CF    Quadratic friction coefficient
-!>@param[in]     DENS  Relative density of sediment
-!>@param[in]     DCLA   Sediment grain diameter
-!>@param[in]     GRAV  Acceleration of gravity
-!>@param[in]     NPOIN Number of points
-!>@param[in,out] QSC   Bed load transport rate
-!>@param[in,out] TETA  Dimensionless bed shear stress
-!>@param[in]     TETAP Adimensional skin friction
-!>@param[in]     XMVS  Sediment density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_ENGEL_CC => BEDLOAD_ENGEL_CC
       USE BIEF

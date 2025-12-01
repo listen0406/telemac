@@ -1,85 +1,6 @@
-!                   ************************
-                    SUBROUTINE SOURCES_SINKS
-!                   ************************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V8P2
-!***********************************************************************
-!
-!brief    BUILDS THE SOURCE TERMS TO ADD IN 2D AND 3D
-!+                CONTINUITY EQUATIONS.
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/04/2009
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/08/2012
-!+        V6P2
-!+   Correction of SMH with rain in parallel.
-!
-!history  A. GINEAU, N. DURAND, N. LORRAIN, C.-T. PHAM (LNHE)
-!+        09/07/2014
-!+        V7P0
-!+   Adding non constant rain for exchange with atmosphere module
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/09/2014
-!+        V7P0
-!+   Correction of SMH in parallel with sources : it must be
-!+   assembled.
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        28/08/2015
-!+        V7P1
-!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
-!+   not (OPTSOU=1).
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        25/11/2015
-!+        V7P1
-!+   Remove the call to INTERPMETEO: all the meteo variables are now
-!+   read in meteo.f and stored in variables of waqtel
-!
-!history  A. LEROY & J-M HERVOUET (EDF LAB, LNHE)
-!+        14/03/2016
-!+        V7P2
-!+   Sources of type Dirac were not properly treated in scalar mode.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        15/09/2016
-!+        V7P2
-!+   Section on rain slightly rearranged to avoid code duplication.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        14/11/2016
-!+        V7P3
-!+   With OPTSOU=2 the storage of assembled and non assembled sources
-!+   was swapped compared to OPTSOU=1. It is now aloke for both options.
-!+   This triggered a mistake when a source was on an interface point.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        29/10/2017
-!+        V7P3
-!+   In case OPTSOU=2 the address of assembled sources was wrong, 2 was
-!+   taken in parallel instead of 1.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief BUILDS THE SOURCE TERMS TO ADD IN 2D AND 3D
+!!        CONTINUITY EQUATIONS.
+      SUBROUTINE SOURCES_SINKS
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -89,6 +10,7 @@
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR,HREL,RAINFALL
       USE EXCHANGE_WITH_ATMOSPHERE
       USE DECLARATIONS_SPECIAL
+      USE OBSTACLES
 !
       IMPLICIT NONE
 !
@@ -258,6 +180,24 @@
             ENDDO
           ENDIF
         ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     OBSTACLES
+!
+      IF(MSKOBS) THEN
+        CALL OS ('X=0     ',X=T2_01)
+!       (MOMENTUM NOT YET IMPLEMENTED: T2_03 AND T2_04 ARE DUMMIES)
+        CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,NPOIN2,AT,LT,DT,
+     &                        INFOGR)
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM(T2_01,2,MESH2D)
+          DO I = 1,NPOIN2
+            T2_01%R(I)=T2_01%R(I)*MESH2D%IFAC%I(I)
+          ENDDO
+        ENDIF
+        CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
       ENDIF
 !
 !-----------------------------------------------------------------------

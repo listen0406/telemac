@@ -1,31 +1,17 @@
-!                   **********************
-                    SUBROUTINE MUDSTRESS3D
-!                   **********************
-!
+!> @brief LOOKS IN GEOMETRY FILE FOR EROSION STRESSES (FOR MUD)
+!!        FOR EACH BED LAYER AND READS THEM IF THEY ARE PRESENT.
+!!        VALUES ARE READ IN AS STRESSES (N/M2) AND OUTPUTTED AS STRESSES
+!!
+!! @param[in]     NGEO
+!! @param[in]     FFORMAT
+!! @param[in,out] S3D_LAYTOCE
+!! @param[in]     S3D_NCOUCH
+!! @param[in]     MESH
+      SUBROUTINE MUDSTRESS3D
      &(NGEO,FFORMAT,S3D_LAYTOCE,S3D_NCOUCH,MESH)
 !
-!***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    LOOKS IN GEOMETRY FILE FOR EROSION STRESSES (FOR MUD)
-!         FOR EACH BED LAYER AND READS THEM IF THEY ARE PRESENT.
-!         VALUES ARE READ IN AS STRESSES (N/M2) AND OUTPUTTED AS STRESSES
-!+
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF
+      USE MOD_FIND_VARIABLE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,53 +1,30 @@
-!                   ****************
-                    SUBROUTINE CHECK
-!                   ****************
-!
+!> @brief CHECKS FOR COMMON ERRORS.
+!!
+!! @param[in]     IKLE2   GLOBAL NUMBERS OF POINTS IN 2D ELEMENTS
+!! @param[in]     NBOR    GLOBAL NUMBER OF 2D BOUNDARY POINTS
+!! @param[in]     NELBOR  NUMBER OF THE ADJACENT ELEMENT AT THE K TH
+!!                        BOUNDARY SEGMENT
+!! @param[in]     IKLBOR  CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
+!! @param[in]     NELEB
+!! @param[in]     NELEBX
+!! @param[in]     IKLE3   GLOBAL NUMBERS OF POINTS IN 3D ELEMENTS
+!! @param[in]     NELBO3  ASSOCIATION OF EACH BOUNDARY EDGE
+!!                        TO THE CORRESPONDING 3D ELEMENT
+!! @param[in]     NULONE  GOES WITH ARRAY NELBOR. NELBOR GIVES THE
+!!                        ADJACENT ELEMENT, NULONE GIVES THE LOCAL
+!!                        NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
+!!                        I.E. 1, 2 OR 3 FOR TRIANGLES.
+!! @param[in]     DIM1NUL
+!! @param[in]     DIM2NUL
+!! @param[in]     NBOR3   GLOBAL NUMBER OF 3D BOUNDARY POINTS
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D MESH
+!! @param[in]     NPTFR   NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS IN 3D MESH
+!! @param[in]     NPTFR3  NUMBER OF BOUNDARY POINTS IN 3D
+!! @param[in]     INFO    LISTING PRINTOUT OR NOT
+      SUBROUTINE CHECK
      &(IKLE2,NBOR,NELBOR,IKLBOR,NELEB,NELEBX,IKLE3,NELBO3,NULONE,
      & DIM1NUL,DIM2NUL,NBOR3,NELMAX2,NPTFR,NELMAX,NPTFR3,INFO)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CHECKS FOR COMMON ERRORS.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+        V5P1
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLBOR         |-->| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
-!| IKLE2          |-->| GLOBAL NUMBERS OF POINTS IN 2D ELEMENTS
-!| IKLE3          |-->| GLOBAL NUMBERS OF POINTS IN 3D ELEMENTS
-!| INFO           |-->| LISTING PRINTOUT OR NOT
-!| NBOR           |-->| GLOBAL NUMBER OF 2D BOUNDARY POINTS
-!| NBOR3          |-->| GLOBAL NUMBER OF 3D BOUNDARY POINTS
-!| NELBO3         |-->| ASSOCIATION OF EACH BOUNDARY EDGE
-!|                |   | TO THE CORRESPONDING 3D ELEMENT
-!| NELBOR         |-->| NUMBER OF THE ADJACENT ELEMENT AT THE K TH
-!|                |   | BOUNDARY SEGMENT
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
-!| NPTFR3         |-->| NUMBER OF BOUNDARY POINTS IN 3D
-!| NULONE         |-->| GOES WITH ARRAY NELBOR. NELBOR GIVES THE
-!|                |   | ADJACENT ELEMENT, NULONE GIVES THE LOCAL
-!|                |   | NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
-!|                |   | I.E. 1, 2 OR 3 FOR TRIANGLES.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

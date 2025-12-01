@@ -1,22 +1,8 @@
-!                   *******************
-                    SUBROUTINE DEALMESH
-!                   *******************
+!> @brief Deallocates a bief_mesh mesh structure.
+!!
+!! @param[in,out] MESH MESH STRUCTURE TO BE ALLOCATED
+      SUBROUTINE DEALMESH
      &(MESH)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    Deallocates a bief_mesh mesh structure.
-!
-!history  Y. AUDOUIN (EDF LAB, LNHE)
-!+        23/05/2013
-!+        V6P3
-!+   First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |<->| MESH STRUCTURE TO BE ALLOCATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DEALMESH => DEALMESH
 !

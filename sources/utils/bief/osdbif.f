@@ -1,57 +1,27 @@
-!                   *****************
-                    SUBROUTINE OSDBIF
-!                   *****************
-!
+!> @brief CONDITIONAL OPERATIONS ON VECTORS.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND Z AND CONSTANT C.
+!!   HERE X IS A VECTOR DEFINED IN THE DOMAIN.
+!!   Y IS A VECTOR DEFINED ON THE BOUNDARY.
+!!   X, Y AND Z MUST BE STRUCTURES.
+!!   INDIC IS AN ARRAY: NOT A STRUCTURE ||||||||
+!!   |||||||| : THE OPERATION IS ONLY PERFORMED IF THE CONDITION
+!!              INDIC(K)=CRITER IS MET FOR A BOUNDARY NODE K.
+!!   THE RESULT IS VECTOR X.
+!!   OP = 'X=Y     '     :  COPIES Y IN X
+!!   OP = 'X=+Y    '     :  IDEM
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[out]    X      RESULTING VECTOR
+!! @param[in]     Y      VECTOR USED IN OPERATION OP
+!! @param[in]     INDIC  INTEGER ARRAY WHERE TO LOOK FOR CRITER
+!! @param[in]     CRITER OPERATION DONE FOR I IF INDIC(I)=CRITER
+!! @param[in]     MESH   MESH STRUCTURE
+      SUBROUTINE OSDBIF
      & ( OP , X , Y , INDIC , CRITER , MESH )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CONDITIONAL OPERATIONS ON VECTORS.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND Z AND CONSTANT C.
-!+
-!+   HERE X IS A VECTOR DEFINED IN THE DOMAIN.
-!+   Y IS A VECTOR DEFINED ON THE BOUNDARY.
-!+   X, Y AND Z MUST BE STRUCTURES.
-!+
-!+   INDIC IS AN ARRAY: NOT A STRUCTURE ||||||||
-!+
-!+   |||||||| : THE OPERATION IS ONLY PERFORMED IF THE CONDITION
-!+              INDIC(K)=CRITER IS MET FOR A BOUNDARY NODE K.
-!+
-!+   THE RESULT IS VECTOR X.
-!+
-!+   OP = 'X=Y     '     :  COPIES Y IN X
-!+   OP = 'X=+Y    '     :  IDEM
-!
-!history  J-M HERVOUET (LNHE)
-!+        22/08/05
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CRITER         |-->| OPERATION DONE FOR I IF INDIC(I)=CRITER
-!| INDIC          |-->| INTEGER ARRAY WHERE TO LOOK FOR CRITER
-!| MESH           |-->| MESH STRUCTURE
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| X              |<--| RESULTING VECTOR
-!| Y              |-->| VECTOR USED IN OPERATION OP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

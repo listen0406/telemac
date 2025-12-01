@@ -1,26 +1,11 @@
-!                       ******************
-                        SUBROUTINE LISSAGE
-!                       ******************
-!
+!> @brief SMOOTHES A FUNCTION USING LEAST SQUARE METHOD
+!!        BASED ON A PARABOLA FIT TO 5 EQUALLY SPACED POINTS.
+!!
+!! @param[in]     NVAL   DIMENSION OF THE FUNCTION
+!! @param[in,out] ENTREE INPUT VALUES
+!! @param[in,out] SORTIE OUTPUT VALUES
+      SUBROUTINE LISSAGE
      &(NVAL,ENTREE,SORTIE)
-!
-!***********************************************************************
-! ARTEMIS   V7P0                                   July 2014
-!***********************************************************************
-!
-!brief    SMOOTHES A FUNCTION USING LEAST SQUARE METHOD
-!         BASED ON A PARABOLA FIT TO 5 EQUALLY SPACED POINTS.
-!
-!history  S.BOURBAN (HRW)
-!+        1997
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NVAL            |   | DIMENSION OF THE FUNCTION
-!| ENTREE         |   | INPUT VALUES
-!| SORTIE         |   | OUTPUT VALUES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

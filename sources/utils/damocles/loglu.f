@@ -1,45 +1,19 @@
-!                   **********************
-                    LOGICAL FUNCTION LOGLU
-!                   **********************
-!
+!> @brief DECODES A LOGICAL VALUE, FROM COLUMN ICOL+1 OF THE LINE.
+!!
+!! @details
+!! IF THE STRING IS NOT COMPLETE, GOES TO THE NEXT LINE
+!! IF NEED BE.
+!! MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
+!! OR TO ICOL=0 IF THE NEXT LINE WAS READ.
+!!
+!! @warning ACCEPTED VALUES ARE (UPPER OR LOWER CASE):
+!!          VRAI OUI TRUE  YES .TRUE.  1
+!!          FAUX NON FALSE NO  .FALSE. 0
+!!
+!! @param[in,out] ICOL  POSITION COURANTE DU POINTEUR DANS LA LIGNE
+!! @param[in,out] LIGNE LIGNE EN COURS DE DECODAGE
+      LOGICAL FUNCTION LOGLU
      &( ICOL , LIGNE )
-!
-!***********************************************************************
-! DAMOCLES   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    DECODES A LOGICAL VALUE, FROM COLUMN ICOL+1 OF THE LINE.
-!+             IF THE STRING IS NOT COMPLETE, GOES TO THE NEXT LINE
-!+             IF NEED BE.
-!+             MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
-!+             OR TO ICOL=0 IF THE NEXT LINE WAS READ.
-!
-!warning  ACCEPTED VALUES ARE (UPPER OR LOWER CASE):
-!+            VRAI OUI TRUE  YES .TRUE.  1
-!+            FAUX NON FALSE NO  .FALSE. 0
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.M. HERVOUET (EDF R&D, LNHE)
-!+        11/03/2013
-!+        V6P3
-!+   Slight modification for avoiding to read beyong the actual size
-!+   of LIGNE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ICOL           |<->| POSITION COURANTE DU POINTEUR DANS LA LIGNE
-!| LIGNE          |<->| LIGNE EN COURS DE DECODAGE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL

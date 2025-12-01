@@ -1,43 +1,33 @@
-!                   ***************************
-                    SUBROUTINE BEDLOAD_SOLVS_VF
-!                   ***************************
-!
+!> @brief Solves a part of exner equation (divergence term)
+!!        with the finite volume method.
+!!
+!! @param[in,out] MESH       Mesh structure
+!! @param[in]     QSX        Bedload transport rate x-direction
+!! @param[in]     QSY        Bedload transport rate y-direction
+!! @param[in]     LIMTEC     Technical boundary conditions for bed evolution
+!! @param[in]     UNSV2D     Inverse of integrals of test functions
+!! @param[in]     EBOR       Boundary condition for bed evolution (dirichlet)
+!! @param[in]     BREACH     Indicator for non erodible bed
+!! @param[in]     NSEG       Number of segments
+!! @param[in]     NPTFR      Number of boundary points
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     KENT       Convention for prescribed value at entrance
+!! @param[in]     KDIR       Convention for dirichlet value
+!! @param[in]     KDDL       Convention for degree of freedom
+!! @param[in]     DT         Time step
+!! @param[in,out] FLUX       Sediment flux
+!! @param[in,out] FLBCLA     Fluxes at boundary for the class
+!! @param[in]     LIQBOR     Type of boundary conditions for bedload discharge
+!! @param[in]     QBOR       Prescribed bedload discharges
+!! @param[in]     NUBO       Global number of edge extremities
+!! @param[in]     VNOIN      Outward unit normals
+!! @param[in,out] EVCL_MB    Mass evolution during a time step
+!! @param[in]     RATIO_SAND Mass fraction of sand, for the class
+!! @param[in]     XMVS       Sediment density
+      SUBROUTINE BEDLOAD_SOLVS_VF
      &(MESH,QSX,QSY,LIMTEC,UNSV2D,EBOR,BREACH,NSEG,NPTFR,NPOIN,
      & KENT,KDIR,KDDL,DT,FLUX,FLBCLA,
      & LIQBOR,QBOR,NUBO,VNOIN,EVCL_MB,RATIO_SAND,XMVS)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Solves a part of exner equation (divergence term)
-!        with the finite volume method.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] BREACH      Indicator for non erodible bed
-!>@param[in]     DT          Time step
-!>@param[in,out] EBOR        Boundary condition for bed evolution (dirichlet)
-!>@param[in,out] FLBCLA      Fluxes at boundary for the class
-!>@param[in,out] FLUX        Sediment flux
-!>@param[in]     KDIR        Convention for dirichlet value
-!>@param[in]     KDDL        Convention for degree of freedom
-!>@param[in]     KENT        Convention for prescribed value at entrance
-!>@param[in]     LIMTEC      Technical boundary conditions for bed evolution
-!>@param[in]     LIQBOR      Type of boundary conditions for bedload discharge
-!>@param[in,out] EVCL_MB     Mass evolution during a time step
-!>@param[in,out] MESH        Mesh structure
-!>@param[in]     NPOIN       Number of points
-!>@param[in]     NPTFR       Number of boundary points
-!>@param[in]     NSEG        Number of segments
-!>@param[in]     NUBO        Global number of edge extremities
-!>@param[in]     QBOR        Prescribed bedload discharges
-!>@param[in,out] QSX         Bedload transport rate x-direction
-!>@param[in,out] QSY         Bedload transport rate y-direction
-!>@param[in]     RATIO_SAND  Mass fraction of sand, for the class
-!>@param[in]     UNSV2D      Inverse of integrals of test functions
-!>@param[in]     VNOIN       Outward unit normals
-!>@param[in]     XMVS        Sediment density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_BEDLOAD_SOLVS_VF => BEDLOAD_SOLVS_VF
       USE BIEF

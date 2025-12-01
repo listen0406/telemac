@@ -1,34 +1,21 @@
-!                   *****************
-                    SUBROUTINE WNSCOU
-!                   *****************
-!
+!> @brief COMPUTES THE WAVE NUMBER.
+!!        SOLVES THE DISPERSION EQUATION WITHOUT CURRENT.
+!!
+!! @verbatim
+!!     3 METHODS ARE USED DEPENDING ON THE VALUE OF K0*D
+!!     (K0: WAVE NUMBER IN INFINITE DEPTH)
+!!                      3.2                  5.6
+!!      -----------------!--------------------!-----------------> K0*D
+!!                       !                    !
+!!   EXPLICIT METHODE    ! ITERATIVE METHODE  !     K=K0
+!!   (HUNT 9TH ORDER)    !                    ! (INFINITE DEPTH)
+!! @endverbatim
+!!
+!! @param[in,out] CK2   WAVE NUMBER
+!! @param[in]     FREQ  DISCRETIZED FREQUENCY
+!! @param[in]     DEPTH WATER DEPTH
+      SUBROUTINE WNSCOU
      &( CK2   , FREQ  , DEPTH )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   29/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE WAVE NUMBER.
-!+                SOLVES THE DISPERSION EQUATION WITHOUT CURRENT.
-!code
-!+     3 METHODS ARE USED DEPENDING ON THE VALUE OF K0*D
-!+     (K0: WAVE NUMBER IN INFINITE DEPTH)
-!+
-!+                      3.2                  5.6
-!+      -----------------!--------------------!-----------------> K0*D
-!+                       !                    !
-!+   EXPLICIT METHODE    ! ITERATIVE METHODE  !     K=K0
-!+   (HUNT 9TH ORDER)    !                    ! (INFINITE DEPTH)
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        07/02/95
-!+        V1P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CK2            |<--| WAVE NUMBER
-!| DEPTH          |-->| WATER DEPTH
-!| FREQ           |-->| DISCRETIZED FREQUENCY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
 !

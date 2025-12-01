@@ -1,41 +1,13 @@
-!                   *****************
-                    SUBROUTINE ENTETE
-!                   *****************
-!
+!> @brief WRITES ON THE LISTING HEADINGS FOR THE VARIOUS STAGES
+!!        OF THE PROGRAM.
+!!
+!! @param[in]     IETAPE  FRACTIONAL STEP IN THE ALGORITHM
+!! @param[in]     AT      TIME IN SECONDS
+!! @param[in]     LT      TIME STEP
+!! @param[in]     ASCHEME FV SCHEME
+!! @param[in]     AORDRE  ORDRE OF FV SCHEME
+      SUBROUTINE ENTETE
      &(IETAPE,AT,LT,ASCHEME,AORDRE)
-!
-!***********************************************************************
-! TELEMAC2D   V8P0                                   21/09/2018
-!***********************************************************************
-!
-!brief    WRITES ON THE LISTING HEADINGS FOR THE VARIOUS STAGES
-!+               OF THE PROGRAM.
-!
-!history  J-M HERVOUET (LNH)
-!+        05/09/2007
-!+        V5P8
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| AORDRE         |-->| ORDRE OF FV SCHEME
-!| IETAPE         |-->| FRACTIONAL STEP IN THE ALGORITHM
-!| LT             |-->| TIME STEP
-!| IETAPE         |-->| FRACTIONAL STEP IN THE ALGORITHM
-!| ASCHEME        |-->| FV SCHEME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_ENTETE => ENTETE

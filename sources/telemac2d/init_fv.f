@@ -1,37 +1,27 @@
-!                       ******************
-                        SUBROUTINE INIT_FV
-!                       ******************
-!
+!> @brief Initializes variables for finite volume computation
+!!
+!! @param[in,out] GPRDTIME TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
+!! @param[in,out] ICIN     WHICH SCHEME
+!! @param[in,out] QU       FLOW COMPONENTS AT TIME N
+!! @param[in,out] QV       FLOW COMPONENTS AT TIME N
+!! @param[in,out] FLUX     FLUX INCREMENT AT INTERFACES
+!! @param[in,out] FLUX_OLD FLUX AT TN
+!! @param[in,out] W        WORKING TABLE
+!! @param[in,out] IVIS     OPTION FOR THE DIFFUSION OF VELOCITIES
+!! @param[in,out] NEISEG   NEIGHBORS OF SEGMENT (FOR LIMITER)
+!! @param[in,out] CORR_I   SECOND ORDER CORRECTION FOR SLOPE ALONG X
+!! @param[in,out] CORR_J   SECOND ORDER CORRECTION FOR SLOPE ALONG Y
+!! @param[in,out] CORR_HL  SECOND ORDER CORRECTION FOR LEFT DEPTH
+!! @param[in,out] CORR_HR  SECOND ORDER CORRECTION FOR RIGHT DEPTH
+!! @param[in,out] CORR_UL  SECOND ORDER CORRECTION FOR LEFT X-VEL
+!! @param[in,out] CORR_UR  SECOND ORDER CORRECTION FOR RIGHT X-VEL
+!! @param[in,out] CORR_VL  SECOND ORDER CORRECTION FOR LEFT Y-VEL
+!! @param[in,out] CORR_VR  SECOND ORDER CORRECTION FOR RIGHT Y-VEL
+!! @param[in,out] CORR_ZL  SECOND ORDER CORRECTION FOR LEFT BOTTOM
+!! @param[in,out] CORR_ZR  SECOND ORDER CORRECTION FOR RIGHT BOTTOM
+      SUBROUTINE INIT_FV
      & (GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG,CORR_I,CORR_J,
      &  CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief    Initializes variables for finite volume computation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  CORR_I    SECOND ORDER CORRECTION FOR SLOPE ALONG X
-!>@param  [in,out]  CORR_J    SECOND ORDER CORRECTION FOR SLOPE ALONG Y
-!>@param  [in,out]  CORR_HL   SECOND ORDER CORRECTION FOR LEFT DEPTH
-!>@param  [in,out]  CORR_HR   SECOND ORDER CORRECTION FOR RIGHT DEPTH
-!>@param  [in,out]  CORR_UL   SECOND ORDER CORRECTION FOR LEFT X-VEL
-!>@param  [in,out]  CORR_UR   SECOND ORDER CORRECTION FOR RIGHT X-VEL
-!>@param  [in,out]  CORR_VL   SECOND ORDER CORRECTION FOR LEFT Y-VEL
-!>@param  [in,out]  CORR_VR   SECOND ORDER CORRECTION FOR RIGHT Y-VEL
-!>@param  [in,out]  CORR_ZL   SECOND ORDER CORRECTION FOR LEFT BOTTOM
-!>@param  [in,out]  CORR_ZR   SECOND ORDER CORRECTION FOR RIGHT BOTTOM
-!>@param  [in,out]  FLUX      FLUX INCREMENT AT INTERFACES
-!>@param  [in,out]  FLUX_OLD  FLUX AT TN
-!>@param  [in,out]  GPRDTIME  TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
-!>@param  [in,out]  ICIN      WHICH SCHEME
-!>@param  [in,out]  IVIS      OPTION FOR THE DIFFUSION OF VELOCITIES
-!>@param  [in,out]  NEISEG    NEIGHBORS OF SEGMENT (FOR LIMITER)
-!>@param  [in,out]  QU        FLOW COMPONENTS AT TIME N
-!>@param  [in,out]  QV        FLOW COMPONENTS AT TIME N
-!>@param  [in,out]  W         WORKING TABLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_INIT_FV => INIT_FV

@@ -1,57 +1,29 @@
-!                   ***************
-                    SUBROUTINE OVDB
-!                   ***************
-!
+!> @brief OPERATIONS ON VECTORS.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND Z AND CONSTANT C.
+!!   HERE X IS A VECTOR DEFINED IN THE DOMAIN.
+!!   Y AND Z ARE VECTORS DEFINED ON THE BOUNDARY.
+!!   THE RESULT IS VECTOR X.
+!!   OP = 'X=Y     '     :  COPIES Y IN X
+!!   OP = 'X=+Y    '     :  IDEM
+!!   OP = 'X=X+Y   '     :  ADDS Y TO X
+!!   OP = 'X=X+CY  '     :  ADDS C.Y TO X
+!!   OP = 'X=X-Y   '     :  SUBTRACTS Y FROM X
+!!   OP = 'X=CY    '     :  MULTIPLIES Y BY C
+!!   OP = 'X=XY    '     :  MULTIPLIES Y BY X
+!! @endverbatim
+!!
+!! @param[in]     OP    STRING INDICATING THE OPERATION TO BE DONE
+!! @param[in,out] X     RESULT (A BIEF_OBJ STRUCTURE)
+!! @param[in]     Y     TO BE USED IN THE OPERATION
+!! @param[in]     Z     TO BE USED IN THE OPERATION
+!! @param[in]     C     A GIVEN CONSTANT
+!! @param[in]     NBOR  GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPTFR NUMBER OF BOUNDARY POINTS
+      SUBROUTINE OVDB
      & ( OP , X , Y , Z , C , NBOR , NPTFR )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS ON VECTORS.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND Z AND CONSTANT C.
-!+
-!+   HERE X IS A VECTOR DEFINED IN THE DOMAIN.
-!+   Y AND Z ARE VECTORS DEFINED ON THE BOUNDARY.
-!+
-!+   THE RESULT IS VECTOR X.
-!+
-!+   OP = 'X=Y     '     :  COPIES Y IN X
-!+   OP = 'X=+Y    '     :  IDEM
-!+   OP = 'X=X+Y   '     :  ADDS Y TO X
-!+   OP = 'X=X+CY  '     :  ADDS C.Y TO X
-!+   OP = 'X=X-Y   '     :  SUBTRACTS Y FROM X
-!+   OP = 'X=CY    '     :  MULTIPLIES Y BY C
-!+   OP = 'X=XY    '     :  MULTIPLIES Y BY X
-!
-!history  J-M HERVOUET (LNH)
-!+        06/01/04
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OP             |-->| STRING INDICATING THE OPERATION TO BE DONE
-!| X              |<--| RESULT (A BIEF_OBJ STRUCTURE)
-!| Y              |-->| TO BE USED IN THE OPERATION
-!| Z              |-->| TO BE USED IN THE OPERATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

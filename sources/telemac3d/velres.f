@@ -1,88 +1,49 @@
-!                   *****************
-                    SUBROUTINE VELRES
-!                   *****************
-!
+!> @brief COMPUTES THE FINAL, SOLENOIDAL VELOCITY FIELD (UE, VE, WE)
+!!        GIVEN THE DYNAMIC PRESSURE P AND THE INTERMEDIATE
+!!        VELOCITY FIELD (UP, VP, WP).
+!!
+!! @verbatim
+!!                   DPART DP
+!!   UE_I = UP_I +  -----------
+!!                   DPART X_I
+!!   U,V,W ARE UP AT THE BEGINNING
+!!   U,V,W ARE UE AT THE END
+!!   I.E. REALISES THE FINAL VELOCITY PROJECTION STEP
+!!   NOTE: PHYSICAL DYNAMIC PRESSURE IS DP  MULTIPLIED BY RHO0/DT
+!!        (NEEDED FOR OUTPUTS)
+!! @endverbatim
+!!
+!! @param[in,out] U         COMPONENT OF VELOCITY
+!! @param[in,out] V         COMPONENT OF VELOCITY
+!! @param[in,out] W         COMPONENT OF VELOCITY
+!! @param[in]     DP        HYDRODYNAMIC PRESSURE, TIMESTEP N+1
+!! @param[in,out] PX        H-DYN. PRESSURE PARTIAL DERIVATIVES
+!! @param[in,out] PY        H-DYN. PRESSURE PARTIAL DERIVATIVES
+!! @param[in,out] PZ        H-DYN. PRESSURE PARTIAL DERIVATIVES
+!! @param[in]     MSK       MASKING LOGICAL FLAG
+!!                          IF YES, THERE IS MASKED ELEMENTS
+!! @param[in,out] MASKEL    ELEMENT MASKING
+!!                          =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in,out] MESH3D    3D MESH
+!! @param[in]     S
+!! @param[in]     IELM3     TYPE OF ELEMENT
+!! @param[in]     OPTBAN    OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
+!!                          MODIFIED AND PIECE-WISE LINEAR
+!! @param[in,out] UNSVOL    INVERSE OF VOLUME OF BASIS FUNCTIONS
+!! @param[in]     DO_UNSVOL IF YES, UNSVOL IS COMPUTED, IF NOT, IT IS GIVEN
+!! @param[in]     NPOIN3    NUMBER OF 3D POINTS
+!! @param[in]     NPOIN2    NUMBER OF 2D POINTS
+!! @param[in]     SIGMAG    LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
+!! @param[in]     IPBOT     PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
+!! @param[in]     AGGLOH
+!! @param[in]     KSORT     CONVENTION FOR FREE VELOCITIES
+!! @param[in]     NPTFR3    NUMBER OF 3D BOUNDARY POINTS
+!! @param[in]     LIUBOL    LATERAL BOUNDARY CONDITIONS OF VELOCITIES
+!! @param[in]     CONCOR    IF YES, CONTINUITY CORRECTION ON OPEN BOUNDARIES
+      SUBROUTINE VELRES
      &(U,V,W,DP,PX,PY,PZ,MSK,MASKEL,MESH3D,S,IELM3,OPTBAN,
      & UNSVOL,DO_UNSVOL,NPOIN3,NPOIN2,SIGMAG,IPBOT,AGGLOH,KSORT,NPTFR3,
      & LIUBOL,CONCOR)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2
-!***********************************************************************
-!
-!brief    COMPUTES THE FINAL, SOLENOIDAL VELOCITY FIELD (UE, VE, WE)
-!+                GIVEN THE DYNAMIC PRESSURE P AND THE INTERMEDIATE
-!+                VELOCITY FIELD (UP, VP, WP).
-!code
-!+                   DPART DP
-!+   UE_I = UP_I +  -----------
-!+                   DPART X_I
-!+
-!+   U,V,W ARE UP AT THE BEGINNING
-!+   U,V,W ARE UE AT THE END
-!+
-!+
-!+   I.E. REALISES THE FINAL VELOCITY PROJECTION STEP
-!+   NOTE: PHYSICAL DYNAMIC PRESSURE IS DP  MULTIPLIED BY RHO0/DT
-!+        (NEEDED FOR OUTPUTS)
-!
-!history  JACEK A. JANKOWSKI - UNIVERSITAET HANNOVER
-!+        12/98 - 04/99
-!+
-!+   NON-HYDROSTATIC VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        06/04/2012
-!+        V6P2
-!+   Unsv3d changed into unsvol and recomputed here with Z, not ZPROP
-!+   Accordingly IPBOT is redone before with Z.
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/06/2016
-!+        V7P2
-!+   New correction on boundaries: free velocities are changed to get
-!+   a better divergence after the Chorin algorithm.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CONCOR         |-->| IF YES, CONTINUITY CORRECTION ON OPEN BOUNDARIES
-!| DO_UNSVOL      |-->| IF YES, UNSVOL IS COMPUTED, IF NOT, IT IS GIVEN
-!| DP             |-->| HYDRODYNAMIC PRESSURE, TIMESTEP N+1
-!| IELM3          |-->| TYPE OF ELEMENT
-!| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
-!| KSORT          |-->| CONVENTION FOR FREE VELOCITIES
-!| LIUBOL         |-->| LATERAL BOUNDARY CONDITIONS OF VELOCITIES
-!| MASKEL         |<->| ELEMENT MASKING
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |<->| 3D MESH
-!| MSK            |-->| MASKING LOGICAL FLAG
-!|                |   | IF YES, THERE IS MASKED ELEMENTS
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| NPTFR3         |-->| NUMBER OF 3D BOUNDARY POINTS
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
-!| PX             |<->| H-DYN. PRESSURE PARTIAL DERIVATIVES
-!| PY             |<->| H-DYN. PRESSURE PARTIAL DERIVATIVES
-!| PZ             |<->| H-DYN. PRESSURE PARTIAL DERIVATIVES
-!| S              |-->|
-!| SIGMAG         |-->| LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
-!| U              |<->| COMPONENT OF VELOCITY
-!| UNSVOL         |<->| INVERSE OF VOLUME OF BASIS FUNCTIONS
-!| V              |<->| COMPONENT OF VELOCITY
-!| W              |<->| COMPONENT OF VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

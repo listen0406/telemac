@@ -1,41 +1,9 @@
-!                   ***********************
-                    LOGICAL FUNCTION CMPOBJ
-!                   ***********************
-!
+!> @brief COMPARES 2 OBJECTS.
+!!
+!! @param[in]     OBJ1 BIEF_OBJ STRUCTURE TO BE COMPARED WITH THE OTHER
+!! @param[in]     OBJ2 BIEF_OBJ STRUCTURE TO BE COMPARED WITH THE OTHER
+      LOGICAL FUNCTION CMPOBJ
      &( OBJ1 , OBJ2 )
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    COMPARES 2 OBJECTS.
-!
-!history  J-M HERVOUET (LNH)
-!+        01/03/90
-!+        V5P1
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        26/06/2015
-!+        V7P1
-!+   Now will never stop but just return TRUE or FALSE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OBJ1           |-->| BIEF_OBJ STRUCTURE TO BE COMPARED WITH THE OTHER
-!| OBJ2           |-->| BIEF_OBJ STRUCTURE TO BE COMPARED WITH THE OTHER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CMPOBJ => CMPOBJ
 !

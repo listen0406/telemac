@@ -1,41 +1,13 @@
-!                   ************************************
-                    DOUBLE PRECISION FUNCTION VEL_PROF_Z
-!                   ************************************
-!
+!> @brief GIVES THE VELOCITY VERTICAL PROFILE AT ENTRANCES.
+!!        THIS PROFILE IS LOGARITHMIC AND DESIGNED SO THAT THE
+!!        INTEGRAL ON THE VERTICAL EQUALS THE DEPTH.
+!!
+!! @param[in]     I      NUMBER OF THE LIQUID BOUNDARY
+!! @param[in]     IOPT   OPTION FOR THE VELOCITY PROFILE
+!! @param[in]     IPLAN  PLAN NUMBER
+!! @param[in]     IPOIN2 2D GLOBAL NUMBER OF POINT CONSIDERED
+      DOUBLE PRECISION FUNCTION VEL_PROF_Z
      &( I , IPOIN2 , IPLAN , IOPT )
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    GIVES THE VELOCITY VERTICAL PROFILE AT ENTRANCES.
-!+
-!+            THIS PROFILE IS LOGARITHMIC AND DESIGNED SO THAT THE
-!+                INTEGRAL ON THE VERTICAL EQUALS THE DEPTH.
-!
-!history  J-M HERVOUET (LNHE)
-!+        01/09/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF THE LIQUID BOUNDARY.
-!| IOPT           |-->| OPTION FOR THE VELOCITY PROFILE
-!| IPLAN          |-->| PLAN NUMBER
-!| IPOIN2         |-->| 2D GLOBAL NUMBER OF POINT CONSIDERED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

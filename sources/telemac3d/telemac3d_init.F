@@ -1,20 +1,5 @@
-!                   *************************
-                    SUBROUTINE TELEMAC3D_INIT
-!                   *************************
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!
-!brief Initialisation step of telemac3d
-!
-!history  Y. AUDOUIN (LNHE)
-!+        23/10/2017
-!+        V8P0
-!+   Creating of the file
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Initialisation step of telemac3d
+      SUBROUTINE TELEMAC3D_INIT
 !
       USE BIEF
       USE OUT_HISTORY
@@ -36,6 +21,8 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX
+      USE OBSTACLES, ONLY : SET_OBS_PROPERTY,GET_OBS_VARIABLE,
+     &  GET_OBS_BLOCKAGE,SET_OBS_VARIABLE
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -550,6 +537,36 @@
         CALL OS('X=C     ',X=S3D_DMOY,C=S3D_D50)
       ENDIF
 !
+! SET WCHU TO 0. NEEDED FOR SCHEME FOR DIFFUSION OF TRACERS = 2 (SET_DIF)
+!
+      IF(NTRAC.GT.0) THEN
+        DO ITRAC=1,NTRAC
+          CALL OS('X=0     ',X=WCHU%ADR(ITRAC)%P)
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     TEMPORARY: SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
+!     (HAS TO BE CALLED BEFORE MASKOB, POROS AND CALCOT,
+!      BUT AFTER LECLIM AND PARINI)
+!
+      IF(MSKOBS) THEN
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_OBSTACLE'
+        CALL POINT_OBSTACLE(T3D_FILES(T3DOBS),T3D_FILES(T3DOGE),
+     &                      T3D_FILES(T3DOTS),T3D_FILES(T3DOHY),MESH2D)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_OBSTACLE'
+!
+!  UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GET_OBS_VARIABLE'
+        CALL GET_OBS_VARIABLE(H,TA,MESH3D%Z,MESH2D%IKLE%I,
+     &                        MESH2D%NELMAX,MESH2D%NPOIN,NPLAN,INFOGR)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GET_OBS_VARIABLE'
+!
+      ENDIF
+!
 ! CLIPS H AND COMPUTES Z, HPROP AND ZPROP
 ! NOTE : HMIN = -1000.0 IN DICTIONARY BUT HMIN IS AT LEAST 0.0
 !        IF OPTBAN=2
@@ -571,7 +588,7 @@
         CALL MASK3D(MESH3D%IFABOR%I,MASKEL%R,MASKPT,MASKBR%R,
      &              X2%R,Y2%R,ZF%R,ZFE%R,H%R,HMIN,AT,LT,IT1%I,
      &              MESH3D%NELBOR%I,NELMAX2,NELEM2,NPOIN2,MESH2D%NELEB,
-     &              NPLAN,NETAGE,IELM3,MESH2D)
+     &              NPLAN,NETAGE,IELM3,MESH2D,MSKUSE,MSKOBS)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE MASK3D'
       ENDIF
 !
@@ -669,6 +686,17 @@
       CALL MASBAS2D(VOLU2D,V2DPAR,UNSV2D,
      &              IELM2H,MESH2D,MSK,MASKEL,T2_01,SVIDE)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MASBAS2D'
+!
+!-----------------------------------------------------------------------
+!
+!     FINALISE SETUP OF OBSTACLE PROPERTIES INCLUDING
+!       - NODE SURFACES (ADDED CONTRIBUTION IN PARALLEL)
+!       - CONNECTION OF OBSTACLES WITH PONDS
+!       - OTHER REMAINING MEMORY ALLOCATION
+!
+      IF(MSKOBS) THEN
+        CALL SET_OBS_PROPERTY(V2DPAR,MESH2D,NPLAN,NTRAC,OPTOBS,SPHERI)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -1349,6 +1377,9 @@
           ENDDO
         ENDIF
       ENDIF
+      IF(MSKOBS) THEN
+        CALL SET_OBS_VARIABLE(HN,U,V,TA,ZPROP,VOLU3DPAR)
+      ENDIF
       IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE SOURCES_SINKS'
       CALL SOURCES_SINKS
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SOURCES_SINKS'
@@ -1366,8 +1397,14 @@
      &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,.FALSE.,MASKEL,
      &              ASSPAR=.TRUE.)
 !
-        CALL OS('X=X-Y      ',X=SMH,Y=DUS2DX)
-        CALL OS('X=X-Y      ',X=SMH,Y=DVS2DY)
+!        CALL OS('X=X-Y      ',X=SMH,Y=DUS2DX)
+!        CALL OS('X=X-Y      ',X=SMH,Y=DVS2DY)
+        DO I=1,NPOIN2
+          IF(H%R(I).GT.HMIN_STOKES) THEN
+            SMH%R(I) = SMH%R(I) - DUS2DX%R(I)
+            SMH%R(I) = SMH%R(I) - DVS2DY%R(I)
+          ENDIF
+        ENDDO
       ENDIF
 !
       IF(BEDBOU)THEN
@@ -1647,6 +1684,14 @@
      &    TA,
      &    NPOIN3,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT3D_KHIONE'
+      ENDIF
+!
+!     READ RECIRCULATION DATA FILE
+!
+      IF(RECIRC) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE READ_RECIRC_FILE'
+        CALL READ_RECIRC_FILE(T3DREC,T3D_FILES)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE READ_RECIRC_FILE'
       ENDIF
 !
       END SUBROUTINE

@@ -1,21 +1,11 @@
-!                   ************************
-                    SUBROUTINE LECDON_KHIONE
-!                   ************************
-!
+!> @brief READS THE STEERING FILE THROUGH A DAMOCLES CALL.
+!!
+!! @param[in,out] FILE_DESC STORES THE FILES 'SUBMIT' ATTRIBUTES
+!!                          IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
+!! @param[in]     PATH      NAME OF CURRENT DIRECTORY
+!! @param[in]     NCAR      LENGTH OF PATH
+      SUBROUTINE LECDON_KHIONE
      & (FILE_DESC,PATH,NCAR)
-!
-!***********************************************************************
-! KHIONE   V9P0
-!***********************************************************************
-!
-!brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
-!|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
-!| NCAR           |-->| LENGTH OF PATH
-!| PATH           |-->| NAME OF CURRENT DIRECTORY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE

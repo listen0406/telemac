@@ -1,22 +1,8 @@
-!                   **********************
-                    SUBROUTINE GET_FREE_ID
-!                   **********************
-!
+!> @brief Returns an unused id to open a file
+!!
+!! @param[in,out] ID ID
+      SUBROUTINE GET_FREE_ID
      &(ID)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    Returns an unused id to open a file
-!
-!history  Y AUDOUIN (LNHE)
-!+        09/09/2016
-!+        V7P2
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ID             |-->| ID
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL, ONLY : MAX_ID, LU
       IMPLICIT NONE

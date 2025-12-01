@@ -1550,7 +1550,7 @@ subroutine prepare_output_var(var_in, f)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: nx, zb, h, u, q, zf, fric, qsed, aux1, aux2, g, eps, &
                        taub, taus, tau_adim, Lx, exner, ntrac, t, &
-                       suspension, Ceq_susp, ws_susp, d50, rho
+                       suspension, Ceq_susp, ws_susp, d50, rho, bed_fric_coef
 use module_bedload, only: tau
 use module_suspension, only: settling_velocity
 implicit none
@@ -1647,7 +1647,7 @@ if (var.ne.'') then
   ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! not a primitive variable, compute res
     do i=1,nx
-      taub(i) = tau(h(i), u(i), Lx(i), 0d0, fric(i))
+      taub(i) = tau(h(i), u(i), Lx(i), 0d0, fric(i)*bed_fric_coef)
     enddo
     f = taub(1:nx)
   ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1661,7 +1661,7 @@ if (var.ne.'') then
     endif
     ! not a primitive variable, compute res
     do i=1,nx
-      taub(i) = tau(h(i), u(i), Lx(i), 0d0, fric(i))
+      taub(i) = tau(h(i), u(i), Lx(i), 0d0, fric(i)*bed_fric_coef)
       taus(i) = taub(i)*tau_adim
     enddo
     f = taus(1:nx)
@@ -1721,8 +1721,8 @@ if (var.ne.'') then
       if (ws_susp.eq.0.d0) then
         ws_susp = settling_velocity(d50)
       endif
-      ustar = sqrt(tau(h(i), u(i), Lx(i), 0d0, fric(i))/rho)
-      f(i) = ws_susp/(0.41*ustar)
+      ustar = sqrt(tau(h(i), u(i), Lx(i), 0d0, fric(i)*bed_fric_coef)/rho)
+      f(i) = ws_susp/(0.4d0*ustar)
     enddo
   ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   elseif (trim(var).eq.' A1') then

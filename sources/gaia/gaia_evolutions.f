@@ -1,15 +1,6 @@
-!                   **************************
-                    SUBROUTINE GAIA_EVOLUTIONS
-!                   **************************
+!> @brief Compute bed evolutions (Update the bed layers)
+      SUBROUTINE GAIA_EVOLUTIONS
 !
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Compute bed evolutions (Update the bed layers)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE INTERFACE_GAIA
       USE BIEF
       USE DECLARATIONS_TELEMAC

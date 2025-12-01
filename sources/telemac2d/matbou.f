@@ -1,67 +1,34 @@
-!                   *****************
-                    SUBROUTINE MATBOU
-!                   *****************
-!
+!> @brief COMPUTES THE MATRICES FOR THE RESOLUTION OF HELMHOLTZ
+!!        EQUATIONS (STEPS 1 AND 3 OF THE ALGORITHM FOR BOUSSINESQ).
+!!
+!! @details
+!! - A11 MULTIPLIES U IN THE EQUATION FOR U
+!! - A12 MULTIPLIES V IN THE EQUATION FOR U
+!! - A21 MULTIPLIES U IN THE EQUATION FOR V
+!! - A22 MULTIPLIES V IN THE EQUATION FOR V
+!! - SMU IS THE SECOND MEMBER IN THE EQUATION FOR U
+!! - SMV IS THE SECOND MEMBER IN THE EQUATION FOR V.
+!!
+!! @warning THIS SUBROUTINE IS NOT CURRENTLY USED
+!!
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] M1     WORK MATRIX STRUCTURE
+!! @param[in,out] M2     WORK MATRIX STRUCTURE
+!! @param[in,out] A11    WORK MATRIX STRUCTURE
+!! @param[in,out] A12    WORK MATRIX STRUCTURE
+!! @param[in,out] A21    WORK MATRIX STRUCTURE
+!! @param[in,out] A22    WORK MATRIX STRUCTURE
+!! @param[in,out] SMU    RIGHT-HAND SIDE OF U EQUATION
+!! @param[in,out] SMV    RIGHT-HAND SIDE OF V EQUATION
+!! @param[in]     VR     ADDITIONAL VARIABLE IN BOUSSINESQ COIMBRA MODEL
+!! @param[in]     VS     ADDITIONAL VARIABLE IN BOUSSINESQ COIMBRA MODEL
+!! @param[in]     H0     REFERENCE DEPTH
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     S      VOID STRUCTURE
+      SUBROUTINE MATBOU
      &(MESH,M1,M2,A11,A12,A21,A22,SMU,SMV,VR,VS,H0,MSK,MASKEL,S)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE MATRICES FOR THE RESOLUTION OF HELMHOLTZ
-!+                EQUATIONS (STEPS 1 AND 3 OF THE ALGORITHM FOR BOUSSINESQ).
-!+
-!+
-!+      A11 MULTIPLIES U IN THE EQUATION FOR U
-!+
-!+      A12 MULTIPLIES V IN THE EQUATION FOR U
-!+
-!+      A21 MULTIPLIES U IN THE EQUATION FOR V
-!+
-!+      A22 MULTIPLIES V IN THE EQUATION FOR V
-!+
-!+      SMU IS THE SECOND MEMBER IN THE EQUATION FOR U
-!+
-!+      SMV IS THE SECOND MEMBER IN THE EQUATION FOR V.
-!
-!warning   THIS SUBROUTINE IS NOT CURRENTLY USED
-!+
-!
-!history  J-M HERVOUET (LNHE)     ; C MOULIN (LNH)
-!+        17/08/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<->| WORK MATRIX STRUCTURE
-!| A12            |<->| WORK MATRIX STRUCTURE
-!| A21            |<->| WORK MATRIX STRUCTURE
-!| A22            |<->| WORK MATRIX STRUCTURE
-!| H0             |-->| REFERENCE DEPTH
-!| M1             |<->| WORK MATRIX STRUCTURE
-!| M2             |<->| WORK MATRIX STRUCTURE
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| S              |-->| VOID STRUCTURE
-!| SMU            |<--| RIGHT-HAND SIDE OF U EQUATION
-!| SMV            |<--| RIGHT-HAND SIDE OF V EQUATION
-!| VR             |<->| ADDITIONAL VARIABLE IN BOUSSINESQ COIMBRA MODEL
-!| VS             |<->| ADDITIONAL VARIABLE IN BOUSSINESQ COIMBRA MODEL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,75 +1,40 @@
-!                 *****************
-                  SUBROUTINE RESCJG
-!                 *****************
-!
+!> @brief SOLVES THE LINEAR SYSTEM A X = B
+!!        USING THE CONJUGATE RESIDUAL METHOD.
+!!
+!! @verbatim
+!!                        PRECONDITIONING
+!!    PRECON VALUE     I                  MEANING
+!!                     I
+!!        0 OR 1       I  NO PRECONDITIONING
+!!                     I
+!!        2            I  DIAGONAL PRECONDITIONING USING THE MATRIX
+!!                     I  DIAGONAL
+!!        3            I  BLOCK-DIAGONAL PRECONDITIONING
+!!                     I
+!!        5            I  DIAGONAL PRECONDITIONING USING THE ABSOLUTE
+!!                     I  VALUE OF THE MATRIX DIAGONAL
+!!                     I
+!!        7            I  CROUT EBE PRECONDITIONING
+!!                     I
+!!       11            I  GAUSS-SEIDEL EBE PRECONDITIONING
+!!                     I
+!! @endverbatim
+!!
+!! @param[in,out] X      INITIAL VALUE, THEN SOLUTION
+!! @param[in]     A      MATRIX OF THE SYSTEM
+!! @param[in,out] B      RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] D      WORK ARRAY: DIRECTION OF DESCENT.
+!! @param[in,out] AD     WORK ARRAY: MATRICE A MULTIPLIED BY D.
+!! @param[in,out] AG     WORK ARRAY: MATRICE A MULTIPLIED BY G.
+!! @param[in,out] G      DESCENT GRADIENT.
+!! @param[in,out] R      RESIDUAL (MAY BE IN THE SAME MEMORY SPACE AS
+!!                       GRADIENT DEPENDING ON CONDITIONING)
+!! @param[in,out] CFG    STRUCTURE OF SOLVER CONFIGURATION
+!! @param[in]     INFOGR IF YES, PRINT A LOG
+!! @param[in,out] AUX    MATRIX FOR PRECONDITIONING
+      SUBROUTINE RESCJG
      &(X, A,B , MESH,D,AD,AG,G,R, CFG,INFOGR,AUX)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    SOLVES THE LINEAR SYSTEM A X = B
-!+                USING THE CONJUGATE RESIDUAL METHOD.
-!code
-!+-----------------------------------------------------------------------
-!+                        PRECONDITIONING
-!+-----------------------------------------------------------------------
-!+    PRECON VALUE     I                  MEANING
-!+-----------------------------------------------------------------------
-!+                     I
-!+        0 OR 1       I  NO PRECONDITIONING
-!+                     I
-!+        2            I  DIAGONAL PRECONDITIONING USING THE MATRIX
-!+                     I  DIAGONAL
-!+        3            I  BLOCK-DIAGONAL PRECONDITIONING
-!+                     I
-!+        5            I  DIAGONAL PRECONDITIONING USING THE ABSOLUTE
-!+                     I  VALUE OF THE MATRIX DIAGONAL
-!+                     I
-!+        7            I  CROUT EBE PRECONDITIONING
-!+                     I
-!+       11            I  GAUSS-SEIDEL EBE PRECONDITIONING
-!+                     I
-!+-----------------------------------------------------------------------
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/02/06
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/06/2015
-!+        V7P1
-!+   CALL PARMOY removed, and stop if Crout preconditionning is asked
-!+   in parallel.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX OF THE SYSTEM
-!| AD             |<->| WORK ARRAY: MATRICE A MULTIPLIED BY D.
-!| AG             |<->| WORK ARRAY: MATRICE A MULTIPLIED BY G.
-!| AUX            |-->| MATRIX FOR PRECONDITIONING.
-!| B              |-->| RIGHT-HAND SIDE OF THE SYSTEM
-!| CFG            |-->| STRUCTURE OF SOLVER CONFIGURATION
-!| D              |<->| WORK ARRAY: DIRECTION OF DESCENT.
-!| G              |<->| DESCENT GRADIENT.
-!| INFOGR         |-->| IF YES, PRINT A LOG.
-!| MESH           |-->| MESH STRUCTURE.
-!| R              |<->| RESIDUAL (MAY BE IN THE SAME MEMORY SPACE AS
-!|                |   | GRADIENT DEPENDING ON CONDITIONING)
-!| X              |<->| INITIAL VALUE, THEN SOLUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_RESCJG => RESCJG
 !

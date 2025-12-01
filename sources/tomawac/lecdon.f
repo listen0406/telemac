@@ -1,58 +1,27 @@
-!                   *****************
-                    SUBROUTINE LECDON
-!                   *****************
-!
+!> @brief THIS SUBROUTINE PROJECTS THE CURRENTS / WINDS ON THE
+!!        COMPUTATION MESH.
+!!        (INSPIRED FROM SUBROUTINE FOND IN TELEMAC2D)
+!!
+!! @param[in,out] F1      FIRST VARIABLE TO READ
+!! @param[in]     NAME1   NAME OF FIRST VARIABLE
+!! @param[in]     MODE1   MODE: 0= DO NOT READ
+!!                        1= READ IF PRESENT
+!! @param[in,out] F2      SECOND VARIABLE TO READ
+!! @param[in]     NAME2   NAME OF SECOND VARIABLE
+!! @param[in]     MODE2   LIKE MODE1 FOR SECOND VARIABLE
+!! @param[in,out] F3      THIRD VARIABLE TO READ
+!! @param[in]     NAME3   NAME OF THIRD VARIABLE
+!! @param[in]     MODE3   LIKE MODE1 FOR THIRD VARIABLE
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NDON    LOGICAL UNIT NUMBER OF THA DATA FILE
+!! @param[in]     FFORMAT
+!! @param[in]     INDIC   FILE FORMAT
+!! @param[in]     CHDON   NAME OF THE VARIABLE READ FROM THE DATA FILE
+!! @param[in,out] TEXTE   NAME OF VARIABLES IN THE SERAFIN FILE
+!! @param[in,out] TROUVE  3 LOGICAL, WILL SAY IF VARIABLES HAVE BEEN FOUND
+      SUBROUTINE LECDON
      &(F1,NAME1,MODE1,F2,NAME2,MODE2, F3,NAME3,MODE3,
      & NPOIN2,NDON,FFORMAT,INDIC,CHDON,TEXTE,TROUVE)
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   21/06/2011
-!***********************************************************************
-!
-!brief    THIS SUBROUTINE PROJECTS THE CURRENTS / WINDS ON THE
-!+                COMPUTATION MESH.
-!+
-!+           (INSPIRED FROM SUBROUTINE FOND IN TELEMAC2D)
-!
-!history  F.MARCOS (LNH)
-!+        01/02/95
-!+        V1P0
-!+
-!history  J-M HERVOUET (EDF - LNHE)
-!+        16/11/2012
-!+        V6P3
-!+   Only SELAFIN format with same mesh kept.
-!
-!history  J-M HERVOUET (EDF - LNHE)
-!+        21/01/2013
-!+        V6P3
-!+   Generalised for reading 3 variables with given names.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHDON          |-->| NAME OF THE VARIABLE READ FROM THE DATA FILE
-!| F1             |<--| FIRST VARIABLE TO READ
-!| F2             |<--| SECOND VARIABLE TO READ
-!| F3             |<--| THIRD VARIABLE TO READ
-!| INDIC          |-->| FILE FORMAT
-!| MODE1          |-->| MODE: 0= DO NOT READ
-!|                |   |       1= READ IF PRESENT
-!| MODE2          |-->| LIKE MODE1 FOR SECOND VARIABLE
-!| MODE3          |-->| LIKE MODE1 FOR THIRD VARIABLE
-!| NAME1          |-->| NAME OF FIRST VARIABLE
-!| NAME2          |-->| NAME OF SECOND VARIABLE
-!| NAME3          |-->| NAME OF THIRD VARIABLE
-!| NDON           |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TEXTE          |<->| NAME OF VARIABLES IN THE SERAFIN FILE
-!| TROUVE         |<->| 3 LOGICAL, WILL SAY IF VARIABLES HAVE BEEN FOUND
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_HERMES

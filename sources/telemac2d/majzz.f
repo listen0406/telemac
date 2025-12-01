@@ -1,53 +1,19 @@
-!                       ****************
-                        SUBROUTINE MAJZZ
-!                       ****************
-!
+!> @brief TIME INTEGRATION WITH NEWMARK SCHEME:
+!!        U_(N+1)=U_N + DT*( (1-GAMMA)ACC_N +GAMMA*ACC_(N+1))
+!!
+!! @note ACC IS THE ACCELERATION (FLUX BALANCE FOR FV)
+!!       - FOR GAMMA=0.5 THE SCHEME IS SECOND ORDER ACCURATE
+!!       - FOR GAMMA=1.0 THE SCHEME IS EULER EXPLICIT (FIRST ORDER)
+!!
+!! @param[in,out] W        (H,HU,HV)
+!! @param[in,out] HT       HT
+!! @param[in,out] FLUX     FLUX AT TIME N
+!! @param[in]     FLUX_OLD FLUX AT TIME N-1
+!! @param[in,out] QU       HU AT TIME TN
+!! @param[in,out] QV       HV AT TIME TN
+!! @param[in]     LIMPRO   BC TYPE
+      SUBROUTINE MAJZZ
      &  (W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief      TIME INTEGRATION WITH NEWMARK SCHEME:
-!!            U_(N+1)=U_N + DT*( (1-GAMMA)ACC_N +GAMMA*ACC_(N+1))
-!!            ACC: IS THE ACCELERATION (FLUX BALANCE FOR FV)
-!!            FOR GAMMA=0.5 THE SCHEME IS SECOND ORDER ACCURATE
-!!            FOR GAMMA=1.0 THE SCHEME IS EULER EXPLICIT (FIRST ORDER)
-!
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        03/15/2011
-!!        V6P1
-!!    CHANGE EXPLICIT EULER BY NEWMARK SCHEME
-!!    GAMMA FIXES THE SCHEME ACCURACY (SEE BELOW)
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        01/07/2013
-!!        V6P3
-!!    cleaning
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        01/25/2013
-!!        V7p0
-!!    add normal projection of flux for liquid
-!!    boundaries
-!!    warning: its impact on mass balance is not taken into account
-!!             to be considered for next release
-!
-!>@history  R. ATA
-!!        25/12/2016
-!!        V7P2
-!!    include rain and evaporation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      FLUX      FLUX AT TIME N
-!>@param  [in]      FLUX_OLD  FLUX AT TIME N-1
-!>@param  [in]      LIMPRO    BC TYPE
-!>@param  [in,out]  QU        HU AT TIME TN
-!>@param  [in,out]  QV        HV AT TIME TN
-!>@param  [in,out]  W         (H,HU,HV)
-!>@param  [in,out]  HT        HT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE BIEF
@@ -103,9 +69,9 @@
         ENDDO
       ENDIF
 !
-!++++++++++++++++++++++++++++++++++++
+!!+++++++++++++++++++++++++++++++++++
 ! TIME INTEGRATION
-!++++++++++++++++++++++++++++++++++++
+!!+++++++++++++++++++++++++++++++++++
 !
       IF(TORDER.EQ.1) THEN
 !

@@ -1,26 +1,11 @@
-!                   *******************
-                    SUBROUTINE VISTURSA
-!                   *******************
-!
+!> @brief COMPUTES THE TURBULENT VISCOSITY ACCORDING TO SPALART ALLMARAS.
+!!
+!! @param[in,out] VISC   TURBULENT DIFFUSION
+!! @param[in]     VISCSA SPALART ALLAMRAS VISCOSITY
+!! @param[in]     NPOIN  NUMBER OF POINTS IN THE MESH
+!! @param[in]     PROPNU LAMINAR VISCOSITY
+      SUBROUTINE VISTURSA
      &(VISC, VISCSA,NPOIN,PROPNU)
-!
-!***********************************************************************
-! TELEMAC2D                                                  31/08/2015
-!***********************************************************************
-!
-!brief    COMPUTES THE TURBULENT VISCOSITY ACCORDING TO SPALART ALLMARAS.
-!
-!history  A BOURGOIN (LNHE)
-!+        31/08/2015
-!+        V7P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| VISCSA         |-->| SPALART ALLAMRAS VISCOSITY
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| PROPNU         |-->| LAMINAR VISCOSITY
-!| VISC           |<--| TURBULENT DIFFUSION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

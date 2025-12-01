@@ -1,28 +1,8 @@
-!                   ************************
-                    SUBROUTINE BIEF_DEALLVEC
-!                   ************************
-!
+!> @brief DEALLOCATES MEMORY FOR A VECTOR STRUCTURE.
+!!
+!! @param[in,out] VEC VECTOR TO BE DEALLOCATED
+      SUBROUTINE BIEF_DEALLVEC
      &(VEC)
-!
-!***********************************************************************
-! BIEF   V7P2
-!***********************************************************************
-!
-!brief    DEALLOCATES MEMORY FOR A VECTOR STRUCTURE.
-!
-!history  Y AUDOUIN (LNHE)
-!+        23/05/2013
-!+        V7P1
-!+    First version
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        21/01/2016
-!+        V7P2
-!+    Adding VEC%NAT=3, combining double precision and integers.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| VEC            |<--| VECTOR TO BE DEALLOCATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

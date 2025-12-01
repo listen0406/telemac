@@ -1,21 +1,5 @@
-!                   *********************
-                    SUBROUTINE TOM_CORFON
-!                   *********************
-!
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   14/06/2011
-!***********************************************************************
-!
-!brief    MODIFIES THE BOTTOM TOPOGRAPHY.
-!
-!history  F. MARCOS
-!+
-!history  OPTIMER (    )
-!+        12/01/2001
-!+
-!+   TOMAWAC/COWADIS MERGE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief MODIFIES THE BOTTOM TOPOGRAPHY.
+      SUBROUTINE TOM_CORFON
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC

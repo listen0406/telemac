@@ -1,30 +1,14 @@
-!                   *****************
-                    SUBROUTINE FPREAD
-!                   *****************
-!
+!> @brief COMPUTES THE PEAK FREQUENCY OF THE VARIANCE SPECTRUM
+!!        USING THE SO-CALLED READ METHOD.
+!!
+!! @param[in,out] FREAD  PEAK FREQUENCY (READ METHOD)
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     EXPO   EXPONENT OF READ METHOD
+      SUBROUTINE FPREAD
      &( FREAD, F, NF, NDIRE, NPOIN2, EXPO)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   15/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE PEAK FREQUENCY OF THE VARIANCE SPECTRUM
-!+                USING THE SO-CALLED READ METHOD.
-!
-!history  M. BENOIT
-!+        30/01/96
-!+        V1P1
-!+   CREATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DENOM          |<->| WORK TABLE
-!| E              |<->| WORK TABLE
-!| EXPO           |-->| EXPONENT OF READ METHOD
-!| F              |---| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FREAD          |<--| PEAK FREQUENCY (READ METHOD)
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, FREQ, DFREQ, TAILF
 !

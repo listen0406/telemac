@@ -1,55 +1,21 @@
-!                   *******************
-                    SUBROUTINE GRADNODT
-!                   *******************
-!
+!> @brief COMPUTES THE GRADIENTS BY TRIANGLES AND NODE
+!!        AND THE DIFFUSION TERM FOR TRACER.
+!!
+!! @param[in]     NS   TOTAL NUMER OF NODES IN THE MESH
+!! @param[in]     NT   TOTAL NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NU   NUMBERING OF NODES IN THE TRIANGLE
+!! @param[in]     AIRT TRIANGLES' AREAS
+!! @param[in]     AIRS CELL'S AREAS
+!! @param[in]     T    TRACERS
+!! @param[in]     DPX
+!! @param[in]     DPY
+!! @param[in,out] DJX  GRADIENTS PER TRIANGLE IN X DIRECTION
+!! @param[in,out] DJY  GRADIENTS PER TRIANGLE IN Y DIRECTION
+!! @param[in,out] DX   GRADIENTS AT NODES IN X DIRECTION
+!! @param[in,out] DY   GRADIENTS AT NODES IN Y DIRECTION
+!! @param[in,out] MESH
+      SUBROUTINE GRADNODT
      &(NS,NT,NU,AIRT,AIRS,T,DPX,DPY,DJX,DJY,DX,DY,MESH)
-!
-!!***********************************************************************
-! TELEMAC2D   V6P3                                   21/07/2013
-!***********************************************************************
-!
-!brief    COMPUTES THE GRADIENTS BY TRIANGLES AND NODE
-!+                AND THE DIFFUSION TERM FOR TRACER.
-!
-!history  INRIA
-!+
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R. ATA (EDF R&D-LNHE)
-!+        13/04/2013
-!+        V6P3
-!+   Optimization and parallel implementation
-!+   More explicit english comments
-!+   Adaptation for new data structure
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AIRS           |-->| CELL'S AREAS
-!| AIRT           |-->| TRIANGLES' AREAS
-!| CE             |<--| DIFFUSION TERM
-!| CVIST          |-->| COEFFICIENT OF TRACER DIFFUSION
-!| DIFT           |-->| LOGICAL TO SAY IF THERE IS TRACER DIFFUSION OR NO
-!| DJX,DJY        |<--| GRADIENTS PER TRIANGLE
-!| DT             |<->| TIME STEP
-!| DX,DY          |<--| GRADIENTS AT NODES
-!| MVIST          |-->| MODEL FOR TRACER DIFFUSION
-!| NS             |-->| TOTAL NUMER OF NODES IN THE MESH
-!| NT             |-->| TOTAL NUMBER OF ELEMENTS IN THE MESH
-!| NU             |-->| NUMBERING OF NODES IN THE TRIANGLE
-!| T              |-->| TRACERS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_GRADNODT => GRADNODT

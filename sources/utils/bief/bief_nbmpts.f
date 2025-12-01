@@ -1,38 +1,11 @@
-!                   ****************************
-                    INTEGER FUNCTION BIEF_NBMPTS
-!                   ****************************
-!
+!> @brief SAME AS BIEF_NBPTS,
+!!        BUT GIVES THE MAXIMUM ALLOWED NUMBER
+!!        IN CASE OF ADAPTIVE MESH.
+!!
+!! @param[in]     IELM TYPE OF ELEMENT
+!! @param[in]     MESH MESH STRUCTURE
+      INTEGER FUNCTION BIEF_NBMPTS
      &(IELM,MESH)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    SAME AS BIEF_NBPTS,
-!+                BUT GIVES THE MAXIMUM ALLOWED NUMBER
-!+                IN CASE OF ADAPTIVE MESH.
-!
-!history  J-M HERVOUET (LNH)
-!+        08/04/04
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| TYPE OF ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL

@@ -1,39 +1,27 @@
-!                   *****************
-                    SUBROUTINE SAINI
-!                   *****************
-!
+!> @brief INITIALISES SA and DES MODELS
+!!
+!! @param[in,out] NU     TURBULENT ENERGY
+!! @param[in]     U      COMPONENT OF VELOCITY
+!! @param[in]     V      COMPONENT OF VELOCITY
+!! @param[in]     W
+!! @param[in]     Z      ELEVATION OF REAL 3D MESH POINTS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     KARMAN KARMAN CONSTANT
+!! @param[in]     NUMIN
+!! @param[in]     UETCAR
+!! @param[in]     H
+!! @param[in]     KFROT
+!! @param[in]     ITURB
+!! @param[in,out] STRAIN NORM OF THE STRAIN RATE TENSOR
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     S      VOID STRUCTURE
+!! @param[in,out] MESH3D 3D MESH
+      SUBROUTINE SAINI
      &(NU,U,V,W,Z,NPOIN2,NPLAN,KARMAN,NUMIN,
      & UETCAR,H,KFROT,ITURB,STRAIN,MSK,MASKEL,S,MESH3D)
-!
-!***********************************************************************
-! TELEMAC3D   V8P0                                   21/08/2018
-!***********************************************************************
-!
-!brief    INITIALISES SA and DES MODELS
-!
-!history  A. BOURGOIN
-!+        21/08/2018
-!+        V8P0
-!+   Creation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NU             |<->| TURBULENT ENERGY
-!| EMIN           |-->| MINIMUM VALUE FOR EPSILON WHEN CLIPPING
-!| EP             |<->| TURBULENT DISSIPATION
-!| KARMAN         |-->| KARMAN CONSTANT
-!| KMIN           |-->| MINIMUM VALUE FOR K WHEN CLIPPING
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| S              |-->| VOID STRUCTURE
-!| STRAIN         |<->| NORM OF THE STRAIN RATE TENSOR
-!| U              |-->| COMPONENT OF VELOCITY
-!| V              |-->| COMPONENT OF VELOCITY
-!| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

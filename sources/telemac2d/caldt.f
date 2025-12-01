@@ -1,60 +1,10 @@
-!                     ****************
-                      SUBROUTINE CALDT
-!                     ****************
-!
+!> @brief Computes the time step under CFL condition
+!!
+!! @param[in,out] DT  TIME STEP
+!! @param[in,out] DTN TIME STEP AT PREVIOUS ITERATION
+!! @param[in,out] LEO LOGICAL FOR GRAPHICAL OUTPUT
+      SUBROUTINE CALDT
      &(DT,DTN,LEO)
-!
-!***********************************************************************
-! TELEMAC-2D
-!***********************************************************************
-!
-!>@brief  Computes the time step under CFL condition
-!
-!>@history  INRIA FOR KINETIC SCHEMES
-!!
-!!        V5P8
-!!
-!
-!>@history  R. ATA (EDF-LNHE) DT FOR REMAINING SCHEMES
-!!        15/03/2010
-!!        V6P1
-!!   Translation of French comments within the FORTRAN sources into
-!!   English comments
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        15/01/2013
-!!        V6P3
-!!   introduce fixed time step
-!!   handle very specific cases
-!!   parallelization
-!
-!>@history  R. ATA (EDF-LNHE) INTRODUCE FIXED TIME STEP
-!!        30/06/2013
-!!        V6P3
-!!  clean and remove unused variables
-!
-!>@history  R. ATA (EDF-LNHE) INTRODUCE FIXED TIME STEP
-!!        11/01/2016
-!!        V7P2
-!!  adjust time step to graphical outputs
-!
-!>@history  J,RIEHME (ADJOINTWARE)
-!!        November 2016
-!!        V7P2
-!!   Replaced EXTERNAL statements to parallel functions / subroutines
-!!   by the INTERFACE_PARALLEL
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        18/10/ 2018
-!!        V78P0
-!!   fix a bug with graphical output when coupling with sisyphe
-!!   COMPLEO is now incremented only by preres_telemac (like FE)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  DT      TIME STEP
-!>@param  [in,out]  DTN     TIME STEP AT PREVIOUS ITERATION
-!>@param  [in,out]  LEO     LOGICAL FOR GRAPHICAL OUTPUT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY:NCSIZE
       USE DECLARATIONS_TELEMAC2D,ONLY:LEOPRD,PTINIG,GRAV,TORDER,
