@@ -8,7 +8,7 @@ import sys
 from argparse import ArgumentParser
 from os import mkdir, path, remove, system
 
-from config import CFGS, add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from utils.exceptions import TelemacException
 from utils.files import get_file_content
 from utils.messages import Messages
@@ -396,7 +396,7 @@ def main():
 #   ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nLoading configuration\n'+'~'*72+'\n')
     parser = ArgumentParser()
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(\
                   "-m", "--modules",
                   dest="modules",
@@ -428,11 +428,11 @@ def main():
                   default=False,
                   help="Will generate the LaTeX file for the reference manual")
 
-#   ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     args = parser.parse_args()
     # path to the root
 
-    update_config(args)
+    config = get_config(args)
 
 #   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # Defining which modules to use
@@ -442,9 +442,9 @@ def main():
     else:
         module_list = args.modules.split(';')
     # Identify Root value
-    CFGS.compute_vnv_info()
-    root = CFGS.get_root()
-    exe_path = path.join(CFGS.get_build(), 'bin', 'damocles')
+    config.compute_vnv_info()
+    root = config.get_root()
+    exe_path = path.join(config.get_build(), 'bin', 'damocles')
     if sys.platform =='win32':
         exe.path += '.exe'
     if not path.exists(exe_path):

@@ -8,15 +8,15 @@ import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path, sep
 
-from config import CFGS, add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from utils.files import create_directories, tel_zip
 from utils.messages import git_banner
 
 
 def main():
     """ Main function of compact_telemac.py """
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nLoading configuration\n'+72*'~'+'\n')
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
@@ -29,7 +29,7 @@ Compact the TELEMAC system files, into various archived:\n
         '''),
         usage=' (--help for help)\n---------\n       =>'
               '  %(prog)s [options] \n---------')
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "-a", "--archive-name", metavar="archive name",
         dest="archive_name", default='',
@@ -50,24 +50,26 @@ Compact the TELEMAC system files, into various archived:\n
              "bare minimum to use telemac-mascaret")
     options = parser.parse_args()
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    update_config(options)
-    root_dir = CFGS.get_root()
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    config = get_config(
+        options.root_dir, options.build_dir, options.config_file
+	)
+    root_dir = config.get_root()
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    version = CFGS.get_version()
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    version = config.get_version()
     git_banner(root_dir, version=version)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for only one common root and zipper ~~~~~~~~~~~~~~~~~~~
-    CFGS.compute_zip_info()
-    cfg = CFGS.config
-    zip_ext = cfg['ZIPPER']
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Works for only one common root and zipper ~~~~~~~~~~~~~~~~~~~
+    config.compute_zip_info()
+    settings = config.config
+    zip_ext = settings['ZIPPER']
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ src_only is independent of config ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ src_only is independent of config ~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if options.src_only:
         # ~~> create the archive directory
         if options.archive_name != '':
@@ -105,8 +107,8 @@ Compact the TELEMAC system files, into various archived:\n
         print('\n... now cleaning ')
         shutil.rmtree(tmp_dir)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ examplesOnly is independent of config ~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ examplesOnly is independent of config ~~~~~~~~~~~~~~~~~~~~~~~
     elif options.examplesOnly:
         # ~~> create the archive directory
         if options.archive_name != '':
@@ -135,17 +137,17 @@ Compact the TELEMAC system files, into various archived:\n
 
     else:
         if options.modules != '':
-            cfg['modules'] = \
+            settings['modules'] = \
                 options.modules.replace(',', ' ')\
                                 .replace(';', ' ').replace('.', ' ')
         # parsing for proper naming
-        CFGS.compute_compact_info()
-        CFGS.light_dump()
+        config.compute_compact_info()
+        config.light_dump()
 
-    # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
-        if cfg['MODULES'] == {}:
+        # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
+        if settings['MODULES'] == {}:
             print('\nNot able to find any modules within your root '
-                    f'directory {cfg["root"]}\n')
+                    f'directory {settings["root"]}\n')
             return 1
 
         # ~~> create the archive directory
@@ -160,7 +162,7 @@ Compact the TELEMAC system files, into various archived:\n
         create_directories(tmp_dir)
         # ~~> copy the content of the following dir
         # into the archive directory
-        dirs = [CFGS.get_build(), 'scripts', 'sources', 'configs']
+        dirs = [config.get_build(), 'scripts', 'sources', 'configs']
         for pid in dirs:
             input_path = path.join(root_dir, pid)
             output_path = input_path.replace(root_dir, tmp_dir)
@@ -169,13 +171,13 @@ Compact the TELEMAC system files, into various archived:\n
             print('    +> '+input_path)
         # ~~> zipping the archive directory
         print('\n... now packaging ')
-        tel_zip(archive_name, tmp_dir, cfg['ZIPPER'])
+        tel_zip(archive_name, tmp_dir, settings['ZIPPER'])
         # ~~> cleaning the archive directory
         print('\n... now cleaning ')
         shutil.rmtree(tmp_dir)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
     return 0
 

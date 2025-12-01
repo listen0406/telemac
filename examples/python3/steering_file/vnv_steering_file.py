@@ -3,9 +3,10 @@
 Validation script for steering_file
 """
 from os import path
-from vvytel.vnv_study import AbstractVnvStudy
+
 from execution.telemac_cas import TelemacCas
 from utils.exceptions import TelemacException
+from vvytel.vnv_study import AbstractVnvStudy
 
 
 class VnvStudy(AbstractVnvStudy):
@@ -24,9 +25,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        from execution.telemac_dico import TelemacDico
-        from config import CFGS
         from os import chdir, getcwd, remove
+
+        from configuration.cfg import get_config
+        from execution.telemac_dico import TelemacDico
 
         list_modules = ['telemac2d',
                         'telemac3d',
@@ -39,11 +41,13 @@ class VnvStudy(AbstractVnvStudy):
                         'gaia',
                         'mascaret']
 
+        config = get_config()
+
         #####
         # Testing dictionaries
         for module in list_modules:
             print("    ~> Testing dico for ", module)
-            dico_name = path.join(CFGS.get_root(), "sources",
+            dico_name = path.join(config.get_root(), "sources",
                                   module, module+".dico")
             dico = TelemacDico(dico_name)
             print(dico)
@@ -54,8 +58,8 @@ class VnvStudy(AbstractVnvStudy):
         test_dir = 'examples/telemac2d/gouttedo'
         file_name = 't2d_gouttedo.cas'
         pwd = getcwd()
-        full_test_dir = path.join(CFGS.get_root(), test_dir)
-        dico_name = path.join(CFGS.get_root(), "sources",
+        full_test_dir = path.join(config.get_root(), test_dir)
+        dico_name = path.join(config.get_root(), "sources",
                               "telemac2d", "telemac2d.dico")
         chdir(full_test_dir)
         print("    ~> Testing steering file: ", file_name)
@@ -68,8 +72,8 @@ class VnvStudy(AbstractVnvStudy):
         test_dir = 'examples/telemac2d/gouttedo'
         file_name = 't2d_gouttedo.cas'
         pwd = getcwd()
-        full_test_dir = path.join(CFGS.get_root(), test_dir)
-        dico_name = path.join(CFGS.get_root(), "sources",
+        full_test_dir = path.join(config.get_root(), test_dir)
+        dico_name = path.join(config.get_root(), "sources",
                               "telemac2d", "telemac2d.dico")
         chdir(full_test_dir)
         print("    ~> Testing translattion of steering file: ", file_name)
@@ -84,8 +88,8 @@ class VnvStudy(AbstractVnvStudy):
         test_dir = 'examples/telemac2d/gouttedo'
         file_name = 't2d_gouttedo.cas'
         pwd = getcwd()
-        full_test_dir = path.join(CFGS.get_root(), test_dir)
-        dico_name = path.join(CFGS.get_root(), "sources",
+        full_test_dir = path.join(config.get_root(), test_dir)
+        dico_name = path.join(config.get_root(), "sources",
                               "telemac2d", "telemac2d.dico")
         chdir(full_test_dir)
         print("    ~> Testing get set in steering file: ", file_name)

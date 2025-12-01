@@ -7,7 +7,7 @@ import os
 import re
 import subprocess
 
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from execution.get import get_mpi_cmd
 
 
@@ -30,9 +30,9 @@ def mpirun_cmd():
     returns the mpirun command to be launched in a shell
     """
     try:
-        update_config()
-        CFGS.compute_execution_info()
-        cfgmpi = CFGS.config['MPI']
+        config = get_config()
+        config.compute_execution_info()
+        cfgmpi = config.settings['MPI']
     except RuntimeError:
         cfgmpi = {}
 

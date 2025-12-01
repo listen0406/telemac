@@ -13,9 +13,9 @@ This script is used to run N simulations of Telemac2d code.
 try:
     nproc = int(sys.argv[1])  # number of processors
 except:
-    from config import CFGS, update_config
-    update_config()
-    if CFGS.has_mpi():
+    from configuration.cfg import get_config
+
+    if get_config().has_mpi():
         nproc = os.cpu_count()
     else:
         nproc = 1

@@ -19,7 +19,7 @@ def run_local_cas(my_study, options):
 
     print('\n... checking parallelisation')
     my_study.set_ncsize(options.ncsize, options.ncnode, options.nctile)
-    if my_study.cfg['MPI'] != {}:
+    if my_study.settings['MPI'] != {}:
         my_study.build_mpi_cmd(options.hosts)
     my_study.set_sortie(options.sortie_file, options.merge)
 
@@ -47,7 +47,7 @@ def run_local_cas(my_study, options):
                 '... Your simulation is ready for launch and you can now :\n')
             print('     +> re-run without option -x (--compileonly) '
                   'or with option --run\n')
-            if my_study.cfg['MPI'] == {}:
+            if my_study.settings['MPI'] == {}:
                 print('     +> or run the following command within '
                       'each local subdirectory:')
                 work_dir = my_study.working_dir
@@ -93,7 +93,7 @@ def run_hpc_cas(my_study, options):
     """
 
     # Just relaunch the whole script in job scheduler
-    if 'PYCODE' in my_study.cfg['HPC']:
+    if 'PYCODE' in my_study.settings['HPC']:
         print('\n... checking parallelisation')
         my_study.set_ncsize(options.ncsize, options.ncnode, options.nctile)
         my_study.build_mpi_cmd(options.hosts)
@@ -104,7 +104,7 @@ def run_hpc_cas(my_study, options):
         my_study.run(options)
 
     # Just launch the execution of homere in job scheduler
-    elif 'EXCODE' in my_study.cfg['HPC']:
+    elif 'EXCODE' in my_study.settings['HPC']:
         full_run = not (options.split or options.merge or
                         options.compileonly or options.run)
         print('\n... checking parallelisation')
@@ -166,7 +166,7 @@ def run_study(steering_file, code_name, options):
             code_name,
             options.w_dir)
 
-    if my_study.cfg['HPC'] == {} or options.mpi:
+    if my_study.settings['HPC'] == {} or options.mpi:
         run_local_cas(my_study, options)
     else:
         run_hpc_cas(my_study, options)
