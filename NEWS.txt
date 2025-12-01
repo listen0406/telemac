@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TOMAWAC/TELEMAC-3D: Use Ztel instead of Zf in Stokes Calculations, in order to
+take into account a modification of bottom in TELEMAC-3D between two calls to
+TOMAWAC, it can be the case if TELEMAC-3D is also coupled with GAIA. 
+
 TelApy: MASCARET and TELEMAC-2D driven studies, including MASCARET-TELEMAC-2D
 longitudinal coupling, now work correctly on Windows.
 
