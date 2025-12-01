@@ -406,30 +406,6 @@ In this case, the names will be assigned as follows:
  NAMES OF POINTS: `SAINT MALO';'CHERBOURG'
 \end{lstlisting}
 
-\section{Fourier analysis}
-
-\telemac{2D} allows the user to analyze free surface variations
-in order to determine the phase and amplitude of one or more waves.
-This can only be done if the mean level is zero.
-Amplitudes and phases are supplied for each point and for each period.
-
-This feature is activated by the keyword \telkey{FOURIER ANALYSIS PERIODS} and
-provides a list of the analysis periods (e.g. the periods of tide-induced waves
-that are to be studied).
-The results are supplied directly at the last time step in the results file with
-the names \telfile{AMPLITUDE1}, \telfile{AMPLITUDE2} etc. for the amplitudes
-and \telfile{PHASE1}, \telfile{PHASE2} etc. for the phases.
-The user estimates the minimum duration of the simulation.
-The keyword \telkey{NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS}
-can be used to reduce the size of the results file.
-
-It is also necessary to specify the time range using the keyword
-\telkey{TIME RANGE FOR FOURIER ANALYSIS} associated with 2 real values:
-the starting time in seconds and the ending time in seconds separated by a
-semicolon.
-If this keyword is left with its default values (0;0),
-the computation will stop with an error message.
-
 \section{Checking the mesh (\telfile{CHECKMESH})}
 
 The \telfile{CHECKMESH} subroutine of the \bief library is available to look for

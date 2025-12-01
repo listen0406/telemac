@@ -77,6 +77,15 @@ defined in the time series coordinates file,
 
 \item The sections output file, which contains the results of the
 ``control sections'' computation.
+
+\item The 3D spectral result file, which contains the results of the fourier analysis
+ associated to the 3D mesh,
+
+\item The 2D result file, which contains the results of the fourier analysis results 
+associated to
+the 2D mesh,
+
+
 \end{itemize}
 
 In addition, the user may have to manage additional files:
@@ -131,9 +140,13 @@ The keywords involved are:
 
 \item \telkey{2D TIME SERIES FILE FORMAT},
 
+\item \telkey{2D SPECTRAL RESULT FILE FORMAT},
+
 \item \telkey{3D RESULT FILE FORMAT},
 
 \item \telkey{3D TIME SERIES FILE FORMAT},
+
+\item \telkey{3D SPECTRAL RESULT FILE FORMAT},
 
 \item \telkey{BINARY ATMOSPHERIC DATA FILE FORMAT},
 
@@ -830,6 +843,37 @@ The two possibilities are:
 domain),
 \item 1: linear interpolation inside the triangle (default value).
 \end{itemize}
+
+\subsection{The spectral files}
+
+In \telemac3d, there are two spectral files defined using the keywords 
+\telkey{3D SPECTRAL RESULT FILE} and \telkey{2D SPECTRAL RESULT FILE}.
+The spectral file contains the results of a Fourier analysis on the variables 
+selected using the keyword \telkey{VARIABLES FOR 2D SPECTRAL PRINTOUTS} and 
+\telkey{VARIABLES FOR 3D SPECTRAL PRINTOUTS}. For each of these variables, 
+the amplitude and phase are written to the spectral result file.
+for each analysis period determined using the keyword \telkey{FOURIER ANALYSIS PERIODS}.
+In addition, also the average of this variable is written to this file 
+The amplitude, phase and average are determined such that the model data 
+of a variable $f$ fit the following expression in a least-square sense:
+\begin{equation}
+f(t_i) = f_0 + \Sigma_j A_j \sin{(\omega_j+t_i+\phi_i)}
+\end{equation}
+Here, $t_i$ is the time at time step $i$, $\omega_j$ is the prescribed 
+frequency corresponding to fourier alaysis period $j$, and $A_j$ and $\phi_j$ 
+are the determined amplitude and phase and $f_0$ is the average. 
+These variables are determined for each node in the model. It is possible to perform 
+the analysis fro multiple non-overlapping time periods in the simulation. 
+In order to determine the analysis periods, one sets the keyword 
+\telkey{TIME RANGE FOR FOURIER ANALYSIS} in seconds since the start of the model.
+As an example, in case one want to perform the analysis for two consecutive 
+periods of 3 months (here taken as 7776000 seconds), after an initial spinup of
+ one week (604800 seconds), one can set: 
+ \begin{verbatim}
+ TIME RANGE FOR FOURIER ANALYSIS : 
+ 604800;8380800;16156800
+ /two three-month analysis periods ater a one week spin-up
+ \end{verbatim}
 
 \section{Results in longitude-latitude}
 If the geometry file is given in longitude-latitude, the result files
