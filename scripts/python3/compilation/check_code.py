@@ -10,7 +10,7 @@ import sys
 from collections import OrderedDict
 from os import path, walk
 
-from config import CFGS
+from configuration.cfg import get_config
 
 INVALID_COMMENT = re.compile(r"^[^!\n0-9#\ ]")
 INDENT = re.compile(r"^(\ ){6}([ ]{2})*[ ][^\ ]")
@@ -134,7 +134,7 @@ def check_code(root_dir: str = ""):
     """Apply check of convention on Fortran files"""
 
     if not root_dir:
-        root_dir = CFGS.get_root()
+        root_dir = get_config().get_root()
 
     code_errors = OrderedDict()
     for name, _ in REGEXS:

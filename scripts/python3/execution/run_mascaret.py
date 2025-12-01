@@ -6,20 +6,21 @@ import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path, remove
 
-from config import CFGS, add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from utils.messages import Messages, git_banner
 
 
-def create_mascaret_files(cfg, cas):
+def create_mascaret_files(cas):
     """
         Creates if not there the following files in the current folder:
         FichierCas.txt That contains the name of the steering file
         Abaques.txt ???
         Controle.txt ???
 
-        param cfg Configuration object
-        param cas Name of the cas file given as argument
+        param cas      Name of the cas file given as argument
     """
+    root = get_config().get_root()
+
     # Always creating FichierCas.txt
     if path.isfile("FichierCas.txt"):
         remove("FichierCas.txt")
@@ -31,19 +32,19 @@ def create_mascaret_files(cfg, cas):
     # Copying the abaque file if necessary
     if not path.isfile("Abaques.txt"):
         print('~+> Copying Abaques.txt')
-        shutil.copyfile(path.join(cfg['root'], 'sources', 'mascaret', 'data',
+        shutil.copyfile(path.join(root, 'sources', 'mascaret', 'data',
                                   'Abaques.txt'),
                         "Abaques.txt")
     # Copying the controle file if necessary
     if not path.isfile("Controle.txt"):
         print('~+> Copying Controle.txt')
-        shutil.copyfile(path.join(cfg['root'], 'sources', 'mascaret', 'data',
+        shutil.copyfile(path.join(root, 'sources', 'mascaret', 'data',
                                   'Controle.txt'),
                         "Controle.txt")
     # Copying Damocle Courlis dictionnary if necessary
     if not path.isfile("dico_Courlis.txt"):
         print('~+> Copying dico_Courlis.txt')
-        shutil.copyfile(path.join(cfg['root'], 'sources', 'mascaret', 'data',
+        shutil.copyfile(path.join(root, 'sources', 'mascaret', 'data',
                                   'dico_Courlis.txt'),
                         "dico_Courlis.txt")
 
@@ -53,8 +54,8 @@ def main():
     Main function that runs the mascaret executable in the current folder
     """
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nLoading configuration \n'+72*'~'+'\n')
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
@@ -63,7 +64,7 @@ Run the mascaret executable in the current folder, given a CAS file.
         '''))
     parser.add_argument("args", nargs='*')
     # ~~> Environment
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "-s", "--sortiefile", action="store_true", dest="sortie_file",
         default=False,
@@ -75,48 +76,47 @@ Run the mascaret executable in the current folder, given a CAS file.
              "(final report at the end)")
     options = parser.parse_args()
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    update_config(options)
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    config = get_config(options.root_dir)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    git_banner(CFGS.get_root(), version=CFGS.get_version())
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    git_banner(config.get_root(), version=config.get_version())
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if len(options.args) < 1:
         print('\nThe name of the CAS file is required\n')
         parser.print_help()
         return 1
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     cas = options.args[0]
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     xcpts = Messages()
 
     # still in lower case
     # parsing for proper naming
-    CFGS.compute_execution_info()
-    cfg = CFGS.config
+    config.compute_execution_info()
 
-    create_mascaret_files(cfg, cas)
+    create_mascaret_files(cas)
 
-    mascaret_exe = path.join(cfg['build'], 'bin', 'mascaret')
+    mascaret_exe = path.join(config.get_build(), 'bin', 'mascaret')
     _, code = xcpts.run_cmd(mascaret_exe, options.bypass)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if xcpts.not_empty() or code != 0:
         print('\n\nHummm ... I could not complete my work.\n'+'~'*72
               + xcpts.except_messages())
         return 1
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     else:
         print('\n\nMy work is done\n\n')
         return 0

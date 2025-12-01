@@ -17,7 +17,7 @@ from collections import OrderedDict
 from os import path, sep
 from xml.dom import minidom
 
-from config import CFGS
+from configuration.cfg import get_config
 from execution.telemac_cas import TelemacCas, get_dico
 from execution.telemac_dico import TelemacDico
 from utils.exceptions import TelemacException
@@ -203,7 +203,7 @@ class MascaretCas():
                     self.case.dico = self.dico
 
                 if lang == 'fr':
-                    keyword = dico.gb2fr[keyword]
+                    keyword = self.dico.gb2fr[keyword]
                 if 'APPARENCE' in self.dico.data[keyword] and \
                         'UNIQUE' in self.dico.data[keyword]['APPARENCE']:
                     if elem.text == None:
@@ -513,8 +513,13 @@ class MascaretCas():
                 if val is not None:
                     casfile = self.get(
                         'parametresGeneraux/fichierMotCleCourlis')
-                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
-                                         "dico_Courlis.txt")
+                    dicofile = path.join(
+                        get_config().get_root(),
+                        'sources',
+                        'mascaret',
+                        'data',
+                        'dico_Courlis.txt',
+                    )
                     casfile = self.root_file + casfile
                     cas = TelemacCas(casfile, dicofile)
                     self.in_files['FICHIER DE GEOMETRIE COURLIS'] = cas.get(

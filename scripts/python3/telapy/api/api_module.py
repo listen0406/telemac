@@ -11,14 +11,13 @@ import logging
 import os
 import shutil
 import sys
-from argparse import Namespace
 from collections import OrderedDict
 from importlib import reload
 
 import numpy as np
 
 from compilation.user_fortran_manager import UserFortranManager
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from execution.get import get_file_format
 from execution.telemac_cas import TelemacCas, get_dico
 from telapy.tools.decode_range import decode_range
@@ -87,7 +86,7 @@ class ApiModule():
             i_log = logging.CRITICAL
         logging.basicConfig(level=i_log)
 
-        update_config()
+        config = get_config()
 
         # User Fortran MUST be loaded before API library import
         if comm is not None:
@@ -99,7 +98,7 @@ class ApiModule():
                 # Compile user fortran
                 if self.rank == 0:
                     user_fortran_manager = UserFortranManager(
-                        module_short_names[name], CFGS.config['build']
+                        module_short_names[name], config.get_build()
                     )
                     self.logger.debug(
                         '%d: starting compilation: %s', self.rank, user_fortran

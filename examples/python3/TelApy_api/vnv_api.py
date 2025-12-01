@@ -3,7 +3,7 @@
 Validation script for TelApy
 """
 import importlib.util
-from sys import platform
+import sys
 
 from vvytel.vnv_study import AbstractVnvStudy
 
@@ -36,22 +36,23 @@ class VnvStudy(AbstractVnvStudy):
             print("  ~> TelApy is not available, skipping Python API tests")
             return
 
-        python = 'python' if platform == 'win32' else 'python3'
+        python = sys.executable
 
         # Telemac2d api run of gouttedo
         self.add_command('vnv_t2d',
-                         f'{python} t2d.py && {python} test_recompile.py',
+                         f'mpiexec -n 1 {python} t2d.py && '
+                         f'mpiexec -n 1 {python} test_recompile.py',
                          hpc=True)
 
         # Telemac2d api run of gouttedo in parallel
         self.add_command('vnv_t2d-par',
                          f'mpiexec -n 4 {python} t2d.py && '
-                         f'mpirun -n 4 {python} test_recompile.py',
+                         f'mpiexec -n 4 {python} test_recompile.py',
                          hpc=True)
 
         # Telemac2d api run of gouttedo Finite Volume
         self.add_command('vnv_t2d_fv',
-                         f'{python} t2d_cin.py',
+                         f'mpiexec -n 1 {python} t2d_cin.py',
                          hpc=True)
 
         # Telemac2d api run of gouttedo Finite Volume in parallel
@@ -61,7 +62,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Telemac2d api run of gouttedo with restart capabilities
         self.add_command('vnv_t2d_rst',
-                         f'{python} t2d_restart.py',
+                         f'mpiexec -n 1 {python} t2d_restart.py',
                          hpc=True)
 
         # Telemac2d api run of gouttedo with restart capabilities in parallel
@@ -71,7 +72,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Tomawac api run of dean
         self.add_command('vnv_wac',
-                         f'{python} wac.py',
+                         f'mpiexec -n 1 {python} wac.py',
                          hpc=True)
 
         # Tomawac api run of dean in parallel
@@ -81,7 +82,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Telemac3d api run of gouttedo3d
         self.add_command('vnv_t3d',
-                         f'{python} t3d.py',
+                         f'mpiexec -n 1 {python} t3d.py',
                          hpc=True)
 
         # Telemac3d api run of gouttedo3d in parallel
@@ -91,7 +92,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Telemac3d-Waqtel api run of heat_exchange
         self.add_command('vnv_t3d-waq',
-                         f'{python} t3d_waq.py',
+                         f'mpiexec -n 1 {python} t3d_waq.py',
                          hpc=True)
 
         # Telemac3d-Waqtel api run of heat_exchange in parallel
@@ -101,7 +102,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Telemac2d-gaia api run of hippodrome-t2d
         self.add_command('vnv_t2d-gai',
-                         f'{python} t2d_gai.py',
+                         f'mpiexec -n 1 {python} t2d_gai.py',
                          hpc=True)
 
         # Telemac2d-gaia api run of hippodrome-t2d in parallel
@@ -111,7 +112,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Telemac3d-gaia api run of hippodrome-t3d
         self.add_command('vnv_t3d-gai',
-                         f'{python} t3d_gai.py',
+                         f'mpiexec -n 1 {python} t3d_gai.py',
                          hpc=True)
 
         # Telemac3d-gaia api run of hippodrome-t3d in parallel
@@ -121,7 +122,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Artemis api run of bj78
         self.add_command('vnv_art',
-                         f'{python} art.py',
+                         f'mpiexec -n 1 {python} art.py',
                          hpc=True)
 
     def _check_results(self):

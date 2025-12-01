@@ -2,12 +2,12 @@
 """
 Example of a TelApy TELEMAC-3D-GAIA run (test case hippodrome)
 """
-from os import chdir, environ, getcwd, path
+from os import chdir, getcwd, path
 
 import numpy as np
 from mpi4py import MPI
 
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from telapy.api.t3d import Telemac3d
 from vvytel.vnv_api import copy_files
 
@@ -22,8 +22,7 @@ def main(recompile=True):
     """
     comm = MPI.COMM_WORLD
 
-    update_config()
-    val_root = CFGS.get_val_root()
+    val_root = get_config().get_val_root()
 
     pwd = getcwd()
 

@@ -2,7 +2,7 @@
 """
 Validation script for MASCARET API in Python 
 """
-from sys import platform
+import sys
 
 from vvytel.vnv_study import AbstractVnvStudy
 
@@ -24,7 +24,7 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
-        python = 'python' if platform == 'win32' else 'python3'
+        python = sys.executable
 
         # Mascaret api run of Test1
         self.add_command('vnv_mascaret',

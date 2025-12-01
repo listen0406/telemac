@@ -3,7 +3,7 @@
 Validation script for HERMES Python API
 """
 import importlib.util
-from sys import platform
+import sys
 
 from vvytel.vnv_study import AbstractVnvStudy
 
@@ -24,7 +24,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        python = 'python' if platform == 'win32' else 'python3'
+        python = sys.executable
 
         # Skip read-write tests if the HERMES Python API is not available
         if importlib.util.find_spec("_hermes") is not None:

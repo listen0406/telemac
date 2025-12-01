@@ -31,10 +31,9 @@ def get_dico(module):
 
     @return str The dictionary path.
     """
-    from config import CFGS, update_config
-    if CFGS is not None:
-        update_config()
-        build = CFGS.get_build()
+    from configuration.cfg import get_config
+    
+    build = get_config().get_build()
 
     dico_path = path.join(build, "dictionaries", f"{module}.dico")
     if not path.exists(dico_path):

@@ -104,7 +104,6 @@ def launch_coupling(nb1d):
     @param nb1d (int) number of 1d model instances
     """
     from mpi4py import MPI
-
     from telapy.coupling.mascaret_cpl import mascaret_cpl
     from telapy.coupling.telemac2d_cpl import telemac2d_cpl
 
@@ -161,7 +160,7 @@ def main():
     elif args.command == 'launcher':
         launch_coupling(args.ncsize1d)
     else:
-        args.print_help()
+        parser.print_help()
         return 1
 
     return 0

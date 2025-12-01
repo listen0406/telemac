@@ -1,7 +1,7 @@
 """
 Validation script for thacker (planar surface in a paraboloid)
 """
-from config import CFGS
+from configuration.cfg import get_config
 from execution.telemac_cas import TelemacCas, get_dico
 from pretel.stbtel_refine import run_refine
 from vvytel.vnv_study import AbstractVnvStudy
@@ -59,7 +59,7 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
         # get TELEMAC root directory:
-        root_dir = CFGS.get_root()
+        root_dir = get_config().get_root()
 
         # Loop over schemes
         for ids, sc in enumerate(self.schemes):

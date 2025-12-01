@@ -3,11 +3,13 @@
 Validation script for flume tracer
 """
 import numpy as np
-from vvytel.vnv_study import AbstractVnvStudy
+import scipy.special as sc
+
+from configuration.cfg import get_config
 from execution.telemac_cas import TelemacCas, get_dico
 from pretel.stbtel_refine import run_refine
-from config import CFGS
-import scipy.special as sc
+from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -63,7 +65,7 @@ class VnvStudy(AbstractVnvStudy):
         # Define the cases and studies:
         #
         # get TELEMAC root directory
-        root_dir = CFGS.get_root()
+        root_dir = get_config().get_root()
 
         # Loop over schemes
         for ids, sc in enumerate(self.schemes):
@@ -135,14 +137,17 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        import numpy as np
-        import matplotlib.tri as mtri
-        from scipy.interpolate import interp1d
         from os import path
-        from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d, \
-                vnv_plotbar, vnv_plot1d_convergence
-        from vvytel.vnv_tools import compute_norm, compute_diff
+
+        import matplotlib.tri as mtri
+        import numpy as np
+        from scipy.interpolate import interp1d
+
         from data_manip.computation.volume import compute_fv_cell_area
+        from postel.plot_vnv import (vnv_plot1d_convergence,
+                                     vnv_plot1d_polylines, vnv_plot2d,
+                                     vnv_plotbar)
+        from vvytel.vnv_tools import compute_diff, compute_norm
 
         #======================================================================
         # GET TELEMAC RESULT FILES:

@@ -8,7 +8,7 @@ import re
 import shlex
 import subprocess
 
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from execution.get import get_mpi_cmd, get_hpc_cmd, get_hpc_depend
 
 
@@ -43,9 +43,9 @@ def mpirun_cmd():
     returns the mpirun command to be launched in a shell
     """
     try:
-        update_config()
-        CFGS.compute_execution_info()
-        cfgmpi = CFGS.config['MPI']
+        config = get_config()
+        config.compute_execution_info()
+        cfgmpi = config.settings['MPI']
     except RuntimeError:
         cfgmpi = {}
 
@@ -85,16 +85,16 @@ def hpc_cmd():
     returns the batch command and job skeleton
     """
     try:
-        update_config()
-        CFGS.compute_execution_info()
-        cfghpc = CFGS.config['HPC']
+        config=get_config()
+        config.compute_execution_info()
+        cfghpc = config.settings['HPC']
     except Exception:
         cfghpc = {}
 
     if cfghpc != {}:
-        cmd = get_hpc_cmd(CFGS.config['HPC'])
-        jobfile = CFGS.config['HPC']['STDIN'][0]
-        stdin = CFGS.config['HPC']['STDIN'][1]
+        cmd = get_hpc_cmd(config.settings['HPC'])
+        jobfile = config.settings['HPC']['STDIN'][0]
+        stdin = config.settings['HPC']['STDIN'][1]
     else:
         raise Exception("ERROR: hpc section not found in config file")
     return cmd, jobfile, stdin
@@ -105,14 +105,14 @@ def hpc_dep():
     returns the batch dependency option
     """
     try:
-        update_config()
-        CFGS.compute_execution_info()
-        cfghpc = CFGS.config['HPC']
+        config=get_config()
+        config.compute_execution_info()
+        cfghpc = config.settings['HPC']
     except Exception:
         cfghpc = {}
 
     if cfghpc != {}:
-        dep = get_hpc_depend(CFGS.config['HPC'])
+        dep = get_hpc_depend(config.settings['HPC'])
     else:
         raise Exception("ERROR: hpc section not found in config file")
     if dep == '':

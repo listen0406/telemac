@@ -3,16 +3,15 @@
 Example of a TelApy MASCARET run (test case steady_kernel)
 """
 
-from os import chdir, environ, getcwd, path
+from os import chdir, getcwd, path
 
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from telapy.api.masc import Mascaret
 
 
 def main():
     "Main function"
-    update_config()
-    val_root = CFGS.get_val_root()
+    val_root = get_config().get_val_root()
 
     pwd = getcwd()
 
