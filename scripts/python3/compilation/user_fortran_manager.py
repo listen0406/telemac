@@ -64,7 +64,7 @@ class UserFortranManager:
             # Assume that we are running on Linux or another Unix-like OS
             os.environ["LD_PRELOAD"] = ""
 
-    def build_library(self, fortran_dir, working_dir):
+    def build_library(self, input_files, working_dir):
         """Build a User Fortran library for the given TELEMAC module.
 
         @details The built library is loaded using the OS library preloading
@@ -79,7 +79,7 @@ class UserFortranManager:
         @note Possible fortran files may or may not be associated with the
         principal code and may be files or directories.
 
-        @param fortran_dir (str) The User Fortran directory.
+        @param input_files (str) A User Fortran directory or single file
         @param working_dir (str) The working directory where the library will
                                  be copied.
         """
@@ -99,11 +99,19 @@ class UserFortranManager:
             build_commands = json.load(f)
         obj_sfx = build_commands[self._code_name]["object_suffix"]
 
-        # Build a list of all Fortran files located in 'user_fortran'
-        # and a list of corresponding object files
+        # Build a list of all Fortran files to build, and a list of
+        # corresponding object files
         fortran_files = []
         object_files = []
-        for f in sorted(os.listdir(fortran_dir)):
+
+        if os.path.isdir(input_files):
+            user_files = sorted(os.listdir(input_files))
+            fortran_dir = input_files
+        else:
+            user_files = [os.path.basename(input_files)]
+            fortran_dir = os.path.dirname(input_files)
+
+        for f in user_files:
             fname = os.path.join(fortran_dir, f)
             if not os.path.isfile(fname):
                 continue
