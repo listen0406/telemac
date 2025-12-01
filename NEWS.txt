@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TelApy: MASCARET and TELEMAC-2D driven studies, including MASCARET-TELEMAC-2D
+longitudinal coupling, now work correctly on Windows.
+
 VnV: allow Python validation test cases to run correctly on Windows when the
 Python launcher is used to execute Python scripts and 'python.exe' is not found
 in PATH.
