@@ -7,7 +7,6 @@ from pathlib import Path
 from shutil import copy2, rmtree
 from time import localtime, strftime
 
-from compilation.user_fortran_manager import UserFortranManager
 from configuration.cfg import get_config
 from execution.get import (get_glogeo, get_gretel_cmd, get_hpc_cmd,
                            get_hpc_depend, get_mpi_cmd, get_partel_cmd,
@@ -19,6 +18,7 @@ from execution.process import (check_para_tilling, process_artnim,
 from execution.run import run_code, run_partition, run_recollection
 from execution.run_mascaret import create_mascaret_files
 from execution.telemac_cas import TelemacCas, get_dico
+from execution.user_fortran_manager import UserFortranManager
 from postel.parser_output import get_latest_output_files
 from utils.exceptions import TelemacException
 from utils.files import get_file_content, put_file_content, zipsortie
@@ -178,6 +178,9 @@ class Study():
 
         self.set_working_dir(working_dir)
         self.set_exe()
+        self.user_fortran_manager = UserFortranManager(
+            code_name, self.working_dir
+        )
 
     def set_working_dir(self, working_dir_name=''):
         """
@@ -339,17 +342,8 @@ class Study():
         # >>> Placing yourself in the temporary folder
         chdir(self.working_dir)
 
-        # If a User Fortran directory exists
-        if path.exists("user_fortran"):
-            self.user_fortran_manager = UserFortranManager(
-                self.code_name, self.settings['build']
-            )
-        else:
-            self.user_fortran_manager = None
-
         self.exe_name = process_executable(
             self.working_dir,
-            self.settings['build'],
             self.user_fortran_manager,
             self.code_name,
         )
@@ -473,7 +467,7 @@ class Study():
         Local run of the study (sequential or parallel)
         """
         if self.user_fortran_manager is not None:
-            self.user_fortran_manager.activate()
+            self.user_fortran_manager.preload_library()
 
         chdir(self.working_dir)
         print('\n\nIn {}:\n{}\n\n'.format(self.working_dir, self.run_cmd))
@@ -481,7 +475,7 @@ class Study():
         run_code(self.run_cmd, self.sortie_file)
 
         if self.user_fortran_manager is not None:
-            self.user_fortran_manager.deactivate()
+            self.user_fortran_manager.reset_preloading()
 
     def run_hpc_exe(self, options, job_id=''):
         """

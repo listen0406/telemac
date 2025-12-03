@@ -1,59 +1,96 @@
 """Handle the building and loading of a User Fortran library."""
 
+import ctypes
 import json
 import os
 import shutil
 import sys
+from ctypes import wintypes
 
+from configuration.cfg import get_config
 from utils.exceptions import TelemacException
 from utils.messages import Messages
 
 
 class UserFortranManager:
-    """Class used to handle the building and loading of a User Fortran library."""
+    """Class used to handle the building and loading of a User Fortran library.
+
+    @details On Linux and macOS systems, the built library can be either loaded
+    directly, or using the OS library preloading technique. On Windows, the
+    library is injected at runtime by the executable using DLL injection and
+    function hooking.
+    """
 
     def __init__(
         self,
         code_name,
-        build_directory,
+        working_dir,
     ):
         """Initialize a UserFortranManager manager for a given TELEMAC
         module and a given TELEMAC build directory.
 
         @param code_name (str) Name of the TELEMAC module.
-        @param build_directory (str) Path to a TELEMAC build directory
+        @param working_dir (str) Directory where the library should be built.
         """
         self._code_name = code_name
-        self._library_name = ""
-        self._build_directory = build_directory
-        self._build_commands_file = os.path.join(
-            build_directory, "build_commands.json"
+
+        build_dir = get_config().get_build()
+
+        # Load the build commands file
+        build_commands_file = os.path.join(build_dir, "build_commands.json")
+        if not os.path.exists(build_commands_file):
+            raise TelemacException(
+                "\nNot able to find the build commands file: "
+                f"{build_commands_file} \n"
+                "\n ...you might need to rebuild TELEMAC"
+            )
+        with open(build_commands_file, "r") as f:
+            self._build_commands = json.load(f)
+
+        # Set the User Fortran library path
+        lib_file = self._build_commands[self._code_name]["output_file"].replace(
+            "<libname>", "user_fortran"
         )
+        self._lib_path = os.path.join(working_dir, lib_file)
+        if sys.platform == "win32":
+            lib_path = os.path.join(
+                build_dir, "bin", "libuser_lib_injector.dll"
+            )
+            self._injector = ctypes.WinDLL(lib_path)
+            self._injector.InjectUserLibrary.argtypes = [wintypes.LPCWSTR]
+            self._injector.InjectUserLibrary.restype = wintypes.BOOL
 
-    @property
-    def library_name(self) -> str:
-        """Get the User Fortran library name.
+    def load_library(self):
+        """Load the User Fortran library."""
+        if not os.path.exists(self._lib_path):
+            return
 
-        @return (str) Full path to the User Fortran library
-        """
-        self._library_name
+        if sys.platform == "win32":
+            self._injector.InjectUserLibrary(self._lib_path)
+        else:
+            ctypes.cdll.LoadLibrary(self._lib_path)
 
-    def activate(self):
+    def preload_library(self):
         """Activate the User Fortran library using the OS preloading mechanism.
-        Not effective on Windows.
+
+        @note Not effective on Windows.
         """
+        if not os.path.exists(self._lib_path):
+            return
+
         if sys.platform == "darwin":
-            os.environ["DYLD_INSERT_LIBRARIES"] = self._library_name
+            os.environ["DYLD_INSERT_LIBRARIES"] = self._lib_path
         elif sys.platform == "win32":
-            # On Windows, the library will be loaded by the executable
+            # On Windows, the library is loaded by the executable
             pass
         else:
             # Assume that we are running on Linux or another Unix-like OS
-            os.environ["LD_PRELOAD"] = self._library_name
+            os.environ["LD_PRELOAD"] = self._lib_path
 
-    def deactivate(self):
+    def reset_preloading(self):
         """Deactivate the User Fortran library preloading.
-        Not effective on Windows.
+
+        @note Not effective on Windows.
         """
         if sys.platform == "darwin":
             os.environ["DYLD_INSERT_LIBRARIES"] = ""
@@ -64,40 +101,25 @@ class UserFortranManager:
             # Assume that we are running on Linux or another Unix-like OS
             os.environ["LD_PRELOAD"] = ""
 
-    def build_library(self, input_files, working_dir):
-        """Build a User Fortran library for the given TELEMAC module.
+    def build_library(self, input_files):
+        """Build a User Fortran library from given Fortran source file(s).
 
-        @details The built library is loaded using the OS library preloading
-        technique on Linux and macOS systems. On Windows, the library is built
-        as a replacement dynamic library combing all dependent modules into
-        ones, and including the user-modified code.
+        @note If the User Fortran library already exists and the User Fortran
+        sources have not been modified, then the library remains valid and is
+        not rebuilt.
 
-        @note If the User FORTRAN library exist, the User Fortran files
-        have not been modified, and the system has not been rebuilt,
-        then the library remains valid and is not rebuilt.
-
-        @note Possible fortran files may or may not be associated with the
-        principal code and may be files or directories.
+        @note Any type of Fortran source is possible, provided that at least
+        one TELEMAC Fortran function or subroutine is replaced.
 
         @param input_files (str) A User Fortran directory or single file
-        @param working_dir (str) The working directory where the library will
-                                 be copied.
         """
+        config = get_config()
+
         # Exception error, if any
         mes = Messages(size=10)
 
-        # Extract compile commands from build_commands.json
-        if not os.path.exists(self._build_commands_file):
-            raise TelemacException(
-                "\nNot able to find the build commands file: "
-                f"{self._build_commands_file} \n"
-                "\n ...you might need to rebuild TELEMAC"
-            )
-
-        # Load build commands and get object files suffix
-        with open(self._build_commands_file, "r") as f:
-            build_commands = json.load(f)
-        obj_sfx = build_commands[self._code_name]["object_suffix"]
+        # Get object files suffix
+        obj_sfx = self._build_commands[self._code_name]["object_suffix"]
 
         # Build a list of all Fortran files to build, and a list of
         # corresponding object files
@@ -143,10 +165,10 @@ class UserFortranManager:
         # Compile Fortran files if needed
         if fortran_files:
             # Retrieve the command line used to compile Fortran files
-            obj_cmd = build_commands[self._code_name]["compile"]
+            obj_cmd = self._build_commands[self._code_name]["compile"]
             # Replace the '[build]' tag with the actual build directory
             obj_cmd = obj_cmd.replace(
-                "[build]", os.path.normpath(self._build_directory)
+                "[build]", os.path.normpath(config.get_build())
             )
             print("  ~> Compiling Fortran files")
             for f90 in fortran_files:
@@ -167,17 +189,9 @@ class UserFortranManager:
                 print(" ... completed")
                 object_files.append(obj_name)
 
-        # Set the generated library path (temporary path)
-        lib_name = code_name if sys.platform == "win32" else "user_fortran"
-        lib_file = build_commands[self._code_name]["output_file"].replace(
-            "<libname>", lib_name
-        )
-
-        # Set the output library path (final path)
-        lib_path = os.path.join(working_dir, lib_file)
-        if os.path.exists(lib_path):
-            # Check that the library needs to be rebuilt
-            lib_mtime = os.path.getmtime(lib_path)
+        # Check that the library needs to be rebuilt
+        if os.path.exists(self._lib_path):
+            lib_mtime = os.path.getmtime(self._lib_path)
             rebuild = False
             for obj in object_files:
                 obj_mtime = os.path.getmtime(obj)
@@ -187,34 +201,33 @@ class UserFortranManager:
         else:
             rebuild = True
 
-        # Exit if the library already exists does not need to be rebuilt
+        # Exit if the library already exists and does not need to be rebuilt
         if not rebuild:
-            self._library_name = lib_path
             # Move out of the User Fortran directory
             os.chdir(curdir)
             return
 
         # Retrieve the command line to link the User Fortran library
-        link_cmd = build_commands[self._code_name]["link"]
+        link_cmd = self._build_commands[self._code_name]["link"]
         # Replace the '[build]' tag with the actual build directory
         link_cmd = link_cmd.replace(
-            "[build]", os.path.normpath(self._build_directory)
+            "[build]", os.path.normpath(config.get_build())
         )
-        link_cmd = link_cmd.replace(
-            "<objs>", " ".join(object_files)
-        ).replace("<libname>", lib_name)
+        link_cmd = link_cmd.replace("<objs>", " ".join(object_files)).replace(
+            "<libname>", "user_fortran"
+        )
         tail, code = mes.run_cmd(link_cmd, False)
         if code != 0:
             raise TelemacException(
                 f"Could not link your library (runcode={code}).\n"
                 f"        {tail}"
             )
-        print("         created: " + os.path.basename(lib_file))
+        lib_file = os.path.basename(self._lib_path)
+        print(f"         created: {lib_file}")
 
         # Move the generated file to the output directory
         if os.path.exists(lib_file):
-            shutil.move(lib_file, lib_path)
-        self._library_name = lib_path
+            shutil.move(lib_file, self._lib_path)
 
         # Move out of the User Fortran directory
         os.chdir(curdir)
