@@ -1825,6 +1825,34 @@ AIDE1 =
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
 /
+NOM = 'METHODE D''INTERPOLATION DES SERIES TEMPORELLES'
+NOM1 = 'INTERPOLATION METHOD FOR TIME SERIES'
+TYPE = INTEGER
+INDEX = 122
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'INTERPM'
+CHOIX =
+'0="Plus proche voisin"';
+'1="Interpolation lineaire"'
+CHOIX1 =
+'0="Nearest neighbor search"';
+'1="Linear interpolation"'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'FICHIERS DE SORTIE';'FICHIERS RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'RESULTS FILES'
+NIVEAU = 0
+AIDE =
+'Methode d interpolation utilisee pour extraire les series temporelles
+aux coordonnees renseignees dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES} (1 ou 2).'
+AIDE1 =
+'Interpolation method used for the time series extraction at the
+locations provided in the \telkey{TIME SERIES COORDINATES FILE}
+(1 or 2).'
+/
 ////////////////////////////////////////////////////////////////////////
 /////// 1.3.2-CONTROL SECTION
 ////////////////////////////////////////////////////////////////////////
@@ -2050,34 +2078,6 @@ When NO is selected, the listing only includes the heading and the
 phrase "NORMAL END OF PROGRAM".
 In addition, the options \telkey{MASS-BALANCE} and
 \telkey{VALIDATION} are inhibited. Not recommended for use.'
-/
-NOM = 'METHODE D''INTERPOLATION DES SERIES TEMPORELLES'
-NOM1 = 'INTERPOLATION METHOD FOR TIME SERIES'
-TYPE = INTEGER
-INDEX = 122
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'INTERPM'
-CHOIX =
-'0="Plus proche voisin"';
-'1="Interpolation lineaire"'
-CHOIX1 =
-'0="Nearest neighbor search"';
-'1="Linear interpolation"'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'INITIALISATION';'FICHIERS D ENTREE'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'INITIALIZATION';'INPUT FILES'
-NIVEAU = 0
-AIDE =
-'Methode d interpolation utilisee pour extraire les series temporelles
-aux coordonnees renseignees dans le
-\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES} (1 ou 2).'
-AIDE1 =
-'Interpolation method used for the time series extraction at the
-locations provided in the \telkey{TIME SERIES COORDINATES FILE}
-(1 or 2).'
 /
 NOM = 'VARIABLES A IMPRIMER'
 NOM1 = 'VARIABLES TO BE PRINTED'
