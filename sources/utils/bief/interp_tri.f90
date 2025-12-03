@@ -19,7 +19,7 @@
 !----------------------------------------------------------------------
       PRIVATE
 
-      PUBLIC :: INTERPDATA, INTERP_POINT_PREPARE, INTERP_POINT
+      PUBLIC :: INTERPDATA,INTERP_POINT_PREPARE,INTERP_POINT
 
       SAVE
 
@@ -192,7 +192,7 @@
         IF(I1.GT.0 .AND. I2.GT.0 .AND. I3.GT.0) THEN
         ! Perform interpolation by matrix vector product
           N = N+1
-          IF (.NOT.ISDIR) THEN
+          IF(.NOT.ISDIR) THEN
             DATA_OUT(N) = INTVAR%WEIGHTS(I,1)*DATA_IN(I1) +  &
                           INTVAR%WEIGHTS(I,2)*DATA_IN(I2) +  &
                           INTVAR%WEIGHTS(I,3)*DATA_IN(I3)

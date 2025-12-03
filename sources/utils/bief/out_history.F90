@@ -10,7 +10,7 @@
 !----------------------------------------------------------------------
 !
       ! Definition of data types
-      
+
       TYPE LOCALDATA
         ! Data on local processor
         INTEGER :: NRCELLLOC

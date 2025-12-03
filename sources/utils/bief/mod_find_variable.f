@@ -25,14 +25,14 @@
 !!
 !! If no optional parameter is given, the last record is chosen.
 !!
-!! It is possible to use this routine to read data on a different 
-!! mesh. These data are then interpolated automatically using 
+!! It is possible to use this routine to read data on a different
+!! mesh. These data are then interpolated automatically using
 !! linear interpolation. For nodes that are outside the data mesh,
-!! nearest neighbour interpolation is used. 
+!! nearest neighbour interpolation is used.
 !! In order to use this functionality, one needs to add the
 !! optional input arguments FILEOBJ and MESH. Note that this works
 !! only for variables that change in time.
-
+!!
 !! In the default version, find_variable reads the data at the
 !! time step before and after the requested time each time it is
 !! called.
@@ -67,7 +67,6 @@
 !
       USE BIEF, ONLY : DATE_MJD2SEC, BIEF_FILE, BIEF_MESH
       USE INTERFACE_HERMES
-      USE DECLARATIONS_SPECIAL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -110,7 +109,7 @@
 !       TIME ASKED
 !
 !       EPSILON TO BE CONSIDERED
-        IF(PRESENT(EPS_TIME))THEN
+        IF(PRESENT(EPS_TIME)) THEN
           EPS=EPS_TIME
         ELSE
           EPS=0.D0
@@ -118,7 +117,7 @@
 
         IF(PRESENT(FILEOBJ)) THEN
           IF(.NOT.FILEOBJ%IS_INITIALIZED) THEN
-            IF (PRESENT(MESH)) THEN
+            IF(PRESENT(MESH)) THEN
               CALL FIND_VARIABLE_PREPARE(FILEOBJ,MESH)
             ELSE
               CALL FIND_VARIABLE_PREPARE(FILEOBJ)
@@ -140,9 +139,9 @@
 !       IDENTIFY THE TWO RECORDS IN BETWEEN OUR TIME
 !
         !process the offsets from the reference time
-        IF (TEL_OFFSET1.GE.1.D-16) THEN
+        IF(TEL_OFFSET1.GE.1.D-16) THEN
           CALL GET_MESH_DATE(FFORMAT, FID, DATE, IERR)
-          IF (ANY(DATE.NE.0)) THEN
+          IF(ANY(DATE.NE.0)) THEN
             OFFSET_FILE = DATE_MJD2SEC(DATE(1:3),DATE(4:6))
             TIME_FULL = TIME + TEL_OFFSET1
           ELSE
@@ -311,7 +310,7 @@
         CALL GET_DATA_NTIMESTEP(FFORMAT,FID,NTIMESTEP,IERR)
         CALL CHECK_CALL(IERR, 'READ_DATA:GET_DATA_NTIMESTEP')
         ! Check if record was given if not 0 is taken
-        IF (PRESENT(RECORD)) THEN
+        IF(PRESENT(RECORD)) THEN
           ! Taking last time step
           IF(RECORD.EQ.-1) THEN
             RRECORD = NTIMESTEP - 1
@@ -342,7 +341,7 @@
         CALL CHECK_CALL(IERR, 'FIND_VARIABLE:GET_DATA_VAR_LIST')
         I=1
         DO WHILE(I.LE.NVAR)
-          IF (VAR_LIST(I).EQ.VAR_NAME) EXIT
+          IF(VAR_LIST(I).EQ.VAR_NAME) EXIT
           I = I +1
         ENDDO
         IF(I.EQ.NVAR+1) THEN
@@ -454,7 +453,7 @@
         ENDIF
       ENDIF
 
-      IF (PRESENT(MESH)) THEN
+      IF(PRESENT(MESH)) THEN
         CALL FIND_VARIABLE_INTERPW(FILEOBJ,MESH)
       ELSE
         FILEOBJ%INTERP = .FALSE.
@@ -483,47 +482,43 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      TYPE (BIEF_FILE), INTENT(INOUT) :: FILEOBJ
+      TYPE (BIEF_MESH), INTENT(IN)    :: MESH
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I,J,JMIN,NPLAN,IERR,TYP_ELEM,NELEM,NPOIN,NDP
 
-      TYPE (BIEF_FILE),  INTENT(INOUT)  :: FILEOBJ
-      TYPE (BIEF_MESH),  INTENT(IN)     :: MESH
-
-      INTEGER  :: I,J,JMIN,NPLAN,IERR,TYP_ELEM,NELEM,NPOIN,
-     &  NDP
-
-      INTEGER,ALLOCATABLE :: TMPIKLE(:)
-      LOGICAL, ALLOCATABLE, TARGET ::  MASKARR(:)
+      INTEGER, ALLOCATABLE :: TMPIKLE(:)
+      LOGICAL, ALLOCATABLE, TARGET :: MASKARR(:)
       DOUBLE PRECISION MAXDIST,TMPDIST,MINDIST
-      DOUBLE PRECISION,PARAMETER :: EPS = 1.0D-6
+      DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6
 
       TYPE (INTERPDATA) INVAR
       TYPE (BIEF_MESH)  TMPMESH
 
       !Information on spatial projection system
       !For now, only cartesian.
-      !In principle, it seams possible to allow spherical in a later stage
+      !In principle, it seems possible to allow spherical in a later stage
 
       CHARACTER(LEN=6), PARAMETER :: MODNAME = 'FINVAR'
       INTEGER, PARAMETER :: PROTYP = 0
       LOGICAL, PARAMETER :: SPHERI = .FALSE.
 !
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!-----------------------------------------------------------------------
 !
-
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-
-
       !Set constants
       NPOIN = MESH%NPOIN
       !See whether to use a different mesh
       TYP_ELEM = TRIANGLE_ELT_TYPE
-      CALL GET_MESH_NPOIN_PER_ELEMENT(FILEOBJ%FMT,FILEOBJ%LU,
-     &     TYP_ELEM,NDP,IERR)
-      CALL CHECK_CALL(IERR,"FIND_VARIABLE:GET_MESH_NPOIN_PER_ELEM")
-      CALL GET_MESH_NPOIN(FILEOBJ%FMT,FILEOBJ%LU,TYP_ELEM,
-     &                  FILEOBJ%NPOIN,IERR)
-      CALL CHECK_CALL(IERR,"FIND_VARIABLE: GET_MESH_NPOIN")
-        IF (NDP.NE.3) THEN
-          WRITE (LU,*) FILEOBJ%TELNAME,
+      CALL GET_MESH_NPOIN_PER_ELEMENT(FILEOBJ%FMT,FILEOBJ%LU,TYP_ELEM,
+     &                                NDP,IERR)
+      CALL CHECK_CALL(IERR,"FIND_VARIABLE:GET_MESH_NPOIN_PER_ELEMENT")
+      CALL GET_MESH_NPOIN(FILEOBJ%FMT,FILEOBJ%LU,TYP_ELEM,FILEOBJ%NPOIN,
+     &                    IERR)
+      CALL CHECK_CALL(IERR,"FIND_VARIABLE_INTERPW:GET_MESH_NPOIN")
+        IF(NDP.NE.3) THEN
+          WRITE(LU,*) FILEOBJ%TELNAME,
      &       ': MUST BE TRIANGULAR, WITH 3 POINTS. NDP IS NOW',NDP
           CALL PLANTE(1)
         ENDIF
@@ -532,77 +527,70 @@
       FILEOBJ%INTERP = .TRUE.
 
       ALLOCATE(TMPMESH%NPOIN,STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::NPOIN')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:NPOIN')
       ALLOCATE(TMPMESH%NELEM,STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::NELEM')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:NELEM')
 
       TMPMESH%NPOIN = FILEOBJ%NPOIN
 
       !Check that the mesh is 2d
       CALL GET_MESH_NPLAN(FILEOBJ%FMT,FILEOBJ%LU,NPLAN,IERR)
-      CALL CHECK_CALL(IERR,"FIND_VARIABLE: GET_MESH_NPLAN")
-      IF (NPLAN.GT.1) THEN
-        WRITE (LU,*)
-     &      'DIFFERENT MESH IN FIND VARIABLE ONLY FOR 2D MESH'
+      CALL CHECK_CALL(IERR,"FIND_VARIABLE_INTERPW:GET_MESH_NPLAN")
+      IF(NPLAN.GT.1) THEN
+        WRITE(LU,*) 'DIFFERENT MESH IN FIND_VARIABLE ONLY FOR 2D MESH'
         CALL PLANTE(1)
       ENDIF
 
       !Get number of data
-      CALL GET_MESH_NELEM(FILEOBJ%FMT,FILEOBJ%LU,TYP_ELEM,
-     &      NELEM,IERR)
+      CALL GET_MESH_NELEM(FILEOBJ%FMT,FILEOBJ%LU,TYP_ELEM,NELEM,IERR)
       TMPMESH%NELEM = NELEM
-      CALL CHECK_CALL(IERR,"FIND_VARIABLE: GET_MESH_NELEM")
+      CALL CHECK_CALL(IERR,"FIND_VARIABLE_INTERPW:GET_MESH_NELEM")
 
       !Read x and y coordinates in the new mesh
       !First allocate data for mesh
       ALLOCATE(TMPMESH%X,STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::X')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:X')
       NULLIFY(TMPMESH%X%R)
       ALLOCATE(TMPMESH%Y,STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::Y')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:Y')
       NULLIFY(TMPMESH%Y%R)
       ALLOCATE(TMPMESH%IKLE,STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::IKLE')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:IKLE')
       NULLIFY(TMPMESH%IKLE%I)
 
       !Note, we cannot use bief_allvec here, because then we need the mesh,
-      ! which we do not have yet
-      ALLOCATE(TMPMESH%X%R(TMPMESH%NPOIN),
-     &     STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::TMPMESH%X')
-      ALLOCATE(TMPMESH%Y%R(TMPMESH%NPOIN),
-     &     STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::TMPMESH%Y')
-      ALLOCATE(TMPMESH%IKLE%I(NELEM*NDP),
-     &     STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::TMPMESH%IKLE')
+      !which we do not have yet
+      ALLOCATE(TMPMESH%X%R(TMPMESH%NPOIN),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:TMPMESH%X')
+      ALLOCATE(TMPMESH%Y%R(TMPMESH%NPOIN),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:TMPMESH%Y')
+      ALLOCATE(TMPMESH%IKLE%I(NELEM*NDP),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:TMPMESH%IKLE')
 
       !Read x, y and ikle
-      CALL GET_MESH_COORD(FILEOBJ%FMT,FILEOBJ%LU,1,2,
-     &      TMPMESH%NPOIN,TMPMESH%X%R,IERR)
-      CALL CHECK_CALL(IERR,
-     &      "FIND_VARIABLE:GET_MESH_COORD:X")
-      CALL GET_MESH_COORD(FILEOBJ%FMT,FILEOBJ%LU,2,2,
-     &      TMPMESH%NPOIN,TMPMESH%Y%R,IERR)
-      CALL CHECK_CALL(IERR,
-     &      "FIND_VARIABLE:GET_MESH_COORD:Y")
+      CALL GET_MESH_COORD(FILEOBJ%FMT,FILEOBJ%LU,1,2,TMPMESH%NPOIN,
+     &                    TMPMESH%X%R,IERR)
+      CALL CHECK_CALL(IERR,"FIND_VARIABLE_INTERPW:GET_MESH_COORD:X")
+      CALL GET_MESH_COORD(FILEOBJ%FMT,FILEOBJ%LU,2,2,TMPMESH%NPOIN,
+     &                    TMPMESH%Y%R,IERR)
+      CALL CHECK_CALL(IERR,"FIND_VARIABLE_INTERPW:GET_MESH_COORD:Y")
 
       !Check whether interpolation is needed
-      IF (TMPMESH%NPOIN.EQ.MESH%NPOIN) THEN
+      IF(TMPMESH%NPOIN.EQ.MESH%NPOIN) THEN
         ! Get the distance between all nodes
-        MAXDIST = 0.0D0
-        DO I = 1,MESH%NPOIN
-          TMPDIST = (TMPMESH%X%R(I)-MESH%X%R(I))**2 +
-     &              (TMPMESH%Y%R(I)-MESH%Y%R(I))**2
+        MAXDIST = 0.D0
+        DO I=1,MESH%NPOIN
+          TMPDIST = (TMPMESH%X%R(I)-MESH%X%R(I))**2
+     &            + (TMPMESH%Y%R(I)-MESH%Y%R(I))**2
           MAXDIST = MAX(MAXDIST,TMPDIST)
         ENDDO
       ELSE
-        MAXDIST = HUGE(0.0D0)
+        MAXDIST = HUGE(0.D0)
       ENDIF
-      IF (NCSIZE.GT.1) MAXDIST = P_MAX(MAXDIST)
+      IF(NCSIZE.GT.1) MAXDIST = P_MAX(MAXDIST)
 
       !No interpolaton needed
-      IF (MAXDIST.LT.EPS) THEN
+      IF(MAXDIST.LT.EPS) THEN
         FILEOBJ%INTERP = .FALSE.
         !Clean memory
         DEALLOCATE(TMPMESH%NPOIN,STAT=IERR)
@@ -618,30 +606,28 @@
 
       !Allocate weights for interpolation
       ALLOCATE(FILEOBJ%WTS(NPOIN,3),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::WTS')
-      FILEOBJ%WTS = 0.0D0
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:WTS')
+      FILEOBJ%WTS = 0.D0
       ALLOCATE(FILEOBJ%INDEX(NPOIN,3),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::INDEX')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:INDEX')
       FILEOBJ%INDEX = 0
       ALLOCATE(MASKARR(NPOIN),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::MASKARR')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:MASKARR')
 
       ALLOCATE(FILEOBJ%TMP(FILEOBJ%NPOIN),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::FILEOBJ%TMP')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:FILEOBJ%TMP')
 
       INVAR%WEIGHTS=>FILEOBJ%WTS
       INVAR%POINTLIST=>FILEOBJ%INDEX
       INVAR%MASKARR=>MASKARR
 
       !Allocate and read ikle
-      ALLOCATE(TMPIKLE(NELEM*NDP),
-     &     STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::TMPIKLE')
+      ALLOCATE(TMPIKLE(NELEM*NDP),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE_INTERPW:TMPIKLE')
 
       CALL GET_MESH_CONNECTIVITY(FILEOBJ%FMT,FILEOBJ%LU,TYP_ELEM,
-     &    TMPIKLE,NELEM,NDP,IERR)
-      CALL CHECK_CALL(IERR,
-     &      "FIND_VARIABLE:GET_MESH_CONNECTIVITY")
+     &                           TMPIKLE,NELEM,NDP,IERR)
+      CALL CHECK_CALL(IERR,"FIND_VARIABLE:GET_MESH_CONNECTIVITY")
 
       DO I=1,NELEM
         TMPMESH%IKLE%I(I)         = TMPIKLE(3*(I-1)+1)
@@ -651,27 +637,25 @@
       DEALLOCATE(TMPIKLE)
 
       !Make weights for linear interpolation
-      CALL INTERP_POINT_PREPARE(MESH%X%R,
-     &      MESH%Y%R,NPOIN,INVAR, 1, TMPMESH,
-     &       MODNAME,PROTYP,SPHERI)
+      CALL INTERP_POINT_PREPARE(MESH%X%R,MESH%Y%R,NPOIN,INVAR,1,TMPMESH,
+     &                          MODNAME,PROTYP,SPHERI)
 
-      !Use nearest neighbour for points that were not found
-      IF (ANY(INVAR%POINTLIST.EQ.0)) THEN
+      !Use nearest neighbour for points that are not found
+      IF(ANY(INVAR%POINTLIST.EQ.0)) THEN
         DO I=1,MESH%NPOIN
           IF(INVAR%POINTLIST(I,1).EQ.0) THEN
-            MINDIST = HUGE(0.0D0)
+            MINDIST = HUGE(0.D0)
             !Note fileobj is not in parallel
             DO J=1,TMPMESH%NPOIN
-              TMPDIST =
-     &             (MESH%X%R(I)-TMPMESH%X%R(J))**2 +
-     &             (MESH%Y%R(I)-TMPMESH%Y%R(J))**2
-              IF (TMPDIST.LT.MINDIST) THEN
+              TMPDIST = (MESH%X%R(I)-TMPMESH%X%R(J))**2
+     &                + (MESH%Y%R(I)-TMPMESH%Y%R(J))**2
+              IF(TMPDIST.LT.MINDIST) THEN
                 MINDIST = TMPDIST
                 JMIN = J
               ENDIF
             ENDDO
             INVAR%POINTLIST(I,:) = JMIN
-            INVAR%WEIGHTS(I,:) =(/1.0D0,0.0D0,0.0D0/)
+            INVAR%WEIGHTS(I,:) =(/1.D0,0.D0,0.D0/)
           ENDIF
         ENDDO
       ENDIF
@@ -787,7 +771,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF (FILEOBJ%INTERP) THEN
+      IF(FILEOBJ%INTERP) THEN
         !Read data on temporary mesh
         CALL GET_DATA_VALUE(FILEOBJ%FMT,FILEOBJ%LU,RECORD,VAR_NAME,
      &                     FILEOBJ%TMP,FILEOBJ%NPOIN,IERR)
@@ -800,14 +784,14 @@
           W1 = FILEOBJ%WTS(I,1)
           W2 = FILEOBJ%WTS(I,2)
           W3 = FILEOBJ%WTS(I,3)
-          RES(I) = W1*FILEOBJ%TMP(I1) +
-     &             W2*FILEOBJ%TMP(I2) +
-     &             W3*FILEOBJ%TMP(I3)
+          RES(I) = W1*FILEOBJ%TMP(I1)
+     &           + W2*FILEOBJ%TMP(I2)
+     &           + W3*FILEOBJ%TMP(I3)
         ENDDO
       ELSE
         !No spatial interpolation. Just read the data
         CALL GET_DATA_VALUE(FILEOBJ%FMT,FILEOBJ%LU,RECORD,VAR_NAME,RES,
-     &                    NPOIN,IERR)
+     &                      NPOIN,IERR)
         CALL CHECK_CALL(IERR,'FIND_VARIABLE_GET_DATA:REC')
       ENDIF
       !Give the error as output if needed
@@ -867,11 +851,11 @@
           FILEOBJ(I)%NRVAR = 0
           IF(FILEOBJ(I)%INTERP) THEN
             DEALLOCATE(FILEOBJ(I)%WTS,STAT=IERR)
-            CALL CHECK_CALL(IERR,'FIND_VARIABLE::WTS')
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:WTS')
             DEALLOCATE(FILEOBJ(I)%INDEX,STAT=IERR)
-            CALL CHECK_CALL(IERR,'FIND_VARIABLE::INDEX')
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:INDEX')
             DEALLOCATE(FILEOBJ(I)%TMP,STAT=IERR)
-            CALL CHECK_CALL(IERR,'FIND_VARIABLE::FILEOBJ%TMP')
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:FILEOBJ%TMP')
           ENDIF
           FILEOBJ(I)%INTERP = .FALSE.
         ENDIF
