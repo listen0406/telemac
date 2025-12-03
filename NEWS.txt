@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+All modules: User Fortran now works on Windows with shared libraries, which
+are now built by default with CMake. This enables TelApy support of User
+Fortran, previously unavailable on Windows.
+
 Python: refactor the Config class to hide its global and unique instance from
 all modules, using a cleaner and safer solution that relies on lazy loading.
 
