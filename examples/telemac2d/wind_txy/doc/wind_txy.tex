@@ -122,14 +122,15 @@ Figures \ref{t2d:windtxy:fig:Velobin0}, \ref{t2d:windtxy:fig:Velobin50s},
 \ref{t2d:windtxy:fig:Velobintf} show the velocity field and streamlines at
 initial time, after 50~s and at final time (= 100~s) for the binary format.
 
-Figures \ref{t2d:windtxy:fig:FreeSurf09bintf} and \ref{t2d:windtxy:fig:Velobin09tf}show
-the free surface and the velocity and streamlines at the final time (= 100~s)
-for the binary format, using spatial interpolation to interpolate the meteorological data,
- using a new functionality in the subroutine \telfile{find\_variable}. In this case, the
-computational mesh and the mesh of the meteorological data is the same. Here, 
-\telkey{BINARY DATA FILE 2} is used, rather than \telkey{BINARY ATMOSPHERIC DATA FILE}, 
-because the former is not split in parallel, whereas the latter is.
-In order to use spatial interpolation in the subroutine \telfile{find\_variable.f}, 
+Figures \ref{t2d:windtxy:fig:FreeSurf09bintf}, \ref{t2d:windtxy:fig:Velo09bintf}
+show the free surface and the velocity and streamlines at the final time
+(= 100~s) for the binary format, using spatial interpolation to interpolate the
+meteorological data, using a new functionality in the subroutine
+\telfile{find\_variable}. In this case, the computational mesh and the mesh of
+the meteorological data is the same. Here, \telkey{BINARY DATA FILE 2} is used,
+rather than \telkey{BINARY ATMOSPHERIC DATA FILE}, because the former is not
+split in parallel, whereas the latter is.
+In order to use spatial interpolation in the subroutine \telfile{find\_variable.f},
 it is necessary that such a spatial interpolation is not used.
 
 \begin{figure}[H]
@@ -224,14 +225,12 @@ it is necessary that such a spatial interpolation is not used.
  \label{t2d:windtxy:fig:FreeSurf09bintf}
 \end{figure}
 
-
 \begin{figure}[H]
  \centering
  \includegraphicsmaybe{[width=0.9\textwidth]}{../img/VelocityStream09bintf.png}
  \caption{Wind velocity and streamlines at final time step (binary format using spatial interpolation on the same mesh).}
  \label{t2d:windtxy:fig:Velo09bintf}
 \end{figure}
-
 
 \section{Conclusion}
 \telemac{2D} is able to compute wind generated flows when depending on time and space.

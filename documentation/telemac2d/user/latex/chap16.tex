@@ -157,21 +157,23 @@ reading time varying data.
       CALL CHECK_CALL(IERR,'FIND_VARIABLE:SPATTIMEVAR')
 \end{lstlisting}
 
-Since release 9.2, it is also possible to use this subroutine to read data
-that are not on the same mesh as the mesh of the calculation. In order to do so,
-the mesh needs to be added as an extra input argument. Note that this functionality 
+Since release 9.2, it is also possible to use this subroutine to read data that
+are not on the same mesh as the mesh of the calculation. In order to do so, the
+mesh needs to be added as an extra input argument. Note that this functionality
 only works for twodimensional data, not for threedimensional data. Further, when
- using this functionality in parallel, one has to use \telkey{BINARY DATA FILE 2},
-rather than \telkey{BINARY DATA FILE 1}, because the former is not split by 
-\telfile{partel}, whereas the latter is, and this functionality assumes that files are 
-not split in parallel. This has the additional advantage that \telfile{partel} will be 
-much faster. Note that the spatial interpolation is only implemented for time varying variables.
+using this functionality in parallel, one has to use \telkey{BINARY DATA FILE 2},
+rather than \telkey{BINARY DATA FILE 1}, because the former is not split by
+\telfile{partel}, whereas the latter is, and this functionality assumes that
+files are not split in parallel.
+This has the additional advantage that \telfile{partel} will be much faster.
+Note that the spatial interpolation is only implemented for time varying
+variables.
 
 \begin{lstlisting}[language=TelFortran]
       CALL FIND_VARIABLE(T2D_FILES(T2DGEO)%FMT,
-     &      T2D_FILES(T2DGEO)%LU,'SPATTIMEVAR     ',SPATTIMEVAR,
-     &      NPOIN,IERR,AT,OFFSET=TEL_OFFSET,
-     &      FILEOBJ=T2D_FILES(T2DBI2),MESH=MESH)
+     &     T2D_FILES(T2DGEO)%LU,'SPATTIMEVAR     ',SPATTIMEVAR,NPOIN,
+     &     IERR,AT,OFFSET=TEL_OFFSET,FILEOBJ=T2D_FILES(T2DBI2),
+     &     MESH=MESH)
       CALL CHECK_CALL(IERR,'FIND_VARIABLE:SPATTIMEVAR')
 \end{lstlisting}
 
