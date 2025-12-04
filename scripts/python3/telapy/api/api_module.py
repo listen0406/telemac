@@ -14,6 +14,7 @@ from collections import OrderedDict
 from importlib import reload
 
 import numpy as np
+
 from configuration.cfg import get_config
 from execution.get import get_file_format
 from execution.telemac_cas import TelemacCas, get_dico
@@ -83,7 +84,6 @@ class ApiModule():
         else:
             i_log = logging.CRITICAL
         logging.basicConfig(level=i_log)
-
 
         if comm is not None:
             self.rank = comm.Get_rank()

@@ -99,8 +99,8 @@ def main():
         nplan = args.nplan
         method = args.method
 
-    # Get partel command from configuration
-    grecmd = get_gretel_cmd(config.settings)
+    # Get GRETEL command from configuration
+    grecmd = get_gretel_cmd()
 
     # Run merging
     run_gretel(grecmd, res_file, res_file_fmt, geo_file, geo_file_fmt, bnd,

@@ -46,10 +46,7 @@ class Config:
             root_dir = os.environ.get("HOMETEL")
             if not root_dir:
                 # Guess root_dir from the script path
-                script_dir = os.path.dirname(os.path.realpath(__file__))
-                root_dir = os.path.dirname(
-                    os.path.dirname(os.path.dirname(script_dir))
-                )
+                root_dir = Path(__file__).resolve().parents[3]
         if not os.path.exists(root_dir):
             raise TelemacException(
                 f"Could not find TELEMAC root directory: {root_dir}"
@@ -96,6 +93,12 @@ class Config:
         # On Windows, also add DLL directory
         if sys.platform.startswith("win"):
             os.add_dll_directory(target)
+            if self.settings["root"] != self.settings["build"]:
+                # Developer mode: add all PATH directories, to restore the
+                # behaviour in place before Python 3.8
+                for p in os.environ["PATH"].split(";"):
+                    if os.path.isdir(p):
+                        os.add_dll_directory(p)
 
         # Set the user configuration file if it has changed
         if not cfg_file:
@@ -112,6 +115,8 @@ class Config:
         self.cfg_file = os.path.normpath(cfg_file)
 
         self._parse_cfg_file()
+
+        self._compute_modules_info()
 
     def _read_cfg(self):
         """
@@ -230,6 +235,14 @@ class Config:
         """
         return self.settings.get("version", "main")
 
+    def get_module_info(self, module_name: str):
+        """
+        Return the information related to the given module if available.
+        """
+        return self.settings["MODULES"].get(
+            module_name, {"dico": "", "exe": "", "lib": ""}
+        )
+
     def has_mpi(self):
         """
         Returns true if the MPI execution command is set, otherwise false.
@@ -251,6 +264,14 @@ class Config:
         print("    +> build:   " + self.settings["build"])
 
         modules = sorted(self.settings["MODULES"].keys())
+        if sys.platform.startswith("win"):
+            try:
+                # The user_lib_injector is not a TELEMAC module
+                # per se, so don't display it here
+                modules.remove("user_lib_injector")
+            except ValueError:
+                pass
+
         n_mod = len(modules)
         n_mod_per_line = 4
         str_mod = " / ".join(modules[0:n_mod_per_line]) + "\n"
@@ -263,33 +284,61 @@ class Config:
 
         print("    +> modules: " + str_mod)
 
+    def _compute_modules_info(self):
+        """
+        Deduce the actual list of TELEMAC modules which have been built and
+        fill in the 'MODULES' key accordingly
+        """
+        root_dir = Path(self.get_root())
+        build_dir = Path(self.get_build())
+        # Dictionaries are searched for in '<root>/sources' in developer mode,
+        # otherwise in <build_dir>/dictionaries
+        if root_dir != build_dir:
+            dico_dir = root_dir / "sources"
+        else:
+            dico_dir = build_dir / "dictionaries"
+        self.settings["MODULES"] = get_telemac_modules(build_dir, dico_dir)
+
+        # Special case for MASCARET data directory
+        if "mascaret" in self.settings["MODULES"]:
+            mascaret_cfg = self.settings["MODULES"]["mascaret"]
+            if root_dir != build_dir:
+                data_dir = root_dir / "sources" / "mascaret" / "data"
+            else:
+                data_dir = build_dir / "data" / "mascaret"
+            mascaret_cfg["data"] = str(data_dir)
+
     def compute_zip_info(self):
         """
         Extract information for zipping files
         """
         self.settings["ZIPPER"] = self.get_config_key("sfx_zip", there=True)[1:]
 
-    def compute_modules_info(self):
-        """
-        Deduce the actual list of modules existing within the root teldir,
-        identified by matching the directory structure to the template
-        teldir\\module_name\\
-        Filling the 'MODULES' key in the configuration
-        """
-        # Get the list of TELEMAC modules
-        self.settings["MODULES"] = get_telemac_modules(self.settings["build"])
-
     def compute_partel_info(self):
         """
         Get path_parallel: for parallel option
         the parallel dependent command line executables (partel, gretel, ...)
         """
+        if "PARTEL" in self.settings:
+            return
+
         self.settings["PARTEL"] = {}
 
         if "par_path" in self.settings:
-            self.settings["PARTEL"]["PATH"] = self.settings["par_path"]
+            par_path = (
+                self.settings["par_path"]
+                .replace("<root>", self.get_root())
+                .replace("<build>", self.get_build())
+            )
+            self.settings["PARTEL"]["PATH"] = par_path
+
         if "par_cmdexec" in self.settings:
-            self.settings["PARTEL"]["EXEC"] = self.settings["par_cmdexec"]
+            par_cmdexec = (
+                self.settings["par_cmdexec"]
+                .replace("<root>", self.get_root())
+                .replace("<build>", self.get_build())
+            )
+            self.settings["PARTEL"]["EXEC"] = par_cmdexec
 
     def compute_mpi_info(self):
         """
@@ -336,8 +385,6 @@ class Config:
         Extract all the information required for the launch and execution
         of TELEMAC based on one CAS file, for each configuration
         """
-        self.compute_modules_info()
-
         self.compute_partel_info()
 
         self.compute_mpi_info()
@@ -350,8 +397,6 @@ class Config:
         """
         Extract information for compactTELEMAC
         """
-        self.compute_modules_info()
-
         self.compute_zip_info()
 
     def compute_vnv_info(self):
@@ -365,8 +410,6 @@ class Config:
         If the 'val_root' key is not in the config, the default
         path is assumed to be based on the second option
         """
-        self.compute_modules_info()
-
         self.settings["VALIDATION"] = {}
 
         # Get validation: user list of module and there associated directories
@@ -419,8 +462,6 @@ class Config:
         self.get_config_key("doxydocs", there=True, empty=True)
         # Get doxygen command: ...
         self.get_config_key("cmd_doxygen", there=True, empty=True)
-
-        self.compute_modules_info()
 
         # Get the user list of modules in which 'system' means all existing
         # modules

@@ -264,8 +264,6 @@ add_library(telemac2d SHARED ${telemac2d_sources})
 
 target_link_libraries(telemac2d PUBLIC bief damocles ad_telemac2d gaia khione nestor stbtel tomawac waqtel)
 
-add_dico_file(telemac2d)
-
 add_executable(homere_telemac2d homere_telemac2d.F)
 set_property(TARGET homere_telemac2d PROPERTY OUTPUT_NAME telemac2d)
 target_link_libraries(homere_telemac2d PRIVATE telemac2d)

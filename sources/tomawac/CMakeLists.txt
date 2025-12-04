@@ -143,8 +143,6 @@ add_library(tomawac SHARED ${tomawac_sources})
 
 target_link_libraries(tomawac PUBLIC bief damocles ad_tomawac)
 
-add_dico_file(tomawac)
-
 add_executable(homere_tomawac homere_tomawac.F)
 set_property(TARGET homere_tomawac PROPERTY OUTPUT_NAME tomawac)
 target_link_libraries(homere_tomawac PRIVATE tomawac)
