@@ -190,7 +190,6 @@ class LongCplDriver:
         # configuration define
         # # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         config = get_config()
-        config.compute_modules_info()
         config.compute_partel_info()
         config.compute_mpi_info()
 

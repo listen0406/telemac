@@ -7,46 +7,34 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path, remove
 
 from configuration.cfg import add_config_arguments, get_config
+from utils.exceptions import TelemacException
 from utils.messages import Messages, git_banner
 
 
 def create_mascaret_files(cas):
     """
-        Creates if not there the following files in the current folder:
-        FichierCas.txt That contains the name of the steering file
-        Abaques.txt ???
-        Controle.txt ???
+    Creates if not there the following files in the current folder:
+    FichierCas.txt That contains the name of the steering file
+    Abaques.txt ???
+    Controle.txt ???
 
-        param cas      Name of the cas file given as argument
+    param cas (str) Name of the cas file given as argument
     """
-    root = get_config().get_root()
-
     # Always creating FichierCas.txt
     if path.isfile("FichierCas.txt"):
         remove("FichierCas.txt")
 
-    print('~+> Creating FichierCas.txt')
-    with open("FichierCas.txt", 'w') as fobj:
-        fobj.write("'"+cas+"'\n")
+    print("~+> Creating FichierCas.txt")
+    with open("FichierCas.txt", "w") as fobj:
+        fobj.write("'" + cas + "'\n")
 
-    # Copying the abaque file if necessary
-    if not path.isfile("Abaques.txt"):
-        print('~+> Copying Abaques.txt')
-        shutil.copyfile(path.join(root, 'sources', 'mascaret', 'data',
-                                  'Abaques.txt'),
-                        "Abaques.txt")
-    # Copying the controle file if necessary
-    if not path.isfile("Controle.txt"):
-        print('~+> Copying Controle.txt')
-        shutil.copyfile(path.join(root, 'sources', 'mascaret', 'data',
-                                  'Controle.txt'),
-                        "Controle.txt")
-    # Copying Damocle Courlis dictionnary if necessary
-    if not path.isfile("dico_Courlis.txt"):
-        print('~+> Copying dico_Courlis.txt')
-        shutil.copyfile(path.join(root, 'sources', 'mascaret', 'data',
-                                  'dico_Courlis.txt'),
-                        "dico_Courlis.txt")
+    # Copy the Abaques, Controle and dico_Courlis files if necessary
+    data_dir = get_config().get_module_info("mascaret")["data"]
+    files = ["Abaques.txt", "Controle.txt", "dico_Courlis.txt"]
+    for data_file in files:
+        if not path.isfile(data_file):
+            print(f"~+> Copying {data_file}")
+            shutil.copyfile(path.join(data_dir, data_file), data_file)
 
 
 def main():
@@ -105,7 +93,13 @@ Run the mascaret executable in the current folder, given a CAS file.
 
     create_mascaret_files(cas)
 
-    mascaret_exe = path.join(config.get_build(), 'bin', 'mascaret')
+    mascaret_exe = get_config().get_module_info('mascaret')['exe']
+    if not path.exists(mascaret_exe):
+        raise TelemacException(
+            f'\nNot able to find MASCARET executable: '
+            f'{mascaret_exe}\n\n ... you may need to build it'
+        )
+
     _, code = xcpts.run_cmd(mascaret_exe, options.bypass)
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

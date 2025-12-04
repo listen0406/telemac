@@ -151,10 +151,7 @@ class MascaretApi(object):
     def load_mascaret(self):
         """Load the MASCARET library"""
         config = get_config()
-        if sys.platform.startswith("win"):
-            library = os.path.join(config.get_build(), "bin", "libmascaret.dll")
-        else:
-            library = os.path.join(config.get_build(), "lib", "libmascaret.so")
+        library = config.get_module_info("mascaret")["lib"]
         self.logger.info(f"Loading {library}...")
         try:
             self.libmascaret = ctypes.CDLL(library)

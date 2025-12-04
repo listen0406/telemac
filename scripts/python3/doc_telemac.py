@@ -593,8 +593,11 @@ use the options --validation/reference/user/release/theory to compile only one
                                  'nestor',
                                  'coupling']:
                 # Path to the dictionary
-                dictionary = path.join(root, 'sources', code_name,
-                                       code_name+'.dico')
+                if code_name != 'courlis':
+                    dictionary = config.get_module_info(code_name)['dico']
+                else:
+                    dictionary = config.get_module_info('mascaret')['dico']
+
                 # Path to latex File
                 latex_file = path.join(root, 'documentation',
                                        code_name, 'reference',
@@ -602,19 +605,12 @@ use the options --validation/reference/user/release/theory to compile only one
                 # English only for now
                 lng = '2'
                 # Path to DAMOCLES executable
-                exe_path = path.join(config.get_build(), 'bin', 'damocles')
-                if sys.platform =='win32':
-                    exe.path += '.exe'
+                exe_path = config.get_module_info('damocles')['exe']
                 if not path.exists(exe_path):
                     raise TelemacException(
                         f'Cannot find {exe_path}: no such file or directory'
                     )
 
-                if code_name == 'courlis':
-                    dictionary = path.join(root,
-                                           'sources',
-                                           'mascaret',
-                                           'mascaret.dico')
                 generate_ref_from_dict(
                     exe_path, dictionary, latex_file, lng,
                     options.cleanup or options.fullcleanup,

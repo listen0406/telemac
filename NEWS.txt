@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+Python: information relating to TELEMAC modules is now centralised in the single
+Config instance for more secure and robust access.
+
 TOMAWAC: Allow to write double with 3 numbers at the exponent when writing
 the spectrum in an ascii format file.
 

@@ -2,15 +2,12 @@ r""" @brief collection of processing methods for runcode.py
 """
 
 import shutil
-import sys
 from os import getcwd, listdir, mkdir, path
 
 from configuration.cfg import get_config
 from data_manip.computation.amp2wave import amp2wave
-from execution.user_fortran_manager import UserFortranManager
 from utils.exceptions import TelemacException
 from utils.files import is_newer, put_file_content, symlink_file
-from utils.messages import Messages
 
 
 def check_para_tilling(in_tile, in_node, in_size, ncruns, cas_ncsize):
@@ -522,18 +519,13 @@ def process_executable(working_dir, user_fortran_manager, code_name):
 
     @return exe_file (str) Path to the TELEMAC executable
     """
-    # Exception error, if any
-    mes = Messages(size=10)
-    # Save the current diretory
-    curdir = getcwd()
     # Copy the code executable to the working directory
-    exe_sfx = '.exe' if sys.platform == 'win32' else ''
-    exe_file = path.join(get_config().get_build(), 'bin', f'{code_name}{exe_sfx}')
+    exe_file = get_config().get_module_info(code_name)['exe']
     if not path.exists(exe_file):
         raise TelemacException(
             f'\nNot able to find {code_name} executable: '
-            f'{exe_file} \n'
-            '\n ... you may need to build it')
+            f'{exe_file}\n\n ... you may need to build it'
+        )
 
     shutil.copy2(exe_file, working_dir)
     exe_file = path.join(working_dir, exe_file)

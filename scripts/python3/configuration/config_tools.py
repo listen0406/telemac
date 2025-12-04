@@ -3,8 +3,8 @@ Utility functions used by cfg.py
 @note ... this work is based on a collaborative effort
 of the Telemac-Mascaret consortium
 """
-import glob
-from os import listdir, path, walk
+import sys
+from os import path, walk
 from pathlib import Path
 
 from utils.exceptions import TelemacException
@@ -34,40 +34,60 @@ def get_files_validation_telemac(root):
     return validation
 
 
-def get_telemac_modules(build: str):
+def get_telemac_modules(build_dir: Path, dico_dir: Path):
     """
-    Get a map of TELEMAC modules with their respective dictionnary
+    Build a table mapping the available TELEMAC modules to their respective
+    dictionaries, executables, and libraries.
 
-    @param build (str) TELEMAC build directory to analyze
+    @param build_dir (Path) TELEMAC build directory to analyze
+    @param dico_dir (Path)  The directrory containing module dictionaries
 
-    @return modules (dict) Available TELEMAC modules with their dictionaries
+    @return modules (dict) A table of available TELEMAC modules
     """
-    modules = {}
-    dico_path = path.join(build, 'dictionaries')
-
-    if not path.exists(dico_path):
+    if not dico_dir.exists():
         raise TelemacException(
-            f'Unable to locate TELEMAC dictionaries in {dico_path}\n'
-            'Please ensute that the TELEMAC build directory is set and that '
-            'modules have been built.'
+            f"The dictionary directory was not found: {dico_dir}\n"
         )
 
-    # Retrieve module names from their dicionaries
-    for dico_file in listdir(dico_path):
-        if not dico_file.endswith('.dico'):
+    # Guess the 'bin' and 'lib' directories and the executable and
+    # library extensions depending on the OS
+    bin_dir = build_dir / "bin"
+    lib_dir = build_dir / "lib"
+    lib_ext = ".so"
+    exe_ext = ""
+    if sys.platform.startswith("win"):
+        lib_dir = bin_dir
+        lib_ext = ".dll"
+        exe_ext = ".exe"
+    elif sys.platform.startswith("darwin"):
+        lib_ext = ".dylib"
+
+    # Get the list of dictionaries and binary files
+    dico_files = list(dico_dir.rglob("*.dico"))
+    bin_files = list(bin_dir.glob("*"))
+
+    # For each library, find its corresponding module executable
+    # and dictionary if any, and build the modules table
+    modules = {}
+    for lib in lib_dir.glob(f"*{lib_ext}"):
+        # Ignore Python extension modules
+        if lib.stem.startswith("_"):
             continue
 
-        module_name = Path(dico_file).stem
-        dico_path = path.join(dico_path, dico_file)
-        modules.update({module_name: {'dico': dico_path}})
-        # Special case: add COURLIS if MASCARET is available
-        if module_name == 'mascaret':
-            modules.update({'courlis': {'dico': ''}})
+        module_name = lib.stem[3:] if lib.stem.startswith("lib") else lib.stem
+        module_info = {"dico": "", "exe": "", "lib": str(lib)}
 
-    # NESTOR does not have a dictionary, look for its library instead
-    nestor_lib = path.join(build, 'lib', '*nestor*')
-    if glob.glob(nestor_lib):
-        modules.update({'nestor': {'dico': ''}})
+        for f in bin_files:
+            if f.is_file() and f.stem == module_name and f.suffix == exe_ext:
+                module_info["exe"] = str(f)
+                break
+
+        for dico in dico_files:
+            if dico.stem == module_name:
+                module_info["dico"] = str(dico)
+                break
+
+        modules.update({module_name: module_info})
 
     return modules
 

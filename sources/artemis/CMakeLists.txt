@@ -67,8 +67,6 @@ add_library(artemis SHARED ${artemis_sources})
 
 target_link_libraries(artemis PUBLIC bief damocles)
 
-add_dico_file(artemis)
-
 add_executable(homere_artemis homere_artemis.f)
 set_property(TARGET homere_artemis PROPERTY OUTPUT_NAME artemis)
 target_link_libraries(homere_artemis PRIVATE artemis)

@@ -53,9 +53,6 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES "NAG" AND CMAKE_VERSION VERSION_LESS "3.20"
   add_compile_options("$<$<COMPILE_LANGUAGE:Fortran>:-I${CMAKE_Fortran_MODULE_DIRECTORY}>")
 endif()
 
-# Include TELEMACUtils to get useful functions
-include(${CMAKE_CURRENT_LIST_DIR}/cmake/TELEMACUtils.cmake)
-
 # Export compile commands (needed to compile User FORTRAN files)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
