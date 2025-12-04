@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TOMAWAC: Allow to write double with 3 numbers at the exponent when writing
+the spectrum in an ascii format file.
+
 TELEMAC-3D: update most of the TELEMAC-3D steering files of the examples with
 better numerical choices (more relevant and/or more efficient), mainly using
 current default choices:
