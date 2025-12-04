@@ -15,7 +15,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 4
+        self.rank = 3
         self.tags = ['telemac3d']
 
     def _pre(self):
@@ -47,17 +47,32 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DHYD',
                             'f2d_node_by_node_bdy.slf',
-                            eps=[1e-6, 1e-6, 1e-6, 1e-6, 1e-6])
+                            eps=[1e-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DHYD',
                             'f2d_node_by_node_bdy.slf',
-                            eps=[1e-6, 1e-6, 1e-6, 1e-6, 1e-6])
+                            eps=[1e-6])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DHYD',
                             'vnv_2:T3DHYD',
-                            eps=[1e-6, 1e-6, 1e-6, 1e-6, 1e-6])
+                            eps=[1e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_1:T3DRES',
+                            'f3d_node_by_node_bdy.slf',
+                            eps=[1e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_2:T3DRES',
+                            'f3d_node_by_node_bdy.slf',
+                            eps=[2e-6])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_1:T3DRES',
+                            'vnv_2:T3DRES',
+                            eps=[2e-6])
 
     def _post(self):
         """
@@ -82,8 +97,8 @@ class VnvStudy(AbstractVnvStudy):
                    record=-1,
                    cbar_label='Velocity (m/s)',
                    filled_contours=True,
-                   vmin=0.0, 
-                   vmax=2.0, 
+                   vmin=0.0,
+                   vmax=2.0,
                    nv=5,
                    vectors=True,
                    vectors_scale=35,
@@ -96,8 +111,8 @@ class VnvStudy(AbstractVnvStudy):
                    record=-1,
                    cbar_label='Tracer',
                    filled_contours=True,
-                   vmin=0.9, 
-                   vmax=1.3, 
+                   vmin=0.9,
+                   vmax=1.3,
                    nv=5,
                    fig_size=(15, 2),
                    fig_name='img/Tracer')

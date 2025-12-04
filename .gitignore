@@ -27,6 +27,10 @@ configs/pysource*
 # Validation directories and generated images
 examples/*/*/vnv_*/
 examples/*/*/img/*.png
+examples/artemis/*
+
+# Externals
+external/*
 
 # LaTeX generated files 
 documentation/*/*/*.aux

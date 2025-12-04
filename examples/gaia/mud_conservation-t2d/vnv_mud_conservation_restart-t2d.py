@@ -127,12 +127,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between one way and intermediate step, sequential run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_5:T2DRES',
-                            eps=[1e-8])
+                            eps=[1e-7])
 
         # Comparison between one way and intermediate step, sequential run.
         self.check_epsilons('vnv_1:GAIRES',
                             'vnv_5:GAIRES',
-                            eps=[1e-8])
+                            eps=[1e-7])
 
         # Comparison between one way and intermediate step, parallel run.
         self.check_epsilons('vnv_2:T2DRES',

@@ -1,42 +1,41 @@
-/---------------------------------------------------------------------/
 BOUNDARY CONDITIONS FILE = geo_node_by_node_bdy.cli
 GEOMETRY FILE            = geo_node_by_node_bdy.slf
 LIQUID BOUNDARIES FILE   = liq_node_by_node_bdy.txt
 2D RESULT FILE           = r2d_node_by_node_bdy.slf
 3D RESULT FILE           = r3d_node_by_node_bdy.slf
 /
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /  GENERAL INFORMATION - OUTPUTS
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /
 TITLE                            = 'NODE BY NODE BOUNDARY'
 VARIABLES FOR 2D GRAPHIC PRINTOUTS  = 'U,V,S,TA*'
-VARIABLES FOR 3D GRAPHIC PRINTOUTS  = 'Z,U,V,TA*'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS  = 'Z,U,V,W,TA*'
 GRAPHIC PRINTOUT PERIOD          = 50
 LISTING PRINTOUT PERIOD          = 50
 TIME STEP                        = 0.1
 NUMBER OF TIME STEPS             = 500
 MASS-BALANCE                     = YES
 /
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /  INITIAL CONDITIONS
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /
 INITIAL CONDITIONS     = 'CONSTANT ELEVATION'
-INITIAL ELEVATION      = 2.0
+INITIAL ELEVATION      = 2.
 /
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /  BOUNDARY CONDITIONS
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /
-PRESCRIBED ELEVATIONS = 0.0; 0.0
-PRESCRIBED VELOCITIES = 0.0; 0.0
+PRESCRIBED ELEVATIONS = 0.;0.
+PRESCRIBED VELOCITIES = 0.;0.
 OPTION FOR LIQUID BOUNDARIES FILE = 2
 MAXIMUM NUMBER OF BOUNDARIES      = 400
 /
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /  PHYSICAL PARAMETERS
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /
 LAW OF BOTTOM FRICTION           = 5
 FRICTION COEFFICIENT FOR THE BOTTOM = 0.1
@@ -44,16 +43,16 @@ HORIZONTAL TURBULENCE MODEL      = 1
 VERTICAL TURBULENCE MODEL        = 2
 COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES = 0.1
 /
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /  TRACER
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 /
 NUMBER OF TRACERS                = 2
-INITIAL VALUES OF TRACERS        = 0.0; 0.0
-PRESCRIBED TRACERS VALUES        = 0.0; 0.0; 0.0; 0.0
-SCHEME FOR DIFFUSION OF TRACERS  = 0
+INITIAL VALUES OF TRACERS        = 0.;0.
+PRESCRIBED TRACERS VALUES        = 0.;0.;0.;0.
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS = 0.
 /
-/---------------------------------------------------------------------/
+/----------------------------------------------------------------------/
 / DEFAULT VALUES UNTIL V9.0 KEPT FOR NON REGRESSION
 /
 SCHEME OPTION FOR ADVECTION OF VELOCITIES : 1

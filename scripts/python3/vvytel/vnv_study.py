@@ -65,6 +65,7 @@ class AbstractVnvStudy(ABC):
 
         @returns (str) The path to the vnv working directory
         """
+
         cfg = CFGS.configs[CFGS.cfgname]
         # The working dir is in
         # validation folder/case_dir/val_name/vnv_name/<USETELCFG>

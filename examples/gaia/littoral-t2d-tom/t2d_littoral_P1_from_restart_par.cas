@@ -1,0 +1,68 @@
+////////////////////////////////////////////////////////////////////////
+/// 1-computation environment
+/// 1.1-initialization
+TITLE = 'LITTORAL'
+INITIAL CONDITIONS = 'ZERO ELEVATION'
+/// 1.1.1-input files
+GEOMETRY FILE = 'geo_littoral.slf'
+FORTRAN FILE = 'T2D_user_fortran'
+BOUNDARY CONDITIONS FILE = 'geo_t2d_littoral.cli'
+/// 1.1.2-global
+PARALLEL PROCESSORS = 4
+/// 1.2-restart
+PREVIOUS COMPUTATION FILE FORMAT = 'SERAFIND'
+PREVIOUS COMPUTATION FILE = 'restart_littoral_t2d_par.slf'
+/// 1.3-output files
+/// 1.3.1-results files
+GRAPHIC PRINTOUT PERIOD = 50
+VARIABLES FOR GRAPHIC PRINTOUTS = 'H,S,B,U,V'
+RESULTS FILE = 't2d_littoral.slf'
+/// 1.3.2-listing
+LISTING PRINTOUT PERIOD = 20
+MASS-BALANCE = True
+////////////////////////////////////////////////////////////////////////
+/// 2-hydro
+/// 2.1-boundary conditions
+PRESCRIBED ELEVATIONS = 0.0
+/// 2.2-physical parameters hydro
+/// 2.2.1-friction
+LAW OF BOTTOM FRICTION = 5
+FRICTION COEFFICIENT = 0.05
+/// 2.2.2-wave
+WAVE DRIVEN CURRENTS = True
+/// 2.3-numerical parameters hydro
+TREATMENT OF THE LINEAR SYSTEM = 1
+////////////////////////////////////////////////////////////////////////
+/// 3-general parameters
+/// 3.1-time
+TIME STEP = 10.0
+NUMBER OF TIME STEPS = 50
+////////////////////////////////////////////////////////////////////////
+/// 4-numerical parameters
+/// 4.1-solver info
+SOLVER = 7
+SOLVER OPTION = 4
+SOLVER ACCURACY = 1e-05
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 100
+/// 4.2-discretisations implicitation
+IMPLICITATION FOR DEPTH = 0.6
+IMPLICITATION FOR VELOCITY = 0.6
+/// 4.3-advection info
+TYPE OF ADVECTION = 1;5
+MASS-LUMPING ON H = 1.0
+MASS-LUMPING ON VELOCITY = 0.9
+////////////////////////////////////////////////////////////////////////
+/// 5-turbulence
+VELOCITY DIFFUSIVITY = 1e-06
+TURBULENCE MODEL = 4
+////////////////////////////////////////////////////////////////////////
+/// 6-tidal flats info
+TREATMENT OF NEGATIVE DEPTHS = 1
+////////////////////////////////////////////////////////////////////////
+/// 7-coupling
+COUPLING WITH = 'TOMAWAC,GAIA'
+/// 7.1-gaia
+GAIA STEERING FILE = 'gai_littoral_from_restart_par.cas'
+/// 7.2-tomawac
+TOMAWAC STEERING FILE = 'tom_littoral_from_restart_par.cas'
+COUPLING PERIOD FOR TOMAWAC = 10

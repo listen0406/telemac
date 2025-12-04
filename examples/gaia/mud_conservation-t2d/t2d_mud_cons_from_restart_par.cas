@@ -1,0 +1,58 @@
+////////////////////////////////////////////////////////////////////////
+/// 1-computation environment
+/// 1.1-initialization
+TITLE = 'MUD CONSERVATION'
+INITIAL CONDITIONS = 'SPECIAL'
+/// 1.1.1-input files
+GEOMETRY FILE = 'geo_mud_cons-t2d.slf'
+FORTRAN FILE = 'user_fortran'
+BOUNDARY CONDITIONS FILE = 'geo_mud_cons-t2d.cli'
+/// 1.1.2-global
+PARALLEL PROCESSORS = 4
+/// 1.2-restart
+PREVIOUS COMPUTATION FILE FORMAT = 'SERAFIND'
+PREVIOUS COMPUTATION FILE = 'restart_mud_cons_t2d_par.slf'
+/// 1.3-output files
+/// 1.3.1-results files
+GRAPHIC PRINTOUT PERIOD = 100
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B'
+RESULTS FILE = 'r2d_mud_cons-t2d.slf'
+/// 1.3.2-listing
+LISTING FOR PRINTOUT PERIOD = 100
+MASS-BALANCE = True
+////////////////////////////////////////////////////////////////////////
+/// 2-hydro
+/// 2.1-physical parameters hydro
+/// 2.1.1-friction
+LAW OF BOTTOM FRICTION = 3
+FRICTION COEFFICIENT = 40.0
+////////////////////////////////////////////////////////////////////////
+/// 3-general parameters
+/// 3.1-time
+TIME STEP = 0.04
+NUMBER OF TIME STEPS = 500
+////////////////////////////////////////////////////////////////////////
+/// 4-numerical parameters
+/// 4.1-solver info
+SOLVER = 7
+SOLVER ACCURACY = 1e-15
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 100
+/// 4.2-discretisations implicitation
+IMPLICITATION FOR DEPTH = 0.6
+IMPLICITATION FOR VELOCITY = 0.6
+/// 4.3-advection info
+TYPE OF ADVECTION = 1;5
+SUPG OPTION = 2;0
+MASS-LUMPING ON H = 1.0
+////////////////////////////////////////////////////////////////////////
+/// 5-turbulence
+VELOCITY DIFFUSIVITY = 0.0
+TURBULENCE MODEL = 1
+////////////////////////////////////////////////////////////////////////
+/// 6-tidal flats info
+TREATMENT OF NEGATIVE DEPTHS = 1
+////////////////////////////////////////////////////////////////////////
+/// 7-coupling
+COUPLING WITH = 'GAIA'
+/// 7.1-gaia
+GAIA STEERING FILE = 'gai_mud_cons_from_restart-t2d_par.cas'

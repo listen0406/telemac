@@ -1,0 +1,72 @@
+////////////////////////////////////////////////////////////////////////
+/// 1-computation environment
+/// 1.1-global
+TITLE = 'Guenter experiment'
+////////////////////////////////////////////////////////////////////////
+/// 2-cohesive and non cohesive
+/// 2.1-charriage
+CLASSES SHIELDS PARAMETERS = -9.0;-9.0;-9.0;-9.0;-9.0
+////////////////////////////////////////////////////////////////////////
+/// 3-input-output, files
+/// 3.1-names
+GEOMETRY FILE = 'geo_guenter_5.slf'
+////////////////////////////////////////////////////////////////////////
+/// 4-results
+RESULTS FILE = 'guenter_gai.slf'
+MASS-BALANCE = True
+////////////////////////////////////////////////////////////////////////
+/// 5-data files
+FORTRAN FILE = 'user_fortran'
+BOUNDARY CONDITIONS FILE = 'geo_guenter.cli'
+////////////////////////////////////////////////////////////////////////
+/// 6-input-output, graphics and listing
+VARIABLES FOR GRAPHIC PRINTOUTS =
+'R,S,E,H,B,N,P,I,J,1A1,1A2,1A3,1A4,1A5,QS1,QS2,QS3,QS4,QS5'
+////////////////////////////////////////////////////////////////////////
+/// 7-non cohesive
+/// 7.1-bedload
+/// 7.1.1-boundary conditions
+PRESCRIBED SOLID DISCHARGES = 0.0;0.0
+////////////////////////////////////////////////////////////////////////
+/// 8-numerical
+FINITE VOLUMES = True
+////////////////////////////////////////////////////////////////////////
+/// 9-physics
+CLASSES SEDIMENT DENSITY = 2650.0;2650.0;2650.0;2650.0;2650.0
+////////////////////////////////////////////////////////////////////////
+/// 10-cohesive and non cohesive
+/// 10.1-suspension
+CLASSES SETTLING VELOCITIES = -9.0;-9.0;-9.0;-9.0;-9.0
+////////////////////////////////////////////////////////////////////////
+/// 11-non cohesive
+SUSPENSION FOR ALL SANDS = False
+////////////////////////////////////////////////////////////////////////
+/// 12-cohesive and non cohesive
+/// 12.1-bed material
+CLASSES SEDIMENT DIAMETERS = 
+0.000354;
+0.000708;
+0.001135;
+0.002232;
+0.005534
+CLASSES INITIAL FRACTION = 0.2;0.2;0.2;0.2;0.2
+////////////////////////////////////////////////////////////////////////
+/// 13-non cohesive
+ACTIVE LAYER THICKNESS = 0.006
+HIDING FACTOR FORMULA = 5
+/// 13.1-friction
+SKIN FRICTION CORRECTION = 0
+/// 13.2-bedload
+/// 13.2.1-slope influence
+FORMULA FOR SLOPE EFFECT = 0
+FORMULA FOR DEVIATION = 0
+/// 13.3-bed structure
+/// 13.3.1-advanced
+SEDIMENT SLIDE = 0
+/// 13.4-bedload
+BED LOAD FOR ALL SANDS = True
+BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 1
+////////////////////////////////////////////////////////////////////////
+/// 14-cohesive and non cohesive
+/// 14.1-bed material
+CLASSES TYPE OF SEDIMENT = 'NCO';'NCO';'NCO';'NCO';'NCO'

@@ -1,7 +1,10 @@
-from telapy.tools.study_t2d_driven import Telemac2DStudy
-import testcases_t2d_driven as tc
-import sys
 import os
+import sys
+
+import testcases_t2d_driven as tc
+
+from telapy.tools.study_t2d_driven import Telemac2DStudy
+
 """
 Validation script for running two consecutive simulations of Telemac2d code
 from data file or python specifications.
@@ -12,21 +15,10 @@ try:
     nproc1 = int(sys.argv[1])  # number of processors
     nproc2 = nproc1
 except:
-    nproc1 = 1
-    from configuration.cfg import Config
-    CFGS = Config()
-    python_dir = os.path.dirname(os.path.realpath(__file__))
-    root_dir = os.environ.get('HOMETEL')
-    if root_dir == '':
-        root_dir = os.path.dirname(os.path.dirname(python_dir))
-    # Defining user configuration name and file
-    cfg_name = os.environ.get('USETELCFG')
-    cfg_file = os.environ.get('SYSTELCFG')
-    if cfg_file == '':
-        cfg_file = os.path.join(root_dir, 'configs', 'systel.cfg')
+    from configuration.cfg import get_config
 
-    CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
-    if 'mpi' in CFGS.configs[CFGS.cfgname]['options'].split():
+    nproc1 = 1
+    if get_config().has_mpi():
         nproc2 = os.cpu_count()
     else:
         nproc2 = 1

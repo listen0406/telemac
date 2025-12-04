@@ -1,0 +1,27 @@
+/FORTRAN FILE                : 'user_fortran'
+GEOMETRY FILE               : geo_soft.slf
+BOUNDARY CONDITIONS FILE    : geo_soft.cli
+LIQUID BOUNDARIES FILE      : liq_soft.txt
+RESULTS FILE                : r2d_soft_opt3.slf
+/----------------------------------------------------------------------/
+TITLE : 'TELEMAC 2D: SOFT BOUNDARY OPTION 3'
+VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S'
+TIME STEP = 10.
+NUMBER OF TIME STEPS = 2160
+GRAPHIC PRINTOUT PERIOD = 120
+LISTING PRINTOUT PERIOD = 240
+/----------------------------------------------------------------------/
+INITIAL CONDITIONS : 'CONSTANT ELEVATION'
+INITIAL ELEVATION = 0.
+LAW OF BOTTOM FRICTION : 5
+FRICTION COEFFICIENT = 1.
+PRESCRIBED ELEVATIONS =  0.; 0.
+PRESCRIBED VELOCITIES = -1.; 0.
+/----------------------------------------------------------------------/
+OPTION FOR SOFT BOUNDARIES : 0; 3
+COEFFICIENT FOR SOFT BOUNDARIES = 0.; 0.5
+OPTION FOR LIQUID BOUNDARIES FILE = 2
+MAXIMUM NUMBER OF BOUNDARIES = 400
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

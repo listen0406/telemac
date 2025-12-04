@@ -92,7 +92,7 @@
 !
       INTEGER K,IFRLIQ,N
 !
-      DOUBLE PRECISION VNORM
+      DOUBLE PRECISION VNORM,VNORM2,UBOR_SOFT,VBOR_SOFT
       DOUBLE PRECISION Z
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -153,6 +153,11 @@
               ELSEIF(OPT_SOFT(IFRLIQ).EQ.2) THEN
                 HBOR(K) = HBOR(K)
      &            + COEF_SOFT(IFRLIQ) * VNORM * ABS(VNORM) / (2.D0*GRAV)
+              ELSEIF(OPT_SOFT(IFRLIQ).EQ.3) THEN
+                UBOR_SOFT = U_NODE(K)
+                VBOR_SOFT = V_NODE(K)
+                VNORM2 = UBOR_SOFT * XNEBOR(K) + VBOR_SOFT * YNEBOR(K)
+                HBOR(K) = HBOR(K) + COEF_SOFT(IFRLIQ) * (VNORM-VNORM2)
               ENDIF
               HBOR(K) = MAX(0.D0,HBOR(K))
               H%R(NBOR(K))=HBOR(K)

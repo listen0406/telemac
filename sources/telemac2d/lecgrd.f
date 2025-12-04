@@ -1,72 +1,26 @@
-!                   *****************
+!> @brief READS THE DATA FOR GRIDS
+!!
+!! @param[in,out] ANGGRD     ANGLE OF GRIDS WITH HORIZONTAL AXIS
+!! @param[in,out] CTSHGRD    HEAD LOSS COEFFICIENT FOR TRASH SCREEN
+!! @param[in,out] HAUGRD     GRID HEIGHT
+!! @param[in]     IFIC       LOGICAL UNIT OF GRID DATA FILE
+!! @param[in,out] LONGGRD    LENGTH OF GRIDS
+!! @param[in,out] LRGBAR     WIDTH OF GRIDS
+!! @param[in]     NGRID      NUMBER OF GRIDS
+!! @param[in,out] DPTHBAR    BAR DEPTH
+!! @param[in,out] SPCBAR     SPACING BEWTEEN BARS
+!! @param[in,out] PROFBAR    BAR PROFILE(RECTANGULAR OR HYDRODYNAMIC)
+!! @param[in,out] NBAR       NUMBER OF BARS
+!! @param[in,out] IUPGRD     INDEXES OF UPSTREAM NODES
+!! @param[in,out] IDWNGRD    INDEXES OF DOWNSTREAM NODES
+!! @param[in,out] NUMSPC     NUMBER OF HORIZONTAL SPACERS (SUPPORTS)
+!! @param[in,out] DIAMSP     DIAMETERS OF HORIZONTAL SPACERS (SUPPORTS)
+!! @param[in,out] BEXTSP     DIAMETERS OF LATERAL SUPPORTS
+!! @param[in,out] AUTOANG    AUTOMATIC CALCULATION OF ANGLE WITH FLOW
                     SUBROUTINE LECGRD
-!                   *****************
-!
      &(IFIC, NGRID, LRGBAR, DPTHBAR, SPCBAR, LONGGRD, HAUGRD, ANGGRD,
-     & PROFBAR, CTSHGRD, NBAR, IUPGRD)
-!
-!***********************************************************************
-! TELEMAC2D   V9P0
-!***********************************************************************
-!
-!brief    READS THE DATA FOR GRIDS
-!
-!history  C.COULET (ARTELIA)
-!+        23/05/2012
-!+        V6P2
-!+   Creation
-!
-!history  J-M HERVOUET (LNHE)
-!+        30/07/2012
-!+        V6P2
-!+   Parallelism
-!
-!history S SMOLDERS
-!+       20/11/15
-!+       V7P1
-!+   Adding global variables
-!+   CV,C56,CV5,C5,CTSHGRD,FRICGRD,LONGGRD
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AAGRD          |<--| HORIZONTAL ANGLE OF THE PIPE USER DEFINED OR
-!|                |   | CALCULATED BASED ON THE MESH
-!| ALTGRD         |<--| ELEVATION OF ENTRY AND EXIT OF GRIDS
-!| ANGGRD         |<--| ANGLE OF GRIDS WITH AXIS OX
-!|                |   |   AUTOMATICALLY COMPUTED BY DEFAULT
-!| C5             |<--| CORRECTION COEFFICIENT FOR FLOW TYPE 5
-!| C56            |<--| COEFFICIENT TO DIFFERENTIATE BETWEEN FLOW TYPE 5
-!|                |   | AND 6
-!| CEGRD          |<--| HEAD LOSS COEFFICIENT WHEN WORKING AS AN INFLOW
-!| CIRC           |<--| GRID ROUND (=1) OR RECTANGULAR (=0)
-!| CLPGRD         |<--| INTEGER FLAG FOR FLOW DIRECTION (VALVE)
-!|                |   |   0 - BOTH DIRECTIONS
-!|                |   |   1 - ONLY FROM ENTRY TO EXIT
-!|                |   |   2 - ONLY FROM EXIT TO ENTRY
-!|                |   |   3 - NO FLOW
-!| CSGRD          |<--| HEAD LOSS COEFFICIENT WHEN WORKING AS AN OUTFLOW
-!| CTSHGRD         |<--| HEAD LOSS COEFFICIENT FOR TRASH SCREEN
-!| CV             |<--| HEAD LOSS COEFFICIENT OF VALVE
-!| CV5            |<--| CORRECTION COEFFICIENT FOR FLOW TYPE 5
-!| ENTGRD         |<--| INDICES OF ENTRY OF GRIDS IN GLOBAL NUMBERING
-!| FRICGRD        |<--| MANNING COEFFICIENT FOR WATER FLOWING
-!|                |   | OVER GRID MATERIAL
-!| HAUGRD         |<--| HEIGHT OF GRIDS
-!| IFIC           |-->| LOGICAL UNIT OF GRID DATA FILE
-!| LGRD           |<--| LINEAR HEAD LOSS OF GRIDS
-!| LONGGRD        |<--| LENGTH OF GRIDS
-!| LRGGRD         |<--| WIDTH OF GRIDS
-!| MESH           |-->| MESH STRUCTURE
-!| NGRID          |-->| NUMBER OF GRIDS
-!| RELAXB         |<--| RELAXATION COEFFICIENT.
-!| SORGRD         |<--| INDICES OF GRIDS EXITS IN GLOBAL MESH NUMBERING
-!| DELGRD         |<--| ANGLE OF THE PIPES WITH THE VERTICAL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     & PROFBAR, CTSHGRD, NBAR, IUPGRD, IDWNGRD, NUMSPC, DIAMSP, BEXTSP,
+     & AUTOANG)
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -86,16 +40,21 @@
       DOUBLE PRECISION , INTENT(INOUT) :: DPTHBAR(NGRID)
       INTEGER , INTENT(INOUT)          :: NBAR(NGRID)
       INTEGER , INTENT(INOUT)          :: IUPGRD(NGRID)
+      INTEGER , INTENT(INOUT)          :: IDWNGRD(NGRID)
+      INTEGER , INTENT(INOUT)          :: NUMSPC(NGRID)
+      DOUBLE PRECISION , INTENT(INOUT) :: DIAMSP(NGRID)
+      DOUBLE PRECISION , INTENT(INOUT) :: BEXTSP(NGRID)
       CHARACTER(LEN=2) , INTENT(INOUT) :: PROFBAR(NGRID)
+      INTEGER, INTENT(INOUT)           :: AUTOANG(NGRID)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER N,NUMGRID
 !
-      DOUBLE PRECISION PI, X_AM, Y_AM
+      DOUBLE PRECISION PI, X_AM, Y_AM, X_AV, Y_AV
       DOUBLE PRECISION, PARAMETER:: EPSL=1.D-12
       INTRINSIC     SIGN
-      CHARACTER(LEN=60) toto
+      CHARACTER(LEN=60) TEMPO
 !
 !-----------------------------------------------------------------------
 !
@@ -104,13 +63,13 @@
 !-----------------------------------------------------------------------
 !
       WRITE(LU,*) 'IN LECGRD'
-      READ(IFIC,*,END=900) toto
-      WRITE(LU,*) toto
+      READ(IFIC,*,END=900) TEMPO
+      WRITE(LU,*) TEMPO
       READ(IFIC,*,ERR=998) NUMGRID
-      READ(IFIC,*,END=900) toto
-      WRITE(LU,*) toto
-      READ(IFIC,*,END=900) toto
-      WRITE(LU,*) toto
+      READ(IFIC,*,END=900) TEMPO
+      WRITE(LU,*) TEMPO
+      READ(IFIC,*,END=900) TEMPO
+      WRITE(LU,*) TEMPO
 
 !
       IF (NUMGRID.NE.NGRID) THEN
@@ -124,17 +83,25 @@
       DO N=1,NGRID
         READ(IFIC,*,ERR=997) LRGBAR(N), DPTHBAR(N),SPCBAR(N),
      &                       LONGGRD(N), HAUGRD(N), ANGGRD(N),
-     &                       PROFBAR(N), CTSHGRD(N), X_AM, Y_AM
+     &                       PROFBAR(N), CTSHGRD(N), BEXTSP(N),
+     &                       DIAMSP(N), NUMSPC(N), X_AM, Y_AM,
+     &                       X_AV, Y_AV, AUTOANG(N)
+     
         CALL PROXIM(IUPGRD(N),(/X_AM/),(/Y_AM/),MESH%X%R,
      &              MESH%Y%R, 1,
      &              NPOIN,MESH%IKLE%I,NELEM,NELMAX)
+     
+        CALL PROXIM(IDWNGRD(N),(/X_AV/),(/Y_AV/),MESH%X%R,
+     &              MESH%Y%R, 1,
+     &              NPOIN,MESH%IKLE%I,NELEM,NELMAX)
+
 !
       ENDDO !  N
       
       DO N=1, NGRID
 !     Retrieving number of vertical bars from grid parameter
-        NBAR(N) = INT( (LONGGRD(N) + SPCBAR(N)) *
-     &   (1 / (LRGBAR(N) + SPCBAR(N))))
+        NBAR(N) = INT( (LONGGRD(N) - 2 * BEXTSP(N) - SPCBAR(N)) /
+     &   (LRGBAR(N) + SPCBAR(N)))
         WRITE(LU,*) LONGGRD(N), ANGGRD(N), SPCBAR(N), LRGBAR(N)
         WRITE(LU,*) SIN(PI * ANGGRD(N) / 180)
       ENDDO

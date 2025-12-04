@@ -537,9 +537,8 @@
       NBUSE     = MOTINT( ADRESS(1, 6) )
       OPTBUSE   = MOTINT( ADRESS(1,102) )
       !GRIDS
-      NGRID     = MOTINT( ADRESS(1, 125) )
+      NGRID     = MOTINT( ADRESS(1,127) )
       FMLGRD   = MOTINT( ADRESS(1,126) )
-      OPTGRD   = MOTINT( ADRESS(1,127) )
       NTYPFR = DIMEN(1,47)
       THOMFR=.FALSE.
       IF(NTYPFR.NE.0) THEN

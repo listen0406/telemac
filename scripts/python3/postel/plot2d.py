@@ -4,7 +4,7 @@ Contains functions to plot scalar and vectors in 2d
 import matplotlib as mpl
 import matplotlib.tri as mtri
 import numpy as np
-
+import matplotlib.cm as cm
 from data_manip.formats.regular_grid import interpolate_on_grid
 from postel.deco_cbar import deco_cbar
 
@@ -366,7 +366,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,
     @param kwargs (dict) rest of optional arguments given to tricontourf
     """
     # Getting cmap object from name
-    cmap = mpl.colormaps[cmap_name]
+    cmap = cm.get_cmap(name=cmap_name, lut=None)
 
     # Setting levels with min, max and nv values if levels is not prescribed
     if vmax is not None or vmin is not None:

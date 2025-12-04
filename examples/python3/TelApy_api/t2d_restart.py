@@ -3,50 +3,16 @@
 Example of a TelApy TELEMAC-2D run with restart capabilities
 (test case pildepon)
 """
-from os import chdir, environ, getcwd, makedirs, path
+from os import chdir, getcwd, path
 
 import numpy as np
 from mpi4py import MPI
 
+from configuration.cfg import get_config
 from data_manip.extraction.telemac_file import TelemacFile
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from telapy.api.t2d import Telemac2d
-
-
-def vnv_copy_files(module, cas_file, par):
-    """
-    Copying input files into validation folder if HOMETEL and USETEL other wise
-    running in cas folder
-
-    @param module (str) Name of the module
-    @param cas_file (str) steering file
-    @param dist (str) Folder in which to copy (creates it if it does not exist)
-    """
-
-    if 'USETELCFG' in environ and 'HOMETEL' in environ:
-        vnv_working_dir = path.join(getcwd(),
-                                    'vnv_api',
-                                    path.basename(__file__[:-3])+par,
-                                    environ['USETELCFG'])
-
-        # Creating folders if they do not exists
-        if MPI.COMM_WORLD.Get_rank() == 0:
-            if not path.exists(vnv_working_dir):
-                print("  ~> Creating: ", vnv_working_dir)
-                makedirs(vnv_working_dir)
-            chdir(path.dirname(cas_file))
-            dico_file = path.join(environ['HOMETEL'], 'sources', module,
-                                  module+'.dico')
-            cas = TelemacCas(cas_file, dico_file)
-
-            cas.copy_cas_files(vnv_working_dir, copy_cas_file=True)
-
-            del cas
-        MPI.COMM_WORLD.barrier()
-    else:
-        vnv_working_dir = path.dirname(cas_file)
-
-    return vnv_working_dir
+from vvytel.vnv_api import copy_files
 
 
 def main(recompile=True, restart_write=False, continued=False, restart_online=False):
@@ -63,18 +29,17 @@ def main(recompile=True, restart_write=False, continued=False, restart_online=Fa
     comm = MPI.COMM_WORLD
     master = comm.rank == 0
 
-    root = environ.get('HOMETEL', path.join('..', '..', '..'))
+    val_root = get_config().get_val_root()
 
     pwd = getcwd()
 
-    cas_file = path.join(root, 'examples', 'telemac2d', 'pildepon',
-                         't2d_pildepon.cas')
+    cas_file = path.join(val_root, 'telemac2d', 'pildepon', 't2d_pildepon.cas')
 
     ncsize = comm.Get_size()
 
-    par = '-par' if ncsize > 1 else "-seq"
+    dest = 't2d_restart-par' if ncsize > 1 else 't2d_restart-seq'
 
-    vnv_working_dir = vnv_copy_files('telemac2d', cas_file, par)
+    vnv_working_dir = copy_files('telemac2d', cas_file, dest)
 
     chdir(vnv_working_dir)
 
@@ -82,8 +47,7 @@ def main(recompile=True, restart_write=False, continued=False, restart_online=Fa
     cas_file = path.join('.',path.basename(cas_file))
 
     if master:
-        dico_file = path.join(environ['HOMETEL'], 'sources', 'telemac2d',
-                              'telemac2d.dico')
+        dico_file = get_dico('telemac2d')
         cas = TelemacCas(cas_file, dico_file)
         printout = cas.get('VARIABLES FOR GRAPHIC PRINTOUTS')
         if 'W' not in printout:

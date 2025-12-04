@@ -1,0 +1,81 @@
+/-------------------------------------------------------------------/
+/                        TELEMAC-2D                                 /
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+TITLE = 'TELEMAC 2D: BUMP CASE FE'
+/
+GEOMETRY FILE                   = Geo_0_05_90.slf
+BOUNDARY CONDITIONS FILE        = Geo_0_05_90.cli
+RESULTS FILE       = r2d_0_05_90_PH.slf
+/FORTRAN FILE = 'user_fortran'
+/
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+/
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,L'
+/
+GRAPHIC PRINTOUT PERIOD         = 1000
+LISTING PRINTOUT PERIOD         = 1000
+/
+DURATION                        = 120
+TIME STEP                       = 0.01
+MASS-BALANCE                    = YES
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
+INITIAL ELEVATION = 0.3
+/
+/----------------------------------------------
+/  BOUNDARY CONDITIONS
+/----------------------------------------------
+/
+PRESCRIBED FLOWRATES            = 0.;0.13
+PRESCRIBED ELEVATIONS           = 0.3;0.
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+LAW OF BOTTOM FRICTION          = 0
+VELOCITY DIFFUSIVITY            = 0.
+VERTICAL STRUCTURES = NO
+OPTION FOR THE TREATMENT OF TIDAL FLATS = 3
+/----------------------------------------------
+/  STRUCTURES
+/
+NUMBER OF GRIDS = 1
+GRIDS PARAMETER FILE = 'grid_file_90_e5_PH.txt'
+GRIDS GEOMETRY FILE = 'grid_90.txt'
+GRIDS OUTPUT FILE = './output_grids.txt'
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+/SCHEMES
+PARALLEL PROCESSORS = 8
+EQUATIONS                       = 'SAINT-VENANT FE'
+TREATMENT OF THE LINEAR SYSTEM  = 2 /1:PRIM 2:WAVE EQUATION
+/
+TYPE OF ADVECTION               = 1;5
+DISCRETIZATIONS IN SPACE        = 11;11
+/
+SOLVER                          = 1
+SOLVER ACCURACY                 = 1.E-5
+IMPLICITATION FOR DEPTH         = 1.0
+IMPLICITATION FOR VELOCITY      = 1.0
+/
+TIDAL FLATS                     = YES
+FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+CONTINUITY CORRECTION           = YES
+TREATMENT OF NEGATIVE DEPTHS = 1
+NUMBER OF SUB-ITERATIONS FOR NON-LINEARITIES = 1
+
+DEBUGGER = 0

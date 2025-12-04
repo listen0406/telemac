@@ -62,6 +62,7 @@ def update_config(options):
 
     # Defining user configuration name
     cfg_name = environ.get('USETELCFG', options.config_name)
+    print('Configuration name :', cfg_name)
 
     # Defining user configuration file
     cfg_file = environ.get('SYSTELCFG', options.config_file)

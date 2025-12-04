@@ -1,0 +1,5 @@
+# Number of grids
+1
+# Grids parameters
+Bar_width   Bar_depth   Bar_spacing(m)   Grid_length(m)  Grid_height(m)   Orientation_angle(°)  Bar_profile   Clogging_rate(%)  B_ext     D_sp    N_sp    X_upstream   Y_upstream   X_downstream   Y_downstream   AUTO_ALPHA
+0.005 	 	0.04 	 	0.015 	 	0.6 	 	0.52 	 	90 	 	PR 	 	0.0 	 	0.015 	 	0.02 	 	3 	 	1 	 	0.3 	 	7 	 	0.3 	 	1 	 	

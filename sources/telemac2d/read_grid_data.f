@@ -1,24 +1,11 @@
-!                   ***************************
+!> @brief READS COORINATES OF POLYGONES DEFINING THE GRIDS LOCATIONS
+!!
+!! @param[in] NFIC     LOGICAL UNIT OF FILE
+!! @param[in] NGRD     NUMBER OF GRIDS
+!
                     SUBROUTINE READ_GRID_DATA
-!                   ***************************
-!
      &(NFIC,NGRD)
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
 !
-!brief   READS COORINATES OF POLYGONES FOR CASES WHERE SOURCES AREC
-!        DEFINED WITH REGIONS (NOT WITH NODES)
-!
-!history  SARA PAVAN (LNHE)
-!+        05/03/2018
-!+
-!+   FIRST VERSION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NFIC           |-->| LOGICAL UNIT OF FILE
-!| NGRD           |-->| NUMBER OF GRIDS REGIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE DECLARATIONS_TELEMAC2D, ONLY : PTS_GRD,XGRID,YGRID
       USE INTERFACE_TELEMAC2D, EX_READ_GRID_DATA =>READ_GRID_DATA
 !
@@ -26,8 +13,6 @@
       IMPLICIT NONE
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       INTEGER         , INTENT(IN)    :: NFIC,NGRD
-!      INTEGER         , INTENT(INOUT) :: PTS_GRD(NGRD)
-!      DOUBLE PRECISION, INTENT(INOUT) :: XGRID(NGRD,*),YGRID(NGRD,*)
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IDEB,IFIN,IREG,IND
@@ -102,24 +87,17 @@
 1001    FIRST=.FALSE.
         GO TO 1
       ELSE
-        WRITE(LU,*) 'ERROR IN THE SOURCE FILE'
+        WRITE(LU,*) 'ERROR IN THE GRID LOCATION FILE'
         WRITE(LU,*) 'THE FIRST LINE AFTER COMMENTS:',LIGNE
         WRITE(LU,*) 'MUST ANNOUNCE X(..) AND Y(..)'
         CALL PLANTE(1)
         STOP
       ENDIF
 999   CONTINUE
-      WRITE(LU,*) 'ERROR IN THE ASCII SOURCE DATA FILE'
+      WRITE(LU,*) 'ERROR IN THE GRID LOCATION FILE'
       CALL PLANTE(1)
       STOP
 1000  CONTINUE
-!     CHECKING IF NUMBER OF REGIONS EQUALS NUMBER OF DISCHARGES AT SOURCES
-      ! IF(IND.NE.NGRD) THEN
-        ! WRITE(LU,*)NGRD,' DISCHARGE (OR VELOCITIES) OF SOURCES GIVEN'
-        ! WRITE(LU,*)IND,' SOURCES REGIONS FOUND'
-        ! CALL PLANTE(1)
-        ! STOP
-      ! ENDIF
 !
 !-----------------------------------------------------------------------
 !

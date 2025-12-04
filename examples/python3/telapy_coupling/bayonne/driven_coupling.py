@@ -1,6 +1,5 @@
-import os
+from configuration.cfg import get_config
 from telapy.coupling.long_cpl_driver import LongCplDriver
-from configuration.cfg import Config
 
 coupling = {
     "Coupling" : {
@@ -88,20 +87,7 @@ config_run = {
     }
 }
 
-CFGS = Config()
-
-python_dir = os.path.dirname(os.path.realpath(__file__))
-root_dir = os.environ.get('HOMETEL')
-if root_dir == '':
-    root_dir = os.path.dirname(os.path.dirname(python_dir))
-# Defining user configuration name and file
-cfg_name = os.environ.get('USETELCFG')
-cfg_file = os.environ.get('SYSTELCFG')
-if cfg_file == '':
-    cfg_file = os.path.join(root_dir, 'configs', 'systel.cfg')
-
-CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
-if 'mpi' in CFGS.configs[CFGS.cfgname]['options'].split():
+if get_config().has_mpi():
     config_run["2D"]["Bayonne"]["Parallel"] = "yes"
 
 models_configs = {
@@ -154,8 +140,7 @@ models_configs = {
  
     "config_Bayonne" : {
         "files": {
-            "config_file" : cfg_file,
-            "config_option" : cfg_name,
+            "config_file" : get_config().cfg_file,
             "cas" : "../Input_Data/Bayonne/TelemacBayonne.cas"
         }
     }

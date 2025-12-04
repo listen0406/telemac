@@ -4,17 +4,20 @@ Example of a TelApy MASCARET-TRACER run:
     - unsteady case for the tracers
     - comparison of a direct run with a step-by-step computation
 """
-from os import chdir, environ, getcwd, path
+from os import chdir, getcwd, path
 
 import numpy as np
 
+from configuration.cfg import get_config
 from telapy.api.masc import Mascaret
 
 
 def main():
-    root = environ.get('HOMETEL', path.join('..', '..', '..'))
+
+    val_root = get_config().get_val_root()
+
     pwd = getcwd()
-    chdir(path.join(root, 'examples', 'mascaret', 'Test_Tracer'))
+    chdir(path.join(val_root, 'mascaret', 'Test_Tracer'))
         
     # create two models for comparison
     masc1 = Mascaret()
