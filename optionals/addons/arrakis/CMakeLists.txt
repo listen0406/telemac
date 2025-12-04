@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
 
 project(
 	ARRAKIS 
-	VERSION 2.5
+	VERSION 2.6
 	LANGUAGES Fortran C
 )
 
@@ -45,13 +45,13 @@ else()
   string(REPLACE "-fopenmp" "" CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS}")
 endif()
 
-## External dependency
-#list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake)
-#find_package(LAPACK)
-#if (LAPACK_FOUND)
-#  target_include_directories(ARRAKIS PUBLIC ${LAPACK_INCLUDE_DIR})
-#  target_link_libraries (ARRAKIS PUBLIC LAPACK::LAPACK)
-#  target_compile_definitions(ARRAKIS PUBLIC LAPACK::LAPACK)
-#else ()
-#  message(FATAL_ERROR "LAPACK not found")
-#endif ()
+# External dependency
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake)
+find_package(LAPACK)
+if (LAPACK_FOUND)
+  target_include_directories(ARRAKIS PUBLIC ${LAPACK_INCLUDE_DIR})
+  target_link_libraries (ARRAKIS PUBLIC LAPACK::LAPACK)
+  target_compile_definitions(ARRAKIS PUBLIC LAPACK::LAPACK)
+else ()
+  message(FATAL_ERROR "LAPACK not found")
+endif ()

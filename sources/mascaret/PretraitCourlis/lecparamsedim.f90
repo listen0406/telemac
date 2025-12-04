@@ -119,8 +119,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 !MS2018 ==> ajout d'une variable warning pour les diametres
   integer    :: warning
 
-  external DAMOC
-
 !=========================================================================
 ! INITIALISATION
 !=========================================================================

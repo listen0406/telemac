@@ -1,11 +1,13 @@
 """
 File containing the Study class that is used to run a steering file
 """
-from os import chdir, getcwd, mkdir, path, sep
-from shutil import rmtree
+import sys
+from os import chdir, environ, getcwd, mkdir, path, sep
+from pathlib import Path
+from shutil import copy2, rmtree
 from time import localtime, strftime
 
-from config import CFGS
+from configuration.cfg import get_config
 from execution.get import (get_glogeo, get_gretel_cmd, get_hpc_cmd,
                            get_hpc_depend, get_mpi_cmd, get_partel_cmd,
                            get_partitioner)
@@ -16,6 +18,7 @@ from execution.process import (check_para_tilling, process_artnim,
 from execution.run import run_code, run_partition, run_recollection
 from execution.run_mascaret import create_mascaret_files
 from execution.telemac_cas import TelemacCas, get_dico
+from execution.user_fortran_manager import UserFortranManager
 from postel.parser_output import get_latest_output_files
 from utils.exceptions import TelemacException
 from utils.files import get_file_content, put_file_content, zipsortie
@@ -66,21 +69,21 @@ class Study():
         self.par_cmd = ''
         self.cpl_cases = {}
 
-        # Getting configuration information
-        self.cfgname = CFGS.cfgname
-        self.cfg = CFGS.configs[CFGS.cfgname]
+        config = get_config()
+        # Keep a reference to configuration settings
+        self.settings = config.settings
 
         # Special behaviour for mascaret that does not need the treatment below
         if self.code_name == 'mascaret':
             # Mascaret
             self.working_dir = self.case_dir
-            self.bin_path = path.join(self.cfg['root'], 'builds',
-                                      self.cfgname, 'bin')
-            ext = self.cfg['SYSTEM']['sfx_exe']
+            self.bin_path = path.join(config.get_build(), 'bin')
+            self.user_fortran_manager = None
             self.dico_file = get_dico(self.code_name)
-            self.exe_name = path.join(self.bin_path, self.code_name+ext)
+            exe_sfx = '.exe' if sys.platform == 'win32' else ''
+            self.exe_name = path.join(self.bin_path, f'{self.code_name}{exe_sfx}')
             self.run_cmd = self.exe_name
-            # mascaret only runs in seuqential
+            # Mascaret only runs in sequential
             self.ncsize = 1
             pwd = getcwd()
             chdir(self.case_dir)
@@ -115,8 +118,13 @@ class Study():
                 val = self.cas.get('parametresGeneraux/optionCourlis')
                 if val is not None:
                     casfile = self.cas.get('parametresGeneraux/fichierMotCleCourlis')
-                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
-                                     "dico_Courlis.txt")
+                    dicofile = path.join(
+                        config.get_root(),
+                        'sources',
+                        'mascaret',
+                        'data',
+                        'dico_Courlis.txt',
+                    )
                     self.cpl_cases['courlis'] = TelemacCas(casfile,dicofile)
 
             chdir(pwd)
@@ -144,7 +152,7 @@ class Study():
         # /!\ having done the loop this way it will not check for DELWAQ
         cpl_codes = []
         for cplage in cplages:
-            for mod in self.cfg['MODULES']:
+            for mod in self.settings['MODULES']:
                 if mod in cplage.lower():
                     cpl_codes.append(mod)
 
@@ -166,16 +174,13 @@ class Study():
             self.cpl_cases[code] = cas_plage
 
         # ~~> structural assumptions
-        self.bin_path = path.join(self.cfg['root'], 'builds',
-                                  self.cfgname, 'bin')
-        self.obj_path = self.cfg['MODULES'][self.code_name]['path'].replace(
-            path.join(self.cfg['root'], 'sources'),
-            path.join(self.cfg['root'], 'builds', self.cfgname, 'obj'))
-        self.lib_path = path.join(self.cfg['root'], 'builds',
-                                  self.cfgname, 'lib')
+        self.bin_path = path.join(config.get_build(), 'bin')
 
         self.set_working_dir(working_dir)
         self.set_exe()
+        self.user_fortran_manager = UserFortranManager(
+            code_name, self.working_dir
+        )
 
     def set_working_dir(self, working_dir_name=''):
         """
@@ -239,17 +244,17 @@ class Study():
         self.nctile, self.ncnode, ncsize = \
             check_para_tilling(nctile, ncnode,
                                ncsize, 1, self.ncsize)
-        if self.cfg['MPI'] != {}:
+        if self.settings['MPI'] != {}:
             ncsize = max(1, ncsize)
         elif ncsize > 1:
             raise StudyException(
                 self,
                 '\nParallel inconsistency: '
-                '\n     +> you may be using an inappropriate configuration: '
-                + self.cfgname +
+                '\n     +> you may be using an inappropriate TELEMAC build: '
+                + self.settings['build'] +
                 '\n     +> or may be wishing for scalar mode while setting to '
                 + str(ncsize)+' processors')
-        if self.cfg['MPI'] == {}:
+        if self.settings['MPI'] == {}:
             ncsize = 0
         # ~~ Forces keyword if parallel ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         # /!\ in case of multiple CAS files, you have to have the same ncsize
@@ -269,7 +274,7 @@ class Study():
         chdir(self.case_dir)
         if self.code_name == 'mascaret':
             # Creating files missing for execution
-            create_mascaret_files(self.cfg, path.basename(self.steering_file))
+            create_mascaret_files(path.basename(self.steering_file))
             return
         # >>> Copy INPUT files into wdir
         process_lit(
@@ -301,14 +306,14 @@ class Study():
         """
         # ~~> MPI host file provided through the command line
         if hosts != '':
-            if 'HOSTS' in self.cfg['MPI']:
-                self.cfg['MPI']['HOSTS'] = hosts.replace(':', ' ')
+            if 'HOSTS' in self.settings['MPI']:
+                self.settings['MPI']['HOSTS'] = hosts.replace(':', ' ')
             else:
-                self.cfg['MPI'].update({'HOSTS': hosts.replace(':', ' ')})
+                self.settings['MPI'].update({'HOSTS': hosts.replace(':', ' ')})
         # ~~> MPI Command line and options ( except <exename> )
         # /!\ cfg['MPI'] is also modified
-        mpicmd = get_mpi_cmd(self.cfg['MPI'])\
-            .replace('<root>', self.cfg['root'])
+        mpicmd = get_mpi_cmd(self.settings['MPI'])\
+            .replace('<root>', self.settings['root'])
         # mpi_exec supports: -n <ncsize> -wdir <wdir> <exename>
         mpicmd = mpicmd.replace('<ncsize>', str(self.ncsize))
         # >>> Parallel execution configuration
@@ -321,18 +326,9 @@ class Study():
         """
         Set the name of the executable of the study
         """
-        ext = self.cfg['SYSTEM']['sfx_exe']
-        user_fortran = self.cas.get("FORTRAN FILE")
-        # If we have a user_fortran
-        if user_fortran != '':
-            use_file = 'out_user_fortran'+ext
-            exe_name = path.join(self.working_dir, use_file)
-        else:
-            exe_file = path.join(self.bin_path, self.code_name+ext)
-            use_file = 'out_' + path.basename(exe_file)
-            exe_name = path.join(self.working_dir, use_file)
-
-        self.exe_name = exe_name
+        exe_sfx = '.exe' if sys.platform == 'win32' else ''
+        exe_file = path.join(self.bin_path, f'{self.code_name}{exe_sfx}')
+        self.exe_name = path.join(self.working_dir, exe_file)
         self.run_cmd = self.exe_name
 
     def compile_exe(self):
@@ -342,27 +338,28 @@ class Study():
         if self.code_name == 'mascaret':
             # Nothing to do
             return
+
         # >>> Placing yourself in the temporary folder
         chdir(self.working_dir)
 
         self.exe_name = process_executable(
             self.working_dir,
-            self.bin_path, self.lib_path,
-            self.obj_path, self.cfg['SYSTEM'],
-            self.cfg['TRACE'], self.code_name)
+            self.user_fortran_manager,
+            self.code_name,
+        )
 
     def generate_mpi_files(self):
         """
         Generate the PARAL and HOSTFILE files need by telemac-mascaret
         """
 
-        if self.cfg['MPI'] != {}:
+        if self.settings['MPI'] != {}:
             # ~~> MPI host file ( may be re-written by the HPC INFILE script )
-            hostfile = self.cfg['MPI']['HOSTFILE']
+            hostfile = self.settings['MPI']['HOSTFILE']
             hosts = []
             n = 0
             while n < self.ncsize:
-                for i in self.cfg['MPI']['HOSTS'].split():
+                for i in self.settings['MPI']['HOSTS'].split():
                     hosts.append(i)
                     n += 1
                     if n == self.ncsize:
@@ -384,10 +381,10 @@ class Study():
 
         if self.ncsize <= 1:
             return
+
         chdir(self.working_dir)
         # ~~> Path
-        bin_path = path.join(self.cfg['root'], 'builds', self.cfgname, 'bin')
-        parcmd = get_partel_cmd(bin_path, self.cfg, self.mpi_cmd)
+        parcmd = get_partel_cmd(self.settings, self.mpi_cmd)
         # >>> Add running command
         self.par_cmd = parcmd
 
@@ -469,10 +466,16 @@ class Study():
         """
         Local run of the study (sequential or parallel)
         """
+        if self.user_fortran_manager is not None:
+            self.user_fortran_manager.preload_library()
+
         chdir(self.working_dir)
         print('\n\nIn {}:\n{}\n\n'.format(self.working_dir, self.run_cmd))
         # ~~> here you go run
         run_code(self.run_cmd, self.sortie_file)
+
+        if self.user_fortran_manager is not None:
+            self.user_fortran_manager.reset_preloading()
 
     def run_hpc_exe(self, options, job_id=''):
         """
@@ -484,8 +487,9 @@ class Study():
         # if not hpcpass:
         chdir(self.working_dir)
         # ~~> HPC Command line launching runcode
-        hpccmd = get_hpc_cmd(self.cfg['HPC']).replace('<root>',
-                                                      self.cfg['root'])
+        hpccmd = get_hpc_cmd(self.settings['HPC']).replace(
+            '<root>', self.settings['root']
+        )
         hpccmd = hpccmd.replace('<wdir>', self.working_dir)
         if 'id_log' in options:
             hpccmd = hpccmd.replace('<id_log>', options.id_log)
@@ -495,12 +499,12 @@ class Study():
         hpccmd = hpccmd.replace('<project>', options.project)
 
         # ~~> HPC dependency between jobs
-        hpcjob = get_hpc_depend(self.cfg['HPC'])
+        hpcjob = get_hpc_depend(self.settings['HPC'])
         if hpcjob != '' and job_id != '':
             hpccmd = hpccmd + ' ' + hpcjob.replace('<jobid>', job_id)
         # ~~> HPC queueing script
-        stdin_file = self.cfg['HPC']['STDIN'][0]    # only one key for now
-        stdin = self.cfg['HPC']['STDIN'][1]
+        stdin_file = self.settings['HPC']['STDIN'][0] # only one key for now
+        stdin = self.settings['HPC']['STDIN'][1]
         stdin, sortie = self.fill_hpc_stdin(stdin, options)
         # working from working dir
         stdin = stdin.replace('<wdir>', self.working_dir)
@@ -512,6 +516,11 @@ class Study():
         # ~~> Write to HPC_STDIN
         chdir(self.working_dir)
         put_file_content(stdin_file, stdin.split('\n'))
+
+        if self.code_name != 'mascaret':
+            parent_dir = Path.cwd().parent
+            copy2(stdin_file, parent_dir / stdin_file)
+            chdir(parent_dir)
 
         # ~~> here you go run
         run_code(hpccmd, sortie)
@@ -533,10 +542,10 @@ class Study():
 
         @return (stdin, sortie) The update content of HPC_STDIN and sortie
         """
-        if self.cfg['MPI'] != {}:
-            stdin = stdin.replace('<hosts>', self.cfg['MPI']['HOSTS'])
-        stdin = stdin.replace('<root>', self.cfg['root'])
-        stdin = stdin.replace('<configName>', self.cfgname)
+        if self.settings['MPI'] != {}:
+            stdin = stdin.replace('<hosts>', self.settings['MPI']['HOSTS'])
+        stdin = stdin.replace('<root>', self.settings['root'])
+        stdin = stdin.replace('<build>', self.settings['build'])
         stdin = stdin.replace('<ncsize>', str(self.ncsize))
         stdin = stdin.replace('<nctile>', str(self.nctile))
         stdin = stdin.replace('<ncnode>', str(self.ncnode))
@@ -565,8 +574,9 @@ class Study():
         """
         chdir(self.working_dir)
         # ~~> HPC Command line launching runcode
-        hpccmd = get_hpc_cmd(self.cfg['HPC']).replace('<root>',
-                                                      self.cfg['root'])
+        hpccmd = get_hpc_cmd(self.settings['HPC']).replace(
+            '<root>', self.settings['root']
+        )
         hpccmd = hpccmd.replace('<wdir>', self.working_dir)
         if 'id_log' in options:
             hpccmd = hpccmd.replace('<id_log>', options.id_log)
@@ -576,22 +586,20 @@ class Study():
         hpccmd = hpccmd.replace('<project>', options.project)
 
         # ~~> HPC dependency between jobs
-        hpcjob = get_hpc_depend(self.cfg['HPC'])
+        hpcjob = get_hpc_depend(self.settings['HPC'])
         if hpcjob != '' and job_id != '':
             hpccmd = hpccmd + ' ' + hpcjob.replace('<jobid>', job_id)
 
         # ~~> HPC queueing script
-        stdin_file = self.cfg['HPC']['STDIN'][0]    # only one key for now
+        stdin_file = self.settings['HPC']['STDIN'][0] # only one key for now
 
-        stdin = self.cfg['HPC']['STDIN'][1]
+        stdin = self.settings['HPC']['STDIN'][1]
         stdin = stdin.replace('<exename>', self.steering_file)
         # Replacing tags by options values
         stdin, sortie = self.fill_hpc_stdin(stdin, options)
 
         # Building runcode.py command
         runcmd = 'runcode.py ' + self.code_name + ' --mpi '
-        if options.config_name != '':
-            runcmd = runcmd + ' -c ' + options.config_name
         if options.config_file != '':
             runcmd = runcmd + ' -f ' + options.config_file
         if options.root_dir != '':
@@ -619,6 +627,12 @@ class Study():
         # ~~> Write to HPC_STDIN
         chdir(self.working_dir)
         put_file_content(stdin_file, stdin.split('\n'))
+
+        # ~~> Copy HPC_STDIN to the VnV directory
+        if self.code_name != 'mascaret':
+            parent_dir = Path.cwd().parent
+            copy2(stdin_file, parent_dir / stdin_file)
+            chdir(parent_dir)
 
         # ~~> here you go run
         run_code(hpccmd, sortie)
@@ -648,10 +662,10 @@ class Study():
         #     - runcmd if options.hpc
         #     - cas_files[name]['run'] and cas_files[name]['sortie'] otherwise
         # update mpi command if necessary
-        if self.cfg['MPI'] != {} or options.mpi:
+        if self.settings['MPI'] != {} or options.mpi:
             self.run_cmd = self.mpi_cmd.replace('<exename>', self.exe_name)
 
-        if self.cfg['HPC'] == {} or options.mpi:
+        if self.settings['HPC'] == {} or options.mpi:
             self.run_local()
 
         # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -666,15 +680,15 @@ class Study():
         #     - cas_files[name]['run']
         # Outputs ...
         #     > runcmd and put_file_content(stdinfile,)
-        elif 'STDIN' not in self.cfg['HPC']:
+        elif 'STDIN' not in self.settings['HPC']:
             raise StudyException(
                 self,
                 '\nI would need the key hpc_stdin in you '
                 'configuration so I can launch your simulation '
                 'on the HPC queue.')
-        elif 'EXCODE' in self.cfg['HPC']:
+        elif 'EXCODE' in self.settings['HPC']:
             self.run_hpc_exe(options)
-        elif 'PYCODE' in self.cfg['HPC']:
+        elif 'PYCODE' in self.settings['HPC']:
             self.run_hpc_full(options)
 
     def merge(self, method):
@@ -687,9 +701,7 @@ class Study():
         if self.ncsize <= 1:
             return
         # ~~> Path
-        bin_path = path.join(self.cfg['root'], 'builds', self.cfgname, 'bin')
-        execmd = get_gretel_cmd(bin_path, self.cfg)\
-            .replace('<root>', self.cfg['root'])
+        execmd = get_gretel_cmd(self.settings)
         # ~~> Run GRETEL
         chdir(self.working_dir)
         # Global GEO file

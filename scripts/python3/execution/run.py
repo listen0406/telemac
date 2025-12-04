@@ -145,7 +145,6 @@ def run_code(exe, sortiefile):
     @param exe (string): name of the exe file
     @param sortiefile (string): name of the *.sortie listing file
     """
-
     ofile = None
     lasterr = []
     lastout = []
@@ -176,6 +175,7 @@ def run_code(exe, sortiefile):
     # Note: this is probably unnecessary, but done to make sure that
     #         a zero return code is returned, indicating successful completion.
     proc.wait()
+
     if proc.returncode != 0:
         raise TelemacException(f'Failed to run {exe}\n')
 

@@ -23,9 +23,9 @@
 / AIDE1 : Help in English (LaTeX syntax)
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
-/ INTEGER INDEX USED: 1-82,84-87,89-92,95-101,103-127 OUT OF 122
+/ INTEGER INDEX USED: 1-87,89-92,95-101,103-127 OUT OF 123
 / REAL INDEX USED: 1-46,51-107 OUT OF 103
-/ LOGICAL INDEX USED: 2-2,5-18,21-28,31-34,51-51,58-61,68-72,76-76,81-84,86-87,90-93 OUT OF  48
+/ LOGICAL INDEX USED: 2-2,5-18,21-21,23-28,31-34,51-51,58-61,68-72,76-76,81-84,86-87,90-93 OUT OF  47
 / STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-96,98-98,100-108 OUT OF  94
 /
 /-------------------------------------------------------------------------------
@@ -3479,32 +3479,55 @@ AIDE1 =
 'Sets the value of the wind driving coefficient.
 See the User Manual for the value to give.'
 /
-NOM = 'COEFFICIENT D''INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT'
-NOM1 = 'COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED'
-TYPE = LOGICAL
-INDEX = 22
+NOM = 'FORMULE DU COEFFICIENT D''INFLUENCE DU VENT'
+NOM1 = 'COEFFICIENT OF WIND INFLUENCE FORMULA'
+TYPE = INTEGER
+INDEX = 83
 TAILLE = 1
-DEFAUT = OUI
-DEFAUT1 = YES
-MNEMO = 'FAIRACCU'
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'FAIROPT'
+CHOIX =
+'0="Coefficient constant"';
+'1="Formule de Flather"';
+'2="Formule de Wu"'
+CHOIX1 =
+'0="Constant coefficient"';
+'1="Flather formula"';
+'2="Wu formula"'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
 RUBRIQUE1 =
 'HYDRODYNAMICS';'PHYSICAL PARAMETERS';'METEOROLOGY'
-COMPORT =
-'Foreground ("EQUATIONS*VENT*VALEURS NUMERIQUES")
-IS BRUT (brown)'
 NIVEAU = 0
 AIDE =
-'Si OUI, la valeur du coefficient d''entrainement du vent est
+'Choix de la formule pour calculer le coefficient d influence du vent:
+\begin{itemize}
+\item 0: coefficient constant donne par le mot-cle
+\telkey{COEFFICIENT D''INFLUENCE DU VENT} (equivaut a l ancien mot-cle
+supprime
+\telkey{COEFFICIENT D INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT}
+= NON) ;
+\item 1: formule de Flather ;
+\item 2: formule de Wu.
+\end{itemize}
+Si pas 0, la valeur du coefficient d entrainement du vent est
 calculee en fonction de la vitesse du vent.
-La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.
-Ancienne valeur par defaut = NON jusqu a la version V8P1.'
+La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.'
 AIDE1 =
-'If YES, the value of the wind driving coefficient is computed
+'Choice of the formula to compute the coefficient of wind influence:
+\begin{itemize}
+\item 0: constant coefficient given by the keyword
+\telkey{COEFFICIENT OF WIND INFLUENCE} (equivalent to the old removed
+keyword
+\telkey{COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED}
+= NO),
+\item 1: Flather formula,
+\item 2: Wu formula.
+\end{itemize}
+If not 0, the value of the wind driving coefficient is computed
 with respect to the wind velocity.
-The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.
-Old default value = NO until V8P1.'
+The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.'
 /
 NOM = 'PROFONDEUR LIMITE POUR LE VENT'
 NOM1 = 'THRESHOLD DEPTH FOR WIND'
@@ -4629,11 +4652,13 @@ MNEMO = 'OPT\_SOFT'
 CHOIX =
 '0="Pas une frontiere douce"';
 '1="Methode 1. Proportionnel a la vitesse"';
-'2="Methode 2. Proportionnel au carre de la vitesse"'
+'2="Methode 2. Proportionnel au carre de la vitesse"';
+'3="Methode 3. Proportionnel a la vitesse, avec vitesse specifiee."'
 CHOIX1 =
 '0="Not a soft boundary"';
 '1="Method 1. Proportional to the speed"';
-'2="Method 2. Proportional to the square of speed"'
+'2="Method 2. Proportional to the square of speed"';
+'3="Method 3. Proportional to the speed, using specified velocity."'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -4645,17 +4670,21 @@ AIDE =
 'On donne un entier par frontiere liquide.
 Les choix possibles sont :
 \begin{itemize}
-\item 0 : Pas une frontiere douce ;
+\item 0 : Pas une frontiere douce (defaut) ;
 \item 1 : Methode 1. Proportionnel a la vitesse ;
-\item 2 : Methode 2. Proportionnel au carre de la vitesse.
+\item 2 : Methode 2. Proportionnel au carre de la vitesse ;
+\item 3 : Methode 3. Proportionnel a la vitesse, utilise la vitesse
+specifiee dans le \telkey{FICHIER DES FRONTIERES LIQUIDES}.
 \end{itemize}'
 AIDE1 =
 'One integer per liquid boundary is given.
 Possible choices are:
 \begin{itemize}
-\item 0: Not a soft boundary ,
+\item 0: Not a soft boundary (default),
 \item 1: Method 1. Proportional to the speed,
-\item 2: Method 2. Proportional to the square of speed.
+\item 2: Method 2. Proportional to the square of speed,
+\item 3: Method 3. Proportional to the speed, using the velocity
+specified in the \telkey{LIQUID BOUNDARIES FILE}.
 \end{itemize}'
 /
 NOM = 'COEFFICIENT POUR LES FRONTIERES DOUCES'
@@ -5791,8 +5820,8 @@ NOM1 = 'SOLVER FOR PPE'
 TYPE = INTEGER
 INDEX = 72
 TAILLE = 1
-DEFAUT = 7
-DEFAUT1 = 7
+DEFAUT = 1
+DEFAUT1 = 1
 MNEMO = 'SLVPOI\%SLV'
 CHOIX =
 '1="GRADIENT CONJUGUE"';
@@ -5834,8 +5863,9 @@ Les choix possibles sont :
 \item 7 : GMRES ;
 \item 8 : solveur direct.
 \end{itemize}
-Ancienne valeur par defaut = 1 (gradient conjugue) jusqu a la version
-V8P0.'
+Ancienne valeur par defaut = 7 (GMRES) entre les versions 8.1 et 9.0.
+Depuis la version 9.1, retour a l ancienne valeur par defaut jusqu a la
+version 8.0.'
 AIDE1 =
 'Choice of the solver for the Poisson Pressure Equation.
 Possible choices are:
@@ -5849,7 +5879,9 @@ Possible choices are:
 \item 7: GMRES,
 \item 8: direct solver.
 \end{itemize}
-Old default value = 1 (conjugate gradient) until version V8P0.'
+Old default value = 7 (GMRES) between releases 8.1 and 9.0.
+Since release 9.1, back to previous old default value until release
+8.0.'
 /
 NOM = 'PRECISION POUR PPE'
 NOM1 = 'ACCURACY FOR PPE'
@@ -7369,14 +7401,14 @@ MNEMO = 'ITURBH'
 CHOIX =
 '1="VISCOSITE CONSTANTE"';
 '3="MODELE K-EPSILON"';
-'4="SMAGORINSKI"';
+'4="SMAGORINSKY"';
 '5="SPALART-ALLMARAS"';
 '7="MODELE K-OMEGA"';
 '9="MODELE DES (DETACHED EDDY SIMULATION)"'
 CHOIX1 =
 '1="CONSTANT VISCOSITY"';
 '3="K-EPSILON MODEL"';
-'4="SMAGORINSKI"';
+'4="SMAGORINSKY"';
 '5="SPALART-ALLMARAS"';
 '7="K-OMEGA MODEL"';
 '9="DES (DETACHED EDDY SIMULATION) MODEL"'
@@ -7391,7 +7423,7 @@ Les choix possibles sont :
 \begin{itemize}
 \item 1 : viscosite constante ;
 \item 3 : modele $k$-$\epsilon$ ;
-\item 4 : Smagorinski ;
+\item 4 : Smagorinsky ;
 \item 5 : Spalart-Allmaras ;
 \item 7 : modele $k$-$\omega$ ;
 \item 9 : modele DES (Detached Eddy Simulation).
@@ -7410,7 +7442,7 @@ The available choices are:
 \begin{itemize}
 \item 1: constant viscosity,
 \item 3: $k$-$\epsilon$ model,
-\item 4: Smagorinski,
+\item 4: Smagorinsky,
 \item 5: Spalart-Allmaras,
 \item 7: $k$-$\omega$ model,
 \item 9: DES model (Detached Eddy Simulation).
@@ -7433,7 +7465,7 @@ CHOIX =
 '1="VISCOSITE CONSTANTE"';
 '2="LONGUEUR DE MELANGE"';
 '3="MODELE K-EPSILON"';
-'4="SMAGORINSKI"';
+'4="SMAGORINSKY"';
 '5="SPALART-ALLMARAS"';
 '6="GOTM"';
 '7="MODELE K-OMEGA"';
@@ -7442,7 +7474,7 @@ CHOIX1 =
 '1="CONSTANT VISCOSITY"';
 '2="MIXING LENGTH"';
 '3="K-EPSILON MODEL"';
-'4="SMAGORINSKI"';
+'4="SMAGORINSKY"';
 '5="SPALART-ALLMARAS"';
 '6="GOTM"';
 '7="K-OMEGA MODEL"';
@@ -7459,7 +7491,7 @@ Les choix possibles sont :
 \item 1 : viscosite constante ;
 \item 2 : longueur de melange ;
 \item 3 : modele $k$-$\epsilon$ ;
-\item 4 : Smagorinski ;
+\item 4 : Smagorinsky ;
 \item 5 : Spalart-Allmaras ;
 \item 6 : GOTM ;
 \item 7 : modele $k$-$\omega$ ;
@@ -7482,7 +7514,7 @@ The available choices are:
 \item 1: constant viscosity,
 \item 2: mixing length,
 \item 3: $k$-$\epsilon$ model,
-\item 4: Smagorinski,
+\item 4: Smagorinsky,
 \item 5: Spalart-Allmaras,
 \item 6: GOTM,
 \item 7: $k$-$\omega$ model,

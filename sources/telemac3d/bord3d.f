@@ -33,8 +33,8 @@
       INTEGER IPTFR,ITRAC,IPLAN,I3D
       LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
       LOGICAL YAZMIN,DEJA
-      DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
-      DOUBLE PRECISION VNORM
+      DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY,FAIR_MAX
+      DOUBLE PRECISION VNORM,VNORM2,UBOR_SOFT,VBOR_SOFT
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -607,6 +607,13 @@
               ELSEIF (OPT_SOFT(IFRLIQ).EQ.2) THEN
                 HBOR%R(K) = HBOR%R(K)
      &          + COEF_SOFT(IFRLIQ) * VNORM * ABS(VNORM) / (2.D0*GRAV)
+              ELSEIF(OPT_SOFT(IFRLIQ).EQ.3.AND.LIQTYP.EQ.2) THEN
+                UBOR_SOFT = U3_NODE(AT,K,INFOGR)
+                VBOR_SOFT = V3_NODE(AT,K,INFOGR)
+                VNORM2 = UBOR_SOFT * XNEBOR2%R(K)
+     &                 + VBOR_SOFT * YNEBOR2%R(K)
+                HBOR%R(K) = HBOR%R(K)
+     &          + COEF_SOFT(IFRLIQ) * (VNORM-VNORM2)
               ENDIF
               HBOR%R(K) = MAX(0.D0,HBOR%R(K))
             ENDIF
@@ -638,21 +645,6 @@
             HBOR%R(K) = MAX(0.D0,HBOR%R(K))
           ENDIF
         ENDDO
-
-!       MOMENTUM LOST BY WAVES DUE TO BREAKING IS ADDED
-!       AS A SURFACE STRESS
-        DO IPOIN2 = 1,NPOIN2
-          BUBORS%R(IPOIN2) = -(FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
-          BVBORS%R(IPOIN2) = -(FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
-        ENDDO
-!       IF BOTTOM LAYER IS SOLVED THE MOMENTUM LOST BY
-!       WAVES DUE TO BOTTOM FRICTION IS ADDED
-        IF(BOT_MOMENT) THEN
-          DO IPOIN2 = 1,NPOIN2
-            BUBORF%R(IPOIN2) = -FBX%R(IPOIN2)*GRAV
-            BVBORF%R(IPOIN2) = -FBY%R(IPOIN2)*GRAV
-          ENDDO
-        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -773,20 +765,25 @@
       IF(VENT) THEN
 !       ROEAU = 1000.D0
         ROAIR = 1.3D0
+        FAIR_MAX = ROAIR/RHO0*0.0025D0
         DO IPOIN2 = 1,NPOIN2
 !         RELATIVE WIND
           WINDRELX=WINDX%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
           WINDRELY=WINDY%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
           VITV=SQRT(WINDRELX**2+WINDRELY**2)
-          IF(FAIRACCU) THEN
-!           A MORE ACCURATE TREATMENT
+          IF(FAIROPT.EQ.1) THEN
+!           FLATHER FORMULA
             IF(VITV.LE.5.D0) THEN
               FAIR = ROAIR/RHO0*0.565D-3
-            ELSEIF (VITV.LE.19.22D0) THEN
+            ELSEIF(VITV.LE.19.22D0) THEN
               FAIR = ROAIR/RHO0*(-0.12D0+0.137D0*VITV)*1.D-3
             ELSE
               FAIR = ROAIR/RHO0*2.513D-3
             ENDIF
+          ELSEIF(FAIROPT.EQ.2) THEN
+!           WU FORMULA
+            FAIR = ROAIR/RHO0*(0.8D0+0.065D0*VITV)*1.D-3
+            IF(FAIR.GT.FAIR_MAX) FAIR = FAIR_MAX
           ENDIF
 !         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
           IF(H%R(IPOIN2).GT.HWIND) THEN
@@ -811,6 +808,31 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
 !
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+!       MOMENTUM LOST BY WAVES DUE TO BREAKING IS ADDED
+!       AS A SURFACE STRESS
+        IF(VENT) THEN
+          DO IPOIN2=1,NPOIN2
+            BUBORS%R(IPOIN2) = BUBORS%R(IPOIN2)
+     &                       - (FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
+            BVBORS%R(IPOIN2) = BVBORS%R(IPOIN2)
+     &                       - (FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
+          ENDDO
+        ELSE
+          DO IPOIN2=1,NPOIN2
+            BUBORS%R(IPOIN2) = -(FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
+            BVBORS%R(IPOIN2) = -(FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
+          ENDDO
+        ENDIF
+!       IF BOTTOM LAYER IS SOLVED THE MOMENTUM LOST BY
+!       WAVES DUE TO BOTTOM FRICTION IS ADDED
+        IF(BOT_MOMENT) THEN
+          DO IPOIN2=1,NPOIN2
+            BUBORF%R(IPOIN2) = -FBX%R(IPOIN2)*GRAV
+            BVBORF%R(IPOIN2) = -FBY%R(IPOIN2)*GRAV
+          ENDDO
+        ENDIF
+      ENDIF
 !
 !
 !           +++++++++++++++++++++++++++++++++++++++++++++++

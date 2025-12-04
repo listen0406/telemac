@@ -308,7 +308,6 @@ do i=0,nx+1
     if (ntrac.gt.0) then
       do k=1,ntrac
         t(i,k) = const_t(k)
-        ht(i,k) = t(i,k)*h(i)
       enddo
     endif
   ! CONSTANT WATER DEPTH and CONSTANT FLOWRATE
@@ -322,7 +321,6 @@ do i=0,nx+1
     if (ntrac.gt.0) then
       do k=1,ntrac
         t(i,k) = const_t(k)
-        ht(i,k) = t(i,k)*h(i)
       enddo
     endif
   ! ALL NULL
@@ -336,7 +334,6 @@ do i=0,nx+1
     if (ntrac.gt.0) then
       do k=1,ntrac
         t(i,k) = 0.d0
-        ht(i,k) = 0.d0
       enddo
     endif
   endif 
@@ -442,6 +439,12 @@ if(use_ini_file.eqv..True.) then
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       zb(0:nx+1) = f_int(0:nx+1,l)
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    elseif (trim(vars(l)).eq.'ZS') then
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      do j=0,nx+1
+        h(j) = max(0.d0, f_int(j,l) - zb(j))
+      enddo
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     elseif (trim(vars(l)).eq.'H') then
     ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       h(0:nx+1) = f_int(0:nx+1,l)
@@ -482,9 +485,6 @@ if(use_ini_file.eqv..True.) then
         if ((trim(vars(l)).eq."T"//char_trac(4:4)).or. &
 &            (trim(vars(l)).eq."T"//char_trac(3:4))) then
           t(0:nx+1,k) = f_int(0:nx+1, l)
-          do j=0,nx+1
-            ht(j,k) = h(j)*t(j,k)
-          enddo
         endif
       enddo
     endif ! end if trac
@@ -495,6 +495,14 @@ if(use_ini_file.eqv..True.) then
   deallocate(f_tmp)
   deallocate(f_int)
 endif ! end if use_ini_file
+! -----------------------------------------------------------------------------
+do i=0,nx+1
+  if (ntrac.gt.0) then
+    do k=1,ntrac
+      ht(i,k) = t(i,k)*h(i)
+    enddo
+  endif
+enddo
 ! -----------------------------------------------------------------------------
 ! initialise other parameters (which depends on arrays)
 ! -----------------------------------------------------
@@ -534,21 +542,19 @@ if (exner.eqv..True.) then
     ! compute min(zb-zf)
     minb = abs(zb(0)-zf(0))
     do i=1,nx+1
-      minb_tmp = abs(zb(0)-zf(0))
+      minb_tmp = abs(zb(i)-zf(i))
       if (minb_tmp.lt.minb) then
         minb = minb_tmp
       endif
     enddo
-    ! error if damping region higher than initial erodible depth        
-    if (eps_b.gt.minb) then
-      write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
-      write(*,*) ' WARNING : "NON ERODIBLE BED DAMPING REGION DEPTH" '
-      write(*,*) '            SHOULD BE < ZB - ZF             '
-      write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
-    endif
     ! if damping detph set to 0.: init to 10% of min(zb-zf) 
     if (eps_b .eq. 0d0) then
-      eps_b = 0.1*minb
+      eps_b = max(eps_num, 0.1*minb)
+      if (eps_b.eq.0.d0) then
+        write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+        write(*,*) ' WARNING : "NON ERODIBLE BED DAMPING REGION DEPTH" = 0. '
+        write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+      endif
     endif
   endif 
 endif ! end of exner init
@@ -567,9 +573,10 @@ use module_data, only: use_mesh_file, exner
 implicit none
 character(len=3), dimension(:), intent(in) :: vars
 logical    :: miss_h, miss_u, miss_q
-logical    :: miss_zb, miss_zf
+logical    :: miss_zb, miss_zf, miss_zs
 integer    :: k
 ! -----------------------------------------------------------------------------
+miss_zs = .True.
 miss_h = .True.
 miss_u = .True.
 miss_q = .True.
@@ -579,6 +586,8 @@ miss_zf = .True.
 do k=1,size(vars)
   if (trim(vars(k)).eq.'ZB') then
     miss_zb = .False.
+  else if (trim(vars(k)).eq.'ZS') then
+    miss_zs = .False.
   else if (trim(vars(k)).eq.'H') then
     miss_h = .False.
   else if (trim(vars(k)).eq.'U') then
@@ -589,9 +598,10 @@ do k=1,size(vars)
     miss_zf = .False.
   endif
 enddo
-if (miss_h.eqv..True.) then
+if ((miss_zs.eqv..True.).and.(miss_h.eqv..True.)) then
   write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
-  write(*,*) ' Error reading hydro ini file, must contain H'
+  write(*,*) ' Error reading hydro ini file, must contain '
+  write(*,*) ' either water depth H or free surface elevation ZS '
   write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
   stop
 endif

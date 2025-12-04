@@ -33,11 +33,13 @@ OUTPUT PARAMETERS:
   OUTPUT FREQUENCY [int]                             : 1
   VARIABLES [str] (maximum 8 variables)              : ZB,H,U,,,,,,
   ZB : bottom elevation [m]
+  ZS : water surface elevation [m]
   H  : water depth [m]
   U  : water velocity [m/s]
   Q  : water discharge [m^2/s]
   QL : water volumic discharge, QL = Q*L [m^3/s]
   L  : rectangular channel width [m]
+  RH : hydraulic radius [m]
   FR : Froude number [-]
   FC : friction coefficient [-]
   B  : sediment depth [m]
@@ -70,8 +72,14 @@ MESH PARAMETERS:
   NUMBER OF NODES [int]                              : 100
   CHANNEL XA [float]                                 : 0.
   CHANNEL XB [float]                                 : 10.
+
   CHANNEL WIDTH [float]                              : 1.
   constant width of the channel
+  ignored if VARIABLE CHANNEL WIDTH = True
+
+  HYDRAULIC RADIUS APPROXIMATION [int]               : 1
+  0: Rh = h
+  1: Rh = h*B/(B + 2*h)
   ignored if VARIABLE CHANNEL WIDTH = True
 
   MESH FILE [bool]                                   : no
@@ -92,10 +100,17 @@ MESH PARAMETERS:
 PHYSICAL PARAMETERS:
 #====================================================#
   BOTTOM FRICTION LAW [int]                          : 0
-  0: None 
-  1: Fanning 
-  2: Chezy 
-  3: Strickler
+  0:  None
+  1:  Fanning
+  2:  Chezy
+  3:  Strickler (1981): ks/h in [0.007;0.1]
+  4:  Nikuradse (1950): ks/h in [0;0.1]
+  5:  Colebrook-White (1939): ks/h in [0;0.1]
+  6:  Haaland (1983) : explicit version of CW (C=12)
+  7:  Barr (1977)    : explicit version of CW (C=14.8)
+  8:  Bathurst (1985): ks/h in [0.1;5.15]
+  9:  Machiels (2011): Barr+Bathurst, ks/h in [0,5.15]
+  10: Ferguson (2007):  ks/h in [0,1.]
 
   BOTTOM FRICTION COEFFICIENT [float]                : 0.
 
@@ -114,8 +129,10 @@ NUMERICAL PARAMETERS:
   2: HLL (Harten Lax Van-Leer)
   3: ACU (Audusse Chalon Ung)
   4: Kinetic
+  Remark: ignored if TIME SCHEME = 0 (steady kernel)
 
   TIME SCHEME [int]                                  : 1
+  0: Steady
   1: Euler explicit (order 1)
   2: Heun (order 2)
   3: RK2 (order 2, experimental, only SV)
@@ -140,7 +157,8 @@ NUMERICAL PARAMETERS:
   2: SV advection scheme + Exner Upwind (c=dq/dzb)
   3: SV advection scheme + Exner Upwind (Fr)
   4: SV advection scheme + Exner HLL
-
+  Remark: option 0 not available with TIME SCHEME = 0
+  
 
 #====================================================#
 INITIAL CONDITION:
@@ -280,6 +298,10 @@ SEDIMENT PARAMETERS:
   SUSPENSION SETTLING VELOCITY [float]               : 0.
   - if == 0.: computed in Arrakis as a function of d50
   - if != 0.: user defined constant value
+
+  SUSPENSION USE ROUSE PROFILE [bool]                : no
+  yes : use Rouse profile to compute Czref = C*csratio
+  no : do not use use Rouse profile, Czref = C
 
   SUSPENSION CRITICAL STABILIZATION [bool]           : no
   Add artificial diffusivity to stabilize the solution

@@ -9,10 +9,11 @@ r"""@author TELEMAC-MASCARET Consortium
 #
 # ~~> dependencies towards standard python
 import time as ttime
-from os import path, sep
 from collections import OrderedDict
+from os import path, sep
+
+from configuration.cfg import get_config
 from utils.exceptions import TelemacException
-from config import CFGS
 
 
 def insert_key(odict, key, after=None):
@@ -106,7 +107,7 @@ def plot_bar_report_time(data, title, fig_name=''):
 def get_report_path(report_name, type_valid):
     """
     Build report full path
-    $HOMETEL/[report_name]_[config]_[version]_[type_valid]_[date].csv
+    [telemac_root]/[report_name]_[config]_[version]_[type_valid]_[date].csv
     where:
     - report_name is the one given as argument
     - config is the name of the configuration for which the validation is run
@@ -121,15 +122,16 @@ def get_report_path(report_name, type_valid):
     @returns (str) The path
     """
 
-    full_report_name = "{}_{}_{}_{}_{}.csv".format(\
-                            report_name,
-                            CFGS.cfgname,
-                            CFGS.configs[CFGS.cfgname].get('version', 'main'),
-                            type_valid,
-                            ttime.strftime("%Y-%m-%d-%Hh%Mmin%Ss",
-                                           ttime.localtime(ttime.time())))
+    config = get_config()
 
-    report_path = path.join(CFGS.get_root(), full_report_name)
+    full_report_name = "{}_{}_{}_{}.csv".format(
+        report_name,
+        config.get_version(),
+        type_valid,
+        ttime.strftime("%Y-%m-%d-%Hh%Mmin%Ss", ttime.localtime(ttime.time())),
+    )
+
+    report_path = path.join(config.get_root(), full_report_name)
 
     return report_path
 
@@ -267,8 +269,8 @@ class Report():
         @param max_report (str) Max of report within the file (delete older report)
         """
         from openpyxl import Workbook, load_workbook
+        from openpyxl.styles import Alignment, Font, PatternFill
         from openpyxl.utils.cell import get_column_letter
-        from openpyxl.styles import PatternFill, Alignment, Font
 
         if self.type_valid != "examples":
             raise TelemacException("write2xls only avaialable for examples type")

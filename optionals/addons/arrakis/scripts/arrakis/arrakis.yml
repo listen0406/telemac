@@ -37,6 +37,7 @@ MESH PARAMETERS:
   CHANNEL XA                                         : 0.
   CHANNEL XB                                         : 10.
   CHANNEL WIDTH                                      : 1.
+  HYDRAULIC RADIUS APPROXIMATION                     : 1
   MESH FILE                                          : no
   MESH FILE NAME                                     : MESH
   VARIABLE CHANNEL WIDTH                             : no
@@ -80,15 +81,15 @@ BOUNDARY CONDITIONS:
   LEFT BOUNDARY CONDITION                            : 3
   LEFT ELEVATION IMPOSED                             : 1.
   LEFT DEPTH IMPOSED                                 : 1.
-  LEFT VELOCITY IMPOSED                              : -0.1
-  LEFT FLOWRATE IMPOSED                              : -0.1
+  LEFT VELOCITY IMPOSED                              : 0.1
+  LEFT FLOWRATE IMPOSED                              : 0.1
   LEFT BOUNDARY FILE                                 : no
   LEFT BOUNDARY FILE NAME                            : BCL
   RIGHT BOUNDARY CONDITION                           : 2
   RIGHT ELEVATION IMPOSED                            : 1.
   RIGHT DEPTH IMPOSED                                : 1.
-  RIGHT VELOCITY IMPOSED                             : 0.1
-  RIGHT FLOWRATE IMPOSED                             : 0.1
+  RIGHT VELOCITY IMPOSED                             : -0.1
+  RIGHT FLOWRATE IMPOSED                             : -0.1
   RIGHT BOUNDARY FILE                                : no
   RIGHT BOUNDARY FILE NAME                           : BCR
   BOUNDARY CONDITION OPTION                          : 0
@@ -117,6 +118,7 @@ SEDIMENT PARAMETERS:
   SUSPENSION FORMULA                                 : 2
   SUSPENSION CALIBRATION COEFFICIENT                 : 1.
   SUSPENSION SETTLING VELOCITY                       : 0.
+  SUSPENSION USE ROUSE PROFILE                       : no
   SUSPENSION CRITICAL STABILIZATION                  : no
   SUSPENSION CRITICAL STABILIZATION COEFFICIENT      : 0.2
   ACTIVATE BEDLOAD                                   : no
@@ -158,4 +160,4 @@ ADVANCED NUMERICAL PARAMETERS:
   NON ERODIBLE BED FLUX LIMITER                      : 1
   NON ERODIBLE BED DAMPING REGION                    : 1
   SUSPENSION TAU SCHEME                              : 1
-  SUSPENSION TRACER TIME SCHEME                      : 1
+  SUSPENSION TRACER TIME SCHEME                      : 0

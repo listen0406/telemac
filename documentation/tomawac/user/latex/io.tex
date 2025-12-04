@@ -731,17 +731,12 @@ keyword will be: ``GEOMETRY FILE FORMAT'' (``FORMAT DU FICHIER DE GEOMETRIE'').
   as well, but it won't be developed anymore and it is bound to disappear. The SERAFIN
   file format is described in detail in \ref{se:desformat}.
 
-\item  `SERAFIND': Serafin format, but with double precision. Can be used for a more
+\item  `SERAFIND': SELAFIN format, but with double precision. Can be used for a more
   accurate ``computation continued'' or for more accurate validations. Neither FUDAA
   PRE-PRO nor Rubens can read this format.
 
-\item  `MED  `: this is an EDF-CEA format used in the Salomé platform, that enables to
-  use the post-processors of this platform. It is based on hdf5. This new format is not
-  activated if you use the default subroutine med.f provided, which is mostly void. If
-  you take instead the file med.edf and rename it med.f, med formats will be available,
-  but two additional libraries are necessary to use this format and have to be specified
-  in the systel.ini file. Full instructions will be given in further releases, this is
-  so far for internal use at EDF.
+\item  `MED  `: this is an EDF-CEA format used in the SALOME platform, that enables to
+  use the post-processors of this platform. It is based on HDF5.
 \end{itemize}
 
 A new file structure has been added to library BIEF for simplifying the opening/closing

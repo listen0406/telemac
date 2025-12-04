@@ -165,12 +165,13 @@ subroutine SOLVRO(                   &
    use M_CALETA_I    ! Interface du sous-programme CALETA
    use M_DEBITA_I    ! Interface du sous-programme DEBITA
    use M_MATRI_I     ! Interface du sous-Programme Matri
-   use M_MATRIA_I     ! Interface du sous-Programme Matri
+   use M_MATRIA_I    ! Interface du sous-Programme Matri
    use M_FLUDEV_I    ! Interface du sous-programme FLUDEV
+   use M_FLUGATE_I   ! Interface du sous-programme FLUGATE
    use M_FLUROE_I    ! Interface du sous-programme FLUROE
    use M_PRESD_I     ! Interface de la fonction    PRESD
    use M_SOURCE_I    ! Interface du sous-programme SOURCE
-   use M_VVPROPI_I    ! Interface du sous-programme VVPROPI
+   use M_VVPROPI_I   ! Interface du sous-programme VVPROPI
    use M_VVPROP_I    ! Interface du sous-programme VVPROP
    use M_DICHOM_I
    use M_CSUR_I
@@ -586,69 +587,103 @@ subroutine SOLVRO(                   &
          end do label_boucle_5
       end do label_boucle_etat
    endif
+   
    !
-   ! PRISE EN COMPTE DES BARRAGES DEVERSANTS
+   !FLOW MODIFICATION BY SINGULARITIES
    ! ---------------------------------------
-   if( NBARAD >= 1 ) then
-      do IB = 1 , NBBAR
+   IF( NBARAD >= 1 ) THEN
+      DO IB = 1 , NBBAR
          IPOS = SINGULARITE(IB)%Section
          ITYP = SINGULARITE(IB)%Type
-         if( ( IPOS >= NSECG ) .and. ( IPOS <= NSECD ) .and. ( ITYP >= 4 ) .and. ( ITYP /= 8 ) ) then
+         IF( ( IPOS >= NSECG ) .and. ( IPOS <= NSECD )) THEN
             PRG = PRESD( IPOS , SNODE(IPOS  ) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
             PRD = PRESD( IPOS , SNODE(IPOS+1) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
-            if( ITYP == 6 ) then
-               Nb_Point = Size( SINGULARITE(IB)%PtQ )
-            else
-               Nb_point = 1
-               if(.not.associated(Singularite(IB)%PtQ)) allocate( Singularite(IB)%PtQ(Nb_point) , STAT = retour )
-               if(.not.associated(Singularite(IB)%PtZ)) allocate( Singularite(IB)%PtZ(Nb_point) , STAT = retour )
-            endif
-            call FLUDEV (            &
-                      FLULOC       , &
-                      FLULOD       , &
-                      FLULOG       , &
-                      NSECD0       , &
-                      ITYP         , &
-                      IPOS         , &
-         SINGULARITE(IB)%CoteCrete , &
-             SINGULARITE(IB)%Debit , &
-  SINGULARITE(IB)%Epaisseur_Seuil  , &
-                      Nb_point     , &
-               SINGULARITE(IB)%PtQ , &
-               SINGULARITE(IB)%PtZ , &
-                     SNODE(IPOS+1) , &
-                     ZNODE(IPOS+1) , &
-                     PRD           , &
-                     SNODE(IPOS  ) , &
-                     ZNODE(IPOS  ) , &
-                     YNODE(IPOS  ) , &
-                     PRG           , &
-                     QNODE(IPOS)   , &
-                     QNODE(IPOS+1) , &
-                     DZ            , &
-                     ALGEO         , &
-                     COTR          , &
-                     DT            , &
-        SINGULARITE(IB)%CoeffDebit , &
-                      NMLARG       , &
-                      ERREUR         &
-                                   )
-            if( Erreur%Numero /= 0 ) then
-               return
-            endif
 
-            !  MISE A ZERO DES FLUX SOURCES
-            FLUSOD(IPOS,1)   = 0._DOUBLE
-            FLUSOD(IPOS,2)   = 0._DOUBLE
-            FLUSOG(IPOS+1,1) = 0._DOUBLE
-            FLUSOG(IPOS+1,2) = 0._DOUBLE
-            FLUFRG(IPOS+1,1) = 0._DOUBLE
-            FLUFRG(IPOS+1,2) = 0._DOUBLE
-            FLUFRD(IPOS,1)   = 0._DOUBLE
-            FLUFRD(IPOS,2)   = 0._DOUBLE
-         endif
-      end do
-   endif
+            IF ( ( ITYP <= 7 ) .and. ( ITYP >= 4 ) ) THEN ! DAM and WEIR
+               IF( ITYP == 6 ) THEN ! with crest profil
+                  Nb_Point = Size( SINGULARITE(IB)%PtQ )
+               ELSE 
+                  Nb_point = 1
+                  IF(.not.associated(Singularite(IB)%PtQ)) allocate( Singularite(IB)%PtQ(Nb_point) , STAT = retour )
+                  IF(.not.associated(Singularite(IB)%PtZ)) allocate( Singularite(IB)%PtZ(Nb_point) , STAT = retour )
+               ENDIF ! "with crest profil" condition
+
+               CALL FLUDEV (                              &
+                        FLULOC                          , &
+                        FLULOD                          , &
+                        FLULOG                          , &
+                        NSECD0                          , &
+                        ITYP                            , &
+                        IPOS                            , &
+                        SINGULARITE(IB)%CoteCrete       , &
+                        SINGULARITE(IB)%Debit           , &
+                        SINGULARITE(IB)%Epaisseur_Seuil , &
+                        Nb_point                        , &
+                        SINGULARITE(IB)%PtQ             , &
+                        SINGULARITE(IB)%PtZ             , &
+                        SNODE(IPOS+1)                   , &
+                        ZNODE(IPOS+1)                   , &
+                        PRD                             , &
+                        SNODE(IPOS  )                   , &
+                        ZNODE(IPOS  )                   , &
+                        YNODE(IPOS  )                   , &
+                        PRG                             , &
+                        QNODE(IPOS)                     , &
+                        QNODE(IPOS+1)                   , &
+                        DZ                              , &
+                        ALGEO                           , &
+                        COTR                            , &
+                        DT                              , &
+                        SINGULARITE(IB)%CoeffDebit(1)   , &
+                        NMLARG                          , &
+                        ERREUR                            &
+                              )
+
+            ELSEIF( ( ITYP == 8 )) THEN ! GATE
+               CALL FLUGATE (                             &
+                        FLULOC                          , &
+                        FLULOD                          , &
+                        FLULOG                          , &
+                        NSECD0                          , &
+                        IPOS                            , &
+                        SINGULARITE(IB)%CoteCrete       , &
+                        SINGULARITE(IB)%PtZinf          , &
+                        SINGULARITE(IB)%PtZsup          , &
+                        SINGULARITE(IB)%Epaisseur_Seuil , &
+                        SINGULARITE(IB)%LawGate         , &
+                        SINGULARITE(IB)%CoeffDebit      , &
+                        SINGULARITE(IB)%LargeurVanne    , &
+                        SNODE(IPOS+1)                   , &
+                        ZNODE(IPOS+1)                   , &
+                        PRD                             , &
+                        SNODE(IPOS  )                   , &
+                        ZNODE(IPOS  )                   , &
+                        YNODE(IPOS  )                   , &
+                        PRG                             , &
+                        QNODE(IPOS)                     , &
+                        QNODE(IPOS+1)                   , &
+                        ERREUR                            &
+                                                         )
+                                                         
+            ENDIF ! TYPE SINGULARITY
+
+         ! ZEROING SOURCE STREAMS
+         FLUSOD(IPOS,1)   = 0._DOUBLE
+         FLUSOD(IPOS,2)   = 0._DOUBLE
+         FLUSOG(IPOS+1,1) = 0._DOUBLE
+         FLUSOG(IPOS+1,2) = 0._DOUBLE
+         FLUFRG(IPOS+1,1) = 0._DOUBLE
+         FLUFRG(IPOS+1,2) = 0._DOUBLE
+         FLUFRD(IPOS,1)   = 0._DOUBLE
+         FLUFRD(IPOS,2)   = 0._DOUBLE
+
+         IF( Erreur%Numero /= 0 ) THEN
+            return
+         ENDIF
+
+         ENDIF ! Singularity position
+      END DO ! loop on all singularities
+   ENDIF ! "MIN ONE SING" condition
 
    ! CALCUL DES BORNES DE CALCUL (pour l'option Onde de submersion)
    if( NSECD0 > 0 ) then
@@ -708,13 +743,14 @@ subroutine SOLVRO(                   &
    M(4,NC) = 1._DOUBLE
    !
    ! TRAITEMENT DES BARRAGES AVAL
+   ! TODO ADD GATE DOWNSTREAM ?
    !
    if( NBARAD >= 1 ) then
       do IB = 1 , NBBAR
          IPOS = SINGULARITE(IB)%Section
          if( ( IPOS >= NSECG + 1 )  &
              .and. ( IPOS <= NSECDL - 1 ) &
-             .and. ( SINGULARITE(IB)%Type >= 2 ) ) then
+             .and. ( SINGULARITE(IB)%Type >= 2 )  ) then
             FLUX(IPOS,2) = FLULOD(IPOS) - FLULOC(IPOS-1,2) + &
                            FLUSOG(IPOS,2) + FLUSOD(IPOS,2) + &
                            FLUFRG(IPOS,2) + FLUFRD(IPOS,2) + &

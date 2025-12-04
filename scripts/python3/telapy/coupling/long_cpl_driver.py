@@ -8,11 +8,11 @@ import json
 import math
 import os
 import re
+import shutil
+import sys
 import time
-from shutil import copy2, move, rmtree
-from sys import platform
 
-from config import CFGS
+from configuration.cfg import get_config
 from data_manip.extraction.telemac_file import TelemacFile
 from execution.study import Study
 from execution.telemac_cas import TelemacCas
@@ -71,7 +71,7 @@ def file_mv(ori, dest, verbose=True):
     @param verbose (bool) display text
     """
     if os.path.exists(ori):
-        move(ori, dest)
+        shutil.move(ori, dest)
     else:
         if verbose:
             print('\nFILE MISSING {} FOR MOVE. \n\n'.format(ori))
@@ -112,8 +112,6 @@ class LongCplDriver:
 
         self.cas_file = None
         self.cas_file_tmp = None
-        self.systelcfg = None
-        self.usetelcfg = None
         self.dico_file = None
         self.configrun = None
         self.dico_file_model1d = {}
@@ -131,44 +129,6 @@ class LongCplDriver:
         self.param['freq_res'] = \
             self.couplingdef["2D"][self.param['nom_mod_2d'][0]]["OutputFreq"] \
             / self.param['dt_couplage']
-
-    def lec_telfile(self, dico):
-        """
-        Import data from the 2D model description dict
-
-        @param dico (dict) Contains model information
-        @return  (dict) , (dict):
-            parameters dictionary of "cas" file  and "config" file
-        """
-
-        # DBG print("Read in the T2D cas file {}".format(dico['cas']))
-        checkfile(dico['cas'])
-        self.cas_file = dico['cas']
-
-        if 'config_file' in dico:
-            if dico['config_file'].lower().find('${systelcfg}') > -1:
-                dico_repl = {'${systelcfg}': str(os.environ['SYSTELCFG']),
-                             '${SYSTELCFG}': str(os.environ['SYSTELCFG'])}
-                self.systelcfg = replace_all(dico['config_file'], dico_repl)
-            else:
-                self.systelcfg = dico['config_file']
-        else:
-            self.systelcfg = str(os.environ['SYSTELCFG'])
-
-        # DBG print("Using the {} config file".format(self.systelcfg))
-        checkfile(self.systelcfg)
-
-        if 'config_option' in dico:
-            if dico['config_option'].lower().find('${usetelcfg}') > -1:
-                dico_repl = {'${usetelcfg}': str(os.environ['USETELCFG']),
-                             '${USETELCFG}': str(os.environ['USETELCFG'])}
-                self.usetelcfg = replace_all(dico['config_option'], dico_repl)
-            else:
-                self.usetelcfg = dico['config_option']
-        else:
-            self.usetelcfg = str(os.environ['USETELCFG'])
-
-        # DBG print("Using the {} config option".format(self.usetelcfg))
 
     def suffixe_fichier(self, liste):
         """
@@ -198,7 +158,9 @@ class LongCplDriver:
         Creation EXEC represitory
         """
         if os.path.isdir(os.path.join(self.case_path, 'EXEC')):
-            rmtree(os.path.join(self.case_path, 'EXEC'), ignore_errors=True)
+            shutil.rmtree(
+                os.path.join(self.case_path, 'EXEC'), ignore_errors=True
+            )
             os.mkdir(os.path.join(self.case_path, 'EXEC'))
         else:
             os.mkdir(os.path.join(self.case_path, 'EXEC'))
@@ -209,7 +171,7 @@ class LongCplDriver:
         1. copy file for coupling
         2. Modification parameters file
         """
-        # # ~~~ Identification of TELAMAC files ~~~~~
+        # # ~~~ Identification of TELEMAC files ~~~~~
         # # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         tel_file = "config_{}".format(self.param['nom_mod_2d'][0])
 
@@ -218,20 +180,19 @@ class LongCplDriver:
         else:
             raise NameError('\nDICO NOT FOUND {}. '
                             'PROGRAM STOP. \n\n'.format(tel_file))
-        self.lec_telfile(dico['files'])
+
+        files = dico['files']
+        checkfile(files['cas'])
+        self.cas_file = files['cas']
 
         tstart = self.param['startTime']
 
         # configuration define
         # # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        root_dir = os.path.expandvars('$HOMETEL')
-        python_dir = os.path.join(root_dir, 'scripts', 'python3')
-        CFGS.parse_cfg_file(self.systelcfg, self.usetelcfg, root_dir,
-                            python_dir)
-        CFGS.compute_modules_info()
-        CFGS.compute_system_info()
-        CFGS.compute_partel_info()
-        CFGS.compute_mpi_info()
+        config = get_config()
+        config.compute_modules_info()
+        config.compute_partel_info()
+        config.compute_mpi_info()
 
         #
         # # ~~~ Modification of .cas files et config files in function
@@ -263,8 +224,10 @@ class LongCplDriver:
                           toggle_precision=True)
                     print('')
                 else:
-                    if platform == 'win32':
-                        copy2(path_ori, path_tmp)
+                    if sys.platform == 'win32':
+                        shutil.copy2(
+                            os.path.join(folder_cas, path_ori), path_tmp
+                        )
                     else:
                         os.symlink(path_ori, path_tmp)
                 del orislf
@@ -276,7 +239,7 @@ class LongCplDriver:
                                     .format(self.param['nom_mod_2d'][i_b],
                                             tstart))
             if os.path.exists(file_tmp):
-                copy2(file_tmp, '.')
+                shutil.copy2(file_tmp, '.')
             i_b += 1
 
         # print("~~~~~ CREATION TEMPORARY DATA FILE OF TELEMAC ~~~~~")
@@ -519,7 +482,7 @@ class LongCplDriver:
                     .format(name, ('%.6f' % tstart).rstrip('0').rstrip('.'))
                 file_bc = os.path.join(folder_lig, file)
                 if os.path.exists(file_bc):
-                    copy2(file_bc, os.path.join(self.case_path, 'EXEC'))
+                    shutil.copy2(file_bc, os.path.join(self.case_path, 'EXEC'))
 
                 current_run['config_{}'
                             .format(name)] =\
@@ -545,7 +508,7 @@ class LongCplDriver:
                                        "ResultatsListing_{}.lis"
                                        .format(self.param['nom_mod_1d'][i_b]))
                 repl = 'listing ' + filedst
-                if platform == 'win32':
+                if sys.platform == 'win32':
                     repl = repl.replace('\\', '\\\\')
 
                 key = self.param['nom_mod_1d'][i_b]
@@ -576,12 +539,11 @@ class LongCplDriver:
             cmd = cmd.replace('<ncsize>', str(int(self.param['nb_mod_1d'] +
                               self.param['nb_proc_2D'])))
 
-            python = 'python' if platform == 'win32' else 'python3'
-
-            launch_py = os.path.join(os.environ['HOMETEL'], 'scripts',
-                                     'python3', 'run_cpl.py')
-            launch_exe = f"{python} {launch_py} launcher --n1d" + \
-                f" {self.param['nb_mod_1d']} > {listing_file}"
+            launch_py = shutil.which('run_cpl.py')
+            launch_exe = (
+                f"{sys.executable} {launch_py} launcher --n1d "
+                + f"{self.param['nb_mod_1d']} > {listing_file}"
+            )
 
             cmd = cmd.replace('<exename>', launch_exe)
 
@@ -618,7 +580,10 @@ class LongCplDriver:
                 if self.param['chkPts'] or tdeb + freq == tfinal:
                     name_file = 'bc1D_restart_{}_{}.json' \
                         .format(self.param['nom_mod_1d'][i_b], tdeb + freq)
-                    copy2(name_file, os.path.join(folder_lig, name_file))
+                    shutil.copy2(
+                        name_file,
+                        os.path.join(folder_lig, name_file),
+                    )
                 i_b += 1
             if tdeb + freq < tfinal:
                 #    # ~~~ Creation 2D reprise files ~~~~~
@@ -631,7 +596,7 @@ class LongCplDriver:
                     for file in glob.glob(globpattern):
                         os.remove(file)
 
-                copy2('T2DRST', 'T2DPRE')
+                shutil.copy2('T2DRST', 'T2DPRE')
 
             #    # ~~~ Creation result files ~~~~~
             #    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -696,7 +661,7 @@ class LongCplDriver:
                 while i_b < self.param['nb_mod_2d']:
                     restart_file = 'bc2D_restart_{}_{}.json'. \
                         format(self.param['nom_mod_2d'][i_b], tdeb + freq)
-                    copy2(restart_file,
+                    shutil.copy2(restart_file,
                           os.path.join(restart_dir, restart_file))
                     i_b += 1
 
@@ -712,7 +677,10 @@ class LongCplDriver:
 
             if os.path.isdir(os.path.join(self.case_path, 'EXEC',
                              '__pycache__')):
-                rmtree(os.path.join(self.case_path, 'EXEC', '__pycache__'), ignore_errors=True)
+                shutil.rmtree(
+                    os.path.join(self.case_path, 'EXEC', '__pycache__'),
+                    ignore_errors=True,
+                )
 
         # # ~~~~~~~~~~~~~~~~~~~~~~
         # # ~~~ FINALISATION ~~~~~
@@ -735,4 +703,6 @@ class LongCplDriver:
     def __del__(self):
         """Delete an instance of coupling driver"""
         if not self.keep_exec:
-            rmtree(os.path.join(self.case_path, 'EXEC'), ignore_errors=True)
+            shutil.rmtree(
+                os.path.join(self.case_path, 'EXEC'), ignore_errors=True
+            )

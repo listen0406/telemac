@@ -69,7 +69,7 @@ logical                                 :: variable_width
 real(kind=dp), pointer                  :: Lx (:)
 real(kind=dp), pointer                  :: dLx(:)
 real(kind=dp), pointer                  :: Rh (:)
-integer                                 :: Rh_approx = 1
+integer                                 :: Rh_approx
 
 ! -----------------------------------------------------------------------------
 ! temporal discretisation 
@@ -85,6 +85,9 @@ integer                                 :: Rh_approx = 1
 ! niter           : current iteration
 ! nitermax        : maximum number of iteration
 ! when            : indicates initialization and finalization
+! eps_evol_h      : criteria on h evolution to trigger update [steady solver]
+! eps_evol_h      : criteria on q evolution to trigger update [steady solver]
+!                   Rmk: solver will not update if bnd condition do not change
 ! -----------------------------------------------------------------------------
 logical                                 :: var_dt
 real(kind=dp)                           :: cfl
@@ -98,12 +101,15 @@ real(kind=dp), parameter                :: tstart = 0d0
 integer                                 :: niter
 integer                                 :: nitermax
 integer                                 :: when
+real(kind=dp), parameter                :: eps_evol_h = 1d-2
+real(kind=dp), parameter                :: eps_evol_q = 1d-1
 
 ! -----------------------------------------------------------------------------
 ! physical parameters
 ! ~~~~~~~~~~~~~~~~~~~
 ! pi              : Pi = 3.14...
 ! g               : gravity acceleration
+! kappa           : Von Karman constant
 ! rho             : density of water
 ! nu_w            : water molecular diffusivity
 ! frict_coef      : bottom friction coefficient
@@ -113,6 +119,7 @@ integer                                 :: when
 ! -----------------------------------------------------------------------------
 real(kind=dp), parameter                :: pi = 4.d0*datan(1.d0)
 real(kind=dp), parameter                :: g = 9.80665
+real(kind=dp), parameter                :: kappa = 0.41d0
 real(kind=dp), parameter                :: rho = 1000.d0
 real(kind=dp), parameter                :: nu_w = 1.d-6
 real(kind=dp)                           :: frict_coef
@@ -227,6 +234,7 @@ real(kind=dp)                           :: const_q
 ! hb              : right imposed water depth
 ! ub              : right imposed velocity
 ! qb              : right imposed discharge
+! ha0, hb0, qa0, qb0 : previous time step boundary values (for steady solver)
 ! use_bcfile_l    : use boundary condition file for left boundary
 ! use_bcfile_r    : use boundary condition file for right boundary
 ! bcfile_l        : boundary condition file name for left boundary
@@ -255,6 +263,7 @@ real(kind=dp)                           :: zsb
 real(kind=dp)                           :: hb
 real(kind=dp)                           :: ub
 real(kind=dp)                           :: qb
+real(kind=dp)                           :: ha0, hb0, qa0, qb0
 logical                                 :: use_bcfile_l
 logical                                 :: use_bcfile_r
 character(len=255)                      :: bcfile_l
@@ -390,11 +399,13 @@ real(kind=dp)                           :: smpm_b
 real(kind=dp), pointer                  :: flut_susp    (:)
 real(kind=dp), pointer                  :: fluz_susp    (:)
 real(kind=dp), pointer                  :: Ceq_susp     (:)
-real(kind=dp), pointer                  :: Czr_susp     (:)
+real(kind=dp), pointer                  :: Csratio      (:)
 real(kind=dp)                           :: suspension_formula
 real(kind=dp)                           :: suspension_coef
 real(kind=dp)                           :: ws_susp
 logical                                 :: susp_critdiff
+logical                                 :: rouse_profile
+integer, parameter                      :: rouse_profile_opt = 2
 real(kind=dp)                           :: susp_nu_u
 integer                                 :: susp_taus_scheme
 integer                                 :: susp_trac_scheme
@@ -416,9 +427,8 @@ real(kind=dp)                           :: slope_cr
 ! width_scheme    : width source term scheme
 ! eps             : minimum value of water depth, else dry cell
 ! eps_num         : to avoid division by zero
-! lambda_roe      : eigen values of the Roe matrix
-! A_roe           : Roe's matrix
-! D_roe           : Roe's diffusion matrix |A|, A- or A+
+! std_precision   : precision for steady solver
+! std_max_iter    : max iterations for steady solver
 ! 
 ! Bedload numerical parameters
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -441,6 +451,9 @@ integer                                 :: frict_scheme
 integer                                 :: width_scheme
 real(kind=dp), parameter                :: eps = 1.d-6
 real(kind=dp), parameter                :: eps_num = 1.d-16
+real(kind=dp), parameter                :: std_precision = 1.e-8
+real(kind=dp), parameter                :: std_max_iter = 20
+
 ! ~~> Bedload numerical parameters
 integer                                 :: swe_scheme_opt
 integer                                 :: swe_roots_approx

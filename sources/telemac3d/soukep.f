@@ -49,7 +49,7 @@
       USE DECLARATIONS_TELEMAC3D, ONLY : CLIPK,CLIPE,WSIK,
      &                                   YAP,RHO0,PERNORM2,PERPROD,
      &                                   RIMIN,RIMAX,OPTPROD,SORG3D,
-     &                                   ZPROP,UNSV3D
+     &                                   ZPROP,UNSV3D,FAIROPT
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -78,7 +78,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION VISC,G,S1,VITV,FAIR,WINDRELX,WINDRELY
+      DOUBLE PRECISION VISC,G,S1,VITV,FAIR,WINDRELX,WINDRELY,FAIR_MAX
       DOUBLE PRECISION TAU,A12LOG,LL,YY,YP,ROAIR
       DOUBLE PRECISION SURPRAN,UNSURTAU,SQRCMU
       INTEGER N,N2D
@@ -102,6 +102,7 @@
 !-----------------------------------------------------------------------
 !
       ROAIR = 1.3D0
+      FAIR_MAX = ROAIR/RHO0*0.0025D0
       SURPRAN=1.D0/PRANDTL
       SQRCMU=SQRT(CMU)
 !
@@ -269,12 +270,19 @@
           VITV=SQRT(WINDRELX**2+WINDRELY**2)
 !         SEE BORD3D, USER MAY HAVE CHANGED THE FORMULATION...
 !         A SOLUTION WOULD BE TO STORE FAIR IN AN ARRAY
-          IF(VITV.LE.5.D0) THEN
-            FAIR = ROAIR/RHO0*0.565D-3
-          ELSEIF(VITV.LE.19.22D0) THEN
-            FAIR = ROAIR/RHO0*(-0.12D0+0.137D0*VITV)*1.D-3
-          ELSE
-            FAIR = ROAIR/RHO0*2.513D-3
+          IF(FAIROPT.LE.1) THEN
+!           FLATHER FORMULA
+            IF(VITV.LE.5.D0) THEN
+              FAIR = ROAIR/RHO0*0.565D-3
+            ELSEIF(VITV.LE.19.22D0) THEN
+              FAIR = ROAIR/RHO0*(-0.12D0+0.137D0*VITV)*1.D-3
+            ELSE
+              FAIR = ROAIR/RHO0*2.513D-3
+            ENDIF
+          ELSEIF(FAIROPT.EQ.2) THEN
+!           WU FORMULA
+            FAIR = ROAIR/RHO0*(0.8D0+0.065D0*VITV)*1.D-3
+            IF(FAIR.GT.FAIR_MAX) FAIR = FAIR_MAX
           ENDIF
 !         USTAR**2 DUE TO WIND STRESS (=FAIR*VITV**2) PUT IN FORMULA
 !         AND FORMULA K=USTAR**2/SQRT(CMU) USED (EQUILIBRIUM NEAR A WALL)

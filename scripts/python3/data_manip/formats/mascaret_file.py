@@ -1,17 +1,18 @@
 """
 Contains classe to parse mascaret files
 """
-from collections import OrderedDict
 import csv
 import logging
-import struct
 import os
-from math import sqrt
-import traceback
+import struct
 import sys
+import traceback
+from collections import OrderedDict
+from math import sqrt
+
+import numpy as np
 
 from utils.exceptions import MascaretException
-import numpy as np
 
 
 class Reach:
@@ -2161,18 +2162,24 @@ if __name__ == '__main__':
     # Parse every Mascaret Opthyca and Rubens validation files
     # Parse every Courlis Opthyca, Rubens, ListingCourlis
     # and ptravers validation files
+    from configuration.cfg import get_config
     from utils.files import recursive_glob
+
+    root = get_config().get_root()
+
     try:
         rub_files = recursive_glob(
-            os.path.join(os.environ['HOMETEL'], 'examples', 'mascaret'),
-            '*.rub')
+            os.path.join(root, 'examples', 'mascaret'), '*.rub'
+        )
         opt_files = recursive_glob(
-            os.path.join(os.environ['HOMETEL'], 'examples', 'mascaret'),
-            '*.opt')
-        LC_files = recursive_glob(os.path.join(os.environ['HOMETEL'],
-                                  'examples', 'courlis'), '*.listingcourlis')
-        PT_files = recursive_glob(os.path.join(os.environ['HOMETEL'],
-                                  'examples', 'courlis'), '*.ptravers')
+            os.path.join(root, 'examples', 'mascaret'), '*.opt'
+        )
+        LC_files = recursive_glob(
+            os.path.join(root, 'examples', 'courlis'), '*.listingcourlis'
+        )
+        PT_files = recursive_glob(
+            os.path.join(root, 'examples', 'courlis'), '*.ptravers'
+        )
 
         for file_name in sorted(rub_files + opt_files + LC_files + PT_files):
             if 'sarap.rub' not in file_name:

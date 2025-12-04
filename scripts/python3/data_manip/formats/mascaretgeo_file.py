@@ -1,9 +1,8 @@
-from collections import OrderedDict
 import os.path
+from collections import OrderedDict
 
 from data_manip.formats.mascaret_file import Reach, Section
 from utils.exceptions import MascaretException
-
 
 
 class MascaretGeoFile():
@@ -391,12 +390,18 @@ class MascaretGeoFile():
 if __name__ == '__main__':
     # Parse every MascaretGeoFile in examples/mascaret and display a summary
     import os
+
+    from configuration.cfg import get_config
     from utils.files import recursive_glob
+
+    root = get_config().get_root()
     try:
-        geo_files = recursive_glob(os.path.join(os.environ['HOMETEL'],
-                                   'examples', 'mascaret'), '*.geo')
-        geo_files += recursive_glob(os.path.join(os.environ['HOMETEL'],
-                                    'examples', 'mascaret'), 'geometrie')
+        geo_files = recursive_glob(
+            os.path.join(root, 'examples', 'mascaret'), '*.geo'
+        )
+        geo_files += recursive_glob(
+            os.path.join(root, 'examples', 'mascaret'), 'geometrie'
+        )
         for filename in sorted(geo_files):
             geo_file = MascaretGeoFile(filename, 'geo')
             print(geo_file.summary())

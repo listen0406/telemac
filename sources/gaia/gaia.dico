@@ -24,8 +24,8 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-4,7-9,11-12,17-20,23-30,33-34,39-47,51-54,58-67,251 OUT OF  47
-/ REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-54,258-262 OUT OF  42
+/ INTEGER INDEX USED: 1-4,7-9,11-13,17-20,23-30,33-34,39-47,51-54,58-67,251 OUT OF  48
+/ REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-55,258-262 OUT OF  43
 / LOGICAL INDEX USED: 1-3,5-11,15-16,18-18,22-22,25-27,29-32,34-34,59 OUT OF  23
 / STRING INDEX USED: 1-9,11-13,16-16,22-22,24-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  38
 /
@@ -1682,7 +1682,10 @@ CHOIX =
 'QSBLY="taux de transport par charriage selon l axe des y (kg/(m.s))"';
 'QSBLi="taux de transport par charriage pour la classe i (kg/(m.s))"';
 'kES="epaisseur de la couche k (m)"';
-'kCONC="concentration of bed layer k (g/l)"';
+'kCONC="concentration de la couche k (g/l)"';
+'kMT="transfert de masse de la couche k (/s)"';
+'kTOCE="contrainte critique d erosion de la couche k (N/m2)"';
+'kPA="constante de Partheniades de la couche k (kg/m2/s)"';
 'A="variable supplementaire A"';
 'G="variable supplementaire G"';
 'L="variable supplementaire L"';
@@ -1728,6 +1731,9 @@ CHOIX1 =
 'QSBLi="bedload transport rate of class i (kg/(m.s))"';
 'kES="thickness of the k layer (m)"';
 'kCONC="concentration of bed layer k (g/l)"';
+'kMT="mass transfer of layer k (/s)"';
+'kTOCE="critical erosion shear stress of layer k (N/m2)"';
+'kPA="Partheniades constant of layer k (kg/m2/s)"';
 'A="supplementary variable A"';
 'G="supplementary variable G"';
 'L="supplementary variable L"';
@@ -1794,7 +1800,10 @@ $k$ (-) ;
 \item QSBLi : taux de transport par charriage pour la classe $i$
 (kg/(m.s)) ;
 \item kES : epaisseur de la couche $k$ (m) ;
-\item kCONC : concentration of bed layer $k$ (g/l) ;
+\item kCONC : concentration de la couche $k$ (g/l) ;
+\item kMT : transfert de masse de la couche $k$ (/s) ;
+\item kTOCE : contrainte critique d erosion de la couche $k$ (N/m$^2$) ;
+\item kPA : constante de Partheniades de la couche $k$ (kg/m$^2$/s) ;
 \item ROi : nombre de Rouse de la classe $i$ (-) ;
 \item SHi : nombre de Shields de la classe $i$ (-) ;
 \item kRi : fraction de sediment cohesif of classe $i$, couche $k$ (-) ;
@@ -1846,6 +1855,9 @@ The possible choices are:
 \item QSBLi: bedload transport rate of class $i$ (kg/(m.s)),
 \item kES: thickness of the $k$ layer (m),
 \item kCONC: concentration of bed layer $k$ (g/l),
+\item kMT: mass transfer of layer $k$ (/s),
+\item kTOCE: critical erosion shear stress of layer $k$ (N/m$^2$),
+\item kPA: Partheniades constant of layer $k$ (kg/m$^2$/s),
 \item ROi: Rouse number of class $i$ (-),
 \item SHi: Shields number of class $i$ (-),
 \item kRi: fraction of cohesive sediment of class $i$, in $k$ layer (-),
@@ -2714,13 +2726,64 @@ INDEX = 53
 MNEMO = 'DVF'
 DEFAUT = 0.5E0
 DEFAUT1 = 0.5E0
-RUBRIQUE = 'PARAMETRES NUMERIQUES';'CHARRIAGE';''
-RUBRIQUE1 = 'NUMERICAL PARAMETERS';'BEDLOAD';''
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'CHARRIAGE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'BEDLOAD';''
 NIVEAU = 1
-AIDE = 'Parametre pour la résolution VF de equation d Exner,
-0.5 = Centre (precis), 1 = Decentrage amont (stable car diffusif)'
+AIDE = 'Parametre pour la resolution VF de l equation d Exner,
+0.5 = Centre (precis), 1 = Decentrage amont (stable car diffusif),
+utilise uniquement si le \telkey{SCHEMA DE FLUX POUR LE CHARRIAGE}
+= 0.'
 AIDE1 = 'Parameter for FV solving the Exner equation,
-0.5 = Centered (precise), 1 = Upwind (stable because diffusive)'
+0.5 = Centered (precise), 1 = Upwind (stable because diffusive),
+only used if \telkey{BEDLOAD FLUX SCHEME} = 0.'
+/
+NOM = 'SCHEMA DE FLUX POUR LE CHARRIAGE'
+NOM1 = 'BEDLOAD FLUX SCHEME'
+TYPE = INTEGER
+INDEX = 13
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'BEDFLUX\_SCHEME'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'CHARRIAGE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'BEDLOAD';''
+NIVEAU = 1
+AIDE =
+'Flux local Lax-Friedrichs pour stabiliser le flux de sediments :
+\begin{itemize}
+\item 0: Centre ou decentrage amont,
+\item 1: GLLF = utilise la formule Grass pour estimer la vitesse du lit.
+\end{itemize}'
+AIDE1 =
+'Local Lax-Friedrichs flux to stabilise the bedload flux.
+Possible choices are:
+\begin{itemize}
+\item 0: centered or upwind scheme,
+\item 1: GLLF uses the Grass formula to estimate the bed celerity.
+\end{itemize}'
+/
+NOM = 'COEFFICIENT POUR LE FLUX DE CHARRIAGE'
+NOM1 = 'COEFFICIENT FOR BEDLOAD FLUX'
+TYPE = REEL
+INDEX = 55
+TAILLE = 0
+DEFAUT = 3.
+DEFAUT1 = 3.
+MNEMO = 'GRASSM'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'CHARRIAGE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'BEDLOAD';''
+NIVEAU = 1
+AIDE = 'Parametre pour la resolution VF de l equation d Exner,
+afin d estimer la vitesse des ondes à l aide de la formule de Grass.
+Coefficient de la formule de Grass.'
+AIDE1 = 'Parameter for FV solving the Exner equation to estimate
+the wave speed using the Grass formula. Coefficient of Grass formula.'
 /
 /////////////////////////////////////////////////////////////////////////
 //// 14-NUMERICAL PARAMETERS

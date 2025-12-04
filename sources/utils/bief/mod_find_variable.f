@@ -51,7 +51,7 @@
 !!                            taken; RECORD = -1 takes the last record
 !! @param[in,out] TIME_RECORD Time of the record that has been chosen
 !! @param[in]     OFFSET      Offset for time
-!| @param[in,out] FILEOBJ     The file object, used to store data temporarily
+!! @param[in,out] FILEOBJ     The file object, used to store data temporarily
       SUBROUTINE FIND_VARIABLE
      &(FFORMAT,FID,VAR_NAME,RES,N,IERR,TIME,EPS_TIME,RECORD,
      & TIME_RECORD,OFFSET,FILEOBJ)

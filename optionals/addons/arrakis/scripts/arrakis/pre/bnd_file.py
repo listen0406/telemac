@@ -10,9 +10,9 @@ def build_bnd_file(bnd_file="BC.liq",
                    qs_funct=None,
                    verbose=False):
     """ 
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     Build boundary condition file
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     @param bnd_file (str): boundary file (default: "BC.liq")
     @param ntimes (int): number of times (default: 100)
     @param t0 (int): initial time (default: 0.)
@@ -23,7 +23,7 @@ def build_bnd_file(bnd_file="BC.liq",
     @param q_funct (function): flow rate function (default: None)
     @param t_funct (function): tracers function (default: None)
     @param ntrac (int): number of tracers (default: 0)
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     """
     # check bnd data type
     # ~~~~~~~~~~~~~~~~~~~

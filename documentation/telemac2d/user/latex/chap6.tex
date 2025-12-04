@@ -229,7 +229,7 @@ production/dissipation of turbulent values being processed in a single step.
 The use of the $k$-$\epsilon$ model also often requires a finer mesh
 than the constant viscosity model and in this way increases computational time,
 
-\item 4: a Smagorinski model, generally used for maritime
+\item 4: a Smagorinsky model, generally used for maritime
 domains with large-scale eddy phenomena,
 
 \item 5: a mixing length model,
@@ -241,7 +241,7 @@ This is a 2D model that solves a transport equation for $\tilde{\nu}$
 \end{itemize}
 
 More detailed information on the formulation of the $k$-$\epsilon$ model,
-the Elder model, the Smagorinski model, the mixing length model and the
+the Elder model, the Smagorinsky model, the mixing length model and the
 Spalart-Allmaras model can be found in the literature.
 
 In addition, \telemac{2D} offers two possibilities for processing the diffusion
@@ -345,7 +345,7 @@ We quote here W. Rodi:
 for the dispersion terms appearing in the (depth-averaged) momentum equations''.
 
 
-\subsection{Smagorinski model}
+\subsection{Smagorinsky model}
 
 The use of this model is activated by assigning a value of 4 to keyword
 \telkey{TURBULENCE MODEL}.
@@ -413,8 +413,15 @@ The logical keyword \telkey{WIND} (default = NO, i.e. no wind) is used first of
 all for determining whether this influence is to be taken into account.
 If so, the coefficient is then provided with the keyword
 \telkey{COEFFICIENT OF WIND INFLUENCE} (see below) or automatically calculated
-if \telkey{COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED} = YES
-which is the default value since release 8.2.
+by a \telkey{COEFFICIENT OF WIND INFLUENCE FORMULA}:
+\begin{itemize}
+\item 0: constant value given by \telkey{COEFFICIENT OF WIND INFLUENCE},
+\item 1: Flather formula \cite{flather76} (default),
+\item 2: Wu formula \cite{Wu1982}.
+\end{itemize}
+Further details are given below.
+\\
+
 Since release 7.0, wind effect is managed using a new keyword,
 \telkey{OPTION FOR WIND} (default = 0): this keyword can have the following
 values:
@@ -491,8 +498,12 @@ In fact, the influence of the wind depends on the smoothness (or, lack of it)
 of the free surface and the distance over which it acts (called the ``fetch'').
 The coefficient value can be obtained from many different formulas.
 
-This is the formula used by the Institute of Oceanographic Sciences
-(United Kingdom):
+Two formulas depending on the wind velocity are implemented in \telemac{2D} and
+can be chosen with the keyword \telkey{COEFFICIENT OF WIND INFLUENCE FORMULA}:
+
+\begin{itemize}
+\item 1: Flather formula \cite{flather76} which is the default formula and
+is used by the Institute of Oceanographic Sciences (United Kingdom):
 
 \begin{table}[h!]
 \begin{center}
@@ -502,21 +513,30 @@ if $\| \vec{U}_{wind} \| < 5$ m/s & $a_{wind}  = 0.565 \times 10^{-3}$ \\
 if $5 < \| \vec{U}_{wind} \| < 19.22$ m/s &
  $a_{wind} = (- 0.12 + 0.137 \| \vec{U}_{wind} \| ) 10^{-3}$ \\
 if $\| \vec{U}_{wind} \| > 19.22$ m/s & $a_{wind} = 2.513 \times 10^{-3}$ \\
-\end{tabular}
+\end{tabular},
 \end{center}
 \end{table}
 
-This formula can be activated by setting the keyword
-\telkey{COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED} to YES
-(default value is YES since release 8.2).
-If YES, the value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten and
-the coefficient is automatically computed depending on the wind velocity.
+\item 2: Wu formula \cite{Wu1982}:
+$a_{wind} = \min((0.8 + 0.065 \| \vec{U}_{wind} \| ) 10^{-3}, 0.0025)$.
+\end{itemize}
 
-If the previous keyword is set to NO (no automatic computation), the parameter
+The maximum value in the Wu formula is very similar to the Flather maximum and
+is used in \cite{Grey2025}.
+
+If using \telkey{COEFFICIENT OF WIND INFLUENCE FORMULA} = 1 or 2,
+the value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.
+\\
+
+Using \telkey{COEFFICIENT OF WIND INFLUENCE FORMULA} = 0 is equivalent to
+the old removed keyword
+\telkey{COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED} = NO (until
+release 9.1): a constant value is used.
+The parameter
 \telkey{COEFFICIENT OF WIND INFLUENCE} asked for by \telemac{2D} is:
 $a_{wind} \frac{\rho_{air}}{\rho}$ and not only $a_{wind}$.
 
-$\rho_{air}$ is approximately 1.2 kg/m$^3$ and $\rho$ is 1,000 kg/m$^3$.
+$\rho_{air}$ is approximately 1.3 kg/m$^3$ and $\rho$ is 1,000 kg/m$^3$.
 Thus it is necessary to divide the value of a$_{wind}$ by 1,000
 to obtain the value of the \telemac{2D} keyword.
 The default value of \telkey{COEFFICIENT OF WIND INFLUENCE} has been set to

@@ -268,6 +268,8 @@ subroutine MASCARET( &
    integer                        :: nb_sing
    integer                        :: nb_ext
    integer                        :: nb_pas
+   integer, dimension(size(Singularite))                   :: SectionSing
+   integer, dimension(size(Singularite))                   :: TypeSing
    real(DOUBLE) QSTO(nb_sect)
    real(DOUBLE) FRNODE(nb_sect)
    real(DOUBLE) Y1(nb_sect),Q1(nb_sect),S1(nb_sect)
@@ -280,6 +282,9 @@ subroutine MASCARET( &
    real(DOUBLE), dimension(nb_sect)                        :: QNODE
    real(DOUBLE), dimension(nb_sect)                        :: AKNODE
    real(DOUBLE), dimension(nb_sect)                        :: KVOLS
+   real(DOUBLE), dimension(size(Singularite))              :: CoteCreteSing
+   real(DOUBLE), dimension(size(Singularite))              :: PenteSing
+   real(DOUBLE), dimension(size(Singularite))              :: CoteRuptureSing
    integer IP,ICL,IS,NB,IP1,IP2,IBIEF
    integer KHYLIM
    integer                                 :: NBARAD,INOEUD,icompt
@@ -718,14 +723,22 @@ subroutine MASCARET( &
 
    !       DECALAGE DES SINGULARITES
    !
+   do I=1,size(Singularite)
+     SectionSing(I) = Singularite(I)%Section
+     TypeSing(I) = Singularite(I)%Type
+     CoteCreteSing(I) = Singularite(I)%CoteCrete
+     PenteSing(I) = Singularite(I)%Pente
+     CoteRuptureSing(I) = Singularite(I)%CoteRupture
+   end do
+   !
    call DECBAR                     ( &
-                Singularite(:)%Section , &
-                   Singularite(:)%Type , &
-              Singularite(:)%CoteCrete , &
-                  Singularite(:)%Pente , &
+                           SectionSing , &
+                              TypeSing , &
+                         CoteCreteSing , &
+                             PenteSing , &
                                     DT , &
                                 NBARAD , &
-            Singularite(:)%CoteRupture , &
+                       CoteRuptureSing , &
                                nb_sing , &
                                  ZNODE , &
                                   COTR , &

@@ -6,18 +6,18 @@
 
     Copyright EDF 2016
 """
-import ctypes
 import logging
 import os
 import shutil
 import sys
-from argparse import Namespace
 from collections import OrderedDict
 from importlib import reload
 
 import numpy as np
+from configuration.cfg import get_config
 from execution.get import get_file_format
 from execution.telemac_cas import TelemacCas, get_dico
+from execution.user_fortran_manager import UserFortranManager
 from telapy.tools.decode_range import decode_range
 from utils.exceptions import TelemacException
 from utils.polygon import is_in_polygon
@@ -75,7 +75,6 @@ class ApiModule():
         self.parallel_run = False
         self._variables = None
         self.gretel_method = 1
-        self.user_fortran_lib = None
 
         if log_lvl == 'INFO':
             i_log = logging.INFO
@@ -84,48 +83,38 @@ class ApiModule():
         else:
             i_log = logging.CRITICAL
         logging.basicConfig(level=i_log)
-        # User Fortran MUST be loaded before apit2d importation
+
+
         if comm is not None:
             self.rank = comm.Get_rank()
             self.parallel_run = comm.Get_size() > 1
-        # Compiling API with user_fortran
+
+        # Setup the User Fortan Manager if needed
         if user_fortran is not None:
-            from config import CFGS, update_config
-            options = Namespace()
-            options.root_dir = ''
-            options.config_name = ''
-            options.config_file = ''
-            update_config(options)
-            cfg = CFGS.configs[CFGS.cfgname]
+            user_fortran_manager = UserFortranManager(
+                module_short_names[name], os.getcwd()
+            )
             if recompile:
-                from compilation.compil_tools import (compile_princi_lib,
-                                                      get_api_incs_flags,
-                                                      get_api_ld_flags)
-
-                # Get configuration information
-                # compile user fortran
+                # Build the User Fortran library
                 if self.rank == 0:
-                    self.logger.debug('%d: starting compilation: %s',
-                                      self.rank, user_fortran)
-                    incs_flags = get_api_incs_flags()
-                    ld_flags = get_api_ld_flags('api')
-                    compile_princi_lib(user_fortran,
-                                       incs_flags, ld_flags)
+                    self.logger.debug(
+                        '%d: starting compilation: %s', self.rank, user_fortran
+                    )
+                    fortran_dir = os.path.join(os.getcwd(), user_fortran)
+                    user_fortran_manager.build_library(fortran_dir)
 
-            # Waiting for proc 0 to finish recompiling API
+            # Waiting for proc 0 to finish building the library
             if comm is not None:
                 comm.barrier()
-                # Load user fortran
-            user_fortran_lib_path = os.path.join(
-                os.getcwd(), 'libuser_fortran'+cfg['sfx_lib'])
-            if sys.platform.startswith('win'):
-                self.user_fortran_lib = ctypes.WinDLL(user_fortran_lib_path)
-            else:
-                ctypes.cdll.LoadLibrary(user_fortran_lib_path)
 
-        # Load api
+            # Linux and macOS: load the library before importing the API
+            if sys.platform != "win32":
+                user_fortran_manager.load_library()
+
+        # Load the API
         try:
             if ApiModule._api is None:
+                _ = get_config() # Ensure configuration is loaded
                 import _api
             else:
                 reload(ApiModule._api)
@@ -136,6 +125,10 @@ class ApiModule():
                 'Error: unable to load the extension module '
                 f'_api{machinery.EXTENSION_SUFFIXES[0]}\n'
                 'You can check the environment variable PYTHONPATH')
+
+        # Windows: load the User Fortran library after importing the API
+        if user_fortran is not None and sys.platform == "win32":
+            user_fortran_manager.load_library()
 
         ApiModule._api = sys.modules['_api']
         self.api_inter = ApiModule._api.api_interface
@@ -1220,12 +1213,6 @@ class ApiModule():
                 # This will remove all partitioned files
                 self.cleanup()
             self.comm.Barrier()
-
-        # On Windows, we need to free the user Fortran library if any
-        if self.user_fortran_lib is not None and sys.platform.startswith('win'):
-            kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
-            kernel32.FreeLibrary.argtypes = [ctypes.wintypes.HMODULE]
-            kernel32.FreeLibrary(self.user_fortran_lib._handle)
 
     def cleanup(self):
         """

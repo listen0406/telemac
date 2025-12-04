@@ -19,7 +19,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=8)     , INTENT(IN)       :: WHAT
+      CHARACTER(LEN=14), INTENT(IN)      :: WHAT
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: CGL
       INTEGER         , INTENT(IN)       :: NFIC
@@ -30,7 +30,7 @@
 !
 !     MAXIMUM NUMBER OF CHARACTERS PER LIGN (MAY BE CHANGED)
 !
-      INTEGER, PARAMETER :: SIZELIGN = 3000
+      INTEGER, PARAMETER :: SIZELIGN = 50000
 !
       INTEGER IVALUE,ILIG,OK,J,IWHAT,IDEB,IFIN
       DOUBLE PRECISION TETA
@@ -90,7 +90,7 @@
           STOP
           ENDIF
         ELSEIF(NVALUE_RFC.LE.MAXVAL_RFC) THEN
-          CHOIX_RFC(NVALUE_RFC)='        '
+          CHOIX_RFC(NVALUE_RFC)='              '
           CHOIX_RFC(NVALUE_RFC)(1:IFIN-IDEB+1)=LIGNE(IDEB:IFIN-1)
         ELSE
           WRITE(LU,*) 'INCREASE MAXVAL_RFC IN DECLARATIONS_GAIA'

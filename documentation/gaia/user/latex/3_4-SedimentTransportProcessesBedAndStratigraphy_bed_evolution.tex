@@ -33,9 +33,61 @@ where $\mathbf Q_{mb}=\rho_s \mathbf Q_b$ is the vector of mass transport rate p
 %-------------------------------------------------------------------------------
 \subsection{Numerical treatments for the Exner equation}
 %-------------------------------------------------------------------------------
-The Exner equation can be solved in \gaia{} using a finite element or a finite volume scheme. A property which needs to be satisfied is the layer thickness positivity or the rigid bed condition. \\
-When using the finite element scheme (default option), the equation is solved using the subroutine \texttt{positive\_depths} and in particular the \texttt{NERD} algorithm (\texttt{positive\_depths\_nerd}). This is also one of the scheme used to preserve the water depth positivity when solving the shallow water equations. \\
-To use finite volumes, the following keyword must be activated in the \gaia{}'s steering file: \telkey{FINITE VOLUMES} {\ttfamily = 1}. Then the scheme will be by default a centred one but an upwind scheme can be chosen setting \telkey{UPWINDING FOR BEDLOAD} {\ttfamily = 1}.
+The Exner equation can be solved in \gaia{} using a finite element or a finite
+volume scheme. A property which needs to be satisfied is the layer thickness
+positivity or the rigid bed condition. \\
+When using the finite element scheme (default option), the equation is solved
+using the subroutine \texttt{positive\_depths} and in particular the
+\texttt{NERD} algorithm (\texttt{positive\_depths\_nerd}). This is also one of
+the scheme used to preserve the water depth positivity when solving the shallow
+water equations. \\
+To use finite volumes, the following keyword must be activated in the
+\gaia{}'s steering file: \telkey{FINITE VOLUMES} = YES (default = NO). Then the
+scheme will be by default a centred one. With the keyword
+\telkey{UPWINDING FOR BEDLOAD} {\ttfamily = 0.5 \ldots 1.0} (default 0.5), an
+upwind scheme can be chosen.
+With the keyword \telkey{BEDLOAD FLUX SCHEME} = 1 (default = 0), the flux $Q_b$
+will be computed by defining a local Riemann problem and applying the
+local Lax–Friedrichs flux scheme locally ~\citep{Stadler2023}:
+\begin{align}
+Q_b = 0.5(Q_{b,L} + Q_{b,R}) - 0.5|\alpha|(z_{R} - z_{L}).
+\end{align}
+The first term of the equation consists of a centered flux, including the
+bedload rate $Q_{b,L}$ and $Q_{b,R}$ on the left and right side of the interface
+of the Riemann problem respectively. The second term is a diffusive term and
+is applied to stabilise the unstable centred flux. This diffusive term is
+controlled by $\alpha$ and the difference between the bed surface $z$ on the
+right ($z_R$) and left ($z_L$) side of the interface.
+The parameter $\alpha$ corresponds to the bed celerity or
+eigenvalue of the problem and is estimated for each interface individually.
+The general Grass formula is used to estimate the bed celerity $\alpha$
+~\citep{Bautista-Parada2022}:
+\begin{align}
+\alpha = \lambda \frac{A.m}{h} u^{m}, 1 \leq m \leq 4
+\end{align}
+where $\lambda$ is the porosity, $A$ and $m$ are Grass parameters of the Grass
+formula. Inserting the Grass formula
+\begin{align}
+Q_b = A  u u^{m-1}
+\end{align}
+into the equation yields the following more general expression for estimating
+$\alpha$ on each side of the interface
+\begin{align}
+\alpha_L =  \lambda \frac{m Q_{b,L}}{h_{L}}
+\end{align}
+\begin{align}
+\alpha_R = \lambda \frac{m Q_{b,R}}{h_{R}}
+\end{align}
+The Grass parameter $m$ is usually set to 3, but in \gaia this variable can
+be changed with the keyword \telkey{COEFFICIENT FOR BEDLOAD FLUX} (default = 3).
+The maximum eigenvalue at the interface is used for the flux computation
+\begin{align}
+\alpha = \max(\alpha_L, \alpha_r).
+\end{align}
+The local Lax-Friedrichs scheme is highly stable. Compared to
+the Lax-Friedrichs method where $\alpha$ is set globally as
+$\alpha = \Delta x / \Delta t$, the method is much less diffusive since
+$\alpha$ is chosen on the local bed celerity at each Riemann problem.
 
 %-------------------------------------------------------------------------------
 \subsection{Morphological factor}

@@ -31,6 +31,7 @@ MESH PARAMETERS:
   MESH FILE NAME                                     : MESH
   CHANNEL WIDTH                                      : 0.5
   VARIABLE CHANNEL WIDTH                             : no
+  HYDRAULIC RADIUS APPROXIMATION                     : 1
 
 
 #====================================================#
@@ -98,6 +99,7 @@ SEDIMENT PARAMETERS:
   SUSPENSION FORMULA                                 : 2
   SUSPENSION CALIBRATION COEFFICIENT                 : 2.5
   SUSPENSION SETTLING VELOCITY                       : 0.065
+  SUSPENSION USE ROUSE PROFILE                       : no
   BED FRICTION SCALING COEFFICIENT                   : 1.3
   ACTIVATE BEDLOAD                                   : no
 

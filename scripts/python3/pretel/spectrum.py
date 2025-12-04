@@ -5,15 +5,17 @@
           from a result file.
 """
 import argparse
-from math import lgamma as gammaln, ceil
-from os import remove, path
+from math import ceil
+from math import lgamma as gammaln
+from os import path, remove
 
 import numpy as np
 
-from utils.exceptions import TelemacException
-from config import add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from data_manip.extraction.telemac_file import TelemacFile
 from execution.telemac_cas import TelemacCas, get_dico
+from utils.exceptions import TelemacException
+
 
 def create_frequencies_discretization(min_frequency, ratio, num_frequencies):
     """
@@ -347,9 +349,9 @@ def main():
                         required=True,
                         help="The file that contains the HM0, frequency peak, direction...")
 
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     args = parser.parse_args()
-    update_config(args)
+    _ = get_config(args)
     cas_file = args.cas_file
     res_file = args.res_file
 

@@ -1,0 +1,4 @@
+add_subdirectory(reference)
+add_subdirectory(theory_guide)
+add_subdirectory(user)
+add_subdirectory(validation)

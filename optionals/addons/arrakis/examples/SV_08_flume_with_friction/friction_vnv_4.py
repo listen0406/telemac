@@ -12,22 +12,59 @@ class friction_4(Study):
         self.name = "friction_4"
         self.cases = []
 
-        # HLL / strikler
-        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "friction.yml"))
-        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'STK'
-        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 1
-        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = 3
-        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = 30.
-        self.cases.append(case_inputs)
-
-        # HLL / chezy
+        # HLL / Chezy
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "friction.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'CHZ'
-        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = 2
-        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = 39.229814580354926
+        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = 56.57
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 3
+        self.cases.append(case_inputs)
+
+        # HLL / Strickler
+        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "friction.yml"))
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'STK'
+        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = 3
+        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = 48.56
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 3
+        self.cases.append(case_inputs)
+        
+        # HLL / Nikuradse
+        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "friction.yml"))
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'NIK'
+        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = 4
+        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = 0.01822
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 3
+        self.cases.append(case_inputs)
+
+        # HLL / Colebrook-White
+        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "friction.yml"))
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'COW'
+        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = 5
+        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = 0.0192
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 3
+        self.cases.append(case_inputs)
+        
+        # HLL / Haaland
+        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "friction.yml"))
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'HAA'
+        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 1
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = 6
+        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = 0.01905
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 3
         self.cases.append(case_inputs)
 
     def post(self, show=True):
@@ -72,9 +109,9 @@ class friction_4(Study):
 
         # exact solution
         he = np.ones(len(x))*5.0
-        qe = np.ones(len(x))*9.807453645088732
+        qe = np.ones(len(x))*10.
         ue = qe/he
-        fe = abs(ue)/np.sqrt(9.80665*he)
+        fe = abs(ue)/np.sqrt(10.*he)
         ax[0,0].plot(x, zb+he, label="Exact", color="k", ls='--', lw=1.)
         ax[0,1].plot(x, qe, label="Exact", color="k", ls='--', lw=1.)
         ax[1,1].plot(x, ue, label="Exact", color="k", ls='--', lw=1.)
@@ -87,10 +124,12 @@ class friction_4(Study):
         ax[0,1].legend(loc=2)
         ax[0,1].set_ylabel("$q$ (m$^2$/s)")
         ax[0,1].set_xlabel("$x$ (m)")
+        ax[0,1].set_ylim([10.01, 9.99])
         ax[0,1].grid()
         ax[1,1].legend(loc=2)
         ax[1,1].set_ylabel("$u$ (m/s)")
         ax[1,1].set_xlabel("$x$ (m)")
+        ax[1,1].set_ylim([2.01, 1.99])
         ax[1,1].grid()
         ax[1,0].set_ylabel("$Fr$ (-)")
         ax[1,0].set_xlabel("$x$ (m)")
