@@ -107,9 +107,9 @@ class Study():
 
             if self.cas.file_type == 'cas':
                 # Convert the .cas file into an .xcas file
-                self.cas.xcas_filename = Path(
-                    self.cas.cas_filename
-                ).with_suffix('.xcas')
+                self.cas.xcas_filename = str(
+                    Path(self.cas.cas_filename).with_suffix('.xcas')
+                )
                 cas_filename = self.cas.cas_filename
                 self.cas.write_xcas_file()
                 self.steering_file = self.cas.xcas_filename
