@@ -53,9 +53,6 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES "NAG" AND CMAKE_VERSION VERSION_LESS "3.20"
   add_compile_options("$<$<COMPILE_LANGUAGE:Fortran>:-I${CMAKE_Fortran_MODULE_DIRECTORY}>")
 endif()
 
-# Include TELEMACUtils to get useful functions
-include(${CMAKE_CURRENT_LIST_DIR}/cmake/TELEMACUtils.cmake)
-
 # Export compile commands (needed to compile User FORTRAN files)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -176,7 +173,7 @@ if("${CMAKE_GENERATOR}" MATCHES "Makefile")
   add_custom_command(
     OUTPUT build_commands.json
     COMMAND "${Python_EXECUTABLE}"
-    ${CMAKE_SOURCE_DIR}/scripts/python3/compilation/generate_build_commands.py
+    ${CMAKE_SOURCE_DIR}/scripts/python3/build/generate_build_commands.py
     ${CMAKE_BINARY_DIR} ${COMPILER_NAME}
     DEPENDS ${CMAKE_BINARY_DIR}/compile_commands.json
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}

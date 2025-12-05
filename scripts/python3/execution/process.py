@@ -2,15 +2,12 @@ r""" @brief collection of processing methods for runcode.py
 """
 
 import shutil
-import sys
 from os import getcwd, listdir, mkdir, path
 
-from compilation.user_fortran_manager import UserFortranManager
 from configuration.cfg import get_config
 from data_manip.computation.amp2wave import amp2wave
 from utils.exceptions import TelemacException
 from utils.files import is_newer, put_file_content, symlink_file
-from utils.messages import Messages
 
 
 def check_para_tilling(in_tile, in_node, in_size, ncruns, cas_ncsize):
@@ -508,47 +505,34 @@ def process_config(lang):
     return True
 
 
-def process_executable(
-    working_dir, pbuild_path, user_fortran_manager, code_name
-):
+def process_executable(working_dir, user_fortran_manager, code_name):
     """
-    @brief Process the excecutable including:
-           - Checking the presence of the current code executable
-           - If necessary, copying the FORTRAN files in the temporary directory
-           - If necessary, building a User FORTRAN library
-           The background of this function sits where the CAS file is located.
+    @brief Process the excecutable, in particular:
+           - Check for the presence of the currently used TELEMAC code
+		     executable and copy it to the working directory if ncessary
+           - If necessary, build a User Fortran dynamic library
 
-    Also builds a User FORTRAN dynamic library if User FORTRAN files are
-    provided.
-
-    @param working_dir (str)  Working directory
-    @param pbuild_path (str) Location of the TELEMAC build directory
+    @param working_dir (str) Working directory
     @param user_fortran_manager (UserFortranManager) An instance of a User Fortran manager used
                                                      to build the user Fortran library
     @param code_name (str) The TELEMAC module name
 
-    @return exe_file: name of the executable command
+    @return exe_file (str) Path to the TELEMAC executable
     """
-    pbin = path.join(pbuild_path, 'bin')
-    # Exception error, if any
-    mes = Messages(size=10)
-    # Save the current diretory
-    curdir = getcwd()
     # Copy the code executable to the working directory
-    exe_sfx = '.exe' if sys.platform == 'win32' else ''
-    exe_file = path.join(pbin, f'{code_name}{exe_sfx}')
+    exe_file = get_config().get_module_info(code_name)['exe']
     if not path.exists(exe_file):
         raise TelemacException(
             f'\nNot able to find {code_name} executable: '
-            f'{exe_file} \n'
-            '\n ... you may need to build it')
+            f'{exe_file}\n\n ... you may need to build it'
+        )
 
     shutil.copy2(exe_file, working_dir)
     exe_file = path.join(working_dir, exe_file)
 
-    if user_fortran_manager is not None:
-        fortran_dir = path.join(working_dir, 'user_fortran')
-        user_fortran_manager.build_library(fortran_dir, working_dir)
+    fortran_dir = path.join(working_dir, 'user_fortran')
+    if path.exists(fortran_dir):
+        user_fortran_manager.build_library(fortran_dir)
 
     return exe_file
 

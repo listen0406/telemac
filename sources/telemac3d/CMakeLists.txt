@@ -189,8 +189,6 @@ add_library(telemac3d SHARED ${telemac3d_sources})
 
 target_link_libraries(telemac3d PUBLIC bief damocles ad_telemac3d gaia khione nestor stbtel telemac2d tomawac waqtel)
 
-add_dico_file(telemac3d)
-
 if(USE_GOTM)
   target_link_libraries(telemac3d PRIVATE GOTM::turbulence GOTM::util)
   target_compile_definitions(telemac3d PRIVATE HAVE_GOTM)
@@ -199,6 +197,10 @@ endif()
 add_executable(homere_telemac3d homere_telemac3d.f)
 set_property(TARGET homere_telemac3d PROPERTY OUTPUT_NAME telemac3d)
 target_link_libraries(homere_telemac3d PRIVATE telemac3d)
+if (WIN32)
+  target_link_libraries(homere_telemac3d PRIVATE user_lib_injector)
+  target_link_options(homere_telemac3d PRIVATE "-Wl,--undefined=InjectUserLibrary")
+endif()
 
 install(TARGETS telemac3d DESTINATION lib)
 install(TARGETS homere_telemac3d DESTINATION bin)

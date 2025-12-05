@@ -93,10 +93,7 @@ class Mascaret():
     def load_mascaret(self):
         """Load the MASCARET library"""
         config = get_config()
-        if sys.platform.startswith("win"):
-            library = os.path.join(config.get_build(), "bin", "libmascaret.dll")
-        else:
-            library = os.path.join(config.get_build(), "lib", "libmascaret.so")
+        library = config.get_module_info("mascaret")["lib"]
         self.logger.info(f"Loading {library}...")
         try:
             self.libmascaret = ctypes.CDLL(library)
@@ -1069,13 +1066,13 @@ class Mascaret():
         del ibief
         del oribf
         del endbf            
-                   
+
         # variables
         elevation = [self.get('State.Z', i)
                      for i in range(self.nb_nodes)]
         discharge = [self.get('State.Q', i)
                      for i in range(self.nb_nodes)]
-          
+
         with open(out_file, 'w') as lig:
             # Header
             lig.write('RESULTATS CALCUL, DATE :  '

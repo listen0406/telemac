@@ -1,13 +1,11 @@
 """
 File containing the Study class that is used to run a steering file
 """
-import sys
-from os import chdir, environ, getcwd, mkdir, path, sep
+from os import chdir, getcwd, mkdir, path, sep
 from pathlib import Path
 from shutil import copy2, rmtree
 from time import localtime, strftime
 
-from compilation.user_fortran_manager import UserFortranManager
 from configuration.cfg import get_config
 from execution.get import (get_glogeo, get_gretel_cmd, get_hpc_cmd,
                            get_hpc_depend, get_mpi_cmd, get_partel_cmd,
@@ -19,6 +17,7 @@ from execution.process import (check_para_tilling, process_artnim,
 from execution.run import run_code, run_partition, run_recollection
 from execution.run_mascaret import create_mascaret_files
 from execution.telemac_cas import TelemacCas, get_dico
+from execution.user_fortran_manager import UserFortranManager
 from postel.parser_output import get_latest_output_files
 from utils.exceptions import TelemacException
 from utils.files import get_file_content, put_file_content, zipsortie
@@ -43,21 +42,26 @@ class StudyException(TelemacException):
 
 class Study():
     """
-    Define a study it can them be split, compiled, run, merge
+    Define a TELEMAC study supporting direct execution or split mode processing.
     """
 
-    def __init__(self, steering_file, code_name, working_dir, mascaret_cas=False):
+    def __init__(
+        self, steering_file, code_name, working_dir, mascaret_cas=False
+    ):
         """
-        Init function
+        Initialize a study for the specified TELEMAC module by processing the
+        given steering file.
 
-        @param steering_file (string) Name of the steering file to run
-        @param code_name (string) Name of the module used
-        @param working_dir (string) If not empty will be the name of the
-                                         working directory
+        @param steering_file (str) Name of the steering file to run.
+        @param code_name (str)     Name of the TELEMAC module.
+        @param working_dir (str)   Name of the working directory.
+        @param mascaret_cas (str)  True if the MASCARET steering file is in
+                                   DAMOCLES format, False otherwise.
         """
         if not path.exists(steering_file):
             raise TelemacException(
-                "Could not find your steering file :\n{}".format(steering_file))
+                f'Could not find your steering file :\n{steering_file}'
+            )
         self.steering_file = steering_file
         self.case_dir = path.dirname(path.realpath(self.steering_file))
         self.working_dir = ''
@@ -77,11 +81,10 @@ class Study():
         if self.code_name == 'mascaret':
             # Mascaret
             self.working_dir = self.case_dir
-            self.bin_path = path.join(config.get_build(), 'bin')
             self.user_fortran_manager = None
-            self.dico_file = get_dico(self.code_name)
-            exe_sfx = '.exe' if sys.platform == 'win32' else ''
-            self.exe_name = path.join(self.bin_path, f'{self.code_name}{exe_sfx}')
+            module_info = config.get_module_info('mascaret')
+            self.dico_file = module_info['dico']
+            self.exe_name = module_info['exe']
             self.run_cmd = self.exe_name
             # Mascaret only runs in sequential
             self.ncsize = 1
@@ -90,9 +93,10 @@ class Study():
 
             if mascaret_cas:
                 if not path.exists(self.dico_file):
-                    raise StudyException(self,
-                            'Could not find the dictionary file: {}'
-                            .format(self.dico_file))
+                    raise StudyException(
+                        self,
+                        f'Could not find the dictionary file: {self.dico_file}',
+                    )
 
                 self.cas = MascaretCas(
                     self.steering_file, dico_file=self.dico_file
@@ -101,31 +105,30 @@ class Study():
             else:
                 self.cas = MascaretCas(self.steering_file, check_files=False)
 
-            # Mascaret : conversion at the execution of the .cas file into
-            #            .xcas file
             if self.cas.file_type == 'cas':
-                self.cas.xcas_filename = \
-                    path.join(path.dirname(self.cas.cas_filename),
-                    self.cas.cas_filename.split(sep)[-1].split('.')[0]+'.xcas')
+                # Convert the .cas file into an .xcas file
+                self.cas.xcas_filename = str(
+                    Path(self.cas.cas_filename).with_suffix('.xcas')
+                )
                 cas_filename = self.cas.cas_filename
                 self.cas.write_xcas_file()
                 self.steering_file = self.cas.xcas_filename
-                self.cas = MascaretCas(self.steering_file,
-                                           dico_file=self.dico_file,
-                                           check_files=False)
+                self.cas = MascaretCas(
+                    self.steering_file,
+                    dico_file=self.dico_file,
+                    check_files=False,
+                )
                 self.cas.cas_filename = cas_filename
             else:
                 val = self.cas.get('parametresGeneraux/optionCourlis')
                 if val is not None:
-                    casfile = self.cas.get('parametresGeneraux/fichierMotCleCourlis')
-                    dicofile = path.join(
-                        config.get_root(),
-                        'sources',
-                        'mascaret',
-                        'data',
-                        'dico_Courlis.txt',
+                    casfile = self.cas.get(
+                        'parametresGeneraux/fichierMotCleCourlis'
                     )
-                    self.cpl_cases['courlis'] = TelemacCas(casfile,dicofile)
+                    dicofile = path.join(
+                        module_info['data'], 'dico_Courlis.txt'
+                    )
+                    self.cpl_cases['courlis'] = TelemacCas(casfile, dicofile)
 
             chdir(pwd)
             return
@@ -133,9 +136,10 @@ class Study():
         # Searching for the dictionary associated with the steering case
         self.dico_file = get_dico(self.code_name)
         if not path.exists(self.dico_file):
-            raise StudyException(self,
-                                 'Could not find the dictionary file: {}'
-                                 .format(self.dico_file))
+            raise StudyException(
+                self,
+                f'Could not find the dictionary file: {self.dico_file}',
+            )
 
         # ~~> processing steegin file
         self.cas = TelemacCas(self.steering_file, self.dico_file)
@@ -158,14 +162,15 @@ class Study():
 
         for code in cpl_codes:
             # ~~~~ Extract the CAS File name ~~~~~~~~~~~~~~~~~~~~~~~
-            cas_name_cpl = self.cas.get(code.upper()+' STEERING FILE')
+            cas_name_cpl = self.cas.get(f'{code.upper()} STEERING FILE')
             cas_name_cpl = path.join(self.case_dir, cas_name_cpl)
 
             if not path.isfile(cas_name_cpl):
-                raise StudyException(self,
-                                     'Missing coupling steering file for '
-                                     + code + ': ' +
-                                     cas_name_cpl)
+                raise StudyException(
+                    self,
+                    f'Missing coupling steering file for {code}: '
+                    f'{cas_name_cpl}',
+                )
 
             # ~~ Read the coupled CAS File ~~~~~~~~~~~~~~~~~~~~~~~~~
             dico_file_plage = get_dico(code)
@@ -174,10 +179,11 @@ class Study():
             self.cpl_cases[code] = cas_plage
 
         # ~~> structural assumptions
-        self.bin_path = path.join(config.get_build(), 'bin')
-
         self.set_working_dir(working_dir)
         self.set_exe()
+        self.user_fortran_manager = UserFortranManager(
+            code_name, self.working_dir
+        )
 
     def set_working_dir(self, working_dir_name=''):
         """
@@ -323,9 +329,8 @@ class Study():
         """
         Set the name of the executable of the study
         """
-        exe_sfx = '.exe' if sys.platform == 'win32' else ''
-        exe_file = path.join(self.bin_path, f'{self.code_name}{exe_sfx}')
-        self.exe_name = path.join(self.working_dir, exe_file)
+        module_info = get_config().get_module_info(self.code_name)
+        self.exe_name = module_info['exe']
         self.run_cmd = self.exe_name
 
     def compile_exe(self):
@@ -339,17 +344,8 @@ class Study():
         # >>> Placing yourself in the temporary folder
         chdir(self.working_dir)
 
-        # If a User Fortran directory exists
-        if path.exists("user_fortran"):
-            self.user_fortran_manager = UserFortranManager(
-                self.code_name, self.settings['build']
-            )
-        else:
-            self.user_fortran_manager = None
-
         self.exe_name = process_executable(
             self.working_dir,
-            self.settings['build'],
             self.user_fortran_manager,
             self.code_name,
         )
@@ -390,7 +386,7 @@ class Study():
 
         chdir(self.working_dir)
         # ~~> Path
-        parcmd = get_partel_cmd(self.settings, self.mpi_cmd)
+        parcmd = get_partel_cmd(self.mpi_cmd)
         # >>> Add running command
         self.par_cmd = parcmd
 
@@ -473,7 +469,7 @@ class Study():
         Local run of the study (sequential or parallel)
         """
         if self.user_fortran_manager is not None:
-            self.user_fortran_manager.activate()
+            self.user_fortran_manager.preload_library()
 
         chdir(self.working_dir)
         print('\n\nIn {}:\n{}\n\n'.format(self.working_dir, self.run_cmd))
@@ -481,7 +477,7 @@ class Study():
         run_code(self.run_cmd, self.sortie_file)
 
         if self.user_fortran_manager is not None:
-            self.user_fortran_manager.deactivate()
+            self.user_fortran_manager.reset_preloading()
 
     def run_hpc_exe(self, options, job_id=''):
         """
@@ -699,15 +695,15 @@ class Study():
 
     def merge(self, method):
         """
-        Run gretel on file that need it
+        Run GRETEL on files that require it.
 
-        @param method (int) the method to be used for merging data"
+        @param method (int) GRETEL method to use when merging data
         """
         # No merging to do
         if self.ncsize <= 1:
             return
         # ~~> Path
-        execmd = get_gretel_cmd(self.settings)
+        execmd = get_gretel_cmd()
         # ~~> Run GRETEL
         chdir(self.working_dir)
         # Global GEO file

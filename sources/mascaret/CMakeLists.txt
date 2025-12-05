@@ -658,8 +658,6 @@ target_compile_options(mascaret PRIVATE
   $<$<CONFIG:Release>:$<$<COMPILE_LANG_AND_ID:Fortran,NAG>:-O2>>
 )
 
-add_dico_file(mascaret)
-
 add_executable(homere_mascaret homere_mascaret.f90)
 set_property(TARGET homere_mascaret PROPERTY OUTPUT_NAME mascaret)
 target_link_libraries(homere_mascaret PRIVATE mascaret)
