@@ -1,0 +1,148 @@
+\documentclass[Telemac2D]{TelemacDoc} % Default font size and left-justified equations
+\begin{document}
+
+
+\chapter{Bridge}
+\section{Purpose}
+
+This case is made to validate and provide an example of how to use the fine grids as an obstacle in \telemac{2D}.
+
+\section{Description}
+
+The test case relies on data from a lab experiment during which headlosses for different angled grid configurations were measured. The goal of this test case is to assert that the current implementation in \telemac{2D} gives the expected results, by comparing headlosses obtained in the result file to the one calculated thanks to the empirical law from \cite{Raynal2012}. 
+The flume used during the lab experiment is 10 meter long, 0.6 meter wide and 1 meter high. 
+An upstream flowrate of 0.13~m$^3$/s is imposed, and the water height in the flume is controlled by a gate downstream, and is roughly around 0.3~m. 
+Four different grid angles were used (30°, 45°, 60° and 90°), along with 4 different spacings between bars (5~mm, 7.5~mm, 10~mm and 15~mm), and 2 different bar profiles (rectangular or hydrodynamically shaped).
+Full description of the test case, methodology and results can be found in \cite{Raynal2012}. 
+
+\subsection{Geometry and mesh}
+
+The model geometry is exactly the same as the one from the lab experiment. Minimum mesh size inside the flume is set to 0.05~m, and the mesh is unstructured, except for : 
+\begin{itemize}
+\item Two lines for the upstream and downstream measurement locations ;
+\item The line to define the grid location
+\end{itemize}
+Four different meshes were built for the four different angles of the grid that were tested. 
+
+Figure~\ref{fig:grids:mesh} shows the mesh for the 45° angle.
+\begin{figure}[!h]
+\centering
+\includegraphicsmaybe{[width=.95\textwidth]}{../img/cas_test_mesh.png}
+\caption{Mesh for the 45° angle.}\label{fig:grids:mesh}
+\end{figure}
+
+\subsection{Boundaries}
+
+Lateral:
+
+\begin{itemize}
+\item Solid walls with slip condition on both lateral parts of the major bed,
+\item Imposed discharge upstream (left) of 0.13 $m^3/s$.
+\item Imposed water level downstream (right) of 0.3~m. The value of 3~m is imposed.
+\end{itemize}
+
+At the bottom, no friction is imposed with keyword \telkey{LAW OF BOTTOM FRICTION} = 0.
+
+
+\subsection{Physical Parameters}
+
+Turbulence: Model of constant viscosity with velocity diffusivity = 0~m$^2$/s.
+
+\subsection{Numerical Parameters}
+
+Type of advection:
+\begin{itemize}
+\item CHARACTERISTICS on velocities (scheme \#1,)
+\item CONSERVATIVE PSI-SCHEME + modified SUPG on depth (mandatory),
+\end{itemize}
+
+Solver information:
+\begin{itemize}
+\item Conjugate gradient solver,
+\item Accuracy = 10$^{-8}$.
+\item \telkey{EQUATIONS} = Saint-Venant FE
+\item \telkey{TREATMENT OF THE LINEAR SYSTEM} : Wave equation
+\end{itemize}
+
+Additional numerical parameters : 
+\begin{itemize}
+\item \telkey{IMPLICITATION FOR DEPTH} = 1.
+\item \telkey{IMPLICITATION FOR VELOCITY} = 1.
+\item \telkey{TREATMENT OF NEGATIVE DEPTHS} = 1
+\item \telkey{FREE SURFACE GRADIENT COMPATIBILITY} = 0.9
+\end{itemize}
+
+Time data:
+
+\begin{itemize}
+\item Time step = 0.01~s.
+\item Simulation duration = 120~s.
+\end{itemize}
+
+It is worth noted that simulations with default values for the main numerical parameters have been tested, and no discrepancies were shown. 
+\section{Results}
+
+Figure~\ref{fig:grids:profile1} and Figure~\ref{fig:grids:profile2} illustrate the comparison of :
+\begin{itemize}
+\item the computed headloss coefficient inside the code, based on the empirical law from the lab experiment, and the water height and velocities during the simulation (crossed points in the figures) ;
+\item the computed headloss coefficient based on the \telemac{2D} result file (round points in the figures) ; 
+\item the empirical law for the headloss coefficient (for a fixed water height) (dashed lines in the figures).
+\end{itemize}
+This comparison is made for the two different bar shapes. 
+Headloss coefficients ($\xi$) are calculated using headloss ($\Delta H$) measurement and approaching velocity with : 
+$ \xi = \displaystyle{\frac{2g \Delta H}{U^2}}$
+
+As the angle with the flow is lower, the velocity field upstream is more and more heterogenous. Upstream, acceleration along the grid is visible. Downstream, flow is accelerated in the part of the flume that is facing the grid first, and decelerated on the other side, with a recirculation area (visible between y=0.5 and 0.6 in our case). 
+The flow is also redirected beacause of the bars orientation, as can be seen wit the streamlines field. 
+
+In terms of headloss coefficient, discrepancies between what is supposed to be computed, and what is actually retrieved from result file are larger as the angle with the flow is lower. This may be due to the fact that our reference point for the headloss coefficient calculation is taken upstream of the grid which may not be accurate enough when heterogeneity becomes high. 
+
+Overall, results stay within an acceptable range, with a maximum error of +14.5\% and a mean error of +7.2\%. 
+
+\section{Conclusions}
+
+Fine grids can be accounted for in \telemac{2D} using a headloss based method, relying on lab results presented in \cite{Raynal2012}. User is warned that the validity range of this method can not exceed the one from the lab experiment (see \telemac{2D} user guide for more details about the limitations). 
+
+\section{Figures}
+
+\begin{figure}
+\centering
+\includegraphicsmaybe{[width=.8\textwidth]}{../img/coeffs_PH.png}
+\caption{Comparison of headloss coefficients for a hydrodynamic bar profile}\label{fig:grids:profile1}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphicsmaybe{[width=.8\textwidth]}{../img/coeffs_PR.png}
+\caption{Comparison of headloss coefficients for a rectangular bar profile}\label{fig:grids:profile2}
+\end{figure}
+
+\begin{figure}
+\centering
+ \includegraphicsmaybe{[width=1.\textwidth]}{../img/30_e7.5_PR_Velocity_normed.png}
+ \caption{Map of the dimensionless velocity field (velocity divided by approaching velocity) for $\alpha=30$° and rectangular profile}\label{fig:bridge:vel1}
+\end{figure}
+
+\begin{figure}
+\centering
+ \includegraphicsmaybe{[width=1.\textwidth]}{../img/45_e7.5_PR_Velocity_normed.png}
+ \caption{Map of the dimensionless velocity field (velocity divided by approaching velocity) for $\alpha=45$° and rectangular profile}\label{fig:bridge:vel2}
+\end{figure}
+
+\begin{figure}
+\centering
+ \includegraphicsmaybe{[width=1.\textwidth]}{../img/60_e7.5_PR_Velocity_normed.png}
+ \caption{Map of the dimensionless velocity field (velocity divided by approaching velocity) for $\alpha=60$° and rectangular profile}\label{fig:bridge:vel3}
+\end{figure}
+
+\begin{figure}
+\centering
+ \includegraphicsmaybe{[width=1.\textwidth]}{../img/90_e7.5_PR_Velocity_normed.png}
+ \caption{Map of the dimensionless velocity field (velocity divided by approaching velocity) for $\alpha=90$° and rectangular profile}\label{fig:bridge:vel4}
+\end{figure}
+
+\bibliographystyle{plainnat}
+\bibliography{../../../../documentation/data/biblio}
+
+
+\end{document}

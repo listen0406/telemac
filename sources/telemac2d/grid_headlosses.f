@@ -129,6 +129,7 @@
             !U_AM = U_UP
             !V_AM = V_UP
             H_AM = H_UP
+            USE_DOWN = .FALSE.
           ENDIF
 
           ! LATERAL OBSTRUCTION OB
@@ -160,6 +161,7 @@
             TX = COS(PI/180 * ANGGRD%R(IGRD))
             TY = SIN(PI/180 * ANGGRD%R(IGRD))
             ! SCALAR PRODUCT BETWEEN VELOCITY AND TANGENTIAL VECTOR
+            ! WRITE(LU,*) 'USE DOWN', USE_DOWN
             IF(USE_DOWN.AND.IDWNGRD%I(IGRD).GT.0)THEN
               U_AM = UN%R(IDWNGRD%I(IGRD))
               V_AM = VN%R(IDWNGRD%I(IGRD))
@@ -170,6 +172,7 @@
               ELSE
                 ANGLE = ANGGRD%R(IGRD)
               ENDIF
+              ! WRITE(LU,*) 'ANGLE DOWN', ANGLE
             ELSEIF((.NOT.USE_DOWN).AND.IUPGRD%I(IGRD).GT.0)THEN
               U_AM = UN%R(IUPGRD%I(IGRD))
               V_AM = VN%R(IUPGRD%I(IGRD))
@@ -180,12 +183,15 @@
               ELSE
                 ANGLE = ANGGRD%R(IGRD)
               ENDIF
+              ! WRITE(LU,*) 'ANGLE UP', ANGLE
             ENDIF
             ANGLE = P_MAX(ANGLE)
           ELSE
             ANGLE = ANGGRD%R(IGRD)
           ENDIF
-          
+          ! STAYING WITHIN VALIDITY RANGE OF LAB EXPERIMENT
+          ANGLE = MIN(ANGLE, 90.D0)
+          ANGLE = MAX(ANGLE, 30.D0)
           
           !FINAL COMPUTATION OF HEADLOSS COEFFICENT
           K = COEFF_A*((O_G/(1-O_G))**1.6)*(1+COEFF_C*
@@ -257,7 +263,7 @@
      &       '1: RAYNAL/CHATELIER FORMULA IN GRID_HEADLOSSES.f'
           CALL PLANTE(1)
       ENDIF
-1026  FORMAT(F8.1, 3X, 1I4, 3X, 1I5, 3X, 6(F5.2,3X),1I4)
+1026  FORMAT(F8.1, 3X, 1I4, 3X, 1I5, 3X, 6(F7.2,3X),1I4)
 !
 !-----------------------------------------------------------------------
 !

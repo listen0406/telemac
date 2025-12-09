@@ -4,11 +4,14 @@ Validation script for canal
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
-from config import CFGS, update_config
+# from config import CFGS, update_config
 import numpy as np
 from matplotlib.ticker import MultipleLocator
 import sys
 from matplotlib.colors import ListedColormap, LinearSegmentedColormap
+from postel.plot2d import plot2d_scalar_filled_contour, plot2d_streamlines
+from mpl_toolkits.axes_grid1.inset_locator import inset_axes
+
 
 sys.path.append(r'C:\Users\guillaume.isserty\Documents\GitHub\utilitaires_hyl')
 from Notebooks.Scripts.scripts_plot_2D import *
@@ -24,7 +27,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac2d', 'grids']
+        self.tags = ['telemac2d']
 
     def _pre(self):
         """
@@ -409,7 +412,7 @@ class VnvStudy(AbstractVnvStudy):
 
         plot_1D = True
         plot_Plong = False
-        plot_2D = False
+        plot_2D = True
 
         names_to_plot = [self.names[0]] + self.names[:]
         ligne_amont = [[3.9, 0], [3.9, 0.6]]
@@ -472,10 +475,6 @@ class VnvStudy(AbstractVnvStudy):
                 key_PR = f'PR-e{spc}-{ang}'
                 data_2014[key_PR] = float(lsplit[2])
                 data_2014[key_PH] = float(lsplit[3])
-        if plot_Plong:
-            figures_Plong = {}
-            for k in coeffs_biblio:
-                figures_Plong[k] = plt.subplots(3, 1, figsize=(12, 9), sharex=True, gridspec_kw={'hspace': 0})
 
         if plot_1D:
             fig_PH, ax_PH = plt.subplots(1, 1, figsize=(12, 9))
@@ -617,11 +616,6 @@ class VnvStudy(AbstractVnvStudy):
                 key_data = f'{profile}-e{spacing}-{int(alpha)}'
 
                 print(key)
-                if plot_Plong:
-                    figures_Plong[key][1][0].plot(abs_curv_long, data_P_long['H'][name], label=f'Angle {alpha}')
-                    figures_Plong[key][1][1].plot(abs_curv_long, data_P_long['Unorm'][name], label=f'Angle {alpha}')
-                    figures_Plong[key][1][2].plot(abs_curv_long, data_P_long['Charge'][name], label=f'Angle {alpha}')
-                    plt.rcParams['font.size'] = 15.
                 # if not 'inv' in name and not '2N' in name:
                 if not 'inv' in name:
                     if label[key]:
@@ -677,22 +671,6 @@ class VnvStudy(AbstractVnvStudy):
 
             fig_PH.savefig("img/coeffs_PH.png")
             fig_PR.savefig("img/coeffs_PR.png")
-            if plot_Plong:
-                for key in figures_Plong:
-                    figures_Plong[key][1][0].legend()
-                    figures_Plong[key][1][0].set_ylabel('Hauteur (m)')
-                    figures_Plong[key][1][1].set_ylabel('Vitesse (m/s)')
-                    figures_Plong[key][1][2].set_ylabel('Charge (m)')
-                    # figures_Plong[key][1][0].set_ylim([0.35, 0.45])
-                    # figures_Plong[key][1][1].set_ylim([0.35, 0.75])
-                    # figures_Plong[key][1][2].set_ylim([0.35, 0.5])
-                    figures_Plong[key][1][0].grid()
-                    figures_Plong[key][1][1].grid()
-                    figures_Plong[key][1][2].grid()
-
-                    figures_Plong[key][0].savefig(f'img/Plong_{key}.png')
-
-
 
             plt.close('all')
 
@@ -760,8 +738,8 @@ class VnvStudy(AbstractVnvStudy):
 
             fig_name = "img/coeffs_avecH.png"
             print(" " * 8 + "~> Plotting " + fig_name)
-            fig_PH.savefig("img/coeffs_PH_avecH.png")
-            fig_PR.savefig("img/coeffs_PR_avecH.png")
+            # fig_PH.savefig("img/coeffs_PH_avecH.png")
+            # fig_PR.savefig("img/coeffs_PR_avecH.png")
 
             plt.close('all')
         if plot_2D:
@@ -811,29 +789,26 @@ class VnvStudy(AbstractVnvStudy):
                 niveaux_vit2 = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7,
                                 1.8, 1.9, 2.]
 
-                rendu = TelemacContourLayout(figsize=(15, 5), tri_res=tri_res)
-                rendu.add_contours(data_vit, niveaux_vit2, cmap=Map_Vit, lim_image=[[4.5, 6], [0, 0.6]])
-                rendu.add_streamlines(dataU, dataV, dx_grille=0.05, dy_grille=0.05, lim_image=[[4, 6.5], [0, 0.6]],
-                                      density=1, linewidth=0.5)
+                # rendu = TelemacContourLayout(figsize=(15, 5), tri_res=tri_res)
+                fig, ax  = plt.subplots(1, 1, figsize=(15,5))
+                img = plot2d_scalar_filled_contour(axe=ax, fig=fig, data=data_vit, mesh=tri_res, levels=niveaux_vit2, cmap_name=Map_Vit, cbar_properties=None, colorbar=False)
+                plot2d_streamlines(axe=ax, mesh=tri_res, fig=fig, data_x=dataU, data_y=dataV, data_name='', color='black')
+                ax.set_aspect('equal')
+                ax.set_xlim([3.5, 6.2])
+                ax.set_ylim([0, 0.6])
+                tmp_ax = ax.inset_axes([0., -0.3, 1., 0.2])
+                tmp_ax.set_axis_off()
+                tmp_ax.tick_params(left=None, labelleft=None, bottom=None, labelbottom=None)
+                tmp_ax2 = inset_axes(tmp_ax, '90%','30%', loc='upper center')
+                cbar = fig.colorbar(img, tmp_ax2, fraction=0.01, aspect=30, orientation='horizontal',
+                                    ticks=niveaux_vit2, extend='both')
+                cbar.set_label('Vitesse/V$_{amont}$')
+                # rendu.add_contours(data_vit, niveaux_vit2, cmap=Map_Vit, lim_image=[[4.5, 6], [0, 0.6]])
+                # rendu.add_streamlines(dataU, dataV, dx_grille=0.05, dy_grille=0.05, lim_image=[[4, 6.5], [0, 0.6]],
+                                      # density=1, linewidth=0.5)
                 # rendu.add_cbar_box([0., -0.3, 1., 0.2], 'horizontal', 'upper center', 'Vitesse/V$_{amont}$')
-                rendu.ax.fill(polX, polY, facecolor='black',
+                ax.fill(polX, polY, facecolor='black',
                              zorder=5, alpha=1., fill=True,
                              linewidth=2.)
-                rendu.fig.tight_layout()
-                rendu.save_image(r'img/', name + '_Velocity_normed', 'png')
-
-                rendu = TelemacContourLayout(figsize=(15, 7), tri_res=tri_res)
-                rendu.add_contours(data_vit_base, niveaux_vit_base, cmap=Map_Vit, lim_image=[[4.5, 6], [0, 0.6]])
-                rendu.add_streamlines(dataU, dataV, dx_grille=0.05, dy_grille=0.05, lim_image=[[4.5, 6], [0, 0.6]],
-                                      density=1, linewidth=0.5)
-                rendu.add_cbar_box([0, -0.7, 1, 0.7], 'horizontal', 'upper center', 'Vitesse/V$_{amont}$')
-                rendu.fig.tight_layout()
-                rendu.save_image(r'img/', name + '_Velocity_base', 'png')
-                #
-                # rendu = TelemacContourLayout(figsize=(15, 7), tri_res=tri_res)
-                # rendu.add_contours(dataH, niveaux_H, cmap=Map_Vit)
-                # rendu.add_streamlines(dataU, dataV, dx_grille=0.05, dy_grille=0.05, lim_image=[[0, 10], [0, 0.6]],
-                #                       density=1, linewidth=0.5)
-                # rendu.add_cbar_box([0, -0.7, 1, 0.7], 'horizontal', 'upper center', 'Vitesse/V$_{amont}$')
-                # rendu.fig.tight_layout()
-                # rendu.save_image(r'img/', name + '_Water_Height', 'png')
+                fig.tight_layout()
+                fig.savefig(r'img/' + name + '_Velocity_normed.png')
