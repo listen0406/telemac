@@ -31,6 +31,4 @@ add_library(khione SHARED ${khione_sources})
 
 target_link_libraries(khione PUBLIC bief damocles)
 
-add_dico_file(khione)
-
 install(TARGETS khione DESTINATION lib)

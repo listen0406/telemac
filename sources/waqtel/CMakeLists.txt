@@ -49,6 +49,4 @@ if(USE_AED2)
   target_compile_definitions(waqtel PUBLIC HAVE_AED2)
 endif()
 
-add_dico_file(waqtel)
-
 install(TARGETS waqtel DESTINATION lib)

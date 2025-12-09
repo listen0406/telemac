@@ -52,8 +52,6 @@ add_library(stbtel SHARED ${stbtel_sources})
 
 target_link_libraries(stbtel PUBLIC bief damocles)
 
-add_dico_file(stbtel)
-
 add_executable(homere_stbtel homere_stbtel.f)
 set_property(TARGET homere_stbtel PROPERTY OUTPUT_NAME stbtel)
 target_link_libraries(homere_stbtel PRIVATE stbtel)

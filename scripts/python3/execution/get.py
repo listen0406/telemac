@@ -3,66 +3,69 @@ r""" @brief collection of get methods for runcode.py
 
 from os import path
 
+from configuration.cfg import get_config
+from utils.exceptions import TelemacException
 
-def get_gretel_cmd(settings):
+
+def get_gretel_cmd():
     """
     @brief Returns the command to execute GRETEL and its arguments
 
-    @param settings (string): Configuration parameters
-
-    @return execmd (string): the text string that will be executed
-     on the system
+    @return (str) The full path to GRETEL executable
     """
-    pbin = path.join(settings['build'], 'bin')
-    par_dir = pbin
-    if settings['PARTEL'] != {}:
-        if 'PATH' in settings['PARTEL']:
-            par_dir = (
-                settings['PARTEL']['PATH']
-                .replace('<root>', settings['root'])
-                .replace('<build>', pbin)
-            )
-    # ~~> GRETEL Executable
-    execmd = path.join(par_dir, 'gretel')
+    config = get_config()
 
-    return execmd
+    if "PARTEL" in config.settings and "PATH" in config.settings["PARTEL"]:
+        # User defined PARTEL path
+        exe_path = path.join(config.settings["PARTEL"]["PATH"], "gretel")
+    else:
+        # Fallback to default
+        exe_path = config.get_module_info("gretel")["exe"]
+
+    if not path.exists(exe_path):
+        raise TelemacException(
+            f"Cannot find {exe_path}: no such file or directory"
+        )
+
+    return exe_path
 
 
-def get_partel_cmd(settings, mpi_cmd):
+def get_partel_cmd(mpi_cmd):
     """
     @brief Returns the command to execute PARTEL and its arguments
 
-    @param settings (string): Configuration parameters
-    @param mpi_cmd (string): Command to execute in parallel
+    @param mpi_cmd (str) Command to execute in parallel
 
-    @return execmd (string): the text string that will be executed
-        on the system
+    @return (str) The full PARTEL command
     """
-    pbin = path.join(settings['build'], 'bin')
-    par_dir = pbin
-    if settings['PARTEL'] != {}:
-        if 'PATH' in settings['PARTEL']:
-            par_dir = (
-                settings['PARTEL']['PATH']
-                .replace('<root>', settings['root'])
-                .replace('<build>', pbin)
+    config = get_config()
+
+    exe_cmd = ""
+    if "PARTEL" in config.settings and "EXEC" in config.settings["PARTEL"]:
+        # User defined PARTEL command
+        exe_cmd = config.settings["PARTEL"]["EXEC"]
+    elif "PARTEL" in config.settings and "PATH" in config.settings["PARTEL"]:
+        # User defined PARTEL path
+        exe_path = path.join(config.settings["PARTEL"]["PATH"], "partel")
+    else:
+        # Fallback to default
+        exe_path = config.get_module_info("partel")["exe"]
+
+    if not exe_cmd:
+        if not path.exists(exe_path):
+            raise TelemacException(
+                f"Cannot find {exe_path}: no such file or directory"
             )
-    # ~~> Default call to PARTEL
-    execmd = path.join(par_dir, 'partel < <partel.par> >> <partel.log>')
-    # ~~> User defined call to PARTEL
-    if settings['PARTEL'] != {}:
-        if 'EXEC' in settings['PARTEL']:
-            execmd = settings['PARTEL']['EXEC']
+        exe_cmd = f"{exe_path} < <partel.par> >> <partel.log>"
+
     # ~~> Replacement of known keys
     # <mpi_cmdexec> and <exename> should be known by now
-    if settings['MPI'] != {}:
-        execmd = execmd.replace('<mpi_cmdexec>', mpi_cmd).replace(
-            '<exename>', ''
+    if config.settings["MPI"] != {}:
+        exe_cmd = exe_cmd.replace("<mpi_cmdexec>", mpi_cmd).replace(
+            "<exename>", ""
         )
-    # <root> and <build> are part of the arguments
-    execmd = execmd.replace('<root>', settings['root']).replace('<build>', par_dir)
 
-    return execmd
+    return exe_cmd
 
 
 def get_ncsize(cas):

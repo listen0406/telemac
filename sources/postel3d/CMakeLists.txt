@@ -18,8 +18,6 @@ add_library(postel3d SHARED ${postel3d_sources})
 
 target_link_libraries(postel3d PUBLIC bief damocles)
 
-add_dico_file(postel3d)
-
 add_executable(homere_postel3d homere_postel3d.f)
 set_property(TARGET homere_postel3d PROPERTY OUTPUT_NAME postel3d)
 target_link_libraries(homere_postel3d PRIVATE postel3d)

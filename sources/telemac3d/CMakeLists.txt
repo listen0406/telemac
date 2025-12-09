@@ -189,8 +189,6 @@ add_library(telemac3d SHARED ${telemac3d_sources})
 
 target_link_libraries(telemac3d PUBLIC bief damocles ad_telemac3d gaia khione nestor stbtel telemac2d tomawac waqtel)
 
-add_dico_file(telemac3d)
-
 if(USE_GOTM)
   target_link_libraries(telemac3d PRIVATE GOTM::turbulence GOTM::util)
   target_compile_definitions(telemac3d PRIVATE HAVE_GOTM)

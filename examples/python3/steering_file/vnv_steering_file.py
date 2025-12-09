@@ -4,7 +4,7 @@ Validation script for steering_file
 """
 from os import path
 
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from utils.exceptions import TelemacException
 from vvytel.vnv_study import AbstractVnvStudy
 
@@ -47,8 +47,7 @@ class VnvStudy(AbstractVnvStudy):
         # Testing dictionaries
         for module in list_modules:
             print("    ~> Testing dico for ", module)
-            dico_name = path.join(config.get_root(), "sources",
-                                  module, module+".dico")
+            dico_name = get_dico(module)
             dico = TelemacDico(dico_name)
             print(dico)
             del dico
@@ -59,8 +58,7 @@ class VnvStudy(AbstractVnvStudy):
         file_name = 't2d_gouttedo.cas'
         pwd = getcwd()
         full_test_dir = path.join(config.get_root(), test_dir)
-        dico_name = path.join(config.get_root(), "sources",
-                              "telemac2d", "telemac2d.dico")
+        dico_name = get_dico("telemac2d")
         chdir(full_test_dir)
         print("    ~> Testing steering file: ", file_name)
         cas = TelemacCas(file_name, dico_name)
@@ -73,8 +71,7 @@ class VnvStudy(AbstractVnvStudy):
         file_name = 't2d_gouttedo.cas'
         pwd = getcwd()
         full_test_dir = path.join(config.get_root(), test_dir)
-        dico_name = path.join(config.get_root(), "sources",
-                              "telemac2d", "telemac2d.dico")
+        dico_name = get_dico("telemac2d")
         chdir(full_test_dir)
         print("    ~> Testing translattion of steering file: ", file_name)
         cas = TelemacCas(file_name, dico_name)
@@ -89,8 +86,7 @@ class VnvStudy(AbstractVnvStudy):
         file_name = 't2d_gouttedo.cas'
         pwd = getcwd()
         full_test_dir = path.join(config.get_root(), test_dir)
-        dico_name = path.join(config.get_root(), "sources",
-                              "telemac2d", "telemac2d.dico")
+        dico_name = get_dico("telemac2d")
         chdir(full_test_dir)
         print("    ~> Testing get set in steering file: ", file_name)
         cas = TelemacCas(file_name, dico_name)

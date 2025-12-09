@@ -39,8 +39,6 @@ Load configuration:\n
     # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     git_banner(config.get_root(), version=config.get_version())
 
-    config.compute_modules_info()
-
     config.light_dump()
 
     print('\n\n' + '~' * 72 + '\n')

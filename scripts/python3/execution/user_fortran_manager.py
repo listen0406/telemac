@@ -34,10 +34,12 @@ class UserFortranManager:
         """
         self._code_name = code_name
 
-        build_dir = get_config().get_build()
+        config = get_config()
 
         # Load the build commands file
-        build_commands_file = os.path.join(build_dir, "build_commands.json")
+        build_commands_file = os.path.join(
+            config.get_build(), "build_commands.json"
+        )
         if not os.path.exists(build_commands_file):
             raise TelemacException(
                 "\nNot able to find the build commands file: "
@@ -53,9 +55,7 @@ class UserFortranManager:
         )
         self._lib_path = os.path.join(working_dir, lib_file)
         if sys.platform == "win32":
-            lib_path = os.path.join(
-                build_dir, "bin", "libuser_lib_injector.dll"
-            )
+            lib_path = config.get_module_info("user_lib_injector")["lib"]
             self._injector = ctypes.WinDLL(lib_path)
             self._injector.InjectUserLibrary.argtypes = [wintypes.LPCWSTR]
             self._injector.InjectUserLibrary.restype = wintypes.BOOL

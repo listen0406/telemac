@@ -10,6 +10,7 @@ from os import path
 from configuration.cfg import add_config_arguments, get_config
 from execution.get import get_partel_cmd
 from execution.run import run_partel
+from utils.exceptions import TelemacException
 
 
 def main():
@@ -113,12 +114,16 @@ def main():
         weir_file = args.weir_file
         part_method = args.part_method
 
-    # Getting partel command from configuration
-    pbin = path.join(config.get_build(), 'bin')
+    # Get PARTEL command from configuration
     if args.mpi:
-        parcmd = path.join(pbin, 'partel < <partel.par> >> <partel.log>')
+        exe_path = config.get_module_info('partel')['exe']
+        if not path.exists(exe_path):
+            raise TelemacException(
+                f'Cannot find {exe_path}: no such file or directory'
+            )
+        parcmd = f'{exe_path} < <partel.par> >> <partel.log>'
     else:
-        parcmd = get_partel_cmd(config.settings, '')
+        parcmd = get_partel_cmd('')
 
     # Running partitioning
     run_partel(parcmd, geo_file, geo_file_fmt, bnd_file, ncsize, False,

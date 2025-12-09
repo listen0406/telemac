@@ -128,6 +128,4 @@ add_library(gaia SHARED ${gaia_sources})
 
 target_link_libraries(gaia PUBLIC bief damocles nestor tomawac)
 
-add_dico_file(gaia)
-
 install(TARGETS gaia DESTINATION lib)
