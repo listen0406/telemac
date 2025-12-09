@@ -203,7 +203,7 @@
               FUDRAG%R(I) = FUDRAG%R(I) - 
      &                      0.5D0 * K * UNORM * LONGGRD%R(IGRD)
               FVDRAG%R(I) = FVDRAG%R(I) - 
-     &                      0.5D0 * K * UNORM * LONGGRD%R(IGRD)            
+     &                      0.5D0 * K * UNORM * LONGGRD%R(IGRD)
               AIRE = AIRE + T1%R(I)
             ENDIF
           ENDDO

@@ -89,23 +89,23 @@
 !     EXAMPLE... 
 !     SEE ALSO USER_DRAGFO.F EXAMPLE
       
-       NSOM = 4
-       XSOM(1) = -10.D0
-       XSOM(2) =  10.D0
-       XSOM(3) =  10.D0
-       XSOM(4) = -10.D0
-       YSOM(1) = -21.D0
-       YSOM(2) = -21.D0
-       YSOM(3) =  21.D0
-       YSOM(4) =  21.D0
-      
-       DO I=1,BIEF_NBPTS(11,MESH)
-         IF(INPOLY(X(I),Y(I),XSOM,YSOM,NSOM)) THEN
-           UNORM = SQRT(UN%R(I)**2+VN%R(I)**2)
-           FUDRAG%R(I) =  - 0.5 * UNORM ** 2
-           FVDRAG%R(I) =  - 0.5 * UNORM ** 2
-         ENDIF
-       ENDDO
+        NSOM = 4
+        XSOM(1) = -10.D0
+        XSOM(2) =  10.D0
+        XSOM(3) =  10.D0
+        XSOM(4) = -10.D0
+        YSOM(1) = -21.D0
+        YSOM(2) = -21.D0
+        YSOM(3) =  21.D0
+        YSOM(4) =  21.D0
+        
+        DO I=1,BIEF_NBPTS(11,MESH)
+          IF(INPOLY(X(I),Y(I),XSOM,YSOM,NSOM)) THEN
+            UNORM = SQRT(UN%R(I)**2+VN%R(I)**2)
+            FUDRAG%R(I) =  - 0.5 * UNORM ** 2
+            FVDRAG%R(I) =  - 0.5 * UNORM ** 2
+          ENDIF
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------
