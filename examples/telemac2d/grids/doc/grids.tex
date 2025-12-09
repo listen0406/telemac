@@ -1,7 +1,3 @@
-\documentclass[Telemac2D]{TelemacDoc} % Default font size and left-justified equations
-\begin{document}
-
-
 \chapter{Bridge}
 \section{Purpose}
 
@@ -27,7 +23,7 @@ Four different meshes were built for the four different angles of the grid that 
 Figure~\ref{fig:grids:mesh} shows the mesh for the 45° angle.
 \begin{figure}[!h]
 \centering
-\includegraphicsmaybe{[width=.95\textwidth]}{../img/cas_test_mesh.png}
+\includegraphicsmaybe{[width=.95\textwidth]}{./img/cas_test_mesh.png}
 \caption{Mesh for the 45° angle.}\label{fig:grids:mesh}
 \end{figure}
 
@@ -107,13 +103,13 @@ Fine grids can be accounted for in \telemac{2D} using a headloss based method, r
 
 \begin{figure}
 \centering
-\includegraphicsmaybe{[width=.8\textwidth]}{../img/coeffs_PH.png}
+\includegraphicsmaybe{[width=.8\textwidth]}{./img/coeffs_PH.png}
 \caption{Comparison of headloss coefficients for a hydrodynamic bar profile}\label{fig:grids:profile1}
 \end{figure}
 
 \begin{figure}
 \centering
-\includegraphicsmaybe{[width=.8\textwidth]}{../img/coeffs_PR.png}
+\includegraphicsmaybe{[width=.8\textwidth]}{./img/coeffs_PR.png}
 \caption{Comparison of headloss coefficients for a rectangular bar profile}\label{fig:grids:profile2}
 \end{figure}
 
@@ -140,9 +136,3 @@ Fine grids can be accounted for in \telemac{2D} using a headloss based method, r
  \includegraphicsmaybe{[width=1.\textwidth]}{../img/90_e7.5_PR_Velocity_normed.png}
  \caption{Map of the dimensionless velocity field (velocity divided by approaching velocity) for $\alpha=90$° and rectangular profile}\label{fig:bridge:vel4}
 \end{figure}
-
-\bibliographystyle{plainnat}
-\bibliography{../../../../documentation/data/biblio}
-
-
-\end{document}
