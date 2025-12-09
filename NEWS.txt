@@ -1,5 +1,7 @@
 Latest changes
 ==============
+TELEMAC-2D: Add new type of obstacles: fine grids. Headloss based 
+implementation.
 
 Python: information relating to TELEMAC modules is now centralised in the single
 Config instance for more secure and robust access.
