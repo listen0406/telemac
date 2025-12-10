@@ -9608,7 +9608,7 @@ MNEMO = 'FMLGRD'
 RUBRIQUE =
 'OUVRAGES HYDRAULIQUES';'GRILLES';''
 RUBRIQUE1 =
-'HYDRAULIC STRUCTURES';'GRID';''
+'HYDRAULIC STRUCTURES';'GRIDS';''
 NIVEAU = 1
 AIDE =
 'Option pour le choix de la formule des pertes de charge des grilles. 
