@@ -20,6 +20,7 @@
       DOUBLE PRECISION, DIMENSION(:),ALLOCATABLE :: TETA_P, TETA2, 
      &     FR_MOY, FM01, SIN_T, COS_T
       DOUBLE PRECISION WSCOEF, KAPPA, COEF_A, COEF_B, KSI
+      DOUBLE PRECISION FPICTO, DPICTO, TPICTO, TM01TO, HS_TOT, TETATO
       SAVE
       PRIVATE
       PUBLIC :: INIT_PADINE, DEALLOC_PADINE, SEPIX,
@@ -28,15 +29,15 @@
      &     G1_PIC, G_BETA, G_PIWS, G_PISW, G4_PIC,
      &     JD_VOI, JF_VOI, SYSPI2, ORDO_FP,
      &     HS, TETA_P, TETA2, SIGMA, EPS, SLOPE, LAMBDA, CP, FR_MOY,
-     &     A_RMS, FM01, M0_NWS, M0_NSW, M0_PIC, M3_PIC, PIC_SI
-
+     &     A_RMS, FM01, M0_NWS, M0_NSW, M0_PIC, M3_PIC, PIC_SI, 
+     &     FPICTO, DPICTO, TPICTO, TM01TO, HS_TOT, TETATO
       CONTAINS
       
       SUBROUTINE INIT_PADINE(NFREQ,NBDIR) 
       IMPLICIT NONE
       INTEGER NFREQ,NBDIR
       
-      INTEGER NM_TOT, NM_PIC
+!      INTEGER NM_TOT, NM_PIC
       INTEGER JD, JF, KK
       NM_TOT=NFREQ*NBDIR
       NM_PIC=1152 ! COULD BE 10 .... 
@@ -340,10 +341,11 @@
       DOUBLE PRECISION    SP_MAX, SP_VOI, COSDEL, FREMIN, FCO, 
      &          FSI, VAR, FX_B  , FY_B  , FX_B2, FY_B2, DELTF2,
      &          FP, AUX1  , DEUPI, PI, AUX2, Sdfdt
-      DOUBLE PRECISION    SP_MIN, KSIMIN, PICMIN, A, C
-      DOUBLE PRECISION    M_TOT, M0, SPEMAX, GRAVIT
-      DOUBLE PRECISION FPICTO, DPICTO, TPICTO,TM01TO, DTETA, SPEENLEVEE,
-     &     HS_TOT, TETATO
+
+      INTEGER IND
+      DOUBLE PRECISION SP_MIN, KSIMIN, PICMIN, C
+      DOUBLE PRECISION M_TOT, M0, SPEMAX, GRAVIT
+      DOUBLE PRECISION DTETA, SPEENLEVE
       DOUBLE PRECISION VITU10, TETU10
 
 !.....2.1 Constantes generales du calcul  
@@ -383,11 +385,11 @@ c$$$      KSI = 0.65
 !.....ascent). C'est l'indice 1D du voisin qui est stocke dans un
 !.....tableau de dimension 2, appele K_STAS(JD,JF).
 !     ------------------------------------------------------------------
-      speenlevee=0.0001  
+      speenleve=0.0001  
       DO JF=1,NFREQ
         DO JD=1,NBDIR
           IF (SPE3D(IP,JD,JF).LE.0.00015) THEN
-            speenlevee=speenlevee +SPE3D(IP,JD,JF)*DFREQ(JF)*DTETA
+            speenleve = speenleve +SPE3D(IP,JD,JF)*DFREQ(JF)*DTETA
             JD_VOI(9,(JF-1)*NBDIR+JD)=0     
             JF_VOI(9,(JF-1)*NBDIR+JD)=0  
           ENDIF
@@ -642,7 +644,7 @@ c$$$      KSI = 0.65
         CYCLE
       ENDIF
 !      IF (abs(AUX-M_TOT).GT.0.0001) THEN
-      IF (abs(VAR-M_TOT).GT.speenlevee) THEN
+      IF (abs(VAR-M_TOT).GT.speenleve) THEN
         print *,'Warning :', N_PICS
         print *,'error in the wave energy computation - step 1'
         print *,VAR
@@ -703,8 +705,8 @@ c$$$      KSI = 0.65
       ENDIF
 !      WRITE(6,*) '--------------STEP2----------------'
 !      WRITE(6,1002) VITU10,TETU10
- 1002 FORMAT('- SEPIX_Step 2: Identification mer de vent pour le vent'/
-     &       '  local U10 = ',F10.3,' m/s et direction = ',F10.3,' rad')
+! 1002 FORMAT('- SEPIX_Step 2: Identification mer de vent pour le vent'/
+!     &       '  local U10 = ',F10.3,' m/s et direction = ',F10.3,' rad')
 
       IF (IMPR) THEN
         WRITE(NTMES,*)''
@@ -1209,7 +1211,7 @@ c$$$      KSI = 0.65
 ! on regarde tous les spe3D(JD,JF) ou les jd/jf appartiennent a une bande de frequences determinee [JFF_A-JFF_B] 
 ! et lorsque les points appartiennent a la frontiere entre les deux groupes
 !       on regarde les points qui ont les coordonnees intermediaires
-              A=9999. ! valeur d initialisation, correspondant a une variance maximale     
+              VAR=9999. ! valeur d initialisation, correspondant a une variance maximale     
 !            la valeur de A sera la variance la plus basse entre les deux pics
 !              >> A est la valeur de sortie de la boucle.
               DO JF=JFF_A,JFF_B   ! Balayage sur la bande de frequence definies par les deux pics. 
@@ -1238,9 +1240,9 @@ c$$$      KSI = 0.65
                         ELSE
                           SP_MIN=SPE3D(IP, JD, JF)
                         ENDIF
-                        IF (SP_MIN.LT.A) THEN
-                          A=SP_MIN
-!                         A prend la valeur de la variance du spectre la plus petite entre deux points K   
+                        IF (SP_MIN.LT.VAR) THEN
+                          VAR=SP_MIN
+!                         VAR prend la valeur de la variance du spectre la plus petite entre deux points K   
 !                         et son voisin i separes par la frontiere  entre deux groupes GR_A et GR_B
 !                        > le processus est reitere pour connaitre la plus petite variance entre les deux groupes.
                         ENDIF
@@ -1255,7 +1257,7 @@ c$$$      KSI = 0.65
 !--------------------------------------------------------------------------------
 !             Condition de combinaison  : 
 !-----------------------------------------------------------------------------------
-              IF ((A.GE.KSIMIN).AND.(A.NE.9999)) THEN  
+              IF ((VAR.GE.KSIMIN).AND.(VAR.NE.9999)) THEN  
                 IF (IMPR) THEN
                   WRITE(NTMES,*)C_PICS,' et',J,' appartiennent au meme', 
      &            'systeme de houle'
@@ -1742,7 +1744,7 @@ c$$$      KSI = 0.65
 !      write(NTMES,*)'""""""""""""""""""""""""""""'
       COMPT=0
       DO I_PICS=1,min(4,N_PICS)
-        A=0
+        IND=0
         FIRST=.TRUE.
         IF ((G_PISW(I_PICS).GT.0)) THEN 
           COMPT=COMPT+1
@@ -1758,7 +1760,7 @@ c$$$      KSI = 0.65
           DO JF=1,NFREQ
             DO JD=1,NBDIR
               IF (K5_PIC(JD,JF).EQ.COMPT) THEN
-                A=A+1
+                IND=IND+1
                 Sdfdt=SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA
                 AUX1=AUX1+Sdfdt  
                 VAR =VAR +Sdfdt/FREQ(JF)
@@ -1772,7 +1774,7 @@ c$$$      KSI = 0.65
             WRITE(NTMES,*)'PROBLEME DE CALCUL D ENERGIE AU POINT',IP
             WRITE(NTMES,*) N_PICS,COMPT,M0_NSW(COMPT),M_BETA(COMPT),AUX1
           ENDIF
-!       
+!
           A_RMS(COMPT)=1.414*SQRT(AUX1)
           HS(COMPT)=4.*SQRT(AUX1) 
           IF (HS(COMPT).LT.0.05) THEN
@@ -1802,7 +1804,7 @@ c$$$             write(ntmes,*)'coupure hs < 0.05m'
 !.........Diffusion directionnelle : epselon et sigma
           EPS(COMPT)=(ABS(1-(SIN_T(COMPT)**2+COS_T(COMPT)**2)))**0.5
           SIGMA(COMPT)=(1+0.1547*EPS(COMPT)**3)*asin(EPS(COMPT))  
-          N_COMP(COMPT)=A
+          N_COMP(COMPT)=IND
           HM0_SYS(COMPT,IP)=HS(COMPT)
           TP_SYS(COMPT,IP)=1./FREQ(JF_PIC)
           TMOY_SYS(COMPT,IP)=1./FR_MOY(COMPT)
