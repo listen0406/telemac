@@ -190,8 +190,8 @@ def main(module=None):
             description=('''\n
 runcode is the execution launcher for all TELEMAC modules.\n
 where module can be:\n
-    mascaret     the 1D hydrodyanmic / tracer / water quality solver
-    telemac2d    the 2D hydrodyanmic / tracer / water quality solver
+    mascaret     the 1D hydrodynamic / tracer / water quality solver
+    telemac2d    the 2D hydrodynamic / tracer / water quality solver
     telemac3d    the 3D hydrodynamic / tracer / water quality solver
     artemis      the phase resolving wave solver
     tomawac      the 3rd generation wave transformation solver
