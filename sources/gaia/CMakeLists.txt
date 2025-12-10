@@ -126,6 +126,6 @@ set(gaia_sources
 
 add_library(gaia SHARED ${gaia_sources})
 
-target_link_libraries(gaia PUBLIC bief damocles nestor tomawac)
+target_link_libraries(gaia PUBLIC bief damocles ad_gaia nestor tomawac)
 
 install(TARGETS gaia DESTINATION lib)
