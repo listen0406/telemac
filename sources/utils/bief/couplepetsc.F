@@ -35,7 +35,8 @@
       INTEGER, ALLOCATABLE,TARGET  :: INV_GLOSEG(:,:),INV_GLOPOIN(:,:)
       INTEGER, ALLOCATABLE         :: NR_INV_GLOSEG(:)
       INTEGER                      :: NPOINSTART   
-
+      TYPE(BIEF_OBJ)                  INDALL
+      
       !Variable to see whether PETSc is used. 
       LOGICAL :: IS_INIT = .FALSE.
 
@@ -47,7 +48,6 @@
       !INDALL (size npoin)  is only used for the matrix diagonal. it contains the local number for each node on the processor
       !
       PetscInt,ALLOCATABLE         :: IND(:)
-      TYPE(BIEF_OBJ)                  INDALL
 
       !todo: make counter for reusing pc
       PetscBool :: REUSE_PC = .TRUE.
