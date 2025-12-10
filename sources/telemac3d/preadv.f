@@ -35,9 +35,12 @@
      &                                   SLVPRO,S3D_AGGLOW,NGAUSS,
      &                                   OPTCHA,
      &                                   U,UN,V,VN,WN,NSOUSI,OPTSOU,
-     &                                   ITURBH,DEBU
+     &                                   ITURBH,DEBU,NSTEPS_CHAR,
+     &                                   ELT,ETA,ISUB,SHP,SHZ,SIZEBUF,
+     &                                   IKLE_EXT
 !
       USE DECLARATIONS_SPECIAL
+      USE STREAMLINE, ONLY : POST_INTERP
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -54,6 +57,14 @@
       CHARACTER(LEN=16) FORMUL
       CHARACTER(LEN=8) OPER
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
+
+      !SUBSTEPS CHARACTERISTICS      
+      DOUBLE PRECISION DT_IN
+      DOUBLE PRECISION, POINTER :: WSHP(:,:),WSHZ(:)
+      INTEGER, POINTER :: WELT(:),WETA(:)
+      INTEGER  ISTEP,IVAR
+      LOGICAL STORE_CHAR
+      
 !
 !=======================================================================
 !
@@ -371,15 +382,44 @@
 !       UCONVC AND VCONVC ARE NOT MULTIPLIED BY THE COSINUS AFTER
 !       USE BECAUSE THE SINGLE USE IS THERE.
 !
+        STORE_CHAR = NSTEPS_CHAR.GT.1
+        IF (NSTEPS_CHAR.GT.1) THEN
+          WELT=>IT1%I
+          WETA=>IT2%I   
+          WSHP(1:3,1:SIZEBUF)=>MTRA2%X%R
+          WSHZ=>MTRA2%D%R
+          !shp,shz, usub, iel
+        ELSE
+          ELT=>IT1%I
+          ETA=>IT2%I   
+          ISUB=>IT4%I        
+        ENDIF
+        DT_IN = DT/DBLE(NSTEPS_CHAR)
+        
         CALL CHARAC(FN3D,FC3D,FC3D%N,UCONVC,VCONVC,WS,WS,ZCHAR,ZCHAR,
-     &              DT,MESH3D%IFABOR,IELM3,NPOIN2,NPLAN,1,1,
-     &              MSK,MTRA2%X,MTRA2%D,MTRA2%D,TRAV3,
-     &              IT1%I,IT2%I,IT2%I,IT3%I,IT4%I,IT2%I,
-     &              MESH3D,NELEM2,MESH2D%NELMAX,IKLE2,MESH2D%SURDET,
+     &              DT_IN,MESH3D%IFABOR,IELM3,NPOIN2,NPLAN,1,1,
+     &              MSK,SHP,SHZ,SHZ,TRAV3,
+     &              ELT,ETA,ETA,IT3%I,ISUB,ETA,
+     &              MESH3D,NELEM2,NELEM2,IKLE2,MESH2D%SURDET,
      &              MTRA1,SEM3D,SLVPRO,S3D_AGGLOW,INFOGR,NGAUSS,UNSV3D,
-     &              OPTCHA,SIGMA=.TRUE.)
-!
-      ENDIF
+     &              OPTCHA,POST=STORE_CHAR,SIGMA=.TRUE.)
+     
+        IF (NSTEPS_CHAR.GT.1) THEN
+          DO ISTEP =1,NSTEPS_CHAR
+            CALL POST_INTERP(FN3D,FC3D,SHP%R,SHZ%R,SHZ%R,IKLE_EXT%I,
+     &             IKLE_EXT%DIM1,FN3D%N,NPOIN2,ELT,ETA,ETA,ISUB,
+     &             3,NPLAN,IELM3,NPOIN2,NPOIN2,WSHP,WSHZ,WSHZ,
+     &             WELT,WETA,WETA,SIZEBUF,.FALSE.,.FALSE.)
+     
+            IF(NCSIZE.GT.1) CALL PARCOM(FC3D,1,MESH3D)
+            !update input var 
+            !todo: (use temporary copy for fn3d)
+            DO IVAR =1,FC3D%N
+              CALL OS('X=Y     ',X=FN3D%ADR(IVAR)%P,Y=FC3D%ADR(IVAR)%P)
+            ENDDO  
+          ENDDO
+        ENDIF
+      ENDIF  
 !
 !-----------------------------------------------------------------------
 !

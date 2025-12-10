@@ -61,6 +61,9 @@
 !     Deallocate the mesh structure
       CALL DEALMESH(MESH2D)
       CALL DEALMESH(MESH3D)
+      IF (NSTEPS_CHAR.GT.1) THEN
+        CALL BIEF_DEALLOBJ(IKLE_EXT)
+      ENDIF
       NULLIFY(IKLE2)
       NULLIFY(IKLE3)
       NULLIFY(X)
@@ -413,6 +416,17 @@
       CALL BIEF_DEALLOBJ(EP_SCE )
       CALL BIEF_DEALLOBJ(NU_SCE )
 !     block
+      CALL BIEF_DEALLOBJ(SHP)
+      CALL BIEF_DEALLOBJ(SHZ)
+      IF (NSTEPS_CHAR.GT.1) THEN
+        DEALLOCATE(ETA)      
+        DEALLOCATE(ELT)      
+        DEALLOCATE(ISUB) 
+      ELSE        
+        NULLIFY(ETA)
+        NULLIFY(ELT)
+        NULLIFY(ISUB)
+      ENDIF
       CALL BIEF_DEALLOBJ(ITRAV3)
 
       CALL BIEF_DEALLOBJ(MSUPG)
@@ -727,6 +741,9 @@
 #endif
         ENDIF
       ENDIF
+
+
+      
 !
 !     OUT_HISTORY
 !
