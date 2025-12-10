@@ -63,6 +63,7 @@ set(tomawac_sources
   nomvar_tomawac.f
   noudon.f
   nouven.f
+  padine_mod.f
   point_tomawac.f
   predif.f
   prenl1.f
