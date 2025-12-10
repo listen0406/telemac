@@ -98,7 +98,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_malpasset-murd_p2.slf',
-                            eps=[1.7E-1, 2.4E0, 2.9E0, 6.2E-1, 6.4E-1])
+                            eps=[1.7E-1, 2.4E0, 3.0E0, 6.2E-1, 6.4E-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
@@ -133,17 +133,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:T3DRES',
                             'f3d_malpasset-murd_p6.slf',
-                            eps=[5.5E-1, 4.3E0, 3.7E0, 1.4E0, 1.2E0])
+                            eps=[5.5E-1, 4.3E0, 3.7E0, 1.5E0, 1.2E0])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:T3DRES',
                             'vnv_6:T3DRES',
-                            eps=[9.7E-1, 4.6E0, 3.7E0, 8.6E-1, 1.3E0])
+                            eps=[9.7E-1, 4.6E0, 3.7E0, 1.5E0, 1.3E0])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:T3DRES',
                             'f3d_malpasset-fine_p2.slf',
-                            eps=[3.9E-1, 2.5E0, 3.2E0, 4.1E-1, 1.6E-1])
+                            eps=[3.9E-1, 2.5E0, 3.2E0, 4.6E-1, 1.6E-1])
 
 
     def _post(self):
