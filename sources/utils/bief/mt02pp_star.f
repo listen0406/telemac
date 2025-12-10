@@ -171,10 +171,8 @@
         H1=Z(I4)-Z(I1)
         H2=Z(I5)-Z(I2)
         H3=Z(I6)-Z(I3)
-!
-        IF((INCHYD.AND.MAX(Z(I1),Z(I2),Z(I3)).GT.
-     &                 MIN(Z(I4),Z(I5),Z(I6)))    .OR.
-     &      H1.LT.CHOUIA.OR.H2.LT.CHOUIA.OR.H3.LT.CHOUIA ) THEN
+        !Bugfix. Inchyd could never be true (see matriy). Moreover, you do not want to use inchyd (bugfix already done previously in mt02pp).
+        IF(H1.LT.CHOUIA.OR.H2.LT.CHOUIA.OR.H3.LT.CHOUIA) THEN
           NH1=0.D0
           NH2=0.D0
           NH3=0.D0

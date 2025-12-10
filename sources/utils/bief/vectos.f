@@ -65,7 +65,7 @@
       SUBROUTINE VECTOS
      &(SVEC,VEC,OP,FORMUL,
      & XMUL,F,G,H,U,V,W,SF,SG,SH,SU,SV,SW,
-     & T,LEGO,
+     & T,ST,LEGO,
      & XEL,YEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,
      & XNOR,YNOR,NPT,NELEM,NELEB,NELMAX,NELEBX,
      & IELM1,LV,MSK,MASKEL,MESH,DIM1T,NELBOR,NULONE,ASSPAR)
@@ -94,7 +94,7 @@
 !
       DOUBLE PRECISION, INTENT(IN) :: F(*),G(*),H(*),U(*),V(*),W(*)
 !
-      TYPE(BIEF_OBJ), INTENT(IN)     :: SF,SG,SH,SU,SV,SW
+      TYPE(BIEF_OBJ), INTENT(IN)     :: SF,SG,SH,SU,SV,SW,ST
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: SVEC
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
@@ -107,11 +107,12 @@
 !
       INTEGER ICOORD,IDP,NDP,I
       LOGICAL INIT,SPECAD
-      INTEGER NELEM2
+      INTEGER NELEM2,NELEM3,NPOIN2
 !
       INTEGER(KIND=K8), POINTER :: PWI8(:)
 !
       DOUBLE PRECISION QT
+      DOUBLE PRECISION, POINTER :: T1(:),T2(:),T3(:)
       INTEGER NPLAN
       IF(MESH%DIM1.EQ.2) THEN
         NPLAN=1
@@ -1021,6 +1022,17 @@
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                T(1,3),T(1,4),T(1,5),T(1,6),ICOORD)
+          ELSEIF( FORMUL(8:15).EQ.'FAST    ') THEN
+            NELEM3 = NELMAX/(NPLAN-1)*NPLAN
+            NPOIN2 = MESH%NPOIN/NPLAN
+            T1=>ST%R(1:NELEM3)
+            T2=>ST%R(NELEM3+1:2*NELEM3)
+            T3=>ST%R(2*NELEM3+1:3*NELEM3)
+          !see comment on array size in vc13pp3
+          !todo, change T every where else
+            CALL VC13PP3(XMUL,SF,F,XEL,YEL,ZPT,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM3,NPLAN,NELMAX,
+     &                NPOIN2,T1,T2,T3,ICOORD)
           ELSEIF( FORMUL(8:15).EQ.'        ') THEN
 !                 FORMUL(6:7) IS LEFT FOR OPTIONS
           CALL VC13PP(XMUL,SF,F,XEL,YEL,ZPT,SURFAC,
@@ -1445,7 +1457,13 @@
         NDP=BIEF_NBPEL(IELM1,MESH)
 !
         IF(DIMENS(IELM1).EQ.MESH%DIM1) THEN
-          IF(MODASS.EQ.1) THEN
+          IF (FORMUL(8:15).EQ.'FAST    ') THEN
+            !special assembly of quasi 3d data
+            !todo: look at parallel assembly 
+            !probably ok.            
+            CALL ASSVECPLANE(VEC, IKLE, NELEM*NPLAN/(NPLAN-1),NPT,NPLAN,
+     &                 NELMAX,T,INIT,LV,MSK,MASKEL,NDP)
+          ELSEIF(MODASS.EQ.1) THEN
             CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,
      &                  T,INIT,LV,MSK,MASKEL,NDP)
 !
@@ -1487,6 +1505,7 @@
 !     OPTIONAL ASSEMBLY IN PARALLEL (ASSPAR DONE IN VECTOR)
 !-----------------------------------------------------------------------
 !
+      !todo: this needs to be changed
       IF(ASSPAR.AND.MODASS.EQ.1) CALL PARCOM(SVEC,2,MESH)
       IF(NCSIZE.GT.1) THEN
         IF(ASSPAR .AND. MODASS.EQ.3) THEN

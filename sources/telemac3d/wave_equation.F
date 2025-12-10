@@ -24,6 +24,10 @@
       INTEGER           :: I,IPTFR3,IPOIN2,IPLAN,I1,I2,I3,NP
       INTEGER           :: I3D,IP
       DOUBLE PRECISION  :: C
+      
+      LOGICAL           :: STOREMATDIF
+      DOUBLE PRECISION  :: DZ, NUT
+      DOUBLE PRECISION, PARAMETER ::EPS = 1.D-4
 !
 !-----------------------------------------------------------------------
 !
@@ -64,33 +68,120 @@
 !
 !=======================================================================
 !
+      STOREMATDIF = FASTMODE.EQ.3 .OR. FASTMODE.EQ.5
+
       FORMUL='MATDIF          '
-!     TODO: NEXT LINE TO TEST, IT WOULD BE CONSISTENT WITH W IN CVDF3D
-!     FORMUL='MATDIF       MON'
-      IF(INCHYD) FORMUL(7:7)='2'
-!     NOTE: COULD BE OPTIMISED IF SCHDVI=0
-      CALL MATRIX(MDIFF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,
+      IF (STOREMATDIF) THEN
+        IF (.NOT.DEJA_STOREMATDIF) THEN
+          DEJA_STOREMATDIF = .TRUE.
+          !Set coordinates to sigma coordinates
+          CALL OS('X=0     ',X=T3_01)
+          CALL OS('X=Y     ',X=T3_02,Y=MESH3D%Z)
+          DO I = 1,NPOIN2
+            MESH3D%Z%R(I) = 0.D0
+          ENDDO           
+          DO I = 1,NPOIN2
+            MESH3D%Z%R(I+(NPLAN-1)*NPOIN2) = 1.D0
+          ENDDO           
+          DO IPLAN = 2,NPLAN-1
+            DO I = 1,NPOIN2
+              MESH3D%Z%R(I+(IPLAN-1)*NPOIN2) = ZSTAR%R(IPLAN)
+            ENDDO           
+          ENDDO  
+          !Make matrix without vertical diffusion
+          CALL MATRIX(MDIFF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,
+     &            VISCVI%ADR(1)%P,VISCVI%ADR(2)%P,T3_01,
+     &            SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
+          !Store sigma coordinate mass matrix
+          !It is also assumed that the mask does not change in time
+          !Check needed somewhere?
+          
+          
+          CALL VECTOR(T3_01, '=', 'MASBAS          ',IELM3,1.D0-AGGLOH,
+     &     SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,.FALSE.,MASKEL)
+          IF(AGGLOH.GT.1.D-6) THEN
+            CALL VECTOR(T3_01, '+', 'MASBAS2         ',IELM3,AGGLOH,
+     &        SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,.FALSE.,MASKEL)
+          ENDIF
+!
+          IF(NCSIZE.GT.1) THEN
+            CALL PARCOM(T3_01,2,MESH3D)
+          ENDIF
+          CALL OS('X=1/Y   ',X=UNSV3D_SIGMA,Y=T3_01,
+     &            IOPT=2,INFINI=1.D0/MINIMUM_VOLUME,ZERO=MINIMUM_VOLUME)
+          !Restore z coordinates
+          CALL OS('X=Y     ',X=MESH3D%Z,Y=T3_02)
+        ENDIF
+        
+        !determine vertical diffusion profiles
+        !tric/tricd,trice
+        DO IPOIN2=1,NPOIN2
+          I2 = IPOIN2+NPOIN2
+          I1 = IPOIN2
+          DZ  = MAX(MESH3D%Z%R(I2)-MESH3D%Z%R(I1),EPS)
+          NUT = VISCVI%ADR(3)%P%R(I2)+VISCVI%ADR(3)%P%R(I1)
+          TRIC(I1) =  0.D0 !should not be needed
+          TRID(I1) =  DT*NUT/DZ**2
+          TRIE(I1) = -DT*NUT/DZ**2
+          DO IPLAN = 2,NPLAN-1
+            I3 = IPOIN2+ IPLAN   *NPOIN2
+            I2 = IPOIN2+(IPLAN-1)*NPOIN2
+            I1 = IPOIN2+(IPLAN-2)*NPOIN2
+            DZ  = MAX((MESH3D%Z%R(I2) - MESH3D%Z%R(I1))*
+     &        (MESH3D%Z%R(I3) - MESH3D%Z%R(I1)),EPS)
+            NUT  = VISCVI%ADR(3)%P%R(I2) + VISCVI%ADR(3)%P%R(I1)
+            TRIC(I2) = -DT*NUT/DZ
+            TRID(I2) =  DT*NUT/DZ
+            DZ  = MAX((MESH3D%Z%R(I3) - MESH3D%Z%R(I2))*
+     &        (MESH3D%Z%R(I3) - MESH3D%Z%R(I1)),EPS)
+            NUT  = VISCVI%ADR(3)%P%R(I2) + VISCVI%ADR(3)%P%R(I3)
+            TRID(I2) =  DT*NUT/DZ + TRID(I2)
+            TRIE(I2) = -DT*NUT/DZ
+          ENDDO
+          I3 = IPOIN2+(NPLAN-1)*NPOIN2
+          I2 = IPOIN2+(NPLAN-2)*NPOIN2
+          DZ  = MAX(MESH3D%Z%R(I3)-MESH3D%Z%R(I2),EPS)
+          NUT = VISCVI%ADR(3)%P%R(I3)+VISCVI%ADR(3)%P%R(I2)
+          
+          TRIC(I3) = -DT*NUT/DZ**2
+          TRID(I3) = DT*NUT/DZ**2
+          TRIE(I3) =  0.D0 !should not be needed
+        ENDDO
+      ELSE
+!       TODO: NEXT LINE TO TEST, IT WOULD BE CONSISTENT WITH W IN CVDF3D
+        !FORMUL='MATDIF       MON'
+        IF (FASTMODE.EQ.1 .OR. FASTMODE.EQ.4) THEN
+          FORMUL='MATDIF*   MON   '
+        ELSE
+          IF(INCHYD) FORMUL(7:7)='2'
+        ENDIF
+!       NOTE: COULD BE OPTIMISED IF SCHDVI=0
+        CALL MATRIX(MDIFF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,
      &            VISCVI%ADR(1)%P,VISCVI%ADR(2)%P,VISCVI%ADR(3)%P,
      &            SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
 !
-!     IMPLICITATION OF DIAGONAL TERMS
-!     BUILDS A TRIDIAGONAL MATRIX IN OFF-DIAGONAL TERMS OF MTRA2
+!       IMPLICITATION OF DIAGONAL TERMS
+!       BUILDS A TRIDIAGONAL MATRIX IN OFF-DIAGONAL TERMS OF MTRA2
 !
-      CALL GETTRI(MTRA2%X%R,MDIFF,TETADI,MESH3D,NPLAN,MESH2D%NPOIN,
-     &            MESH2D%NSEG,IELM3,NELEM2)
+        CALL GETTRI(MTRA2%X%R,MDIFF,TETADI,MESH3D,NPLAN,MESH2D%NPOIN,
+     &              MESH2D%NSEG,IELM3,NELEM2)
 !
-      DO I=1,U%DIM1
-        TRIC(I)=TRIC(I)*UNSV3D%R(I)*DT
-        TRID(I)=TRID(I)*UNSV3D%R(I)*DT
-        TRIE(I)=TRIE(I)*UNSV3D%R(I)*DT
-      ENDDO
+        DO I=1,U%DIM1
+          TRIC(I)=TRIC(I)*UNSV3D%R(I)*DT
+          TRID(I)=TRID(I)*UNSV3D%R(I)*DT
+          TRIE(I)=TRIE(I)*UNSV3D%R(I)*DT
+        ENDDO
+      ENDIF
 !
 !     EXPLICIT DIFFUSION TERMS
 !
       CALL MATVEC ('X=AY     ',T3_01,MDIFF,UN,0.D0,MESH3D)
       CALL MATVEC ('X=AY     ',T3_02,MDIFF,VN,0.D0,MESH3D)
 !
-!     EXPLICIT STRESS TERMS
+!     EXPLICIT STRESS TERMS 
+!     Lateral friction not allowed when mat matrix is stores, because there
+!     the mesh3d is used. For Bottom and surface mesh2d is used, 
+!     so that is not a problem.
 !
       CALL T3D_STRESS(T3_01,'X=X-Y   ',T2_02,T3_04,
      &                BUBORL,BUBORF,BUBORS,NPOIN2,NPOIN3,MESH2D,
@@ -110,8 +201,13 @@
 !
 !     DIVIDES BY VOLUME OF BASES
 !
-      CALL OS('X=XY    ',X=T3_01,Y=UNSV3D)
-      CALL OS('X=XY    ',X=T3_02,Y=UNSV3D)
+      IF (STOREMATDIF) THEN
+        CALL OS('X=XY    ',X=T3_01,Y=UNSV3D_SIGMA)
+        CALL OS('X=XY    ',X=T3_02,Y=UNSV3D_SIGMA)
+      ELSE
+        CALL OS('X=XY    ',X=T3_01,Y=UNSV3D)
+        CALL OS('X=XY    ',X=T3_02,Y=UNSV3D)
+      ENDIF
 !
 !     COMPUTES UC + DT(F - DIFF -G GRAD(Z))
 !     STARTS THE COMPUTATION OF UAUX AND VAUX

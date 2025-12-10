@@ -756,6 +756,11 @@
 !
       IF(ALLOCATED(CHAIN)) DEALLOCATE(CHAIN)
       IF(ALLOCATED(CTRLSC)) DEALLOCATE(CTRLSC)
+      
+      DEJA_STOREMATDIF = .FALSE.
+      IF (FASTMODE.EQ.3 .OR. FASTMODE.EQ.5) THEN
+        CALL BIEF_DEALLOBJ(UNSV3D_SIGMA)
+      ENDIF
 !
 !=======================================================================
 !

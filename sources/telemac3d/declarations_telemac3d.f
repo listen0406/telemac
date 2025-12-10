@@ -331,7 +331,7 @@
 !
 !     INVERSE OF INTEGRAL OF BASES IN 2D, IN 3D
 !
-      TYPE(BIEF_OBJ), TARGET :: UNSV2D,UNSV3D
+      TYPE(BIEF_OBJ), TARGET :: UNSV2D,UNSV3D,UNSV3D_SIGMA
 !
 !     INTERNAL FLUXES, PER NODE
 !
@@ -1739,6 +1739,10 @@
 !
       INTEGER FAIROPT
 !
+!     TYPE OF ACCELERATION THAT IS USED
+!
+      INTEGER FASTMODE
+!
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------
@@ -2036,6 +2040,10 @@
 !     IF YES, RECIRCULATION BETWEEN SINKS AND SOURCES ENABLED
 !
       LOGICAL RECIRC
+!
+!     WHETHER THE DIFFUSION MATRIX IS STORED WHEN FASTMODE.EQ.3
+!
+      LOGICAL :: DEJA_STOREMATDIF = .FALSE.
 !
 !-----------------------------------------------------------------------
 ! (6) REALS

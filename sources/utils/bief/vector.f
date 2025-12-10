@@ -137,7 +137,7 @@
 !
         CALL VECTOS(VEC,VEC%R,OP,FORMUL,XMUL,
      &              F%R,G%R,H%R,U%R,V%R,W%R,
-     &              F,G,H,U,V,W,MESH%W%R,LLEGO,
+     &              F,G,H,U,V,W,MESH%W%R,MESH%W,LLEGO,
      &              MESH%XEL%R   , MESH%YEL%R   ,
      &              MESH%X%R     , MESH%Y%R     , MESH%Z%R    ,
      &              MESH%SURFAC%R, MESH%LGSEG%R ,

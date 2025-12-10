@@ -32,6 +32,8 @@ set(bief_sources
   assve1i8.f
   assvec.f
   attend.f
+  assvecplane.f
+  bief.f
   bief_allmat.f
   bief_allvec.f
   bief_allvec_in_block.f
@@ -504,6 +506,7 @@ set(bief_sources
   vc13cc.f
   vc13pp2.f
   vc13pp.f
+  vc13pp3.f
   vc13tt.f
   vc14aa.f
   vc15aa.f
