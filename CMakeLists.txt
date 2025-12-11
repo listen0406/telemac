@@ -14,7 +14,7 @@ elseif(CMAKE_Fortran_COMPILER_ID MATCHES "Intel")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -convert big_endian")
   set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -debug all -check all -traceback")
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "NAG")
-  set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -kind=byte -convert=BIG_ENDIAN -quiet")
+  set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -kind=byte -convert=BIG_ENDIAN -quiet -w=obs")
   set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -g -gline -C=alias -C=array -C=bits -C=dangling -C=do -C=intovf -C=present -C=pointer -C=recursion")
   if(CMAKE_VERSION LESS "3.30")
     # No optimization flags are set by CMake < 3.30 for the NAG Fortran compiler, so do it here
