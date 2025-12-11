@@ -101,7 +101,7 @@ class ApiModule():
                         '%d: starting compilation: %s', self.rank, user_fortran
                     )
                     fortran_dir = os.path.join(os.getcwd(), user_fortran)
-                    user_fortran_manager.build_library(fortran_dir)
+                    user_fortran_manager.build(fortran_dir)
 
             # Waiting for proc 0 to finish building the library
             if comm is not None:
