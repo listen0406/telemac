@@ -1,15 +1,11 @@
       MODULE SPECTRE
 
-!----------------------------------------------------------------------
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    HARMONIC ANALYSIS OF TIDE WAVES USING LEAST-SQUARE
-!+                FITTING METHOD.
-!
-!reference  "SIMULATION DES COURANTS DE MAREE EN MANCHE ET PROCHE ATLANTIQUE",
-!+                       EDF REPORT, J. M. JANIN ET. AL., PP 40-41.
+!!
+!> @brief    HARMONIC ANALYSIS OF TIDE WAVES USING LEAST-SQUARE
+!!                FITTING METHOD.
+!!
+!!reference  "SIMULATION DES COURANTS DE MAREE EN MANCHE ET PROCHE ATLANTIQUE",
+!!                       EDF REPORT, J. M. JANIN ET. AL., PP 40-41.
 !
 
 !----------------------------------------------------------------------
@@ -45,28 +41,28 @@
 
       CONTAINS
 
-!----------------------------------------------------------------------
-!----------------------------------------------------------------------
-!                   ***********************
-                    SUBROUTINE SPECTRE_INIT
-!                   ***********************
-!
+!> @brief    INITIALIZATION OF THE CALCULATION
+!! @param[in] TAFEND     END TIME
+!! @param[in] AT         CURRENT TIME
+!! @param[in] DT_IN      TIME STEP
+!! @param[in] NPERIAF_IN THE NUMBER OF FOURIER PERIODS
+!! @param[in] MESH       THE MESH
+!! @param[in] IELM       THE ELEMENT TYPE
+!! @param[in] CALLID     THE NUMBER OF THE CALL
+!! @param[in] FILE       THE FILE TO WRITE TO
+!! @param[in] TEXTE      LIST OF VARIABLE NAMES
+!! @param[in] SORSPE     MASK WHICH VARIABLES TO OUTPUT
+!! @param[in] MAXVAR     MAXIMUM NUMBER OF OUTPUT VARIABLES
+!! @param[in] MARDAT     THE DATE
+!! @param[in] MARTIM     THE TIME
+!! @param[in] NPLAN      NUMBER OF VERTICAL NODES
+!! @param[in] NVARTOT    NUMBER OF VARIABLES TO ANALYSE
+
+
+      SUBROUTINE SPECTRE_INIT
      &       (TAFBIN,NTAF,AT,DT_IN,NPERIAF_IN,MESH,IELM,CALLID,
      &        FILE,TEXTE,SORSPE,MAXVAR,MARDAT,MARTIM,NPLAN,NVARTOT)
 
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    Initializations of the calculation
-!+
-!
-
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
       IMPLICIT NONE
 
       INTEGER,          INTENT(IN)  :: NPERIAF_IN, IELM,NTAF
@@ -79,29 +75,6 @@
       INTEGER, INTENT(IN) :: MARDAT(3),MARTIM(3),MAXVAR,NPLAN
       
 
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TAFBGN    |-->| begin time
-!| TAFEND    |-->| end time
-!| AT        |-->| current time
-!| DT_IN     |-->| time step
-!| NPERIAF_IN|-->| the number of fourier periods
-!| MESH      |-->| the mesh
-!| IELM      |-->| the elemnt type
-!| CALL_IN   |-->| the number of the call
-!| NVARTOT_IN|-->| the total number of varaibles to execute the analysis on
-!| FILE         |-->| THE FILE TO WRITE TO
-!| TEXTE        |-->| LIST OF VARIABLE NAMES
-!| MARDAT       |-->| THE DATE
-!| MARTIM       |-->| THE TIME
-!| NPLAN        |-->| NUMBER OF VERTICAL NODES
-!| MAXVAR       |-->| MAXIMUM NUMBER OF OUTPUT VARIABLES
-!| SORSPE       |-->| MASK WHICH VARIABLES TO OUTPUT
-
-
-
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       INTEGER NVAR,IVAR,I,J,IERR,NPOIN,ISTART
@@ -113,7 +86,7 @@
       IF (.NOT.USE_SPECTRE) RETURN
 
       NVAR=COUNT(SORSPE)
-      !save number of variables
+      !SAVE NUMBER OF VARIABLES
       IF (CALLID.GT.1) THEN
         NVARCUM(CALLID)   = NVAR+NVARCUM(CALLID-1)
         IVARSTART(CALLID) = NVARCUM(CALLID-1)
@@ -122,7 +95,7 @@
         NVARCUM(CALLID)   = NVAR
       ENDIF
       NCALL=NCALL+1
-      !this will give an unique id
+      !THIS WILL GIVE AN UNIQUE ID
 
       NPERIAF = NPERIAF_IN
       IF (NPERIAF.GT.MAX_PERIAF) THEN
@@ -131,7 +104,7 @@
         CALL PLANTE(1)
       ENDIF
       DT      = DT_IN
-      !determination of the periods
+      !DETERMINATION OF THE PERIODS
       NPOIN = MESH%NPOIN
       
       IF (FIRST_CALL) THEN
@@ -151,7 +124,7 @@
           ENDIF
         ENDDO
         ITIME = 1
-        !allocation of tables
+        !ALLOCATION OF TABLES
         ALLOCATE(CFX(NPERIAF),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'SPECTRE::CFX')
         ALLOCATE(CFY(NPERIAF),STAT=IERR)
@@ -163,7 +136,7 @@
         ALLOCATE(HA(2*NPERIAF+1),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'SPECTRE::HA')
   
-!       allocation of amplitude and phase
+!       ALLOCATION OF AMPLITUDE AND PHASE
         CALL ALLBLO(AMPL,'AMPL  ')
         CALL ALLBLO(PHAS,'PHAS  ')
         CALL ALLBLO_IN_BLOCK(AMPL, NVARTOT, 'AMPLBL')
@@ -178,65 +151,51 @@
         CALL BIEF_ALLVEC_IN_BLOCK(PHAS%ADR(IVAR)%P,NPERIAF,1,
      &                            'PHAS  ',IELM,1,2,MESH)
       ENDDO
-      !Initialises to zero at the first call
+      !INITIALISES TO ZERO AT THE FIRST CALL
       CALL SPECTRE_RESET(CALLID,NPERIAF,NPOIN,NVAR)
       AM = 0.D0
       M = AFEND(ITIME)-AFBGN(ITIME)+1 
       
-      
-      !write out the file
+      !WRITE OUT THE FILE
       CALL SPECTRE_WRITE_INIT(MESH,FILE,NPERIAF,TEXTE,SORSPE,MAXVAR,
      &       MARDAT,MARTIM,NPLAN,CALLID)
 
       RETURN
 
       END
-      
-!----------------------------------------------------------------------
-!                   ***********************
-                    SUBROUTINE SPECTRE_RESET
-!                   ***********************
-!
-     &       (CALLID,NPERIAF,NPOIN,NVAR)
 
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    Initializations of the calculation
-!+
-!
+!> @brief  RESET PARAMETERS AFTER A SPECTRAL ANALYSIS PERIOD
+!! @param[in] CALLID     THE NUMBER OF THE CALL
+!! @param[in] NPERIAF    NUMBER OF PERIODS IN FOURIER ANALYSIS
+!! @param[in] NPOIN      NUMBER OF POINTS
+!! @param[in] NVAR       NUMBER OF VARIABLES
+
+      SUBROUTINE SPECTRE_RESET
+     &       (CALLID,NPERIAF,NPOIN,NVAR)
 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IMPLICIT NONE
 
-
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       INTEGER,INTENT(IN) :: CALLID,NPERIAF,NPOIN,NVAR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       INTEGER ISTART,IVAR,I,J 
-
 !
 !-----------------------------------------------------------------------
 !
       ISTART = IVARSTART(CALLID)
       DO IVAR=ISTART+1,ISTART+NVAR
-!      Initialises to zero at the first call
+!      INITIALISES TO ZERO AT THE FIRST CALL
         DO I = 1,NPERIAF
           DO J = 1,NPOIN
             AMPL%ADR(IVAR)%P%ADR(I)%P%R(J) = 0.D0
             PHAS%ADR(IVAR)%P%ADR(I)%P%R(J) = 0.D0
           ENDDO
         ENDDO
-        !Extra variable for calculating the average
+        !EXTRA VARIABLE FOR CALCULATING THE AVERAGE
         DO J = 1,NPOIN
           AMPL%ADR(IVAR)%P%ADR(NPERIAF+1)%P%R(J) = 0.D0
         ENDDO
@@ -247,53 +206,21 @@
       END SUBROUTINE
 
 !
-!----------------------------------------------------------------------
-
-!                   ***********************
-                    SUBROUTINE SPECTRE_CALC
-!                   ***********************
-!
+!> @brief    HARMONIC ANALYSIS OF TIDE WAVES USING LEAST-SQUARE
+!            FITTING METHOD.
+!! @param[in] LT         CURRENT TIME STEP
+!! @param[in] AT         CURRENT TIME
+!! @param[in] NPOIN      NUMBER OF POINTS
+!! @param[in] NVAR       NUMBER OF VARIABLES
+!! @param[in] SORSPE     MASK WHICH VARIABLES TO OUTPUT
+!! @param[in] ALLVAR     VARIABLES TO USE IN FOURIER ANALYSIS
+!! @param[in] PERIAF     PERIODS IN FOURIER ANALYSIS
+!! @param[in] CALL_IN    THE NUMBER OF THE CALL
+!! @param[in] FILE       THE FILE TO WRITE TO
+!! @param[in] TEXTE      LIST OF VARIABLE NAMES
+ 
+      SUBROUTINE SPECTRE_CALC
      &     (LT,AT,NPOIN,SORSPE,MAXVAR,ALLVAR,PERIAF,CALL_IN,TEXTE,FILE)
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    HARMONIC ANALYSIS OF TIDE WAVES USING LEAST-SQUARE
-!+                FITTING METHOD.
-!
-!reference  "SIMULATION DES COURANTS DE MAREE EN MANCHE ET PROCHE ATLANTIQUE",
-!+                       EDF REPORT, J. M. JANIN ET. AL., PP 40-41.
-!
-!history  J-M HERVOUET LNH
-!+        26/10/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        02/01/2014
-!+        V7P0
-!+   Securing bound checking in parallelism.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
 
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       USE BIEF
@@ -309,18 +236,9 @@
       CHARACTER(LEN=32),INTENT(IN) :: TEXTE(MAXVAR)      
 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LT        |-->| current time step
-!| NPOIN     |-->| nuumber of points
-!| NVAR      |-->| number of variables
-!| AT        |-->| current time
-!| ALLVAR    |-->| variables to use in fourier analysis
-!| PERIAF    |-->| periods in fourier analysis
-!| CALL_IN   |-->| the number of the call
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
       DOUBLE PRECISION A
-!
       INTEGER I,J,K,N,IVAR,ITMP,NVAR,CALLID,ISTART
 !
 !-----------------------------------------------------------------------
@@ -329,7 +247,6 @@
       NVAR = COUNT(SORSPE)
       IF (NVAR.EQ.0) RETURN
 
-
       IF (PRESENT(CALL_IN))THEN
         CALLID = CALL_IN
       ELSE
@@ -337,7 +254,7 @@
       ENDIF
       ISTART = IVARSTART(CALLID)
 
-!     update the data arrays
+!     UPDATE THE DATA ARRAYS
       IF(LT.GE.AFBGN(ITIME).AND.LT.LE.AFEND(ITIME)) THEN
         DO I=1,NPERIAF
           A=2.D0*PI*MOD(AT/PERIAF(I),1.D0)
@@ -360,10 +277,10 @@
             ENDIF
           ENDDO
         ENDDO
-        !only update on the first call
+        !ONLY UPDATE ON THE FIRST CALL
         IF (ISTART.EQ.0) THEN
           DO I=1,NPERIAF
-            !update the normal matrix (half because of symmetry)
+            !UPDATE THE NORMAL MATRIX (HALF BECAUSE OF SYMMETRY)
             DO J=1,I
               AM(I,J)                 = AM(I,J)+CFX(I)*CFX(J)*M
               AM(I+NPERIAF,J)         = AM(I+NPERIAF,J)+CFX(J)*CFY(I)*M
@@ -383,7 +300,7 @@
           ENDDO
         ENDIF
 
-        !calculate the average
+        !CALCULATE THE AVERAGE
         IVAR = ISTART
         DO ITMP=1,MAXVAR
           IF (SORSPE(ITMP)) THEN
@@ -404,10 +321,10 @@
 ! COMPONENTS OF SURFACE ELEVATION.
 !
       IF(LT.EQ.AFEND(ITIME)) THEN
-        !calculation of the fourier components
+        !CALCULATION OF THE FOURIER COMPONENTS
         IF (ISTART.EQ.0) THEN
           AM(2*NPERIAF+1,2*NPERIAF+1) = 1.0D0
-          !use symmetry to fill the matrix completely
+          !USE SYMMETRY TO FILL THE MATRIX COMPLETELY
           DO I=1,2*NPERIAF
             DO J =I+1,2*NPERIAF+1
               AM(I,J) = AM(J,I)
@@ -423,10 +340,10 @@
               HA(I) = AMPL%ADR(IVAR)%P%ADR(I)%P%R(J)
               HA(I+NPERIAF) = PHAS%ADR(IVAR)%P%ADR(I)%P%R(J)
             ENDDO
-            !average
+            !AVERAGE
             I = NPERIAF+1
             HA(I+NPERIAF) = AMPL%ADR(IVAR)%P%ADR(I)%P%R(J)
-            !get coeffcients A and B by maxtri xmultiplication
+            !GET COEFFCIENTS A AND B BY MAXTRIX MULTIPLICATION
             DO I = 1,NPERIAF
               AMPL%ADR(IVAR)%P%ADR(I)%P%R(J) = 0.D0
               PHAS%ADR(IVAR)%P%ADR(I)%P%R(J) = 0.D0
@@ -437,7 +354,7 @@
      &              PHAS%ADR(IVAR)%P%ADR(I)%P%R(J)+BM(I+NPERIAF,K)*HA(K)
               ENDDO
             ENDDO
-           !average
+            !AVERAGE
             I = NPERIAF+1
             AMPL%ADR(IVAR)%P%ADR(I)%P%R(J) = 0.D0
             DO K=1,2*NPERIAF+1
@@ -446,7 +363,7 @@
             ENDDO
           ENDDO
 
-          !conversion to amplitude and phase
+          !CONVERSION TO AMPLITUDE AND PHASE
           DO J = 1, NPOIN
             DO I = 1,NPERIAF
               CFX(1) = AMPL%ADR(IVAR)%P%ADR(I)%P%R(J)
@@ -456,14 +373,14 @@
               PHAS%ADR(IVAR)%P%ADR(I)%P%R(J) =
      &          180.D0*ATAN2(CFY(1),CFX(1))/PI
               IF (PHAS%ADR(IVAR)%P%ADR(I)%P%R(J).LT.0.D0) THEN
-                 PHAS%ADR(IVAR)%P%ADR(I)%P%R(J)=
+                PHAS%ADR(IVAR)%P%ADR(I)%P%R(J)=
      &                PHAS%ADR(IVAR)%P%ADR(I)%P%R(J)+360.D0
               ENDIF
             ENDDO
           ENDDO
         ENDDO
         
-        !write the data
+        !WRITE THE DATA
         CALL SPECTRE_WRITE_DATA(NPOIN,FILE,NPERIAF,TEXTE,SORSPE,MAXVAR,
      &   AT,CALLID)
         
@@ -475,49 +392,35 @@
           M = AFEND(ITIME)-AFBGN(ITIME)+1
         ENDIF
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
+      
       RETURN
+      
       END
 
-!----------------------------------------------------------------------
-!                   ************************
-                    SUBROUTINE SPECTRE_POINT
-!                   ************************
+!> @brief    OUTPUTS THE AMPLITUDES AND PHASES AT EACH POINT OF INTEREST
+!! @param[in] NPTS       NUMBER OF OUTPUT NODES
+!! @param[in] LIST_PTS   LIST OF NODE NUMBERS
+!! @param[in] NAME_PTS   LIST OF POINT NAMES
+!! @param[in] SORSPE     MASK WHICH VARIABLES TO OUTPUT
+!! @param[in] MAXVAR     MAXIMUM NUMBER OF OUTPUT VARIABLES
+!! @param[in] TEXTE      LIST OF VARIABLE NAMES
+!! @param[in] PERIAF     FOURIER ANALYSIS PERIODS
 
+
+
+      SUBROUTINE SPECTRE_POINT
      & (NPTS , LIST_PTS ,NAME_PTS, SORSPE, MAXVAR, TEXTE, PERIAF)
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    OUTPUTS THE AMPLITUDES AND PHASES AT EACH POINT OF INTEREST
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-
       IMPLICIT NONE
 
-!     Input variables
+!     INPUT VARIABLES
       INTEGER,            INTENT(IN) :: NPTS, MAXVAR, LIST_PTS(NPTS)
       LOGICAL,            INTENT(IN) :: SORSPE(MAXVAR)
       DOUBLE PRECISION,   INTENT(IN) :: PERIAF(NPERIAF)
       CHARACTER (LEN=32), INTENT(IN) :: NAME_PTS(NPTS)
       CHARACTER (LEN=16), INTENT(IN) :: TEXTE(MAXVAR)
 
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-!| NPTS        |-->| number of output nodes
-!| NVAR        |-->| number of variables
-!| LIST_PT     |-->| list of node numbers
-!| NAME_PT     |-->| list of point names
-!| VARNAME     |-->| list of variable names
-
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       DOUBLE PRECISION A,B
       DOUBLE PRECISION TMP1, TMP2
@@ -578,43 +481,23 @@
       RETURN
       END
 
-!-----------------------------------------------------------------------
+!> @brief    WRITE A SPECTRAL OUTPUT FILE
 
+!! @param[in] MESH          THE OUTPUT MESH
+!! @param[in] FILE          THE FILE TO WRITE TO
+!! @param[in] NPERIAF       NUMBER OF FOURIER PERIODS
+!! @param[in] TEXTE         LIST OF VARIABLE NAMES
+!! @param[in] SORSPE        MASK WHICH VARIABLES TO OUTPUT
+!! @param[in] MAXVAR        MAXIMUM NUMBER OF OUTPUT VARIABLES
+!! @param[in] MARDAT        THE DATE
+!! @param[in] MARTIM        THE TIME
+!! @param[in] NPLAN         NUMBER OF VERTICAL NODES
+!! @param[in] CALLID        THE NUMBER OF THE CALL
 
-!                    *****************************
-                     SUBROUTINE SPECTRE_WRITE_INIT
-!                    *****************************
-!
+      SUBROUTINE SPECTRE_WRITE_INIT
      &     (MESH,FILE,NPERIAF,TEXTE,SORSPE,MAXVAR,MARDAT,MARTIM,NPLAN,
      &      CALLID)
 !
-!***********************************************************************
-! TELEMAC3D   V7P0                                   09/07/2014
-!***********************************************************************
-!
-!brief    WRITE A SPECTRAL OUTPUT FILE
-!
-!note    1.) 
-!
-!warning  
-!
-!history  WA BREUGEM () IMDC
-!+        27/02/2017
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH         |-->| THE OUTPUT MESH
-!| FILE         |-->| THE FILE TO WRITE TO
-!| TEXTE        |-->| LIST OF VARIABLE NAMES
-!| MARDAT       |-->| THE DATE
-!| MARTIM       |-->| THE TIME
-!| NPLAN        |-->| NUMBER OF VERTICAL NODES
-!| NPERIAF      |-->| NUMBER OF FOURIER PERIODS
-!| TEXTE        |-->| VARIABLE NAMES
-!| MAXVAR       |-->| MAXIMUM NUMBER OF OUTPUT VARIABLES
-!| SORSPE       |-->| MASK WHICH VARIABLES TO OUTPUT
-!| CALLID       |-->| THE NUMBER OF THE CALL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -657,12 +540,12 @@
       CALL CHECK_ALLOCATE(IERR, 'IPOBO')
       IPOBO = 0
       IF (NCSIZE.LE.1) THEN
-!   LEC/ECR 7: IPOBO (CASE OF FILES WITHOUT PARALLELISM)
+        !CASE OF FILES WITHOUT PARALLELISM
         DO IPOIN = 1,MESH%NPTFR
           IPOBO(MESH%NBOR%I(IPOIN)) = IPOIN
         ENDDO
       ELSE
-!   LEC/ECR 7.1: KNOLG (ONLY IN THE EVENT OF PARALLEL MODE)
+        !KNOLG (ONLY IN THE EVENT OF PARALLEL MODE)
         DO IPOIN = 1,MESH%NPOIN
           IPOBO(IPOIN) = MESH%KNOLG%I(IPOIN)
         ENDDO
@@ -687,41 +570,16 @@
       DEALLOCATE(VARNAME)
 
       END SUBROUTINE
-!-----------------------------------------------------------------------
 
+!> @brief    Make the variable names
+!! @param[in] NPERIAF       NUMBER OF FOURIER PERIODS
+!! @param[in] TEXTE         LIST OF VARIABLE NAMES
+!! @param[in] SORSPE        MASK WHICH VARIABLES TO OUTPUT
+!! @param[in] MAXVAR        MAXIMUM NUMBER OF OUTPUT VARIABLES
+!! @param[out] VARNAME      VARIABLE NAMES
 
-!-----------------------------------------------------------------------
-
-
-!                    **************************
-                     SUBROUTINE SPECTRE_VARNAME
-!                    **************************
-!
+      SUBROUTINE SPECTRE_VARNAME
      &     (NPERIAF,TEXTE,SORSPE,MAXVAR,VARNAME)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   09/07/2014
-!***********************************************************************
-!
-!brief    Make the variable names
-!
-!note    1.) 
-!
-!warning  
-!
-!history  WA BREUGEM () IMDC
-!+        27/02/2017
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TEXTE        |-->| LIST OF VARIABLE NAMES
-!| MARDAT       |-->| THE DATE
-!| MARTIM       |-->| THE TIME
-!| NPERIAF      |-->| NUMBER OF FOURIER PERIODS
-!| VARNAME      |<--| VARIABLE NAMES
-!| MAXVAR       |-->| MAXIMUM NUMBER OF OUTPUT VARIABLES
-!| SORSPE       |-->| MASK WHICH VARIABLES TO OUTPUT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -774,37 +632,22 @@
 
       END SUBROUTINE
 
-!-----------------------------------------------------------------------
 
 
-!                    *****************************
-                     SUBROUTINE SPECTRE_WRITE_DATA
-!                    *****************************
-!
+!> @brief    WRITE A SPECTRAL OUTPUT FILE
+
+!! @param[in] NPOIN         NUMBER OF POINTS
+!! @param[in] FILE          THE FILE TO WRITE TO
+!! @param[in] NPERIAF       NUMBER OF FOURIER PERIODS
+!! @param[in] TEXTE         LIST OF VARIABLE NAMES
+!! @param[in] SORSPE        MASK WHICH VARIABLES TO OUTPUT
+!! @param[in] MAXVAR        MAXIMUM NUMBER OF OUTPUT VARIABLES
+!! @param[in] AT            THE TIME
+!! @param[in] CALLID        THE NUMBER OF THE CALL
+
+      SUBROUTINE SPECTRE_WRITE_DATA
      &     (NPOIN,FILE,NPERIAF,TEXTE,SORSPE,MAXVAR,AT,CALLID)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   09/07/2014
-!***********************************************************************
-!
-!brief    WRITE A SPECTRAL OUTPUT FILE
-!
-!note    1.) 
-!
-!warning  
-!
-!history  WA BREUGEM () IMDC
-!+        27/02/2017
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE         |-->| THE FILE TO WRITE TO
-!| TEXTE        |-->| LIST OF VARIABLE NAMES
-!| NPERIAF      |-->| NUMBER OF FOURIER PERIODS
-!| MAXVAR       |-->| MAXIMUM NUMBER OF OUTPUT VARIABLES
-!| SORSPE       |-->| MASK WHICH VARIABLES TO OUTPUT
-!| CALLID       |-->| THE NUMBER OF THE CALL
+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -847,14 +690,14 @@
       II = 0
       DO IVAR=ISTART+1,ISTART+NVAR
         DO I =1,NPERIAF+1
-      ! WRITE AMPLITUDE
+        !WRITE AMPLITUDE
           II =  II+1
-          !ITIME-1 BECAUSE HEREMES STARTS COUNTING AT ZERO
-          !NOTE THAT THE TIME WRITTEN IS THE LAST TIEM STEP OF THE ANALYSIS PERIOD
+          !ITIME-1 BECAUSE HERMES STARTS COUNTING AT ZERO
+          !NOTE THAT THE TIME WRITTEN IS THE LAST TIME STEP OF THE ANALYSIS PERIOD
           CALL ADD_DATA(FILE%FMT,FILE%LU,VARNAME(II),AT,ITIME-1,II.EQ.1,
      &                  AMPL%ADR(IVAR)%P%ADR(I)%P%R,NPOIN,IERR)
           CALL CHECK_CALL(IERR,'SPECTRE:ADD_DATA')
-      ! WRITE PHASE
+          ! WRITE PHASE
           IF (I.LE.NPERIAF) THEN
             II =  II+1
             CALL ADD_DATA(FILE%FMT,FILE%LU,VARNAME(II),AT,ITIME-1,
@@ -868,39 +711,12 @@
       
       END SUBROUTINE
 
-!-----------------------------------------------------------------------
+!> @brief DEALLOCATES MEMORY FOR SPECTRE
 
+      SUBROUTINE SPECTRE_END
 
-!                    ************************
-                     SUBROUTINE SPECTRE_END
-!                    ************************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   09/07/2014
-!***********************************************************************
-!
-!brief    deallocates memory for spectre
-!
-!note    1.)
-!
-!warning
-!
-!history  WA BREUGEM () IMDC
-!+        27/02/2017
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF
-
       IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
       ! LOCAL VARIABLES
@@ -915,7 +731,6 @@
       FIRST_CALL = .TRUE.
       NCALL      = 0
       IF (.NOT.USE_SPECTRE) RETURN
-
 
       DEALLOCATE(AFBGN,STAT=IERR)
       CALL CHECK_CALL(IERR,'SPECTRE_END::AFBGN')
@@ -938,9 +753,5 @@
       CALL BIEF_DEALLOBJ(PHAS)
 
       END SUBROUTINE
-!-----------------------------------------------------------------------
-
-
-
 
       END MODULE
