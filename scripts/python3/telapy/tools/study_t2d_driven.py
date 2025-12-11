@@ -5,19 +5,19 @@ Telemac2DStudy and Telemac2DTestCase classes
 """
 import io
 import os
-import stat
 import shutil
+import stat
+import sys
 import time
 
-import numpy as np
-
-from telapy.api.t2d import Telemac2d
-from data_manip.extraction.telemac_file import TelemacFile
-from postel.plot2d import *
-from telapy.tools.driven_utils import shell_cmd, mpirun_cmd
 import matplotlib
 import matplotlib.animation as manimation
 import matplotlib.pyplot as plt
+
+from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot2d import *
+from telapy.tools.driven_utils import mpirun_cmd, shell_cmd
+
 matplotlib.use('Agg')
 
 
@@ -218,7 +218,7 @@ class Telemac2DStudy(object):
                             for point in self.points]
         self.output_points = results.get_data_on_points(varname, t_val,
                                                         self.points)
-        del results
+        results.close()
 
     def get_mesh_water_depth(self):
         """ Extract the water depth at each node."""
@@ -234,7 +234,7 @@ class Telemac2DStudy(object):
                                  'y-coord': results.meshy,
                                  'waterDepth':
                                  results.get_data_value(varname, t_val)}
-        del results
+        results.close()
 
     def mpirun(self, filename):
         """ Launch the Python script 'filename' in parallel
@@ -244,7 +244,9 @@ class Telemac2DStudy(object):
         cmd = mpirun_cmd()
 
         cmd = cmd.replace('<ncsize>', str(self.nproc))
-        cmd = cmd.replace('<exename>', filename)
+
+        launch_exe = f'{sys.executable} {filename}'
+        cmd = cmd.replace('<exename>', launch_exe)
         cmd = cmd + ' 1> mpi.out 2> mpi.err'
 
         _, return_code = shell_cmd(cmd)
@@ -254,39 +256,44 @@ class Telemac2DStudy(object):
                             " PROGRAM STOP.\n".format(cmd))
 
     def cmd2str(self, keyword, x_val=None):
-        """ Convert a keyword into Python lines for writing the Python script
+        """Convert a keyword into Python lines for writing the Python script
         used by the function 'self.mpirun(filename)'
 
         @param keyword (str) keyword to convert into Python lines
         @param x_val (list) inputs [Ks1, Ks2, Ks3, Ks4, CDZ, Q2, Q3]
         """
         if keyword == "header":
-            string = ("#!/usr/bin/env python3\n"
-                      "# Class Telemac2d import\n"
-                      "import sys\n"
-                      "sys.path.append('"+self.test_case.path+"')\n"
-                      "from telapy.api.t2d import Telemac2d\n"
-                      "from testcases_t2d_driven import " +
-                      self.test_case.name + "\n")
+            string = (
+                "#!/usr/bin/env python3\n"
+                "# Class Telemac2d import\n"
+                "import sys\n"
+                f"sys.path.append({repr(self.test_case.path)})\n"
+                "from telapy.api.t2d import Telemac2d\n"
+                f"from testcases_t2d_driven import {self.test_case.name}\n"
+            )
         elif keyword == "commworld":
-            string = ("try:\n" +
-                      "    from mpi4py import MPI\n" +
-                      "    comm = MPI.COMM_WORLD\n" +
-                      "except:\n" +
-                      "    comm = None\n")
+            string = (
+                "try:\n"
+                "    from mpi4py import MPI\n"
+                "    comm = MPI.COMM_WORLD\n"
+                "except:\n"
+                "    comm = None\n"
+            )
         elif keyword == "testcase":
-            string = ("test_case = " + self.test_case.name + "('" +
-                      self.test_case.steering_file + "', " +
-                      "user_fortran='" + self.test_case.user_fortran + "', " +
-                      "ks_area='" + self.test_case.ks_area + "', " +
-                      "name='" + self.test_case.name + "', " +
-                      "config=" + str(self.test_case.config) + ")\n")
+            string = (
+                f"test_case = {self.test_case.name}("
+                f"{repr(self.test_case.path)}, "
+                f"user_fortran={repr(self.test_case.user_fortran)}, "
+                f"ks_area={repr(self.test_case.ks_area)}, "
+                f"name='{self.test_case.name}', "
+                f"config={self.test_case.config})\n"
+            )
         elif keyword == "create":
-            string = ("t2d = Telemac2d('" + self.test_case.steering_file +
-                      "', " +
-                      "user_fortran='" + self.test_case.user_fortran + "', " +
-                      "comm=comm, " +
-                      "stdout=" + str(self.stdout) + ")\n")
+            string = (
+                f"t2d = Telemac2d({repr(self.test_case.steering_file)}, "
+                f"user_fortran={repr(self.test_case.user_fortran)}, "
+                f"comm=comm, stdout={self.stdout})\n"
+            )
         elif keyword == "barrier":
             string = "comm.Barrier()\n"
         elif keyword == "setcase":
@@ -294,7 +301,7 @@ class Telemac2DStudy(object):
         elif keyword == "init":
             string = "t2d.init_state_default()\n"
         elif keyword == "setX":
-            string = "test_case(t2d, " + str(x_val) + ")\n"
+            string = f"test_case(t2d, {x_val})\n"
         elif keyword == "run":
             string = "t2d.run_all_time_steps()\n"
         elif keyword == "finalize":
@@ -302,8 +309,7 @@ class Telemac2DStudy(object):
         elif keyword == "del":
             string = "del(t2d)\n"
         elif keyword == "resultsfile":
-            string = "t2d.set('MODEL.RESULTFILE', '" + \
-                self.results_file + "')\n"
+            string = f"t2d.set('MODEL.RESULTFILE', '{self.results_file}')\n"
         elif keyword == "newline":
             string = "\n"
         return string.encode()
@@ -382,7 +388,7 @@ class Telemac2DStudy(object):
 
         fig.savefig(filename, bbox_inches='tight')
         plt.close('all')
-        del results
+        results.close()
 
         # Back to caller directory
         os.chdir(caller_path)
@@ -437,4 +443,4 @@ class Telemac2DStudy(object):
                 writer.grab_frame()
 
         plt.close(fig)
-        del results
+        results.close()

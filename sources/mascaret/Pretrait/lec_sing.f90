@@ -160,6 +160,7 @@ subroutine LEC_SING(    &
          line = xcasReader(unitNum, pathNode, 2)
          read(unit=line, fmt=*) Singularite(ising)%AbscisseRel
 
+         ! Singularity Type:  Not a weir with crest defined (3)
          if( Singularite(ising)%Type /= SINGULARITE_TYPE_PROFIL_CRETE ) then
             pathNode = 'coteCrete'
             line = xcasReader(unitNum, pathNode, 2)
@@ -171,6 +172,7 @@ subroutine LEC_SING(    &
                call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%CoteCrete )
                return
             end if
+         ! Singularity Type:  weir with crest defined (3) 
          else if( Singularite(ising)%Type == SINGULARITE_TYPE_PROFIL_CRETE ) then
             pathNode = 'coteCreteMoy'
             line = xcasReader(unitNum, pathNode, 2)
@@ -195,17 +197,6 @@ subroutine LEC_SING(    &
             return
          end if
 
-         pathNode = 'coeffDebit'
-         line = xcasReader(unitNum, pathNode, 2)
-         read(unit=line, fmt=*) Singularite(ising)%coeffDebit
-         if( Singularite(ising)%CoeffDebit < 0._DOUBLE .or. Singularite(ising)%CoeffDebit > 1._DOUBLE ) then
-            Erreur%Numero = 327
-            Erreur%ft     = err_327
-            Erreur%ft_c   = err_327c
-            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%CoeffDebit )
-            return
-         end if
-
          if( Singularite(ising)%Type == SINGULARITE_TYPE_VANNE ) then
              pathNode = 'largVanne'
              line = xcasReader(unitNum, pathNode, 2)
@@ -218,6 +209,47 @@ subroutine LEC_SING(    &
                 return
              end if
          end if
+
+         if( Singularite(ising)%Type == SINGULARITE_TYPE_VANNE ) then
+             pathNode = 'LoiVanne'
+             line = xcasReader(unitNum, pathNode, 2)
+             read(unit=line, fmt=*) Singularite(ising)%LawGate
+             if( Singularite(ising)%LawGate <= 0 .or. Singularite(ising)%LawGate > 2) then
+               !TODO ADD ERROR
+               ! Erreur%Numero = 370
+               ! Erreur%ft     = err_370
+               ! Erreur%ft_c   = err_370c
+               ! call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%LargeurVanne )
+                return
+             end if
+         end if
+
+         pathNode = 'coeffDebit'
+         line = xcasReader(unitNum, pathNode, 2)
+         if( Singularite(ising)%LawGate == 2 ) then
+            ALLOCATE(Singularite(ising)%coeffDebit(4))
+         else
+            ALLOCATE(Singularite(ising)%coeffDebit(1))
+         end if
+         read(unit=line, fmt=*) Singularite(ising)%coeffDebit
+
+         if( (Singularite(ising)%LawGate == 2 ) .and. (size(Singularite(ising)%coeffDebit) /= 4) ) then
+            ! TODO Verifier erreur message
+            Erreur%Numero = 388
+            Erreur%ft     = err_388
+            Erreur%ft_c   = err_388c
+            call TRAITER_ERREUR( Erreur , ising )
+            return
+         end if
+
+         ! if( (Singularite(ising)%LawGate /= 2 ) .and. &
+         ! (Singularite(ising)%CoeffDebit(1) < 0._DOUBLE .or. Singularite(ising)%CoeffDebit(1) > 1._DOUBLE) ) then
+         !    Erreur%Numero = 327
+         !    Erreur%ft     = err_327
+         !    Erreur%ft_c   = err_327c
+         !    call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%CoeffDebit )
+         !    return
+         ! end if
 
          if( Singularite(ising)%Type /= SINGULARITE_TYPE_PROFIL_CRETE ) then
              pathNode = 'numLoi'
@@ -483,6 +515,7 @@ subroutine LEC_SING(    &
                 return
              endif
 
+
           case( SINGULARITE_TYPE_PROFIL_CRETE )
              !----------------------------------
              ! Allocations
@@ -579,14 +612,6 @@ subroutine LEC_SING(    &
          end if
 
          if( Noyau == NOYAU_MASCARET .and. Singularite(ising)%Type == 5 ) then
-            Erreur%Numero = 368
-            Erreur%ft     = err_368
-            Erreur%ft_c   = err_368c
-            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type , NOYAU_MASCARET )
-            return
-         end if
-
-         if( Noyau == NOYAU_MASCARET .and. Singularite(ising)%Type == 8 ) then
             Erreur%Numero = 368
             Erreur%ft     = err_368
             Erreur%ft_c   = err_368c

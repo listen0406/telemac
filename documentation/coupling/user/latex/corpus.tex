@@ -215,11 +215,10 @@ appendix \ref{ann:venv_install} -- or miniconda -- as illustrated in
 appendix \ref{ann:conda_install}.
 \newline
 
-The Open TELEMAC-MASCARET code has to be compiled with the ``api''
-target activated. Since the coupling needs the message passing MPI
-library, choose a compilation environment with its own compatible MPI
-library, even if TELEMAC2D will be used in its sequential
-declination. Notice and remember that the python environment will
+The \telemacsystem source code has to be built with the ``telapy''
+target activated. To enable longitudinal coupling, the code must also
+be built with MPI, even when \telemac{2D} is used in its sequential
+declination. Notice and remember that the Python environment will
 include \texttt{mpi4py} and some caution has to be paid to be sure
 that the underlying MPI library is the same as that for the model. More
 details are provided in sections
@@ -229,26 +228,9 @@ appendix on the venv and conda installations.
 
 Once the environment has been created and loaded, you can
 proceed to the compilation of the models with the python3 utility
-\texttt{scripts/python3/compile\_telemac.py}. Please refer to the Open
-TELEMAC-MASCARET documentation for details.
+\texttt{scripts/python3/build\_telemac.py}. Please refer to the
+\telemacsystem Developer Guide for details.
 
-Note that the configuration for the
-longitudinal coupling in \texttt{configs} must contain the following
-informations (examples here refer to gfortran and OpenMPI4, please
-modify the syntax
-accordingly to your compiler)
-\begin{verbatim}
-options:     mpi api
-f2py_name: f2py
-pyd_fcompiler: gfortran
-sfx_lib:    .so
-cmd_obj:    mpif90 -c -cpp -fPIC [...]
-cmd_lib:    mpif90 -fPIC -shared [...]
-cmd_exe:    mpif90 -fPIC [...]
-cmd_obj_c: mpicc -c -fPIC <srcName> -o <objName>
-cmd_obj_partel: mpif90 -c -cpp -fPIC [...]
-mpi_cmdexec: mpirun [...] -np <ncsize> <exename>
-\end{verbatim}
 
 Finally, make sure that the python modules are made accessible for
 import, by adding the \texttt{\$HOMETEL/scripts/python3} directory to
@@ -583,16 +565,6 @@ The third positional argument of the initialization of
 Under this key is a dictionnary that gathers the following keys and information:
 \begin{description}
 \item[\texttt{cas}] string with the path of the case parameter file,
-\item[\texttt{config\_file}] Optional: string with the
-  path of the systel compilation configuration file. Its default is the content of the
-  \texttt{SYSTELCFG} environment variable. The same environment
-  variable can be referenced in the dictionary (especially in the json
-  files) by the conventional string \texttt{"\$\{SYSTELCFG\}"},
-\item[\texttt{config\_option}] Optional: string with the identifier of
-  the compilation configuration of the Telemac system. Its default is the content of the
-  \texttt{USETELCFG} environment variable. The same environment
-  variable can be referenced in the dictionary (especially in the json
-  files) by the conventional string \texttt{"\$\{USETELCFG\}"}
 \end{description}
 
 As an example, if the dictionary to be passed as third argument to
@@ -604,8 +576,6 @@ models_configs = {
   "config_ch2d" : {
      "files": {
         "cas": "../Input_Data/2d_rect/T2DCAS",
-        "config_file": "${SYSTELCFG}",
-        "config_option": "${USETELCFG}"
      }
   }
 }
@@ -625,8 +595,6 @@ the previous section. For instance, the dictionary for the ``Channel 2D'' model 
 config_ch2d = {
   "files": {
      "cas": "../Input_Data/2d_rect/T2DCAS",
-      "config_file": "${SYSTELCFG}",
-      "config_option": "${USETELCFG}"
   }
 }
 \end{verbatim}
@@ -642,8 +610,6 @@ This json file contains a dictionary with a single key \texttt{files}. For insta
 {
  "files": {
     "cas" : "../Input_Data/2d_rect/T2DCAS",
-    "config_file": "${SYSTELCFG}",
-    "config_option": "${USETELCFG}"
     }
 }
 \end{verbatim}

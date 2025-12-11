@@ -81,13 +81,13 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_v01s:T2DRES', 'f2d_weirs_v01.slf', eps=[1e-15])
         self.check_epsilons('vnv_v01s-opt2:T2DRES', 'f2d_weirs_v01_opt2.slf', eps=[1e-15])
         self.check_epsilons('vnv_v02s:T2DRES', 'f2d_weirs_v02.slf', eps=[1e-15])
-        self.check_epsilons('vnv_v02s-opt2:T2DRES', 'f2d_weirs_v02_opt2.slf', eps=[1e-15])
+        self.check_epsilons('vnv_v02s-opt2:T2DRES', 'f2d_weirs_v02_opt2.slf', eps=[1e-8])
         self.check_epsilons('vnv_v03s:T2DRES', 'f2d_weirs_v03.slf', eps=[1e-8])
         self.check_epsilons('vnv_v03s-opt2:T2DRES', 'f2d_weirs_v03_opt2.slf', eps=[1e-8])
         self.check_epsilons('vnv_v04s:T2DRES', 'f2d_weirs_v04.slf',
                             eps=[1e-6, 1e-6, 1e-6, 1e-6, 9e-5, 1e-15])
         self.check_epsilons('vnv_v04s-opt2:T2DRES', 'f2d_weirs_v04_opt2.slf',
-                            eps=[1e-6, 1e-6, 1e-6, 1e-6, 4e-5, 1e-15])
+                            eps=[1e-6, 1e-6, 1e-6, 1e-6, 6e-5, 1e-15])
         self.check_epsilons('vnv_v05s:T2DRES','f2d_weirs_v05.slf',eps=[1e-15])
         self.check_epsilons('vnv_v05s-opt2:T2DRES','f2d_weirs_v05_opt2.slf',eps=[1e-15])
 

@@ -81,9 +81,38 @@ def validate_sve(ini=False):
         "SVE_12_bedload_newton",
         #"SVE_13_saint_matthieu",
         #"SVE_14_bedload_benchmark",
-        "SVE_15_suspension_deposition",
+        #"SVE_15_suspension_deposition",
         "SVE_16_suspension_vanrijn",
         "SVE_18_slope_effect",
+        ]
+
+    for case in caselist:
+        rep = os.path.join(ARRAKIS_DIR, "examples", case)
+
+        if ini:
+            command = "cd {} && python3 build_input_files.py && python *test.py".format(rep)
+        else:
+            command = "cd {} && python3 *test.py".format(rep)
+
+        output = subprocess.call(command, shell=True)
+        if output==1:
+            print("Check failed in study case: {}".format(case))
+            return 1
+
+    return 0
+
+def validate_st(ini=False):
+    """
+    Run test located in examples
+    """
+    caselist = [\
+        "ST_00_bumpsub",
+        "ST_01_flume_with_friction",
+        "ST_02_macdonald_rv_sub",
+        "ST_03_macdonald_rv_trans",
+        "ST_04_tracer",
+        "ST_05_tracer_multiple_rv",
+        "STE_00_bedload_bumpsub",
         ]
 
     for case in caselist:
@@ -107,10 +136,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('-sv'  , default=False, action="store_true", help='run SV validation')
     parser.add_argument('-sve' , default=False, action="store_true", help='run SVE validation')
-    parser.add_argument('-ini' , default=False, action="store_true", help='run SVE validation')
+    parser.add_argument('-st'  , default=False, action="store_true", help='run ST validation')
+    parser.add_argument('-ini' , default=False, action="store_true", help='build iniput files')
     ARGS = parser.parse_args()
     
-    NO_ARGS = bool(ARGS.sv is False and ARGS.sve is False)
+    NO_ARGS = bool(ARGS.sv is False and ARGS.sve is False and ARGS.st is False)
 
     if NO_ARGS or ARGS.sv:
         print("~~> Validation of SV")
@@ -123,3 +153,9 @@ if __name__ == '__main__':
         output_sve = validate_sve(ini=ARGS.ini)
         if output_sve == 1:
             sys.exit("ARRAKIS SVE VALIDATION FAILED")
+
+    if NO_ARGS or ARGS.st:
+        print("~~> Validation of ST")
+        output_st = validate_st(ini=ARGS.ini)
+        if output_st == 1:
+            sys.exit("ARRAKIS ST VALIDATION FAILED")

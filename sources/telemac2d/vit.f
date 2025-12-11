@@ -20,7 +20,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=12) FCT
+      CHARACTER(LEN=14) FCT
 !
 !     IF THE LIQUID BOUNDARY FILE EXISTS, ATTEMPTS TO FIND
 !     THE VALUE IN IT. IF YES, OKVIT REMAINS TO .TRUE. FOR NEXT CALLS
@@ -28,7 +28,7 @@
 !
       IF(OKVIT(I).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
-!       FCT WILL BE VIT(1), VIT(2), ETC, VIT(99), DEPENDING ON I
+!       FCT WILL BE VIT(1), VIT(2), ETC, VIT(9999), DEPENDING ON I
         FCT='VIT(        '
         IF(I.LT.10) THEN
           WRITE(FCT(5:5),FMT='(I1)') I
@@ -36,9 +36,14 @@
         ELSEIF(I.LT.100) THEN
           WRITE(FCT(5:6),FMT='(I2)') I
           FCT(7:7)=')'
+        ELSEIF(I.LT.1000) THEN
+          WRITE(FCT(5:7),FMT='(I3)') I
+          FCT(8:8)=')'
+        ELSEIF(I.LT.10000) THEN
+          WRITE(FCT(5:8),FMT='(I4)') I
+          FCT(9:9)=')'
         ELSE
-          WRITE(LU,*) 'VIT NOT PROGRAMMED FOR MORE
-     &                 THAN 99 BOUNDARIES'
+          WRITE(LU,*) 'VIT NOT PROGRAMMED FOR MORE THAN 9999 BOUNDARIES'
           CALL PLANTE(1)
           STOP
         ENDIF

@@ -8,7 +8,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import chdir, linesep, mkdir, path, remove, sep, stat, walk
 from string import Template
 
-from config import CFGS, add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from utils.exceptions import TelemacException
 from utils.files import get_file_content
 from utils.messages import Messages
@@ -438,9 +438,7 @@ def generate_doxygen(doxydoc, verbose):
     """
 
     # Compiling sources doxygen
-    doxy_dir = path.join(CFGS.get_root(),
-                         'documentation',
-                         doxydoc)
+    doxy_dir = path.join(get_config().get_root(), 'documentation', doxydoc)
     doxy_file = path.join(doxy_dir, 'Doxyfile')
 
     if doxydoc == "doxypydocs":
@@ -458,16 +456,16 @@ def main():
     Main program for the compilation of the documentation of
     the telemac-mascaret system
     """
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+'~'*72+'\n')
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    print('\n\nLoading configuration\n'+'~'*72+'\n')
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
         description=('''\n
 By Default all the documentation are generated\n
 use the options --validation/reference/user/release/theory to compile only one
         '''))
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "-v", "--verbose", action="store_true",
         dest="verbose", default=False,
@@ -517,20 +515,17 @@ use the options --validation/reference/user/release/theory to compile only one
         dest="fullcleanup", default=False,
         help="Same as clean but removes the pdf as well")
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     options = parser.parse_args()
-    update_config(options)
+    config = get_config(options)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Compile the validation documentation
+    # ~~~~ Compile the validation documentation
     doall = not (options.validation or options.user or options.reference
                  or options.release_note or options.theory_guide)
-    cfg = CFGS.configs[CFGS.cfgname]
+    settings = config.settings
     # still in lower case
-    root = CFGS.get_root()
+    root = config.get_root()
     # Get what i to be compiled
     # By default everything if something is defined compiling only that
     if options.modules != '':
@@ -559,10 +554,10 @@ use the options --validation/reference/user/release/theory to compile only one
         if options.modules != '' or not doall:
             misc_list = []
 
-    CFGS.compute_vnv_info()
+    config.compute_vnv_info()
 
     # Get version in config if it exists, use main otherwise
-    version = cfg.get('version', 'main')
+    version = config.get_version()
 
     # Initialise output message
     output_mess = '\n\n'
@@ -581,12 +576,12 @@ use the options --validation/reference/user/release/theory to compile only one
                 if options.case_list != '':
                     list_of_case = options.case_list.split(',')
                 else:
-                    list_of_case = list(cfg['VALIDATION'][code_name].keys())
+                    list_of_case = list(settings['VALIDATION'][code_name].keys())
                     list_of_case.remove('path')
                 skiped_case = \
                     create_case_list_file(
                         doc_dir,
-                        cfg['VALIDATION'][code_name]['path'],
+                        settings['VALIDATION'][code_name]['path'],
                         list_of_case,
                         options.cleanup or options.fullcleanup)
                 for case in skiped_case:
@@ -598,23 +593,24 @@ use the options --validation/reference/user/release/theory to compile only one
                                  'nestor',
                                  'coupling']:
                 # Path to the dictionary
-                dictionary = path.join(root, 'sources', code_name,
-                                       code_name+'.dico')
+                if code_name != 'courlis':
+                    dictionary = config.get_module_info(code_name)['dico']
+                else:
+                    dictionary = config.get_module_info('mascaret')['dico']
+
                 # Path to latex File
                 latex_file = path.join(root, 'documentation',
                                        code_name, 'reference',
                                        'latex', 'Corpus.tex')
                 # English only for now
                 lng = '2'
-                # Path to bin directory
-                exe_path = path.join(
-                    root, 'builds', CFGS.cfgname,
-                    'bin', 'damocles'+cfg['SYSTEM']['sfx_exe'])
-                if code_name == 'courlis':
-                    dictionary = path.join(root,
-                                           'sources',
-                                           'mascaret',
-                                           'mascaret.dico')
+                # Path to DAMOCLES executable
+                exe_path = config.get_module_info('damocles')['exe']
+                if not path.exists(exe_path):
+                    raise TelemacException(
+                        f'Cannot find {exe_path}: no such file or directory'
+                    )
+
                 generate_ref_from_dict(
                     exe_path, dictionary, latex_file, lng,
                     options.cleanup or options.fullcleanup,
@@ -692,8 +688,8 @@ use the options --validation/reference/user/release/theory to compile only one
     print(output_mess)
     print('\n\n'+'~'*72)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
     return 0
 

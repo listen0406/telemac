@@ -1,12 +1,16 @@
 """
 Contains script to load CorineLandCover information
 """
-from os import path, environ
 import re
+from os import path
+
 import numpy as np
+
+from configuration.cfg import get_config
+from data_manip.extraction.telemac_file import TelemacFile
 from utils.exceptions import TelemacException
 from utils.polygon import points_in_poly
-from data_manip.extraction.telemac_file import TelemacFile
+
 
 def add_clc_in_file(geo_file, varname, year, res_file=None):
     """
@@ -162,7 +166,7 @@ def read_corresp_table(year, table_name=None):
     @parma table (str) Overwrites the table used
     """
     if year == 2012 or year==2018:
-        tab_file = path.join(environ['HOMETEL'], 'notebooks', 'data',
+        tab_file = path.join(get_config().get_root(), 'notebooks', 'data',
                              'def_strickler_table.txt')
     else:
         raise Exception("Year not handled")

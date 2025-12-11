@@ -1,7 +1,95 @@
 Latest changes
 ==============
 
-TELEMAC-3D: accelerate the Jacobi solver by considering the local 
+Python: information relating to TELEMAC modules is now centralised in the single
+Config instance for more secure and robust access.
+
+TOMAWAC: Allow to write double with 3 numbers at the exponent when writing
+the spectrum in an ascii format file.
+
+TELEMAC-3D: update most of the TELEMAC-3D steering files of the examples with
+better numerical choices (more relevant and/or more efficient), mainly using
+current default choices:
+- SOLVER FOR PPE = 1 (usually more efficient than GMRES = 7)
+- PRECONDITIONING FOR... = 34 if using conjugate gradient (SOLVER FOR... = 1)
+e.g. for diffusion or PPE
+- TIDAL FLATS = YES + TREATMENT OF NEGATIVE DEPTHS = 2 for better mass
+conservation
+
+All modules: User Fortran now works on Windows with shared libraries, which
+are now built by default with CMake. This enables TelApy support of User
+Fortran, previously unavailable on Windows.
+
+Python: refactor the Config class to hide its global and unique instance from
+all modules, using a cleaner and safer solution that relies on lazy loading.
+
+TOMAWAC/TELEMAC-3D: Use Ztel instead of Zf in Stokes Calculations, in order to
+take into account a modification of bottom in TELEMAC-3D between two calls to
+TOMAWAC, it can be the case if TELEMAC-3D is also coupled with GAIA.
+
+TelApy: MASCARET and TELEMAC-2D driven studies, including MASCARET-TELEMAC-2D
+longitudinal coupling, now work correctly on Windows.
+
+VnV: allow Python validation test cases to run correctly on Windows when the
+Python launcher is used to execute Python scripts and 'python.exe' is not found
+in PATH.
+
+TELEMAC-2D: Optimize array allocation in breach.f
+
+GAIA: fix D50 only written in RESTART FILE if there is sand
+
+All modules: increase MAXKEYWORD (from 300 to 3,000) to allow a bigger number of
+sources of tracers or liquid boundaries with tracers declared by keywords
+
+TELEMAC-3D: Fix the abnormal current vectors appearing at sinks when using
+SCHEME FOR ADVECTION OF VELOCITIES = characteristics, SUPG or no advection
+and WATER DISCHARGE OF SOURCES + VELOCITIES OF THE SOURCES ALONG X.
+
+TELEMAC-3D: new default value for SOLVER FOR PPE = 1 i.e. conjugate gradient
+(old default = 7 i.e. GMRES, from 8.1 to 9.0, so back to previous default
+value until 8.0)
+
+TELEMAC-2D/TELEMAC-3D: increase the maximum number of sources and tracers
+allowed in the SOURCES FILE
+
+TELEMAC-2D/TELEMAC-3D: increase the maximum number of boundaries and tracers
+allowed in the LIQUID BOUNDARIES FILE
+
+Python: using 'build_telemac.py --check' to check TELEMAC Fortran coding
+conventions now works correctly on Windows.
+
+GAIA: local Lax-Friedrichs flux for stabilising the Exner equation
+2 new keywords: BEDLOAD FLUX SCHEME (option 1 to choose new Grass formula,
+option 0 for centered or upwind scheme = default)
+COEFFICIENT FOR BEDLOAD FLUX: calibration parameter from Grass formula
+
+TELEMAC-3D: fix mass balance diagnostics for sink terms when using 
+the LIPS scheme.
+
+Python: the MASCARET API library now loads correctly on Windows
+
+Build: replace the legacy in-house build system with a modern CMake-based
+workflow. In particular:
+- Remove all cmdf files, replaced with CMakeLists.txt files for each TELEMAC
+  module and submodule.
+- Remove compile_telemac.py and most scripts under scripts/python3/compilation.
+- Introduce build_telemac.py as the new wrapper for configuring and building
+  TELEMAC.
+
+TELEMAC-2D: accelerate the Jacobi solver used in the LIPS advection scheme
+
+TELEMAC-2D: fix imposed flowrate in FV when boundary is split in parallel
+
+MASCARET: Integrated gate flow laws into the transcritical Mascaret kernel
+
+MASCARET: Added option in gate flow law: separate discharge coefficients
+for submerged and free-flow conditions (New keyword)
+
+TELEMAC-2D/TELEMAC-3D: option 3 for OPTION FOR SOFT BOUNDARIES
+Option 3 is used with the node by node boundary option and incorporates
+the velocity specified in the LIQUID BOUNDARIES FILE into the soft boundary
+
+TELEMAC-3D: accelerate the Jacobi solver by considering the local
 implictness in the LIPS advection scheme.
 
 MASCARET/COURLIS: remove spurious warnings that appear when running MASCARET

@@ -876,8 +876,16 @@ should give one integer for each open boundary:
 
 \item 1: Method 1. Proportional to speed,
 
-\item 2: Method 2. Proportional to speed squared.
+\item 2: Method 2. Proportional to speed squared,
+
+\item 3: Method 3. Proportional to speed, using the velocity specified in the
+\telkey{LIQUID BOUNDARIES FILE}.
+
 \end{itemize}
+
+Method 3 is used together with the node by node boundary specified by a liquid
+boundary file. The velocity in the liquid boundary file is used to modify the
+elevation so that the boundary velocity is more like the specified velocity.
 
 Each soft boundary needs a coefficient.
 These coefficients are specified by the keyword

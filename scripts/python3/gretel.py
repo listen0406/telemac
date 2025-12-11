@@ -6,19 +6,19 @@ import argparse
 import sys
 from os import path
 
-from config import CFGS, add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from execution.get import get_gretel_cmd
 from execution.run import run_gretel
 
 
 def main():
     """ Main function of gretel """
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    print('\n\nLoading configuration \n'+72*'~'+'\n')
     parser = argparse.ArgumentParser(\
             description='Run the merging step (gretel)')
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(\
               "--input-file",
               dest="input_file",
@@ -71,19 +71,13 @@ def main():
               help="Method for merging data, default is 1")
     args = parser.parse_args()
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    update_config(args)
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    config = get_config(args)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-    CFGS.compute_execution_info()
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    config.compute_execution_info()
 
     if args.input_file != "":
         with open(args.input_file, 'r') as f:
@@ -105,11 +99,10 @@ def main():
         nplan = args.nplan
         method = args.method
 
-    # Getting partel command from configuration
-    pbin = path.join(CFGS.get_root(), 'builds', CFGS.cfgname, 'bin')
-    grecmd = get_gretel_cmd(pbin, CFGS.configs[CFGS.cfgname])
-    # Running paritionning
+    # Get GRETEL command from configuration
+    grecmd = get_gretel_cmd()
 
+    # Run merging
     run_gretel(grecmd, res_file, res_file_fmt, geo_file, geo_file_fmt, bnd,
                ncsize, nplan, method, False)
 

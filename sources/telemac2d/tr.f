@@ -24,7 +24,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=12) FCT
+      CHARACTER(LEN=14) FCT
       INTEGER IRANK,NTRACB
 !
 !-----------------------------------------------------------------------
@@ -51,8 +51,16 @@
           WRITE(FCT(IRANK:IRANK+1),FMT='(I2)') I
           IRANK=IRANK+2
           FCT(IRANK:IRANK)=','
+        ELSEIF(I.LT.1000) THEN
+          WRITE(FCT(IRANK:IRANK+2),FMT='(I3)') I
+          IRANK=IRANK+3
+          FCT(IRANK:IRANK)=','
+        ELSEIF(I.LT.10000) THEN
+          WRITE(FCT(IRANK:IRANK+3),FMT='(I4)') I
+          IRANK=IRANK+4
+          FCT(IRANK:IRANK)=','
         ELSE
-          WRITE(LU,*) 'TR NOT PROGRAMMED FOR MORE THAN 99 BOUNDARIES'
+          WRITE(LU,*) 'TR NOT PROGRAMMED FOR MORE THAN 9999 BOUNDARIES'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -65,8 +73,12 @@
           WRITE(FCT(IRANK:IRANK+1),FMT='(I2)') ITRAC
           IRANK=IRANK+2
           FCT(IRANK:IRANK)=')'
+        ELSEIF(ITRAC.LT.1000) THEN
+          WRITE(FCT(IRANK:IRANK+2),FMT='(I3)') ITRAC
+          IRANK=IRANK+3
+          FCT(IRANK:IRANK)=')'
         ELSE ! Probably unused because ntrac<maxtrac
-          WRITE(LU,*) 'TR NOT PROGRAMMED FOR MORE THAN 99 TRACERS'
+          WRITE(LU,*) 'TR NOT PROGRAMMED FOR MORE THAN 999 TRACERS'
           CALL PLANTE(1)
           STOP
         ENDIF

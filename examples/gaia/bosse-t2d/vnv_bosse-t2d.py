@@ -63,6 +63,92 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # bosse-t2d scalar mode T2D+GAI VF GLLF
+        cas = TelemacCas('t2d_bosse-t2d.cas', get_dico('telemac2d'))
+        cas.set('GAIA STEERING FILE', 'gai_bosse-gllf-t2d.cas')
+        self.add_study('fv-gllf_seq',
+                       'telemac2d',
+                       't2d_bosse-t2d_gllf.cas',
+                       cas=cas)
+
+        del cas
+        # bosse-t2d parallel mode T2D+GAI
+        cas = TelemacCas('t2d_bosse-t2d.cas', get_dico('telemac2d'))
+        cas.set('GAIA STEERING FILE', 'gai_bosse-gllf-t2d.cas')
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('fv-gllf_parall',
+                       'telemac2d',
+                       't2d_bosse-t2d_gllf_par.cas',
+                       cas=cas)
+
+        del cas
+
+        # bosse-t2d scalar mode T2D+GAI multi-grain EF
+        cas = TelemacCas('t2d_bosse-t2d.cas', get_dico('telemac2d'))
+        cas.set('GAIA STEERING FILE', 'gai_bosse-multi-t2d.cas')
+        self.add_study('fe-multi_ser',
+                       'telemac2d',
+                       't2d_bosse-t2d_multi.cas',
+                       cas=cas)
+
+        del cas
+        # bosse-t2d parallel mode T2D+GAI multi-grain
+        cas = TelemacCas('t2d_bosse-t2d.cas', get_dico('telemac2d'))
+        cas.set('GAIA STEERING FILE', 'gai_bosse-multi-t2d.cas')
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('fe-multi_parall',
+                       'telemac2d',
+                       't2d_bosse-t2d_multi_par.cas',
+                       cas=cas)
+
+        del cas
+        # bosse-t2d scalar mode T2D+GAI multi-grain FV
+        cas = TelemacCas('t2d_bosse-t2d.cas', get_dico('telemac2d'))
+        cas.set('GAIA STEERING FILE', 'gai_bosse-multi-vf-t2d.cas')
+
+        self.add_study('fv-multi_ser',
+                       'telemac2d',
+                       't2d_bosse-t2d_multi_vf.cas',
+                       cas=cas)
+
+        del cas
+
+        # bosse-t2d parallel mode T2D+GAI
+        cas = TelemacCas('t2d_bosse-t2d.cas', get_dico('telemac2d'))
+        cas.set('GAIA STEERING FILE', 'gai_bosse-multi-vf-t2d.cas')
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('fv-multi_parall',
+                       'telemac2d',
+                       't2d_bosse-t2d_multi_vf_par.cas',
+                       cas=cas)
+
+        del cas
+
+        # bosse-t2d scalar mode T2D+GAI multi-grain GLLF
+        cas = TelemacCas('t2d_bosse-t2d.cas', get_dico('telemac2d'))
+        cas.set('GAIA STEERING FILE', 'gai_bosse-multi-gllf-t2d.cas')
+
+        self.add_study('fv-gllf-multi_ser',
+                       'telemac2d',
+                       't2d_bosse-t2d_multi_gllf.cas',
+                       cas=cas)
+
+        del cas
+
+        # bosse-t2d parallel mode T2D+GAI
+        cas = TelemacCas('t2d_bosse-t2d.cas', get_dico('telemac2d'))
+        cas.set('GAIA STEERING FILE', 'gai_bosse-multi-gllf-t2d.cas')
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('fv-gllf-multi_parall',
+                       'telemac2d',
+                       't2d_bosse-t2d_multi_vf_par.cas',
+                       cas=cas)
+
+        del cas
 
     def _check_results(self):
         """
@@ -82,6 +168,30 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.e-4])
         self.check_epsilons('fv_seq:T2DRES','fv_parall:T2DRES',
                             eps=[1.e-4])
+        self.check_epsilons('fv-gllf_seq:T2DRES','f2d_bosse-t2d_fv_gllf.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf_parall:T2DRES','f2d_bosse-t2d_fv_gllf.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf_seq:T2DRES','fv-gllf_parall:T2DRES',
+                            eps=[1.e-4])
+        self.check_epsilons('fe-multi_ser:T2DRES','f2d_bosse-multi-t2d_fe.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fe-multi_parall:T2DRES','f2d_bosse-multi-t2d_fe.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fe-multi_ser:T2DRES','fe-multi_parall:T2DRES',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-multi_ser:T2DRES','f2d_bosse-multi-t2d_fv.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-multi_parall:T2DRES','f2d_bosse-multi-t2d_fv.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-multi_ser:T2DRES','fv-multi_parall:T2DRES',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf-multi_ser:T2DRES','f2d_bosse-multi-t2d_fv_gllf.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf-multi_parall:T2DRES','f2d_bosse-multi-t2d_fv_gllf.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf-multi_ser:T2DRES','fv-gllf-multi_parall:T2DRES',
+                            eps=[1.e-4])
         self.check_epsilons('fe_seq:GAIRES','gai_ref_bosse-t2d_fe.slf',
                             eps=[1.e-4])
         self.check_epsilons('fe_parall:GAIRES','gai_ref_bosse-t2d_fe.slf',
@@ -94,7 +204,30 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.e-4])
         self.check_epsilons('fv_seq:GAIRES','fv_parall:GAIRES',
                             eps=[1.e-4])
-
+        self.check_epsilons('fv-gllf_seq:GAIRES','gai_ref_bosse-t2d_fv_gllf.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf_parall:GAIRES','gai_ref_bosse-t2d_fv_gllf.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf_seq:GAIRES','fv-gllf_parall:GAIRES',
+                            eps=[1.e-4])
+        self.check_epsilons('fe-multi_ser:GAIRES','gai_ref_bosse-multi-t2d_fe.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fe-multi_parall:GAIRES','gai_ref_bosse-multi-t2d_fe.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fe-multi_ser:GAIRES','fe-multi_parall:GAIRES',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-multi_ser:GAIRES','gai_ref_bosse-multi-t2d_fv.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-multi_parall:GAIRES','gai_ref_bosse-multi-t2d_fv.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-multi_ser:GAIRES','fv-multi_parall:GAIRES',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf-multi_ser:GAIRES','gai_ref_bosse-multi-t2d_fv_gllf.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf-multi_parall:GAIRES','gai_ref_bosse-multi-t2d_fv_gllf.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('fv-gllf-multi_ser:GAIRES','fv-gllf-multi_parall:GAIRES',
+                            eps=[1.e-4])
         # Comparison with exact solution
         self.check_epsilons('fe_seq:GAIRES','fe_seq:GAIRES',
                             var1='BOTTOM', var2='EXACT SOLUTION',
@@ -102,14 +235,15 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('fv_seq:GAIRES','fv_seq:GAIRES',
                             var1='BOTTOM', var2='EXACT SOLUTION',
                             eps=[0.092])
+        self.check_epsilons('fv-gllf_seq:GAIRES','fv-gllf_seq:GAIRES',
+                            var1='BOTTOM', var2='EXACT SOLUTION',
+                            eps=[0.096])
 
     def _post(self):
         """
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
-        import numpy as np
-        from os import path
 
         # Getting the name of the geometry and result file of the sequential run
 
@@ -122,6 +256,9 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # Load all results as a list:
         res_list, res_labels = self.get_study_res(module='GAI', whitelist=['seq'])
+        res_list_multi, res_labels_multi = self.get_study_res(module='GAI', whitelist=['ser'])
+        print('res_list',res_list)
+        print('res_list_multi',res_list_multi)
         #======================================================================
         # DESCRIPTION PLOTS:
         #
@@ -155,6 +292,22 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/bottom{}'.format(record),
                 fig_title=time_label
                 )
+        records=[0,10,35]
+        for idx,record in enumerate(records):
+            time_label = 't={:.2f}'.format(res_vnv_1_gaires.times[record])
+            vnv_plot1d_polylines(\
+                'BOTTOM',
+                res_list_multi,
+                legend_labels=res_labels_multi,
+                record=record,
+                fig_size=(8, 7),
+                y_label='b (m)',
+                x_label='x (m)',
+                poly=[[0., 0.], [16., 0.]],
+                poly_number=[100],
+                fig_name='img/bottom_multi{}'.format(record),
+                fig_title=time_label
+                )
 
         # Plot 2d mesh and boundaries:
 
@@ -166,4 +319,3 @@ class VnvStudy(AbstractVnvStudy):
             fig_name="img/gai_bosse-t2d_mesh",
             annotate_bnd=True,
             plot_mesh=True)
-

@@ -1825,6 +1825,34 @@ AIDE1 =
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
 /
+NOM = 'METHODE D''INTERPOLATION DES SERIES TEMPORELLES'
+NOM1 = 'INTERPOLATION METHOD FOR TIME SERIES'
+TYPE = INTEGER
+INDEX = 122
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'INTERPM'
+CHOIX =
+'0="Plus proche voisin"';
+'1="Interpolation lineaire"'
+CHOIX1 =
+'0="Nearest neighbor search"';
+'1="Linear interpolation"'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'FICHIERS DE SORTIE';'FICHIERS RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'RESULTS FILES'
+NIVEAU = 0
+AIDE =
+'Methode d interpolation utilisee pour extraire les series temporelles
+aux coordonnees renseignees dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES} (1 ou 2).'
+AIDE1 =
+'Interpolation method used for the time series extraction at the
+locations provided in the \telkey{TIME SERIES COORDINATES FILE}
+(1 or 2).'
+/
 ////////////////////////////////////////////////////////////////////////
 /////// 1.3.2-CONTROL SECTION
 ////////////////////////////////////////////////////////////////////////
@@ -2050,34 +2078,6 @@ When NO is selected, the listing only includes the heading and the
 phrase "NORMAL END OF PROGRAM".
 In addition, the options \telkey{MASS-BALANCE} and
 \telkey{VALIDATION} are inhibited. Not recommended for use.'
-/
-NOM = 'METHODE D''INTERPOLATION DES SERIES TEMPORELLES'
-NOM1 = 'INTERPOLATION METHOD FOR TIME SERIES'
-TYPE = INTEGER
-INDEX = 122
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'INTERPM'
-CHOIX =
-'0="Plus proche voisin"';
-'1="Interpolation lineaire"'
-CHOIX1 =
-'0="Nearest neighbor search"';
-'1="Linear interpolation"'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'INITIALISATION';'FICHIERS D ENTREE'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'INITIALIZATION';'INPUT FILES'
-NIVEAU = 0
-AIDE =
-'Methode d interpolation utilisee pour extraire les series temporelles
-aux coordonnees renseignees dans le
-\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES} (1 ou 2).'
-AIDE1 =
-'Interpolation method used for the time series extraction at the
-locations provided in the \telkey{TIME SERIES COORDINATES FILE}
-(1 or 2).'
 /
 NOM = 'VARIABLES A IMPRIMER'
 NOM1 = 'VARIABLES TO BE PRINTED'
@@ -2651,11 +2651,13 @@ MNEMO = 'OPT\_SOFT'
 CHOIX =
 '0="Pas une frontiere douce"';
 '1="Methode 1. Proportionnel a la vitesse"';
-'2="Methode 2. Proportionnel au carre de la vitesse"'
+'2="Methode 2. Proportionnel au carre de la vitesse"';
+'3="Methode 3. Proportionnel a la vitesse, avec vitesse specifiee."'
 CHOIX1 =
 '0="Not a soft boundary"';
 '1="Method 1. Proportional to the speed"';
-'2="Method 2. Proportional to the square of speed"'
+'2="Method 2. Proportional to the square of speed"';
+'3="Method 3. Proportional to the speed, using specified velocity."'
 APPARENCE =
 'LIST'
 RUBRIQUE =
@@ -2667,17 +2669,21 @@ AIDE =
 'On donne un entier par frontiere liquide.
 Les choix possibles sont :
 \begin{itemize}
-\item 0 : Pas une frontiere douce ;
+\item 0 : Pas une frontiere douce (defaut) ;
 \item 1 : Methode 1. Proportionnel a la vitesse ;
-\item 2 : Methode 2. Proportionnel au carre de la vitesse.
+\item 2 : Methode 2. Proportionnel au carre de la vitesse ;
+\item 3 : Methode 3. Proportionnel a la vitesse, utilise la vitesse
+specifiee dans le \telkey{FICHIER DES FRONTIERES LIQUIDES}.
 \end{itemize}'
 AIDE1 =
 'One integer per liquid boundary is given.
 Possible choices are:
 \begin{itemize}
-\item 0: Not a soft boundary,
+\item 0: Not a soft boundary (default),
 \item 1: Method 1. Proportional to the speed,
-\item 2: Method 2. Proportional to the square of speed.
+\item 2: Method 2. Proportional to the square of speed,
+\item 3: Method 3. Proportional to the speed, using the velocity
+specified in the \telkey{LIQUID BOUNDARIES FILE}.
 \end{itemize}'
 /
 NOM = 'COEFFICIENT POUR LES FRONTIERES DOUCES'

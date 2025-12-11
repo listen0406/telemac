@@ -21,6 +21,11 @@ with $\kappa$ the von Karman constant ($\kappa = 0.4$), $u_*$ the
 friction velocity corresponding to the total bed shear stress, and $z_{ref}$ the
 reference elevation above the bed elevation. The distance $z_{ref}$, defined
 variously by various authors, is taken to be very close to the bed.
+Note that in \gaia, the Rouse number is cut-off at 4 when computed by
+\telfile{suspension\_rouse.f} so:
+\begin{equation*}
+0\leq R\leq 4.
+\end{equation*}
 
 By depth-integration of the Rouse profile (\ref{eq:Rouseprofile}), the following relation
 can be established between the depth-averaged concentration and the reference concentration (near-bed concentration):

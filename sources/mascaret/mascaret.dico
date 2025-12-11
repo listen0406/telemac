@@ -31,22 +31,22 @@ NOM1 = 'CODE VERSION'
 TYPE = INTEGER
 INDEX = 1
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 3
+DEFAUT1 = 3
 MNEMO = 'VersionCode'
 CHOIX =
-'1=""';
-'2=""';
-'3="MASCARET V9P1 "'
+'1="5.1"';
+'2="6.1"';
+'3="MASCARET V9P1"'
 CHOIX1 =
 '1=""';
 '2=""';
-'3="MASCARET V9P1 "'
+'3="MASCARET V9P1"'
 RUBRIQUE = 'PARAMETRES GENERAUX';'';''
 RUBRIQUE1 = 'GENERAL PARAMETERS';'';''
 NIVEAU = 0
-AIDE = 'Nom et numero de version du code utilise.'
-AIDE1 = 'Name and number of code version used'
+AIDE = 'Inutile. Nom et numero de version du code utilise.'
+AIDE1 = 'Useless. Name and number of code version used'
 PATHNODE = 'parametresCas/parametresGeneraux/versionCode'
 /
 NOM = 'NOYAU DE CALCUL'
@@ -90,8 +90,8 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES GENERAUX';'';''
 RUBRIQUE1 = 'GENERAL PARAMETERS';'';''
 NIVEAU = 4
-AIDE = 'Nom du fichier xcas.'
-AIDE1 = 'Xcas file name'
+AIDE = 'Inutile. Nom du fichier xcas.'
+AIDE1 = 'Useless. Xcas file name'
 PATHNODE = 'parametresCas/parametresGeneraux/fichMotsCles'
 /
 NOM = 'DICTIONNAIRE'
@@ -295,9 +295,9 @@ RUBRIQUE1 = 'MODELISATION PHYSIQUE';'';''
 NIVEAU = 0
 AIDE =
 'Option pour appliquer des pertes de charges calculees
-automatiquement aux confluences'
+automatiquement aux confluences. Uniquement pour SARAP et REZO'
 AIDE1 = 'Option to apply automatic calculated headloss
-at junctions'
+at junctions. Only for SARAP and REZO'
 PATHNODE = 'parametresCas/parametresModelePhysique/perteChargeConf'
 /
 NOM = 'COMPOSITION DES LITS'
@@ -593,8 +593,8 @@ RUBRIQUE = 'PARAMETRES NUMERIQUES';'';''
 RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
 AIDE = 'Prise en compte ou non des pertes de charge a la Borda due a
-un elargissement'
-AIDE1 = 'Automatic headlosses due to enlargement'
+un elargissement. Uniquement noyau mascaret'
+AIDE1 = 'Automatic headlosses due to enlargement. Only trans kernel'
 PATHNODE =
 'parametresCas/parametresNumeriques/perteChargeAutoElargissement'
 /
@@ -3484,6 +3484,31 @@ ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
 'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/largVanne'
+/
+NOM = 'LOI VANNES'
+NOM1 = 'LAW GATE'
+TYPE = INTEGER
+INDEX = 93
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'Singularite(ising)\%LawGate'
+APPARENCE = 'DYNLIST'
+CHOIX =
+'1 = "Coeff Unique"';
+'2 = "Coeffs Multiples"'
+CHOIX1 =
+'1 = "Single Coeff"';
+'2 = "Multiple Coeffs"'
+RUBRIQUE = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
+RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
+NIVEAU = 1
+AIDE = 'Loi pour calculer le debit a travers une vanne'
+AIDE1 = 'Law for calculating flow through a orifice'
+ALLOCATED = 'WEIRS NUMBER'
+PATHNODE =
+'parametresCas/parametres	Singularite/seuils
+/structureParametresSeuil/LoiVanne'
 /
 NOM = 'NUMEROS LOIS SEUILS'
 NOM1 = 'NUMEROS LOIS SEUILS'

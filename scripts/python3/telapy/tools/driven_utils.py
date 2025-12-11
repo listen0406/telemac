@@ -4,10 +4,11 @@ Tools for driven studies parallel run and cmd executions
 ========================================================
 """
 import os
-import subprocess
-from configuration.cfg import Config
-from execution.get import get_mpi_cmd
 import re
+import subprocess
+
+from configuration.cfg import get_config
+from execution.get import get_mpi_cmd
 
 
 def shell_cmd(cmd):
@@ -28,15 +29,10 @@ def mpirun_cmd():
     """
     returns the mpirun command to be launched in a shell
     """
-    CFGS = Config()
-    python_dir = os.path.dirname(os.path.realpath(__file__))
-    root_dir = os.environ.get('HOMETEL')
-    cfg_name = os.environ.get('USETELCFG')
-    cfg_file = os.environ.get('SYSTELCFG')
     try:
-        CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
-        CFGS.compute_execution_info()
-        cfgmpi = CFGS.configs[CFGS.cfgname]['MPI']
+        config = get_config()
+        config.compute_execution_info()
+        cfgmpi = config.settings['MPI']
     except RuntimeError:
         cfgmpi = {}
 

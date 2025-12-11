@@ -591,8 +591,8 @@ SUBROUTINE PSING_D(zam, zamd, singularite, zref, zav, zavd&
       charge_avald = 0.D0
     END IF
 ! ESTIMATION INITIALE
-    pwx1d = qamd/(singularite%coeffdebit*largeur_seuil*rdg)
-    pwx1 = qam/(singularite%coeffdebit*largeur_seuil*rdg)
+    pwx1d = qamd/(singularite%coeffdebit(1)*largeur_seuil*rdg)
+    pwx1 = qam/(singularite%coeffdebit(1)*largeur_seuil*rdg)
     IF (pwx1 .GT. 0.0 .OR. (pwx1 .LT. 0.0 .AND. w23 .EQ. INT(w23))) THEN
       charge_amontd = w23*pwx1**(w23-1)*pwx1d
     ELSE IF (pwx1 .EQ. 0.0 .AND. w23 .EQ. 1.0) THEN
@@ -641,7 +641,7 @@ SUBROUTINE PSING_D(zam, zamd, singularite, zref, zav, zavd&
       IF (charge .GT. 0._DOUBLE) THEN
         pwx1 = charge + dch
         pwr1 = pwx1**w32
-        qamont = qamont + singularite%coeffdebit*dx*rdg*pwr1
+        qamont = qamont + singularite%coeffdebit(1)*dx*rdg*pwr1
       END IF
     END DO
     rh = charge_aval/(zam-singularite%cotecrete)
@@ -709,8 +709,8 @@ SUBROUTINE PSING_D(zam, zamd, singularite, zref, zav, zavd&
       charge_avald = 0.D0
     END IF
 ! ESTIMATION INITIALE
-    pwx1d = qamd/(singularite%coeffdebit*largeur_seuil*rdg)
-    pwx1 = qam/(singularite%coeffdebit*largeur_seuil*rdg)
+    pwx1d = qamd/(singularite%coeffdebit(1)*largeur_seuil*rdg)
+    pwx1 = qam/(singularite%coeffdebit(1)*largeur_seuil*rdg)
     IF (pwx1 .GT. 0.0 .OR. (pwx1 .LT. 0.0 .AND. w23 .EQ. INT(w23))) THEN
       charge_amontd = w23*pwx1**(w23-1)*pwx1d
     ELSE IF (pwx1 .EQ. 0.0 .AND. w23 .EQ. 1.0) THEN
@@ -755,7 +755,7 @@ SUBROUTINE PSING_D(zam, zamd, singularite, zref, zav, zavd&
     IF (charge .GT. 0._DOUBLE) THEN
       pwx1 = charge + dch
       pwr1 = pwx1**w32
-      qamont = singularite%coeffdebit*largeur_seuil*rdg*pwr1
+      qamont = singularite%coeffdebit(1)*largeur_seuil*rdg*pwr1
     END IF
     rh = charge_aval/(zam-singularite%cotecrete)
     IF (singularite%epaisseur_seuil .EQ. 1) THEN

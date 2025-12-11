@@ -14,6 +14,7 @@
       INTEGER I, J, K, N, M,END1, END2,CURNBR
       INTEGER ISTAT,VECZ,B
       INTEGER TEMPND(NPOIN)
+      INTEGER NBLS_MAX
       DOUBLE PRECISION ZC, ZW, ZB, CS2
       DOUBLE PRECISION AT1, AT2, AT3,DG,UCC,DHH,MAXDH
       DOUBLE PRECISION VEL,HEADRIV,HEADFLP,DELTAHEAD
@@ -50,11 +51,27 @@
           ENDIF
         ENDDO
       ENDIF
+! allocate reusable arrays based on maximum number of breach points
+      IF(ALLOCATED(NBLS)) THEN
+        NBLS_MAX = MAXVAL(NBLS)
+      ELSE
+        NBLS_MAX = 0
+      ENDIF
+      IF(NBLS_MAX.GT.0) THEN
+        IF(.NOT.ALLOCATED(HAA)) THEN
+          ALLOCATE(HAA(NBLS_MAX), HVV(NBLS_MAX))
+          ALLOCATE(WDA(NBLS_MAX), WDV(NBLS_MAX))
+        ENDIF
+        DO I=1,NBLS_MAX
+          HAA(I) = 0.D0
+          HVV(I) = 0.D0
+          WDA(I) = 0.D0
+          WDV(I) = 0.D0
+        ENDDO
+      ENDIF
 !
       DO I = 1, NBRECH
         IF((OPTNBR%I(I).EQ.5).OR.(OPTERO%I(I).EQ.9)) THEN
-          ALLOCATE(HAA(NBLS(I)))
-          ALLOCATE(HVV(NBLS(I)))
 !         DIKE3 CONTAINS THE SAME LIST OF POINTS OF DIKE2 BUT IN
 !         OPPOSITE ORDER
 !         FILLED ONLY IF APPROPRIATE OPTION OTHERWISE VOID
@@ -112,15 +129,13 @@
 !           ENERGY COMPUTATION
             IF(NUMRIV%I(I).GT.0) THEN
               VEL=U%R(NUMRIV%I(I))**2+V%R(NUMRIV%I(I))**2
-              HEADRIV = ZF%R(NUMRIV%I(I)) + H%R(NUMRIV%I(I)) +
-     &        VEL/DEUXG
+              HEADRIV = ZF%R(NUMRIV%I(I)) + H%R(NUMRIV%I(I)) + VEL/DEUXG
             ELSE
               HEADRIV = 0.D0
             ENDIF
             IF(NUMFLP%I(I).GT.0) THEN
               VEL=U%R(NUMFLP%I(I))**2+V%R(NUMFLP%I(I))**2
-              HEADFLP = ZF%R(NUMFLP%I(I)) + H%R(NUMFLP%I(I)) +
-     &        VEL/DEUXG
+              HEADFLP = ZF%R(NUMFLP%I(I)) + H%R(NUMFLP%I(I)) + VEL/DEUXG
             ELSE
               HEADFLP = 0.D0
             ENDIF
@@ -170,8 +185,7 @@
               IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
               IF(J.NE.0) THEN
 !               HYDRAULIC HEAD
-                HAA(B) = ZF%R(J)+H%R(J)+
-     &                  (U%R(J)**2 + V%R(J)**2)/DEUXG
+                HAA(B) = ZF%R(J)+H%R(J)+(U%R(J)**2 + V%R(J)**2)/DEUXG
               ENDIF
 !             DOWNSTREAM - FLOODPLAIN SIDE
               J = DIKE3(I,B)
@@ -180,8 +194,7 @@
               IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
               IF(J.NE.0) THEN
 !               HYDRAULIC HEAD
-                HVV(B) = ZF%R(J)+H%R(J)+
-     &                   (U%R(J)**2 + V%R(J)**2)/DEUXG
+                HVV(B) = ZF%R(J)+H%R(J)+(U%R(J)**2 + V%R(J)**2)/DEUXG
               ENDIF
               IF(NCSIZE.GT.1) THEN
                 HAA(B) = P_SUM(HAA(B))
@@ -248,10 +261,10 @@
                 END1Y = DKAYCR%ADR(I)%P%R(M+1) - U2*DS1
               ELSEIF(CURBRW%R(I).GE.FINBRW%R(I)) THEN
                 CURBRW%R(I) = FINBRW%R(I)
-                END1X = DKAXCR%ADR(I)%P%R(1)- U1*
-     &          (PONDSB%ADR(I)%P%R(1)*0.1D0)
-                END1Y = DKAYCR%ADR(I)%P%R(1)- U2*
-     &          (PONDSB%ADR(I)%P%R(1)*0.1D0)
+                END1X = DKAXCR%ADR(I)%P%R(1)
+     &                - U1*(PONDSB%ADR(I)%P%R(1)*0.1D0)
+                END1Y = DKAYCR%ADR(I)%P%R(1)
+     &                - U2*(PONDSB%ADR(I)%P%R(1)*0.1D0)
               ELSE
                 WRITE(LU,400)
                 CALL PLANTE(1)
@@ -272,10 +285,10 @@
                     END2Y = DKAYCR%ADR(I)%P%R(J+1) - U2*DS2
                   ELSEIF(CURBRW%R(I).GE.FINBRW%R(I)) THEN
                     CURBRW%R(I) = FINBRW%R(I)
-                    END2X = DKAXCR%ADR(I)%P%R(NPONBR%I(I))+ U1*
-     &              (PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)*0.1D0)
-                    END2Y = DKAYCR%ADR(I)%P%R(NPONBR%I(I))+ U2*
-     &              (PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)*0.1D0)
+                    END2X = DKAXCR%ADR(I)%P%R(NPONBR%I(I))
+     &                    + U1*(PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)*0.1D0)
+                    END2Y = DKAYCR%ADR(I)%P%R(NPONBR%I(I))
+     &                    + U2*(PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)*0.1D0)
                   ELSE
                     WRITE(LU,400) I
                     CALL PLANTE(1)
@@ -387,8 +400,6 @@
             ENDIF
           ENDDO
 !
-          ALLOCATE(WDA(NBLS(I)))
-          ALLOCATE(WDV(NBLS(I)))
           IF((OPTNBR%I(I).EQ.2).AND.(TDECBR%R(I).LT.0.D0)) THEN
             ZC = 0.D0
             N = 0
@@ -438,15 +449,15 @@
 !           ENERGY COMPUTATION
             IF(NUMRIV%I(I).GT.0) THEN
               VEL=SQRT(U%R(NUMRIV%I(I))**2+V%R(NUMRIV%I(I))**2)
-              HEADRIV = ZF%R(NUMRIV%I(I)) + H%R(NUMRIV%I(I)) +
-     &        VEL/DEUXG
+              HEADRIV = ZF%R(NUMRIV%I(I)) + H%R(NUMRIV%I(I))
+     &                + VEL/DEUXG
             ELSE
               HEADRIV = 0.D0
             ENDIF
             IF(NUMFLP%I(I).GT.0) THEN
               VEL=SQRT(U%R(NUMFLP%I(I))**2+V%R(NUMFLP%I(I))**2)
-              HEADFLP = ZF%R(NUMFLP%I(I)) + H%R(NUMFLP%I(I)) +
-     &        VEL/DEUXG
+              HEADFLP = ZF%R(NUMFLP%I(I)) + H%R(NUMFLP%I(I))
+     &                + VEL/DEUXG
             ELSE
               HEADFLP = 0.D0
             ENDIF
@@ -496,8 +507,7 @@
               IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
               IF(J.NE.0) THEN
 !               HYDRAULIC HEAD
-                HAA(B) = ZF%R(J)+H%R(J)+
-     &                  (U%R(J)**2 + V%R(J)**2)/DEUXG
+                HAA(B) = ZF%R(J) + H%R(J) + (U%R(J)**2+V%R(J)**2)/DEUXG
               ENDIF
 !             DOWNSTREAM - FLOODPLAIN SIDE
               J = DIKE3(I,B)
@@ -506,8 +516,7 @@
               IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
               IF(J.NE.0) THEN
 !               HYDRAULIC HEAD
-                HVV(B) = ZF%R(J)+H%R(J)+
-     &                   (U%R(J)**2 + V%R(J)**2)/DEUXG
+                HVV(B) = ZF%R(J) + H%R(J) + (U%R(J)**2+V%R(J)**2)/DEUXG
               ENDIF
               IF(NCSIZE.GT.1) THEN
                 HAA(B) = P_SUM(HAA(B))
@@ -551,14 +560,15 @@
               IF(AT.GT.AT3) THEN
                 ZB = ZFINBR%R(I)
               ELSE
-                ZB = ZCRBR%R(I)+(ZFINBR%R(I)-ZCRBR%R(I))/(AT3-AT1)
-     &               *(AT-AT1)
+                ZB = ZCRBR%R(I)
+     &             + (ZFINBR%R(I)-ZCRBR%R(I))/(AT3-AT1)*(AT-AT1)
               ENDIF
 !
 !             DIFFERENT FORMULA FOR LATERAL EXPANSION (CURBRW)
 !             USER'S KINETICS: ONE STAGE
 !
-              IF(OPTERO%I(I).EQ.2) THEN
+              SELECT CASE(OPTERO%I(I))
+              CASE(2)
                 IF(AT.GT.AT2) THEN
                   CURBRW%R(I)=FINBRW%R(I)
                 ELSE
@@ -568,7 +578,7 @@
 !
 !             USER'S KINETICS: TWO STAGES
 !
-              ELSEIF(OPTERO%I(I).EQ.3) THEN
+              CASE(3)
                 IF((AT-AT1).LE.FT1(I)) THEN
                   CURBRW%R(I) = CURBRW%R(I)+((DT/3600.D0)*VELS1(I))
                 ELSEIF((AT-AT1).GT.FT1(I).AND.AT.LE.AT2) THEN
@@ -577,35 +587,35 @@
 !
 !             USBR FORMULA
 !
-              ELSEIF(OPTERO%I(I).EQ.4) THEN
+              CASE(4)
                 CURBRW%R(I) = 91.D0*((AT-AT1)/3600.D0) + INIBRW%R(I)
 !
 !             VON THUN & GILLETTE 1990 FORMULA
 !
-              ELSEIF(OPTERO%I(I).EQ.5) THEN
+              CASE(5)
 !               NON COHESIVE DIKE
                 CURBRW%R(I) = (4.D0*(ZCRBR%R(I)-ZFINBR%R(I))+61.D0)
      &            *((AT-AT1)/3600.D0) + INIBRW%R(I)
 !
-              ELSEIF(OPTERO%I(I).EQ.6) THEN
+              CASE(6)
 !               COHESIVE DIKE
                 CURBRW%R(I) = 4.D0*(ZCRBR%R(I)-ZFINBR%R(I))
      &            *((AT-AT1)/3600.D0) + INIBRW%R(I)
 
 !             VERHEIJ 2002 FORMULA
 !
-              ELSEIF(OPTERO%I(I).EQ.7) THEN
+              CASE(7)
 !               NON COHESIVE DIKE
                 CURBRW%R(I) = 37.2D0*(((AT-AT1)/3600.D0)**0.51D0)
-     &            + INIBRW%R(I)
+     &                      + INIBRW%R(I)
 !
-              ELSEIF(OPTERO%I(I).EQ.8) THEN
+              CASE(8)
 !               COHESIVE DIKE
                 CURBRW%R(I) = 13.4D0*SQRT((AT-AT1)/3600.D0)
-     &            + INIBRW%R(I)
+     &                      + INIBRW%R(I)
 !
 !             FORMULE VERHEIJ 2003
-              ELSEIF(OPTERO%I(I).EQ.9) THEN
+              CASE(9)
 !               TO DECIDE WHEN FORMULA WILL BE USED FOR STUDIES:
 !               USING DHH OR MAXDH?
 !                DHH = 0.D0
@@ -631,8 +641,7 @@
                   IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
                   IF(J.NE.0) THEN
 !                   HYDRAULIC HEAD
-                    HAA(B) = ZF%R(J)+H%R(J)+
-     &                      (U%R(J)**2 + V%R(J)**2)/DEUXG
+                    HAA(B) = ZF%R(J)+H%R(J)+(U%R(J)**2+V%R(J)**2)/DEUXG
                     WDA(B) = H%R(J)
                   ENDIF
                   J = DIKE3(I,B)
@@ -641,8 +650,7 @@
                   IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
                   IF(J.NE.0) THEN
 !                   HYDRAULIC HEAD
-                    HVV(B) = ZF%R(J)+H%R(J)+
-     &                       (U%R(J)**2 + V%R(J)**2)/DEUXG
+                    HVV(B) = ZF%R(J)+H%R(J)+(U%R(J)**2+V%R(J)**2)/DEUXG
                     WDV(B) = H%R(J)
                   ENDIF
                   IF(NCSIZE.GT.1) THEN
@@ -684,12 +692,12 @@
                 CS2 = (F2(I)*GRAV*(AT-AT1))/(3600.D0*UC(I))
 !
 !               THIS IS NOT THE INTEGRAL FORM BUT THE DIFFERENTIAL FORM
-                CURBRW%R(I) = CURBRW%R(I) + (F1(I)*F2(I)/UCC)*DG/
-     &                       (1.D0+CS2)
+                CURBRW%R(I) = CURBRW%R(I)
+     &                      + (F1(I)*F2(I)/UCC)*DG/(1.D0+CS2)
 !
 !             FROEHLICH FORMULA 2008 (ADAPTATION 2D)
 !
-              ELSEIF(OPTERO%I(I).EQ.10) THEN
+              CASE(10)
 !
 !               FINAL BREACH DEPTH
 
@@ -697,8 +705,7 @@
 !
 !               DEEPENING EXPANSION
 !
-                BITA1 = 0.5D0*(1.D0+SIN(PI*((AT-AT1)/(AT3-AT1)
-     &                 -0.5D0)))
+                BITA1 = 0.5D0*(1.D0+SIN(PI*((AT-AT1)/(AT3-AT1)-0.5D0)))
 !
 !               LATERAL EXPANSION
 !
@@ -708,14 +715,14 @@
                 ELSE
                   BITA = 0.5D0*(1.D0+SIN(PI*(TBR-0.5D0)))
                   CURBRW%R(I) = BITA*(FINBRW%R(I)-INIBRW%R(I))
-     &                        +INIBRW%R(I)
+     &                        + INIBRW%R(I)
                 ENDIF
                 DPP = MIN(BITA1*DF(I),DF(I))
 !               DZ: DEEPENING CUMULATED OVER TIME
                 DZ = DPP-DEPTHN%R(I)
                 DEPTHN%R(I) = DPP
 !
-              ENDIF
+              END SELECT
 !
               IF(CURBRW%R(I).GE.FINBRW%R(I)) THEN
                 CURBRW%R(I) = FINBRW%R(I)
@@ -733,16 +740,10 @@
               ENDDO
             ENDIF !ENDIF AT.GT.AT1
           ENDIF !ENDIF AT1.GT.0.D0
-          DEALLOCATE(XL)
-          DEALLOCATE(YL)
-          DEALLOCATE(XP)
-          DEALLOCATE(YP)
-          IF(ALLOCATED(HVV)) DEALLOCATE(HVV)
-          IF(ALLOCATED(HAA)) DEALLOCATE(HAA)
-          DEALLOCATE(WDA)
-          DEALLOCATE(WDV)
+          IF(ALLOCATED(XL)) DEALLOCATE(XL,YL,XP,YP)
         ENDIF !ENDIF OPTERO.GE.2
       ENDDO
+      IF(ALLOCATED(HAA)) DEALLOCATE(HAA, HVV, WDA, WDV)
 !
 !-----------------------------------------------------------------------
 !     MESSAGES

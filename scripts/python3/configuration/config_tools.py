@@ -1,21 +1,14 @@
 """
- Config.py Tools
- @note ... this work is based on a collaborative effort
- of the Telemac-Mascaret consortium
-
+Utility functions used by cfg.py
+@note ... this work is based on a collaborative effort
+of the Telemac-Mascaret consortium
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-import re
-from os import path, walk, listdir
-from compilation.scan_tools import get_scan_content
+import sys
+from os import path, walk
+from pathlib import Path
+
 from utils.exceptions import TelemacException
 
-# _____                  ___________________________________________
-# ____/ TELEMAC Toolbox /__________________________________________/
-#
 
 def get_files_validation_telemac(root):
     r"""
@@ -41,356 +34,75 @@ def get_files_validation_telemac(root):
     return validation
 
 
-def get_folders_modules_telemac(root, rescan, bypass):
+def get_telemac_modules(build_dir: Path, dico_dir: Path):
     """
-    Walk through the directory structure available from the root
-    and identifies modules with the template:
-          sources|module-name or sources|utils|sub-module-name
+    Build a table mapping the available TELEMAC modules to their respective
+    dictionaries, executables, and libraries.
 
-    @param root (string) root of the system to replace reference to <root>
-    @param rescan (boolean) check if it must rescan
-    @param bypass (boolean) continue with a raise exception
+    @param build_dir (Path) TELEMAC build directory to analyze
+    @param dico_dir (Path)  The directrory containing module dictionaries
 
-    @return modules (dictionnary) module information
-    @return tobedel (dictionary)  Contains cmdf to de delete when doing a rescan
-                                 and a clean
+    @return modules (dict) A table of available TELEMAC modules
     """
-    #
-    # note that the references to the cmdf will be stored with their path.
-    # the dico and the fortran files will be stored without their path.
-    #
+    if not dico_dir.exists():
+        raise TelemacException(
+            f"The dictionary directory was not found: {dico_dir}\n"
+        )
+
+    # Guess the 'bin' and 'lib' directories and the executable and
+    # library extensions depending on the OS
+    bin_dir = build_dir / "bin"
+    lib_dir = build_dir / "lib"
+    lib_ext = ".so"
+    exe_ext = ""
+    if sys.platform.startswith("win"):
+        lib_dir = bin_dir
+        lib_ext = ".dll"
+        exe_ext = ".exe"
+    elif sys.platform.startswith("darwin"):
+        lib_ext = ".dylib"
+
+    # Get the list of dictionaries and binary files
+    dico_files = list(dico_dir.rglob("*.dico"))
+    bin_files = list(bin_dir.glob("*"))
+
+    # For each library, find its corresponding module executable
+    # and dictionary if any, and build the modules table
     modules = {}
-    tobedel = {}
-    sources = path.join(root, 'sources')
-    if not path.exists(sources):
-        raise TelemacException(\
-                 'I could not locate the source code in '
-                 + sources +
-                 '\n     ... you may not have told me where '
-                 'the root is on your system.')
-
-    for moddir in listdir(sources):
-        # ~~> excluding files and .git or other hidden directories
-        if moddir[0] == '.' or path.isfile(path.join(sources, moddir)):
-            continue
-        # ~~> moddir in lower case please
-        modroot = path.join(sources, moddir.lower())
-        if not path.exists(modroot):
+    for lib in lib_dir.glob(f"*{lib_ext}"):
+        # Ignore Python extension modules
+        if lib.stem.startswith("_"):
             continue
 
-        # ~~ Walk through ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        dirpath, dirnames, filenames = next(walk(modroot))
+        module_name = lib.stem[3:] if lib.stem.startswith("lib") else lib.stem
+        module_info = {"dico": "", "exe": "", "lib": str(lib)}
 
-        # ~~> One level in modroot
-        for fle in filenames:
-            f = path.splitext(fle)
-            # /!\ you found an executable module
-            if f[len(f) - 1].lower() in ['.dico']:
-                if moddir not in modules:
-                    modules.update({moddir: {'path': dirpath,
-                                             'dico': fle,
-                                             'cmdfs': []}})
-                else:
-                    modules[moddir].update({'dico': fle})
+        for f in bin_files:
+            if f.is_file() and f.stem == module_name and f.suffix == exe_ext:
+                module_info["exe"] = str(f)
+                break
 
-            # /!\ you found at least one cmdf file
-            if f[len(f) - 1].lower() in ['.cmdf']:
-                if rescan:
-                    if moddir not in tobedel:
-                        tobedel.update({moddir: [path.join(dirpath, fle)]})
-                    else:
-                        tobedel[moddir].append(path.join(dirpath, fle))
-                else:
-                    cmdf = get_scan_content(path.join(dirpath, fle),
-                                            root, bypass)
-                    genmod = cmdf['general']['module']
-                    if dirpath != cmdf['general']['path']:
-                        raise TelemacException(\
-                            ' This cmdf file ' + fle +
-                            ' is out of place\n     ... '
-                            'check its internal path.')
-                    if genmod not in modules:
-                        modules.update({genmod: {'path': dirpath,
-                                                 'cmdfs': [fle]}})
-                    elif 'cmdfs' not in modules[genmod]:
-                        modules[genmod].update({'cmdfs': [fle]})
-                    else:
-                        modules[genmod]['cmdfs'].append(fle)
-            # /!\ you found a source file
-            if f[len(f) - 1].lower() in ['.f', '.f90']:
-                if moddir not in modules:
-                    modules.update({moddir: {'path': dirpath,
-                                             'files': [fle],
-                                             'cmdfs': []}})
-                elif 'files' not in modules[moddir]:
-                    modules[moddir].update({'files': [fle]})
-                elif fle not in modules[moddir]['files']:
-                    modules[moddir]['files'].append(fle)
+        for dico in dico_files:
+            if dico.stem == module_name:
+                module_info["dico"] = str(dico)
+                break
 
-        # ~~> Higher levels in modroot
-        for subdir in dirnames:
-            if subdir[0] == '.':
-                # .git directories filter for old releases
-                continue
-            for subpath, _, filenames in walk(path.join(modroot, subdir)):
-                if moddir not in ['utils']:
-                    for fle in filenames:
-                        f = path.splitext(fle)
-                        # /!\ you found a source file
-                        if f[len(f) - 1].lower() in ['.f', '.f90', '.c']:
-                            file_path = path.join(subpath, fle)\
-                                            .replace(modroot, '')[1:]
-                            if moddir not in modules:
-                                modules.update(
-                                    {moddir: {'path': modroot,
-                                              'files': [file_path],
-                                              'cmdfs': []}})
-                            elif 'files' not in modules[moddir]:
-                                modules[moddir].update({'files': [file_path]})
-                            else:
-                                modules[moddir]['files'].append(file_path)
-                else:
-                    for fle in filenames:
-                        f = path.splitext(fle)
-                        # /!\ you found an executable module
-                        if f[len(f) - 1].lower() in ['.dico']:
-                            if subdir not in modules:
-                                modules.update({subdir: {'path': subpath,
-                                                         'dico': fle,
-                                                         'cmdfs': []}})
-                            else:
-                                modules[subdir].update({'dico': fle})
-                        # /!\ you found at least one cmdf file
-                        if f[len(f) - 1].lower() in ['.cmdf']:
-                            if rescan:
-                                if subdir not in tobedel:
-                                    tobedel.update({subdir: [path.join(subpath,
-                                                                       fle)]})
-                                else:
-                                    tobedel[subdir].append(path.join(subpath,
-                                                                     fle))
-                            else:
-                                cmdf = get_scan_content(path.join(subpath, fle),
-                                                        root, bypass)
-                                genmod = cmdf['general']['module']
-                                if subpath != cmdf['general']['path']:
-                                    raise TelemacException(\
-                                         'This cmdf file ' + fle +
-                                         ' is out of place\n     ... '
-                                         'check its internal path.')
-                                if genmod not in modules:
-                                    modules.update({genmod: {'path': subpath,
-                                                             'cmdfs': [fle]}})
-                                elif 'cmdfs' not in modules[genmod]:
-                                    modules[genmod].update({'cmdfs': [fle]})
-                                else:
-                                    modules[genmod]['cmdfs'].append(fle)
-                        # /!\ you found a source file
-                        if f[len(f) - 1].lower() in ['.f', '.f90']:
-                            if subdir not in modules:
-                                modules.update({subdir: {'path': subpath,
-                                                         'files': [fle],
-                                                         'cmdfs': []}})
-                            elif 'files' not in modules[subdir]:
-                                modules[subdir].update({'files': [fle]})
-                            elif fle not in modules[subdir]['files']:
-                                modules[subdir]['files'].append(fle)
+        modules.update({module_name: module_info})
 
-    return modules, tobedel
+    return modules
 
 
-def add_externals(cfg_dict, ext, mod):
+def parse_user_modules(cfg_modules, modules):
     """
-    Etract links to user defined external dependencies
-    whether a lib, a mod or an include following the template
-    key ext_all and ext_..., with ext = mods, incs, libs, cmd_*
+    Read the list of user defined modules for action
 
-    @param cfg_dict (dictionary) configuration informations
-    @param ext (string) ext = mods, incs, libs, cmd_*
-    @param mod (string) module in the list of modules
-                       to account for specific external
+    @param cfg_modules (list) Module defined in configuration
+    @param modules (dict) Modules information
 
-    @return ext_list (string) links to user defined external dependencies
+    @return user_list (str) A user modules list
     """
-    # ~~ Loads External Dependencies ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ext_list = ''
-    if ext in cfg_dict:
-        ext_list = ' '.join(cfg_dict[ext].split())
-    ext_all = ext + '_all'
-    if ext_all in cfg_dict:
-        ext_list += ' ' + ' '.join(cfg_dict[ext_all].split())
-    ext_mod = ext + '_' + mod
-    if ext_mod in cfg_dict:
-        ext_list += ' ' + ' '.join(cfg_dict[ext_mod].split())
-    return ext_list
+    if 'system' in cfg_modules:
+        return list(modules.keys())
 
-
-def get_externals(cfg_dict, ext, mod):
-    """
-    Etract links to user defined external dependencies
-    whether a lib, a mod or an include following the template
-    key ext_all and ext_..., with ext = cmd_obj, cmd_lib, cmd_exe
-
-    @param cfg_dict (dictionary) Globals configuration
-    @param ext (string) ext = cmd_obj, cmd_lib, cmd_exe
-    @param mod (string) module in the list of modules
-                       to account for specific external
-
-    @return ext_list(string) links to user defined external dependencies
-    """
-    # ~~ Loads External Dependencies ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ext_list = ''
-    if 'cmd_' + ext in cfg_dict:
-        ext_list = ' '.join(cfg_dict['cmd_' + ext].split())
-    ext_all = 'cmd_' + ext + '_all'
-    if ext_all in cfg_dict:
-        ext_list = ' '.join(cfg_dict[ext_all].split())
-    ext_mod = 'cmd_' + ext + '_' + mod
-    if ext_mod in cfg_dict:
-        ext_list = ' '.join(cfg_dict[ext_mod].split())
-    return ext_list
-
-
-def get_tags(key, cfg_dict, sources):
-    """
-    Extract full user defined command line for the treatment of the tags, where
-    tag_(name) produce a special effect on (name)
-
-    @param key (string) key allowing to filter cfg_dict
-    @param cfg_dict (dictionary) globale configuration
-    @param sources (dictionary) globale modules information
-
-    @return tags (dictionary) tags dict
-    @return modules (dictionary)  user defined modules information
-    """
-    # ~~ Loads tag and creates exception ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    modules = {}
-    tags = {}
-    for k in cfg_dict:
-        if k.split('_')[0] != key:
-            continue
-        tag = '_'.join(k.split('_')[1:])
-        found_files = cfg_dict[k].split()
-        tags.update({tag: []})
-        for fle in found_files:
-            if tag not in modules:
-                modules.update({tag: {'path': '', 'cmdfs': [], 'files': []}})
-            if tag in sources:
-                modules[tag]['path'] = sources[tag]['path']
-                modules[tag]['cmdfs'] = sources[tag]['cmdfs']
-            if fle not in modules[tag]['files']:
-                modules[tag]['files'].append(fle)
-            tags[tag].append(fle)
-
-    return tags, modules
-
-
-def parse_user_modules(cfg_dict, modules):
-    """
-    Read the list of user defined modules for action -- Certain
-    keyword such as clean, update, system will trigger additonal
-    behaviours:
-      - clean: rebuilt = 1, rebuild object, libs and executables
-      - update: rebuilt = 2, rebuild libs and executables
-      - modify: rebuilt = 3, compile only the necessary files and
-                                               rebuild libs and executables
-      - system (or nothing): include all modules
-    Will also read the specif option and build the list of modules
-    according to the stwiches, i.e. parallel, openmi, xdmf, etc.
-
-    @param cfg_dict (dictionary) Globals configuration
-    @param modules (dictionary) modules information
-
-    @return user_list (string)  modules list
-    @return type_build (integer) options for the switches
-                               such as parallel, openmi, mumps, etc.
-    """
-    # ~~ Loads To-Be Compiled ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    type_build = 0
-    user_list = 'clean ' + ' '.join(modules.keys())
-    if 'modules' in cfg_dict:
-        if cfg_dict['modules'].strip() != '':
-            user_list = cfg_dict['modules']
-    # ~~ Loads To-Be Compiled ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    word = r'\s*(?P<before>.*)\s*(?P<this>(\b(%s)\b))\s*(?P<after>.*)\s*\Z'
-    proc = re.match(re.compile(word % ('clean'), re.I), user_list)
-    if proc:
-        user_list = proc.group('before') + ' ' + proc.group('after')
-        type_build = 2
-    proc = re.match(re.compile(word % ('update'), re.I), user_list)
-    if proc:
-        user_list = proc.group('before') + ' ' + proc.group('after')
-        type_build = 1
-    proc = re.match(re.compile(word % ('modify'), re.I), user_list)
-    if proc:
-        user_list = proc.group('before') + ' ' + proc.group('after')
-        type_build = 3
-    # ~~ Remove unwanted ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    word = r'(?P<before>.*?)\s*?-(?P<this>(%s)\b)\s*(?P<after>.*)\s*\Z'
-    for mod in list(modules.keys()):
-        proc = re.match(re.compile(word % (mod), re.I), user_list)
-        if proc:
-            user_list = proc.group('before') + ' ' + proc.group('after')
-            del modules[mod]
-    # ~~ Check forgotten ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    for mod in user_list.split():
-        if '-' == mod[0:1]:
-            raise TelemacException(\
-                    '\nCould not find the following module: '
-                    '{}'.format(mod[1:]))
-    # ~~ Deal with all ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if 'system' in user_list:
-        user_list = ' '.join(modules.keys())
-
-    return user_list, type_build
-
-
-def parse_validation_ranks(user_list):
-    """
-         Read the list of user defined ranks used as a filter of the
-         validation test case directory names in the form rnn_*,
-         where r takes values from 0 to 9 inclusive. Special keywords
-         such as all, >, or < will trigger additonal behaviours:
-           - all: includes all numbers from 0 to 9
-           - <n: includes all numbers below n
-           - >n: includes all numbers above n
-           - n: includes the number n
-
-        @param user_list (string)  modules list
-
-        @return ranks (list) user list of ranks to filter the list of validation
-                            cases
-    """
-
-    # ~~ 'all' in key ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    word = r'(?P<before>.*)\s*(?P<this>(\b(%s)\b))\s*(?P<after>.*)\s*\Z'
-    proc = re.match(re.compile(word % ('all'), re.I), user_list)
-    if proc:
-        return range(10)
-
-    ranks = []
-    # ~~ '<' and '>' in key ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    word = \
-     r'(?P<before>.*?)\s*(?P<symbol>([><]|))(?P<this>\d\b)\s*(?P<after>.*)\s*\Z'
-    while 1:
-        tmp_ul = user_list
-        proc = re.match(re.compile(word, re.I), user_list)
-        if proc:
-            if proc.group('symbol') == '<':
-                ranks.extend(range(0, int(proc.group('this'))))
-            elif proc.group('symbol') == '>':
-                ranks.extend(range(int(proc.group('this')) + 1, 10))
-            else:
-                ranks.append(int(proc.group('this')))
-            user_list = proc.group('before') + proc.group('after')
-        if tmp_ul == user_list:
-            break
-
-    # ~~ sorting out duplicates ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # there must be a better way (with tuples maybe ?)
-    for irank in range(10):
-        while ranks.count(irank) > 1:
-            ranks.remove(irank)
-
-    return sorted(ranks)
-
+    user_list = [mod for mod in modules if mod in cfg_modules]
+    return user_list

@@ -5,9 +5,9 @@ here are some recommendations about the options to use.
 
 \section{Advection}
 \begin{itemize}
-\item use the predictor-corrector distributive scheme with local implicitation for tidal flats,
-based on the PSI scheme, for the velocity and all tracers, including $k$ and $\epsilon$
-if you have them:\\
+\item use the predictor-corrector distributive scheme with local implicitation
+for tidal flats, based on the PSI scheme, for the velocity and all tracers,
+including $k$ and $\epsilon$ if you have them:\\
   / PSI scheme\\
   \telkey{SCHEME FOR ADVECTION OF VELOCITIES} = 5\\
   \telkey{SCHEME FOR ADVECTION OF K-EPSILON} = 5\\
@@ -18,7 +18,8 @@ if you have them:\\
   \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 4\\
 These are the new default values for tracers since release 8.1 and velocities +
 $k-\epsilon$. since release 9.1.\\
-\item without tidal flats, use the predictor-corrector without tidal flats treatment to gain some time\\
+\item without tidal flats, use the predictor-corrector without tidal flats
+  treatment to gain some time\\
   / Predictor-corrector without tidal flats treatment\\
   \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES} = 2\\
   \telkey{SCHEME OPTION FOR ADVECTION OF K-EPSILON} = 2\\
@@ -27,18 +28,23 @@ $k-\epsilon$. since release 9.1.\\
 \section{Friction}
 \begin{itemize}
 \item use the Nikuradse law, which is the only one that is really 3D compatible:
-the other options have been implemented to ensure an easy correspondance between 2D and 3D simulations,
-but their use is not recommended for fully 3D studies:\\
+the other options have been implemented to ensure an easy correspondance between
+2D and 3D simulations, but their use is not recommended for fully 3D studies:\\
   \telkey{LAW OF BOTTOM FRICTION} = 5,\\
-\item use a friction coefficient that is representative of the physics of your case:
-with the Nikuradse law, the friction coefficient corresponds to the characteristic height of the roughness \\
-  \telkey{FRICTION COEFFICIENT FOR THE BOTTOM} = 3 $\times$ d90.\\
-  For a natural bed with sediment of characteristic size d90 and without riddles or dunes,
-its value should be taken from van Rijn, equal to 3 $\times$ d90.
+\item use a friction coefficient that is representative of the physics of your
+case:
+with the Nikuradse law, the friction coefficient corresponds to the
+characteristic height of the roughness \\
+  \telkey{FRICTION COEFFICIENT FOR THE BOTTOM} = 3 $\times d_{90}$.\\
+  For a natural bed with sediment of characteristic size  $d_{90}$ and without
+  riddles or dunes, its value should be taken from van Rijn, equal to 3
+  $\times d_{90}$.
 In the presence of dunes, van Rijn proposes another formula,
-\item depending on the nature of the lateral walls, either use a Nikuradse law or no friction \\
+\item depending on the nature of the lateral walls, either use a Nikuradse law
+or no friction \\
   \telkey{LAW OF FRICTION ON LATERAL BOUNDARIES} = 0 or 5,
-\item as for the bed, use a physical value for \telkey{FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES},
+\item as for the bed, use a physical value for
+\telkey{FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES},
 \item remark: contrary to the friction coefficients used with the laws derived
 from the shallow water context (Manning, Strickler, Chézy, Haaland),
 the friction coefficient with the Nikuradse law does not "hide" physical effects
@@ -48,37 +54,55 @@ Thus, it is less prone to being used as a calibration parameter in the studies.
 
 \section{Mass-lumping}
 \begin{itemize}
-\item avoid using mass-lumping, unless you really have a strong constraint on computational time
-(this is the default behaviour of TELEMAC-3D): it introduces artificial dispersion in the results.
+\item If \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 (= default choice since
+release 9.0), it is mandatory to have \telkey{MASS-LUMPING FOR DEPTH} = 1.).
+If using a distributive scheme (as LIPS, Predictor-Corrector, PSI \#5, NERD \#13
+or 14, N \#4 or Leo Postma \#3) for the advection,
+\telkey{MASS-LUMPING FOR DIFFUSION} is locally changed to 1. in \telfile{DIFF3D}
+subroutine.
+If not using such choices, avoid using mass-lumping, unless you really have a
+strong constraint on computational time (this is the default behaviour of
+\telemac{3D}): it introduces artificial dispersion in the results.
 \end{itemize}
 
 \section{Semi-implicitation}
 \begin{itemize}
-\item do not change the default value for\\
+\item use the default value for\\
   \telkey{IMPLICITATION FOR DEPTH} ( = 0.55)\\
   and use \\
-  \telkey{IMPLICITATION FOR VELOCITIES} = 0.55, new default value since release 8.1. \\
+  \telkey{IMPLICITATION FOR VELOCITIES} = 0.55, new default value since release
+  8.1. \\
 %instead of the default value of 1.
 Warning: never use a value lower or equal to 0.5 for these coefficients,
-otherwise the scheme becomes unconditionnally unstable. Avoid using the value 1 too, we have observed a
-strange behaviour of the scheme in this case: it seems to introduce quite a lot of spurious diffusion,
-even though 0.99 does not... We should perform more testing and analysis to better understand this behaviour.
-\item the keyword \telkey{IMPLICITATION FOR DIFFUSION} can be left to its value by default, 1.
+otherwise the scheme becomes unconditionnally unstable. Avoid using the value 1
+too, we have observed a strange behaviour of the scheme in this case: it seems
+to introduce quite a lot of spurious diffusion, even though 0.99 does not...
+We should perform more testing and analysis to better understand this behaviour.
+\item the keyword \telkey{IMPLICITATION FOR DIFFUSION} can be left to its value
+by default, 1.
 \end{itemize}
 
 \section{Linear solvers}
 \begin{itemize}
-\item use the GMRES solver (= 7) for the matrices inversion, except diffusion
-(\telkey{SOLVER FOR PPE, SOLVER FOR PROPAGATION}).
-For the diffusion, the conjugate gradients should be good enough (solver number = 1).
+\item use the GMRES solver (= 7) for the matrix inversion of the propagation
+step (\telkey{SOLVER FOR PROPAGATION}).
+For the Poisson Pressure Equation but also the diffusion (velocities, tracers,
+$k-\epsilon$ variables, sediment: \telkey{SOLVER FOR PPE,
+SOLVER FOR DIFFUSION OF VELOCITIES, SOLVER FOR DIFFUSION OF TRACERS,
+SOLVER FOR DIFFUSION OF K-EPSILON, SOLVER FOR DIFFUSION OF SEDIMENT}), the
+conjugate gradient method (solver number = 1) is generally more efficient.
 These are the new default values since release 8.1,
+except for \telkey{SOLVER FOR PPE} which was the default value until release 8.0
+and is back to default since release 9.1 (it was GMRES = choice 7 from releases
+8.1 to 9.0),
 \item use an accuracy equal to $10^{-8}$ or lower for all solvers
-(\telkey{ACCURACY FOR PPE, ACCURACY FOR PROPAGATION, ACCURACY FOR DIFFUSION OF VELOCITIES,
-ACCURACY FOR DIFFUSION OF K-EPSILON, ACCURACY FOR DIFFUSION OF TRACERS, ACCURACY FOR DIFFUSION OF SEDIMENT}).
+(\telkey{ACCURACY FOR PPE, ACCURACY FOR PROPAGATION,
+ACCURACY FOR DIFFUSION OF VELOCITIES, ACCURACY FOR DIFFUSION OF K-EPSILON,
+ACCURACY FOR DIFFUSION OF TRACERS, ACCURACY FOR DIFFUSION OF SEDIMENT}).
 These are the new default values since release 8.1,
-\item be careful to always check in your listing that your solvers have actually converged,
-otherwise the simulation may complete but with wrong results.
-In case you do not reach the accuracy you asked for with these options,
+\item be careful to always check in your listing that your solvers have actually
+converged, otherwise the simulation may complete but with wrong results.
+In case you do not reach the accuracy you asked for with GMRES only,
 try increasing the value of \telkey{OPTION OF SOLVER FOR [...]} to 10.
 It sets the size of the Krylov subspaces used in the GMRES solver.
 You can also try using conjugate gradients or Bi-CGSTAB,
@@ -88,9 +112,10 @@ or try using the preconditionning number 34 to make the matrix inversions faster
 
 \section{Fractional steps method}
 \begin{itemize}
-\item the keyword \telkey{DYNAMIC PRESSURE IN WAVE EQUATION} can be left to its value by default NO,
-but setting it to YES may slightly reduce the numerical diffusion
-(altough we need to test it further to really characterize the behaviour of these two choices).
+\item the keyword \telkey{DYNAMIC PRESSURE IN WAVE EQUATION} can be left to its
+value by default NO, but setting it to YES may slightly reduce the numerical
+diffusion (altough we need to test it further to really characterize the
+behaviour of these two choices).
 \end{itemize}
 
 \section{Free surface}
@@ -112,20 +137,26 @@ You should try without it before trying to use it.
 
 \section{Tidal flats}
 \begin{itemize}
-\item use \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 if possible,
-\item use \telkey{TREATMENT ON TIDAL FLATS FOR TRACERS} = 1 to ensure conservation.
+\item use \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2, new default value since
+release 9.0.
+%TREATMENT ON TIDAL FLATS FOR TRACERS = 1 is only taken into account in diff3d.F
+%if MSK is true, i.e.  OPTBAN = 2, MSKUSE or MSKOBS is true
+%\item use \telkey{TREATMENT ON TIDAL FLATS FOR TRACERS} = 1 to ensure
+%conservation.
 \end{itemize}
 
 \section{Turbulence}
 \begin{itemize}
-\item trying to use the $k$-$\epsilon$ model (= 3) on the vertical and the horizontal directions,
-or the Spalart-Allmaras one (= 5), also in both directions,
-instead of the mixing length model which is not flexible, since it is a zero-equation model.
-However, for stratification simulations, the mixing length model
-may provide better results than any other (the $k-\epsilon$ model tends to mix too much).
+\item trying to use the $k$-$\epsilon$ model (= 3) on the vertical and the
+horizontal directions, or the Spalart-Allmaras one (= 5), also in both
+directions, instead of the mixing length model which is not flexible, since it
+is a zero-equation model.
+However, for stratification simulations, the mixing length model may provide
+better results than any other (the $k-\epsilon$ model tends to mix too much).
 \end{itemize}
 
 \section{Other numerical options}
 \begin{itemize}
-\item do not change the matrix storage, simply do not include it from the steering file.
+\item do not change the matrix storage, simply do not include it from the
+steering file.
 \end{itemize}

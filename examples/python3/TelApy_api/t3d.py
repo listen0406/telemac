@@ -2,11 +2,12 @@
 """
 Example of a TelApy TELEMAC-3D run (test case gouttedo)
 """
-from os import chdir, environ, getcwd, path
+from os import chdir, getcwd, path
 
 import numpy as np
 from mpi4py import MPI
 
+from configuration.cfg import get_config
 from telapy.api.t3d import Telemac3d
 from vvytel.vnv_api import copy_files
 
@@ -21,12 +22,11 @@ def main(recompile=True):
     """
     comm = MPI.COMM_WORLD
 
-    root = environ.get('HOMETEL', path.join('..', '..', '..'))
+    val_root = get_config().get_val_root()
 
     pwd = getcwd()
 
-    cas_file = path.join(root, 'examples', 'telemac3d', 'gouttedo',
-                         't3d_gouttedo.cas')
+    cas_file = path.join(val_root, 'telemac3d', 'gouttedo', 't3d_gouttedo.cas')
 
     ncsize = comm.Get_size()
 

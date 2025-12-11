@@ -2,14 +2,12 @@ r""" @brief collection of processing methods for runcode.py
 """
 
 import shutil
-from os import chdir, getcwd, listdir, mkdir, path, remove
+from os import getcwd, listdir, mkdir, path
 
-from config import CFGS
+from configuration.cfg import get_config
 from data_manip.computation.amp2wave import amp2wave
 from utils.exceptions import TelemacException
-from utils.files import (get_file_content, is_newer, put_file_content,
-                         symlink_file)
-from utils.messages import Messages
+from utils.files import is_newer, put_file_content, symlink_file
 
 
 def check_para_tilling(in_tile, in_node, in_size, ncruns, cas_ncsize):
@@ -112,7 +110,7 @@ def hide_root(string):
     @return (string) The updated string
     """
 
-    return string.replace(CFGS.get_root(), "<root>")
+    return string.replace(get_config().get_root(), "<root>")
 
 
 def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
@@ -507,162 +505,36 @@ def process_config(lang):
     return True
 
 
-def process_executable(working_dir, pbin, plib, pobj, system,
-                       trace, code_name):
+def process_executable(working_dir, user_fortran_manager, code_name):
     """
-    @brief Process the excecutable including:
-        - checking the presence and the validity of the current executable
-        - if necessary, copying the FORTRAN files in the temporary directory
-        - if necessary, compiling the FORTRAN into the executable
-        The background of this function sits where the CAS file is
+    @brief Process the excecutable, in particular:
+           - Check for the presence of the currently used TELEMAC code
+		     executable and copy it to the working directory if ncessary
+           - If necessary, build a User Fortran dynamic library
 
-    @param working_dir (string)  Working directory
-    @param pbin (string) Location of the default executables
-    @param plib (string) location of the associated libs (and cmdx files)
-    @param pobj (string) location of the associated objs (and cmdo files)
-    @param system (dict) Configuration info
-    @param trace TODO
-    @param code_name (string) Name of the module
+    @param working_dir (str) Working directory
+    @param user_fortran_manager (UserFortranManager) An instance of a User Fortran manager used
+                                                     to build the user Fortran library
+    @param code_name (str) The TELEMAC module name
 
-    @return exe_fort: name of the executable whether copied or compiled and a
-
-    @note even in case of coupling, the principal executable remains
-    @note possible fortran files may or may not be associated with the
-        principal code and may be files or directories
-    @note If the executable exist, and that the user fortran files have not
-        changed and that the system has not been recompiled,
-        then the executable remains valid
-    @note The name of the executable is taken to be based on the name defined
-        by the user, i.e. the name of the PRINCI whether it is a file or a
-        directory.
-    @note
-        - exe_file: The name of the default executable as well as the system
-          preference for that file extension
-        - ori_file: The user define name of the executable,
-          based on the name of
-          the FORTRAN FILE whether a file or a directory.
-        - use_name,obj_name,f90_name,obj_cmd,exe_cmd
+    @return exe_file (str) Path to the TELEMAC executable
     """
-    # ~~ exception error, if any
-    mes = Messages(size=10)
-    # ~~ saving current location
-    curdir = getcwd()
-    # ~~ default executable (no user defined fortran file(s)
-    exe_file = path.join(pbin, code_name+system['sfx_exe'])
+    # Copy the code executable to the working directory
+    exe_file = get_config().get_module_info(code_name)['exe']
     if not path.exists(exe_file):
         raise TelemacException(
-            '\nNot able to find your default executable: ' +
-            exe_file + '\n' +
-            '\n ... you have to compile this module at least: ' +
-            code_name)
+            f'\nNot able to find {code_name} executable: '
+            f'{exe_file}\n\n ... you may need to build it'
+        )
 
-    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~> All user fortran have been copied in user_fortran
-    #
-    ori_fort = []
-    tmp_fortran_dir = path.join(working_dir, "user_fortran")
-    if path.exists(tmp_fortran_dir):
-        # Sort them to force order of compilation
-        for f in sorted(listdir(tmp_fortran_dir)):
-            # If we found a compiled file removing it
-            if f.endswith(system['sfx_obj']):
-                remove(path.join(tmp_fortran_dir, f))
-            else:
-                ori_fort.append(path.join(tmp_fortran_dir, f))
+    shutil.copy2(exe_file, working_dir)
+    exe_file = path.join(working_dir, exe_file)
 
-    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # ~~> Getting name of executable in working dir
-    #
-    # ~~ case of user fortran
-    if ori_fort != []:
-        # wir_fort working sub-directory,
-        # locally contain all user fortran files
-        use_file = 'out_user_fortran'+system['sfx_exe']
-    #
-    # ~~ without user fortran
-    else:
-        # ~~ default executable
-        use_file = 'out_' + code_name + system['sfx_exe']
-    exe_fort = path.join(working_dir, use_file)
+    fortran_dir = path.join(working_dir, 'user_fortran')
+    if path.exists(fortran_dir):
+        user_fortran_manager.build_library(fortran_dir)
 
-    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # copy the default executable
-    if ori_fort == []:
-        shutil.copy2(exe_file, exe_fort)
-
-    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    else:
-        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        # ~~> Compiling fortran file(s)
-        # ~~ default command line for compilation of obects
-        cmdo_file = path.join(pobj, code_name+'.cmdo')
-        if not path.exists(cmdo_file):
-            raise TelemacException(
-                '\nNot able to find your OBJECT command line: ' +
-                cmdo_file + '\n' +
-                '\n ... you have to compile this module at least: ' +
-                code_name)
-        obj_cmd = get_file_content(cmdo_file)[0]
-        # ~~ make the keys portable (no full path)
-        for k in trace:
-            obj_cmd = obj_cmd.replace('['+k+']', path.normpath(trace[k]))
-        # ~~ into local compilation
-        chdir(tmp_fortran_dir)
-        print('  > compiling objs')
-        # ~~ compilation one file at a time
-        objs = []
-        # Reordonning user fortran to compile module first
-        # Are considered modules files beginning the letter m
-        user_files = []
-        tmp = []
-        for f90 in ori_fort:
-            # /!\ TODO avoid using hard-coded explicit assumptions
-            #             use get_principal_wrap_names(f90)[0], or better,
-            # scan the local user tree
-            if f90.lower()[0] == "m":
-                user_files.append(f90)
-            else:
-                tmp.append(f90)
-        user_files.extend(tmp)
-        # Looping on ordered fortran files
-        for f90 in user_files:
-            obj_name = path.splitext(f90)[0]+system['sfx_obj']
-            print('         compiling: '+path.basename(f90), end='')
-            tail, code = mes.run_cmd(obj_cmd.replace('<f95name>', f90)\
-                                            .replace('<objname>', obj_name),
-                                     False)
-            if code != 0:
-                raise TelemacException(
-                    'Could not compile your FORTRAN (runcode=' +
-                    str(code)+').\n        '+tail)
-            print(' ... completed')
-            objs.append(obj_name)
-        # ~~ default command line for linkage into an executable
-        cmdx_file = path.join(plib, code_name+'.cmdx')
-        if not path.exists(cmdx_file):
-            raise TelemacException(
-                '\nNot able to find your EXECUTE command line: '
-                + cmdx_file + '\n'
-                + '\n ... you have to compile this module '
-                'at least: ' + code_name)
-        exe_cmd = get_file_content(cmdx_file)[0]
-        # ~~ make the keys portable (no full path)
-        for k in trace:
-            exe_cmd = exe_cmd.replace('['+k+']', path.normpath(trace[k]))
-        exe_cmd = exe_cmd.replace('<objs>', ' '.join(objs))\
-            .replace('<exename>', '"'+exe_fort+'"')
-        tail, code = mes.run_cmd(exe_cmd, False)
-        if code != 0:
-            raise TelemacException(
-                'Could not link your executable (runcode=' +
-                str(code)+').\n        '+tail)
-        print('         created: '+path.basename(exe_fort))
-
-        # ~~ out of local compilation
-        chdir(curdir)
-
-    return exe_fort
-
+    return exe_file
 
 def print_twice(pipe, ofile, last_line):
 

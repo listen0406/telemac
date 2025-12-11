@@ -4,7 +4,7 @@ Class for Telemac steering file manipulation
 import re
 import shutil
 from collections import OrderedDict
-from os import getenv, path
+from os import path
 
 from execution.telemac_dico import DICOS, TelemacDico
 from execution.tools import (EMPTY_LINE, KEY_COMMENT, KEY_EQUALS, KEY_NONE,
@@ -24,22 +24,22 @@ def get_dico(module):
     """
     Return the dictionary path of a given module.
 
-    @param module (str) Name of the TELEMAC-MASCARET module.
+    @param module (str) Name of the TELEMAC module.
 
-    @exception TelemacException Exception raised when the TELEMAC root
-    directory is not found.
+    @exception TelemacException Exception raised when the dictionary
+                                is not found.
 
     @return str The dictionary path.
     """
-    from config import CFGS
-    if CFGS is not None and CFGS.cfgname != "":
-        root = CFGS.get_root()
-    else:
-        root = getenv("HOMETEL")
-        if root is None:
-            raise TelemacException("Unable to find TELEMAC root directory")
+    from configuration.cfg import get_config
 
-    return path.join(root, "sources", module, f"{module}.dico")
+    dico_path = get_config().get_module_info(module)["dico"]
+    if not path.exists(dico_path):
+        raise TelemacException(
+            f"Unable to find {module} dictionary at {dico_path}"
+        )
+
+    return dico_path
 
 
 class TelemacCas():

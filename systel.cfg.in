@@ -1,0 +1,17 @@
+# ____________________                             _______________________________
+# ___________________/ TELEMAC configuration file /______________________________/
+#
+[general]
+language: @TELEMAC_LANGUAGE@
+modules: @TELEMAC_MODULES@
+version: @TELEMAC_VERSION@
+#
+sfx_zip: @ARCHIVE_EXTENSION@
+#
+val_root: <root>/examples
+#
+val_rank: all
+#
+cmd_doxygen: @DOXYGEN_COMMAND@
+#
+mpi_cmdexec: @MPI_COMMAND@

@@ -4652,11 +4652,13 @@ MNEMO = 'OPT\_SOFT'
 CHOIX =
 '0="Pas une frontiere douce"';
 '1="Methode 1. Proportionnel a la vitesse"';
-'2="Methode 2. Proportionnel au carre de la vitesse"'
+'2="Methode 2. Proportionnel au carre de la vitesse"';
+'3="Methode 3. Proportionnel a la vitesse, avec vitesse specifiee."'
 CHOIX1 =
 '0="Not a soft boundary"';
 '1="Method 1. Proportional to the speed"';
-'2="Method 2. Proportional to the square of speed"'
+'2="Method 2. Proportional to the square of speed"';
+'3="Method 3. Proportional to the speed, using specified velocity."'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -4668,17 +4670,21 @@ AIDE =
 'On donne un entier par frontiere liquide.
 Les choix possibles sont :
 \begin{itemize}
-\item 0 : Pas une frontiere douce ;
+\item 0 : Pas une frontiere douce (defaut) ;
 \item 1 : Methode 1. Proportionnel a la vitesse ;
-\item 2 : Methode 2. Proportionnel au carre de la vitesse.
+\item 2 : Methode 2. Proportionnel au carre de la vitesse ;
+\item 3 : Methode 3. Proportionnel a la vitesse, utilise la vitesse
+specifiee dans le \telkey{FICHIER DES FRONTIERES LIQUIDES}.
 \end{itemize}'
 AIDE1 =
 'One integer per liquid boundary is given.
 Possible choices are:
 \begin{itemize}
-\item 0: Not a soft boundary ,
+\item 0: Not a soft boundary (default),
 \item 1: Method 1. Proportional to the speed,
-\item 2: Method 2. Proportional to the square of speed.
+\item 2: Method 2. Proportional to the square of speed,
+\item 3: Method 3. Proportional to the speed, using the velocity
+specified in the \telkey{LIQUID BOUNDARIES FILE}.
 \end{itemize}'
 /
 NOM = 'COEFFICIENT POUR LES FRONTIERES DOUCES'
@@ -5814,8 +5820,8 @@ NOM1 = 'SOLVER FOR PPE'
 TYPE = INTEGER
 INDEX = 72
 TAILLE = 1
-DEFAUT = 7
-DEFAUT1 = 7
+DEFAUT = 1
+DEFAUT1 = 1
 MNEMO = 'SLVPOI\%SLV'
 CHOIX =
 '1="GRADIENT CONJUGUE"';
@@ -5857,8 +5863,9 @@ Les choix possibles sont :
 \item 7 : GMRES ;
 \item 8 : solveur direct.
 \end{itemize}
-Ancienne valeur par defaut = 1 (gradient conjugue) jusqu a la version
-V8P0.'
+Ancienne valeur par defaut = 7 (GMRES) entre les versions 8.1 et 9.0.
+Depuis la version 9.1, retour a l ancienne valeur par defaut jusqu a la
+version 8.0.'
 AIDE1 =
 'Choice of the solver for the Poisson Pressure Equation.
 Possible choices are:
@@ -5872,7 +5879,9 @@ Possible choices are:
 \item 7: GMRES,
 \item 8: direct solver.
 \end{itemize}
-Old default value = 1 (conjugate gradient) until version V8P0.'
+Old default value = 7 (GMRES) between releases 8.1 and 9.0.
+Since release 9.1, back to previous old default value until release
+8.0.'
 /
 NOM = 'PRECISION POUR PPE'
 NOM1 = 'ACCURACY FOR PPE'

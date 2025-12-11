@@ -118,6 +118,7 @@ SEDIMENT PARAMETERS:
   SUSPENSION FORMULA                                 : 2
   SUSPENSION CALIBRATION COEFFICIENT                 : 1.
   SUSPENSION SETTLING VELOCITY                       : 0.
+  SUSPENSION USE ROUSE PROFILE                       : no
   SUSPENSION CRITICAL STABILIZATION                  : no
   SUSPENSION CRITICAL STABILIZATION COEFFICIENT      : 0.2
   ACTIVATE BEDLOAD                                   : no
@@ -159,4 +160,4 @@ ADVANCED NUMERICAL PARAMETERS:
   NON ERODIBLE BED FLUX LIMITER                      : 1
   NON ERODIBLE BED DAMPING REGION                    : 1
   SUSPENSION TAU SCHEME                              : 1
-  SUSPENSION TRACER TIME SCHEME                      : 1
+  SUSPENSION TRACER TIME SCHEME                      : 0

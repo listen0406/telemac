@@ -25,7 +25,7 @@ The characteristics of the case are the following:
 \item Total duration of the event $T$ = 4,000~s,
 \item Valley length $L$ = 18~km,
 \item Maximum valley width $l_M$ = 7~km,
-\item Reynolds Number \textbf{$R_e = \dfrac{U_0 \times H_0}{\nu} =  4.12 \times 10^8$} where $\nu$ is the kinematic viscosity of water,
+\item Reynolds Number \textbf{$R_e = \dfrac{U_0 \times H_0}{\nu} =  4.1 \times 10^8$} where $\nu$ is the kinematic viscosity of water,
 \item Froude Number \textbf{$F_r = \dfrac{U_0}{\sqrt{g \times H_0}} = 0.32$} where $g$ is the gravity acceleration.
 \end{itemize}.
 
@@ -55,7 +55,7 @@ Two 2D triangular meshes are tested: \\
   \caption{Malpasset case meshes.}\label{fig:malpasset:Mesh}
 \end{figure}
 In this 2D mesh, the dam is modelled by a straight line between the points of
-coordinates (4,701.18 m ; 4,143.10 m) and (4,655.50 m ; 4,392.10 m).
+coordinates (4,701.183~m ; 4,143.407~m) and (4,655.553~m ; 4,392.104~m).
 Its location is shown in Figure \ref{fig:malpasset:mesh_dam}.
 For the construction of the 3D mesh, two discretizations with 2 or 6 layers regularly spaced on the
 vertical are tested.
@@ -78,6 +78,11 @@ that occured. Therefore, the IGN map of Saint-Tropez, Number 3, of year 1931, wa
 \end{figure}
 
 \subsection{Numerical parameters}
+
+To avoid some spurious oscillations in particular in the velocity maps of this
+example, \telkey{FREE SURFACE GRADIENT COMPATIBILITY} is set to 0.8.
+Moreover, \telkey{IMPLICITATION FOR VELOCITIES} is set to 0.9 rather than 1.
+(previous value until release 9.0).
 
 \subsection{Initial conditions}
 At the beginning of the simulation, the dam is assumed undamaged and the reservoir is full. There is no water in the downstream valley, and no velocity in all the domain.

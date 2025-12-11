@@ -9,10 +9,12 @@
 import ctypes
 import logging
 import os
+import sys
 from datetime import datetime
 
 import numpy as np
 
+from configuration.cfg import get_config
 from execution.mascaret_cas import MascaretCas
 from utils.exceptions import TelemacException
 
@@ -88,26 +90,20 @@ class Mascaret():
             return 'Error could not be retrieved from MASCARET...'
         return err_mess_c[0]
 
-    def load_mascaret(self, libmascaret):
-        """Load Mascaret library
-
-        :param str libmascaret: path to the library
-        """
-        ld_library = os.getenv('LD_LIBRARY_PATH')
-        self.logger.debug('LD_LIBRARY_PATH: {}'.format(ld_library))
-        self.logger.info('Loading {}...'.format(libmascaret))
+    def load_mascaret(self):
+        """Load the MASCARET library"""
+        config = get_config()
+        library = config.get_module_info("mascaret")["lib"]
+        self.logger.info(f"Loading {library}...")
         try:
-            self.libmascaret = ctypes.CDLL(libmascaret)
+            self.libmascaret = ctypes.CDLL(library)
         except OSError:
             raise SystemExit
         except Exception as tbe:
-
-            self.logger.exception("Unable to load: {}. Check the "
-                                  "environment variable LIBMASCARET: {}"
-                                  .format(libmascaret, tbe))
+            self.logger.exception(f"Unable to load {library}: {tbe}")
             raise SystemExit
         else:
-            self.logger.info('Library loaded.')
+            self.logger.info("Library loaded.")
 
     def __init__(self, log_level='INFO'):
         """
@@ -123,13 +119,8 @@ class Mascaret():
             i_log = logging.CRITICAL
         logging.basicConfig(level=i_log)
         self.logger.info('Using MascaretApi')
-        # Load the library libmascaret.(so|dll)
-        try:
-            libmascaret = 'libmascaret.so'
-            self.load_mascaret(libmascaret)
-        except SystemExit:
-            libmascaret = 'libmascaret.dll'
-            self.load_mascaret(libmascaret)
+        # Load the MASCARET library
+        self.load_mascaret()
         self.iprint = 0
         self.id_masc = None
 
@@ -1050,13 +1041,13 @@ class Mascaret():
         del ibief
         del oribf
         del endbf            
-                   
+
         # variables
         elevation = [self.get('State.Z', i)
                      for i in range(self.nb_nodes)]
         discharge = [self.get('State.Q', i)
                      for i in range(self.nb_nodes)]
-          
+
         with open(out_file, 'w') as lig:
             # Header
             lig.write('RESULTATS CALCUL, DATE :  '

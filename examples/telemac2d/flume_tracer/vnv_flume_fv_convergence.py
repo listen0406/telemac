@@ -4,7 +4,7 @@ Validation script for flume tracer
 """
 import numpy as np
 
-from config import CFGS
+from configuration.cfg import get_config
 from execution.telemac_cas import TelemacCas, get_dico
 from pretel.stbtel_refine import run_refine
 from vvytel.vnv_study import AbstractVnvStudy
@@ -76,7 +76,7 @@ class VnvStudy(AbstractVnvStudy):
         # Define the cases and studies:
         #
         # get TELEMAC root directory
-        root_dir = CFGS.get_root()
+        root_dir = get_config().get_root()
 
         # Loop over schemes
         for ids, sc in enumerate(self.schemes):

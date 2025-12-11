@@ -42,21 +42,22 @@ integer, parameter :: SINGULARITE_TYPE_NB_MAX         = 8
 
 TYPE SINGULARITE_T
   sequence
-  character(30) :: Nom          ! Nom du seuil ou du barrage
-  integer       :: Numero       ! Numero du seuil
-  integer       :: NumBranche   ! Numero de la branche
-  real(DOUBLE)  :: AbscisseRel  ! Abscisse relative
-  integer       :: Section      ! Numero de la section
-  integer       :: Type         ! Type
-  logical       :: EtatEfface   ! Etat efface
-  Integer       :: Epaisseur_seuil ! Seuil epais ou mince (1 seuil epais)
-  real(DOUBLE)  :: CoteCrete    ! Cote de crete
-  real(DOUBLE)  :: CoeffDebit   ! Coefficient de debit
-  real(DOUBLE)  :: CoteRupture  ! Cote de rupture
-  real (DOUBLE) :: Pente        ! Pente d'ouverture de la breche
-  real (DOUBLE) :: Debit        ! Debit constant a travers la singularite
-  real(DOUBLE)  :: LargeurVanne ! Largeur de la vanne
-  integer       :: NumeroLoi    ! Numero de la loi
+  character(30)                         :: Nom          ! Nom du seuil ou du barrage
+  integer                               :: Numero       ! Numero du seuil
+  integer                               :: NumBranche   ! Numero de la branche
+  real(DOUBLE)                          :: AbscisseRel  ! Abscisse relative
+  integer                               :: Section      ! Numero de la section
+  integer                               :: Type         ! Type
+  logical                               :: EtatEfface   ! Etat efface
+  Integer                               :: Epaisseur_seuil ! Seuil epais ou mince (1 seuil epais)
+  real(DOUBLE)                          :: CoteCrete    ! Cote de crete
+  real(DOUBLE), dimension(:)  , pointer :: CoeffDebit   ! Coefficient de debit
+  real(DOUBLE)                          :: CoteRupture  ! Cote de rupture
+  real (DOUBLE)                         :: Pente        ! Pente d'ouverture de la breche
+  real (DOUBLE)                         :: Debit        ! Debit constant a travers la singularite
+  real(DOUBLE)                          :: LargeurVanne ! Largeur de la vanne
+  integer                               :: LawGate      ! Loi de debit de la vanne
+  integer                               :: NumeroLoi    ! Numero de la loi
 
   real(DOUBLE), dimension(:)  , pointer :: PtZ      => null() ! Points Zamont de la loi
   real(DOUBLE), dimension(:)  , pointer :: PtQ      => null() ! Points Q de la loi
@@ -66,6 +67,7 @@ TYPE SINGULARITE_T
   real(DOUBLE)                          :: PtZinf   ! Cote inf de la vanne
   real(DOUBLE), dimension(:)  , pointer :: PtX      => null() ! Abscisses de la crete
   real(DOUBLE), dimension(:)  , pointer :: PtY      => null() ! Cotes     de la crete
+
 
 end type SINGULARITE_T
 
@@ -117,6 +119,9 @@ contains
         i=i+1
         tabNomVar(i)         ="Model.Weir.GateLength"
         tabDescriptionVar(i) ="Length of the gate"
+        i=i+1
+        tabNomVar(i)         ="Model.Weir.GateLaw"
+        tabDescriptionVar(i) ="Law of orifice discharge"
         i=i+1
         tabNomVar(i)         ="Model.Weir.GraphNum"
         tabDescriptionVar(i) ="Graph number"
@@ -197,8 +202,8 @@ contains
           TypeVar = 'DOUBLE'
           dimVar                = 0
        else if ( index(NomVar, 'Model.Weir.DischCoef') > 0) then
-          TypeVar = 'DOUBLE'
-          dimVar                = 0
+          TypeVar = 'TABDOUBLE'
+          dimVar                = 1
        else if ( index(NomVar, 'Model.Weir.BrkLevel') > 0) then
           TypeVar = 'DOUBLE'
           dimVar                = 0
@@ -210,7 +215,10 @@ contains
           dimVar                = 0
        else if ( index(NomVar, 'Model.Weir.GateLength') > 0) then
           TypeVar = 'DOUBLE'
-          dimVar                = 0
+          dimVar                = 0 
+       else if ( index(NomVar, 'Model.Weir.GateLaw') > 0) then
+          TypeVar = 'INT'
+          dimVar                = 0 
        else if ( index(NomVar, 'Model.Weir.GraphNum') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
@@ -308,7 +316,11 @@ contains
          taille2 = 0
          taille3 = 0
       else if ( index(NomVar, 'Model.Weir.DischCoef') > 0) then
-         taille1 = 0
+         if (ASSOCIATED(Instance%CoeffDebit)) then
+            taille1 = size(Instance%CoeffDebit)
+         else
+            taille1 = 0
+         endif
          taille2 = 0
          taille3 = 0
       else if ( index(NomVar, 'Model.Weir.BrkLevel') > 0) then
@@ -324,6 +336,10 @@ contains
          taille2 = 0
          taille3 = 0
       else if ( index(NomVar, 'Model.Weir.GateLength') > 0) then
+         taille1 = 0
+         taille2 = 0
+         taille3 = 0
+      else if ( index(NomVar, 'Model.Weir.GateLaw') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
@@ -424,6 +440,19 @@ contains
       !----------------------------------------------------------
       ! Modification de la taille des pointers de types primitifs
       !----------------------------------------------------------
+      if ( index(NomVar, 'Model.Weir.DischCoef') > 0) then
+        if (ASSOCIATED(Instance%CoeffDebit)) then
+           t1 = size(Instance%CoeffDebit)
+           if (t1 /= NewT1) then
+              DEALLOCATE(Instance%CoeffDebit, STAT=err)
+              if (err /= 0) then
+                 SET_TAILLE_VAR_SINGULARITE = err
+                 MessageErreur = 'SET_TAILLE_VAR_SINGULARITE : Unable to deallocate SINGULARITE_T.CoeffDebit'
+                 return
+              endif
+           endif
+        endif
+      endif
       if ( index(NomVar, 'Model.Weir.PtQ') > 0) then
         if (ASSOCIATED(Instance%PtQ)) then
            t1 = size(Instance%PtQ)
@@ -580,7 +609,7 @@ contains
       else if ( index(NomVar, 'Model.Weir.CrestLevel') > 0) then
          valeur = Instance%CoteCrete
       else if ( index(NomVar, 'Model.Weir.DischCoef') > 0) then
-         valeur = Instance%CoeffDebit
+         valeur = Instance%CoeffDebit(index1)
       else if ( index(NomVar, 'Model.Weir.BrkLevel') > 0) then
          valeur = Instance%CoteRupture
       else if ( index(NomVar, 'Model.Weir.Slope') > 0) then
@@ -638,6 +667,8 @@ contains
          valeur = Instance%Type
       else if ( index(NomVar, 'Model.Weir.Thickness') > 0) then
          valeur = Instance%Epaisseur_seuil
+      else if ( index(NomVar, 'Model.Weir.GateLaw') > 0) then
+         valeur = Instance%LawGate
       else if ( index(NomVar, 'Model.Weir.GraphNum') > 0) then
          valeur = Instance%NumeroLoi
       else
@@ -723,7 +754,7 @@ contains
       else if ( index(NomVar, 'Model.Weir.CrestLevel') > 0) then
          Instance%CoteCrete = valeur
       else if ( index(NomVar, 'Model.Weir.DischCoef') > 0) then
-         Instance%CoeffDebit = valeur
+         Instance%CoeffDebit(index1) = valeur
       else if ( index(NomVar, 'Model.Weir.BrkLevel') > 0) then
          Instance%CoteRupture = valeur
       else if ( index(NomVar, 'Model.Weir.Slope') > 0) then
@@ -779,6 +810,8 @@ contains
          Instance%Type = valeur
       else if ( index(NomVar, 'Model.Weir.Thickness') > 0) then
          Instance%Epaisseur_seuil = valeur
+      else if ( index(NomVar, 'Model.Weir.GateLaw') > 0) then
+         Instance%LawGate = valeur
       else if ( index(NomVar, 'Model.Weir.GraphNum') > 0) then
          Instance%NumeroLoi = valeur
       else
@@ -855,6 +888,18 @@ contains
       !----------------------------------------------
       ! Desallocation des pointers de types primitifs
       !----------------------------------------------
+      if (ASSOCIATED(Instance%CoeffDebit)) then
+          taille = SIZE(Instance%CoeffDebit)
+          if (taille > 0) then
+              DEALLOCATE(Instance%CoeffDebit, STAT=err)
+              if (err /= 0) then
+                  DESALLOUE_SINGULARITE = err
+                  MessageErreur = 'Unable to deallocate SINGULARITE_T.CoeffDebit'
+                  return
+              endif
+          endif
+      endif
+      NULLIFY(Instance%CoeffDebit)
       if (ASSOCIATED(Instance%PtZ)) then
           taille = SIZE(Instance%PtZ)
           if (taille > 0) then

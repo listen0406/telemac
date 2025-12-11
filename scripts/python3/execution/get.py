@@ -3,62 +3,69 @@ r""" @brief collection of get methods for runcode.py
 
 from os import path
 
+from configuration.cfg import get_config
+from utils.exceptions import TelemacException
 
-def get_gretel_cmd(pbin, cfg):
+
+def get_gretel_cmd():
     """
     @brief Returns the command to execute GRETEL and its arguments
 
-    @param pbin (string): path to partel executable from root
-    @param cfg (string):  configuration file information
-
-    @return execmd (string): the text string that will be executed
-     on the system
+    @return (str) The full path to GRETEL executable
     """
-    # ~~> Temporary variable to keep pbin unchanged
-    par_dir = pbin
-    if cfg['PARTEL'] != {}:
-        if 'PATH' in cfg['PARTEL']:
-            par_dir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
-                                                    .replace('<config>', pbin)
-    # ~~> GRETEL Executable
-    execmd = path.join(par_dir, 'gretel'+cfg['SYSTEM']['sfx_exe'])
+    config = get_config()
 
-    return execmd
+    if "PARTEL" in config.settings and "PATH" in config.settings["PARTEL"]:
+        # User defined PARTEL path
+        exe_path = path.join(config.settings["PARTEL"]["PATH"], "gretel")
+    else:
+        # Fallback to default
+        exe_path = config.get_module_info("gretel")["exe"]
+
+    if not path.exists(exe_path):
+        raise TelemacException(
+            f"Cannot find {exe_path}: no such file or directory"
+        )
+
+    return exe_path
 
 
-def get_partel_cmd(pbin, cfg, mpi_cmd):
+def get_partel_cmd(mpi_cmd):
     """
     @brief Returns the command to execute PARTEL and its arguments
 
-    @param pbin (string): path to to partel executable from root
-    @param cfg (string): configuration file information
-    @param mpi_cmd (string): Command to execute in parallel
+    @param mpi_cmd (str) Command to execute in parallel
 
-    @return execmd (string): the text string that will be executed
-        on the system
+    @return (str) The full PARTEL command
     """
-    # ~~> Temporary variable to keep pbin unchanged
-    par_dir = pbin
-    if cfg['PARTEL'] != {}:
-        if 'PATH' in cfg['PARTEL']:
-            par_dir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
-                                                    .replace('<config>', pbin)
-    # ~~> Default call to PARTEL
-    execmd = path.join(pbin, 'partel'+cfg['SYSTEM']['sfx_exe'] +
-                             ' < <partel.par> >> <partel.log>')
-    # ~~> User defined call to PARTEL
-    if cfg['PARTEL'] != {}:
-        if 'EXEC' in cfg['PARTEL']:
-            execmd = cfg['PARTEL']['EXEC']
+    config = get_config()
+
+    exe_cmd = ""
+    if "PARTEL" in config.settings and "EXEC" in config.settings["PARTEL"]:
+        # User defined PARTEL command
+        exe_cmd = config.settings["PARTEL"]["EXEC"]
+    elif "PARTEL" in config.settings and "PATH" in config.settings["PARTEL"]:
+        # User defined PARTEL path
+        exe_path = path.join(config.settings["PARTEL"]["PATH"], "partel")
+    else:
+        # Fallback to default
+        exe_path = config.get_module_info("partel")["exe"]
+
+    if not exe_cmd:
+        if not path.exists(exe_path):
+            raise TelemacException(
+                f"Cannot find {exe_path}: no such file or directory"
+            )
+        exe_cmd = f"{exe_path} < <partel.par> >> <partel.log>"
+
     # ~~> Replacement of known keys
     # <mpi_cmdexec> and <exename> should be known by now
-    if cfg['MPI'] != {}:
-        execmd = execmd.replace('<mpi_cmdexec>', mpi_cmd)\
-                            .replace('<exename>', '')
-    # <root> and <config> are part of the arguments
-    execmd = execmd.replace('<root>', cfg['root']).replace('<config>', par_dir)
+    if config.settings["MPI"] != {}:
+        exe_cmd = exe_cmd.replace("<mpi_cmdexec>", mpi_cmd).replace(
+            "<exename>", ""
+        )
 
-    return execmd
+    return exe_cmd
 
 
 def get_ncsize(cas):
@@ -76,66 +83,65 @@ def get_ncsize(cas):
     return ncsize
 
 
-def get_mpi_cmd(cfg_mpi):
+def get_mpi_cmd(settings):
     """
     @brief Gets the MPI command to be executed from the config file
 
-    @param cfg_mpi (string): MPI EXEC command in the config file
+    @param settings (string): MPI parameters from the configuration file
 
     @return mpi_cmd (string): MPI command to be executed
     """
     # ~~> Executable
-    mpi_cmd = cfg_mpi['EXEC']
+    mpi_cmd = settings['EXEC']
     # ~~> host file
     hostfile = ''
-    if 'HOSTFILE' in cfg_mpi:
-        hostfile = cfg_mpi['HOSTFILE']
+    if 'HOSTFILE' in settings:
+        hostfile = settings['HOSTFILE']
     mpi_cmd = mpi_cmd.replace('<hostfile>', hostfile)
     # ~~> stdin file
     infile = ''
-    if 'INFILE' in cfg_mpi:
-        infile = cfg_mpi['INFILE']
+    if 'INFILE' in settings:
+        infile = settings['INFILE']
     mpi_cmd = mpi_cmd.replace('<mpi_infile>', infile)
 
     return mpi_cmd
 
 
-def get_hpc_cmd(cfg_hpc):
+def get_hpc_cmd(settings):
     """
     @brief Gets the HPC command to be executed from the config file
 
-    @param cfg_hpc (string): HPC configuration in the CONFIG file,
-           either from EXCODE or PYCODE
+    @param settings (string): HPC parameters from the configuration file,
+                              either from EXCODE or PYCODE
 
     @return hpc_cmd (string): HPC command to be executed
     """
     # ~~> Executable
-    if 'EXCODE' in cfg_hpc:
-        hpc_cmd = cfg_hpc['EXCODE']
-    elif 'PYCODE' in cfg_hpc:
-        hpc_cmd = cfg_hpc['PYCODE']
+    if 'EXCODE' in settings:
+        hpc_cmd = settings['EXCODE']
+    elif 'PYCODE' in settings:
+        hpc_cmd = settings['PYCODE']
     # ~~> script
-    if 'STDIN' in cfg_hpc:
-        hpc_stdin = cfg_hpc['STDIN'][0]
+    if 'STDIN' in settings:
+        hpc_stdin = settings['STDIN'][0]
         hpc_cmd = hpc_cmd.replace('<hpc_stdin>', hpc_stdin)
 
     return hpc_cmd
 
 
-def get_hpc_depend(cfg_hpc):
+def get_hpc_depend(settings):
     """
     @brief Gets the HPC jobs dependency (for example, only launch a job
-        when the previous one has successfully terminated, see
-        systel.cis-hydra.cfg)
+        when the previous one has successfully terminated)
 
-    @param cfg_hpc (string): HPC configuration in the CONFIG file
+    @param settings (string): HPC parameters from the configuration file
 
     @return cfg_hpc['DEPEND'] (string): hpc_depend configuration in the CONFIG
         file
     """
     # ~~> Executable
-    if 'DEPEND' in cfg_hpc:
-        return cfg_hpc['DEPEND']
+    if 'DEPEND' in settings:
+        return settings['DEPEND']
 
     return ''
 

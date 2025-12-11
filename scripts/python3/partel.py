@@ -7,19 +7,20 @@ import argparse
 import sys
 from os import path
 
-from config import CFGS, add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from execution.get import get_partel_cmd
 from execution.run import run_partel
+from utils.exceptions import TelemacException
 
 
 def main():
     """ Main function of partel.py """
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    print('\n\nLoading configuration\n'+72*'~'+'\n')
     parser = argparse.ArgumentParser(
         description='Run the partitioning step (partel)')
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "--input-file",
         dest="input_file",
@@ -83,18 +84,11 @@ def main():
             help="Run partel as executable (note using command given in systel.cfg)")
     args = parser.parse_args()
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    update_config(args)
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    config = get_config(args)
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-    CFGS.compute_execution_info()
+    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    config.compute_execution_info()
 
     if args.input_file != "":
         with open(args.input_file, 'r') as f:
@@ -120,16 +114,18 @@ def main():
         weir_file = args.weir_file
         part_method = args.part_method
 
-    # Getting partel command from configuration
-    pbin = path.join(CFGS.get_root(), 'builds', CFGS.cfgname, 'bin')
+    # Get PARTEL command from configuration
     if args.mpi:
-        exe_ext = CFGS.configs[CFGS.cfgname]['SYSTEM']['sfx_exe']
-        parcmd = path.join(pbin, 'partel'+exe_ext+\
-                                 ' < <partel.par> >> <partel.log>')
+        exe_path = config.get_module_info('partel')['exe']
+        if not path.exists(exe_path):
+            raise TelemacException(
+                f'Cannot find {exe_path}: no such file or directory'
+            )
+        parcmd = f'{exe_path} < <partel.par> >> <partel.log>'
     else:
-        parcmd = get_partel_cmd(pbin, CFGS.configs[CFGS.cfgname], '')
-    # Running paritionning
+        parcmd = get_partel_cmd('')
 
+    # Running partitioning
     run_partel(parcmd, geo_file, geo_file_fmt, bnd_file, ncsize, False,
                section_file, zone_file, weir_file,
                geo_file, geo_file_fmt, part_method, concat)
