@@ -90,10 +90,12 @@ class Config:
         if target not in sys.path:
             sys.path.insert(0, target)
 
-        # On Windows, also add DLL directory
+        # On Windows, add the DLL directory to PATH and make Python aware of it
         if sys.platform.startswith("win"):
-            os.add_dll_directory(target)
-            if self.settings["root"] != self.settings["build"]:
+            os.environ["PATH"] = f"{target};{os.environ['PATH']}"
+            if self.settings["root"] == self.settings["build"]:
+                os.add_dll_directory(target)
+            else:
                 # Developer mode: add all PATH directories, to restore the
                 # behaviour in place before Python 3.8
                 for p in os.environ["PATH"].split(";"):

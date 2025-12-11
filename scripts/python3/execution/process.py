@@ -2,7 +2,7 @@ r""" @brief collection of processing methods for runcode.py
 """
 
 import shutil
-from os import getcwd, listdir, mkdir, path
+from os import getcwd, listdir, mkdir, path, remove
 
 from configuration.cfg import get_config
 from data_manip.computation.amp2wave import amp2wave
@@ -507,20 +507,19 @@ def process_config(lang):
 
 def process_executable(working_dir, user_fortran_manager, code_name):
     """
-    @brief Process the excecutable, in particular:
+    @brief Process the executable, in particular:
            - Check for the presence of the currently used TELEMAC code
-		     executable and copy it to the working directory if ncessary
-           - If necessary, build a User Fortran dynamic library
+             executable and copy it to the working directory
+           - If necessary, build a User Fortran dynamic library and executable
 
     @param working_dir (str) Working directory
-    @param user_fortran_manager (UserFortranManager) An instance of a User Fortran manager used
-                                                     to build the user Fortran library
+    @param user_fortran_manager (UserFortranManager) An instance of a User
+                                                     Fortran manager
     @param code_name (str) The TELEMAC module name
-
-    @return exe_file (str) Path to the TELEMAC executable
     """
-    # Copy the code executable to the working directory
-    exe_file = get_config().get_module_info(code_name)['exe']
+    # Copy the original executable to the working directory
+    module_info = get_config().get_module_info(code_name)
+    exe_file = module_info['exe']
     if not path.exists(exe_file):
         raise TelemacException(
             f'\nNot able to find {code_name} executable: '
@@ -528,13 +527,20 @@ def process_executable(working_dir, user_fortran_manager, code_name):
         )
 
     shutil.copy2(exe_file, working_dir)
-    exe_file = path.join(working_dir, exe_file)
 
-    fortran_dir = path.join(working_dir, 'user_fortran')
-    if path.exists(fortran_dir):
-        user_fortran_manager.build_library(fortran_dir)
+    if user_fortran_manager is not None:
+        fortran_dir = path.join(working_dir, 'user_fortran')
+        user_fortran_manager.build(fortran_dir)
+    else:
+        user_lib = path.join(
+            working_dir,
+            path.basename(
+                module_info['lib'].replace(code_name, 'user_fortran')
+            ),
+        )
+        if path.exists(user_lib):
+            remove(user_lib)
 
-    return exe_file
 
 def print_twice(pipe, ofile, last_line):
 
