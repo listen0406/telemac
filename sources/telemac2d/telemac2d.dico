@@ -2614,7 +2614,7 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Instants utilises pour calculer l''amplitude et la phase des marees. 
-La première valeur indique l''heure de début du calcul de 
+La premiere valeur indique l''heure de debut du calcul de 
 l''amplitude des marees. Toutes les autres valeurs indiquent l''heure 
 de fin d''une periode et le debut de la periode suivante. Chaque 
 periode est ajoutee sous forme d''etape temporelle distincte aux 

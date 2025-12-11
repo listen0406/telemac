@@ -224,7 +224,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d(\
             'FREE SURFAPHA001', spe,
             time=178800,
-            cbar_label='Phase (°)',
+            cbar_label='Phase (deg)',
             fig_title='Phase wave at t=178800s',
             fig_size=(8, 6),
             x_factor=1/10000.,
