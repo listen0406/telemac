@@ -181,9 +181,6 @@ class Study():
         # ~~> structural assumptions
         self.set_working_dir(working_dir)
         self.set_exe()
-        self.user_fortran_manager = UserFortranManager(
-            code_name, self.working_dir
-        )
 
     def set_working_dir(self, working_dir_name=''):
         """
@@ -329,13 +326,27 @@ class Study():
         """
         Set the name of the executable of the study
         """
+        # Check if User Fortran is set in the main case or the coupling cases
+        cases = (self.cas, *self.cpl_cases.values())
+        if any(case.get('FORTRAN FILE', '') for case in cases):
+            self.user_fortran_manager = UserFortranManager(
+                self.code_name, self.working_dir
+            )
+        else:
+            self.user_fortran_manager = None
+
         module_info = get_config().get_module_info(self.code_name)
-        self.exe_name = module_info['exe']
+        exe_file = Path(module_info['exe']).name
+        self.exe_name = path.join(self.working_dir, exe_file)
         self.run_cmd = self.exe_name
 
     def compile_exe(self):
         """
-        Compile the executable
+        Copy the executable to the working directory, and build a User Fortran
+        library and executable if needed.
+
+        @note An executable is only built if a Fortran main program has been
+        provided, otherwise the original copied executable is used.
         """
         if self.code_name == 'mascaret':
             # Nothing to do
@@ -344,7 +355,7 @@ class Study():
         # >>> Placing yourself in the temporary folder
         chdir(self.working_dir)
 
-        self.exe_name = process_executable(
+        process_executable(
             self.working_dir,
             self.user_fortran_manager,
             self.code_name,
