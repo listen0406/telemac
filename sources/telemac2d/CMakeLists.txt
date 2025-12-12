@@ -274,3 +274,7 @@ endif()
 
 install(TARGETS telemac2d DESTINATION lib)
 install(TARGETS homere_telemac2d DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/telemac2d.dico
+  DESTINATION dictionaries
+)

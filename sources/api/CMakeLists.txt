@@ -19,6 +19,8 @@ add_library(api SHARED ${api_sources})
 
 target_link_libraries(api PUBLIC artemis telemac2d telemac3d tomawac gretel)
 
+install(TARGETS api DESTINATION lib)
+
 if(BUILD_TELAPY)
   # List of Fortran files to wrap in Python
   set(telapy_sources

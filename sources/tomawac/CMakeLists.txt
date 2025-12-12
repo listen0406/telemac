@@ -153,3 +153,7 @@ endif()
 
 install(TARGETS tomawac DESTINATION lib)
 install(TARGETS homere_tomawac DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/tomawac.dico
+  DESTINATION dictionaries
+)
