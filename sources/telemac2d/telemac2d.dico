@@ -9617,7 +9617,7 @@ Chatelier/Raynal'
 AIDE1 =
 'Option for grids headlosses formula : Currently, there is only one 
 formula based on the work of Raynal et.Al. If set to 0, calls 
-user_grid_headlosses.f for user defined implementation.'
+user\_grid\_headlosses.f for user defined implementation.'
 CHOIX = 
 '0="DEFINI PAR L UTILISATEUR"';
 '1="FORMULATION DE RAYNAL ET.AL., 2012"'

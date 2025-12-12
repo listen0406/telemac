@@ -13,10 +13,6 @@ from postel.plot2d import plot2d_scalar_filled_contour, plot2d_streamlines
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
 
-sys.path.append(r'C:\Users\guillaume.isserty\Documents\GitHub\utilitaires_hyl')
-from Notebooks.Scripts.scripts_plot_2D import *
-
-
 class VnvStudy(AbstractVnvStudy):
     """
     Class for validation
@@ -779,7 +775,6 @@ class VnvStudy(AbstractVnvStudy):
                 print('Vitesse à l\'amont', Vnorm_amont)
                 tri_res = res.tri
                 res.close()
-
                 data_vit = np.divide(np.sqrt(np.square(dataU) + np.square(dataV)), Vnorm_amont)
                 data_vit_base = np.sqrt(np.square(dataU) + np.square(dataV))
                 niveaux_vit = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1, 1.25, 1.5]
@@ -788,8 +783,6 @@ class VnvStudy(AbstractVnvStudy):
                 # niveaux_H = niveaux_vit 
                 niveaux_vit2 = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7,
                                 1.8, 1.9, 2.]
-
-                # rendu = TelemacContourLayout(figsize=(15, 5), tri_res=tri_res)
                 fig, ax  = plt.subplots(1, 1, figsize=(15,5))
                 img = plot2d_scalar_filled_contour(axe=ax, fig=fig, data=data_vit, mesh=tri_res, levels=niveaux_vit2, cmap_name=Map_Vit, cbar_properties=None, colorbar=False)
                 plot2d_streamlines(axe=ax, mesh=tri_res, fig=fig, data_x=dataU, data_y=dataV, data_name='', color='black')
@@ -803,10 +796,6 @@ class VnvStudy(AbstractVnvStudy):
                 cbar = fig.colorbar(img, tmp_ax2, fraction=0.01, aspect=30, orientation='horizontal',
                                     ticks=niveaux_vit2, extend='both')
                 cbar.set_label('Vitesse/V$_{amont}$')
-                # rendu.add_contours(data_vit, niveaux_vit2, cmap=Map_Vit, lim_image=[[4.5, 6], [0, 0.6]])
-                # rendu.add_streamlines(dataU, dataV, dx_grille=0.05, dy_grille=0.05, lim_image=[[4, 6.5], [0, 0.6]],
-                                      # density=1, linewidth=0.5)
-                # rendu.add_cbar_box([0., -0.3, 1., 0.2], 'horizontal', 'upper center', 'Vitesse/V$_{amont}$')
                 ax.fill(polX, polY, facecolor='black',
                              zorder=5, alpha=1., fill=True,
                              linewidth=2.)
