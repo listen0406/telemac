@@ -528,18 +528,18 @@ def process_executable(working_dir, user_fortran_manager, code_name):
 
     shutil.copy2(exe_file, working_dir)
 
+    # Remove the User Fortran library if it exists
+    user_lib = path.join(
+        working_dir,
+        path.basename(module_info['lib'].replace(code_name, 'user_fortran')),
+    )
+    if path.exists(user_lib):
+        remove(user_lib)
+
+    # Build the User Fortran library if needed
     if user_fortran_manager is not None:
         fortran_dir = path.join(working_dir, 'user_fortran')
         user_fortran_manager.build(fortran_dir)
-    else:
-        user_lib = path.join(
-            working_dir,
-            path.basename(
-                module_info['lib'].replace(code_name, 'user_fortran')
-            ),
-        )
-        if path.exists(user_lib):
-            remove(user_lib)
 
 
 def print_twice(pipe, ofile, last_line):
