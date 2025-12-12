@@ -20,7 +20,7 @@
 
       LOGICAL :: USE_SPECTRE
       DOUBLE PRECISION :: DT
-      INTEGER :: M,NPERIAF,ITIME
+      INTEGER :: M,NPERIAF,ITIME,NTAF
       INTEGER, ALLOCATABLE :: AFBGN(:),AFEND(:)
       INTEGER :: NVARCUM(2)   = 0
       INTEGER :: IVARSTART(2) = 0
@@ -42,7 +42,8 @@
       CONTAINS
 
 !> @brief    INITIALIZATION OF THE CALCULATION
-!! @param[in] TAFEND     END TIME
+!! @param[in] TAFBIN     START AND END TIME OF THE ANALYSIS
+!! @param[in] NTAF_IN    NUMBER OF ANALYSIS PERIODS
 !! @param[in] AT         CURRENT TIME
 !! @param[in] DT_IN      TIME STEP
 !! @param[in] NPERIAF_IN THE NUMBER OF FOURIER PERIODS
@@ -60,13 +61,13 @@
 
 
       SUBROUTINE SPECTRE_INIT
-     &       (TAFBIN,NTAF,AT,DT_IN,NPERIAF_IN,MESH,IELM,CALLID,
+     &       (TAFBIN,NTAF_IN,AT,DT_IN,NPERIAF_IN,MESH,IELM,CALLID,
      &        FILE,TEXTE,SORSPE,MAXVAR,MARDAT,MARTIM,NPLAN,NVARTOT)
 
       IMPLICIT NONE
 
-      INTEGER,          INTENT(IN)  :: NPERIAF_IN, IELM,NTAF
-      DOUBLE PRECISION, INTENT(IN)  :: TAFBIN(NTAF),AT,DT_IN
+      INTEGER,          INTENT(IN)  :: NPERIAF_IN, IELM,NTAF_IN
+      DOUBLE PRECISION, INTENT(IN)  :: TAFBIN(NTAF_IN+1),AT,DT_IN
       TYPE (BIEF_MESH), INTENT(IN)  :: MESH
       INTEGER, INTENT(IN)  :: CALLID,NVARTOT
       TYPE(BIEF_FILE), INTENT(IN)   :: FILE
@@ -86,6 +87,7 @@
       IF (.NOT.USE_SPECTRE) RETURN
 
       NVAR=COUNT(SORSPE)
+      NTAF=NTAF_IN
       !SAVE NUMBER OF VARIABLES
       IF (CALLID.GT.1) THEN
         NVARCUM(CALLID)   = NVAR+NVARCUM(CALLID-1)
@@ -389,7 +391,7 @@
         IF(CALLID.EQ.NCALL)THEN
           AM = 0.D0
           ITIME = ITIME+1
-          M = AFEND(ITIME)-AFBGN(ITIME)+1
+          IF (ITIME.LE.NTAF) M = AFEND(ITIME)-AFBGN(ITIME)+1
         ENDIF
       ENDIF
       
@@ -605,6 +607,7 @@
 
 !***********************************************************************
 
+      NVAR=COUNT(SORSPE)
       ALLOCATE(VARNAME(NVAR*(2*NPERIAF+1)),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'VARNAME')
       N  = 0
@@ -620,7 +623,7 @@
      &         TEXTE(IVAR)(17:32)
               II=II+1
               VARNAME(II) = TEXTE(IVAR)(1:10)//'PHA'//CHAR3//
-     &          TEXTE(IVAR)(17:32)
+     &          'DEG             '
             ELSE
               II = II+1
               VARNAME(II) = TEXTE(IVAR)(1:10)//'AVG   '//
