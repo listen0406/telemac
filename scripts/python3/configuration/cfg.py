@@ -181,11 +181,6 @@ class Config:
             val_root = self.settings["val_root"].replace(
                 "<root>", os.path.realpath(self.settings["root"])
             )
-        if not os.path.isdir(val_root):
-            raise TelemacException(
-                f"Could not find TELEMAC validation directory: {val_root}. \n"
-                "You may need to check the 'val_root' key in your configuration file."
-            )
         self.settings["val_root"] = val_root
 
     def get_config_key(self, key, there=False, empty=False):
@@ -420,6 +415,12 @@ class Config:
         #     ignoring previously completed runs
         # and in which 'clean' means a re-run of all validation tests
         val_root = self.get_val_root()
+        if not os.path.isdir(val_root):
+            raise TelemacException(
+                f"Could not find TELEMAC validation directory: {val_root}. \n"
+                "You may need to check the 'val_root' key in your configuration file."
+            )
+
         _, examples, _ = next(os.walk(val_root))
 
         user_modules = parse_user_modules(
