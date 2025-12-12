@@ -1,12 +1,13 @@
-!                       **************************
-                        SUBROUTINE CARACTERISTIQUE
-!                       **************************
-
+!> @brief Computes the analytical solution for bottom
+!!        with the method of characteristics
+!!
+!! @param[in]     X      X coordinates of the mesh
+!! @param[in]     Y      Y coordinates of the mesh
+!! @param[in]     NPOIN  Number of points in the mesh
+!! @param[out,in] ZFINAL Final bottom elevation at mesh points
+!! @param[in]     TEMPS  Time at which the solution is computed
+      SUBROUTINE CARACTERISTIQUE
      &(X,Y,NPOIN,ZFINAL,TEMPS)
-!
-!     COMPUTES THE ANALYTICAL SOLUTION FOR BOTTOM
-!     WITH THE METHOD OF CHARACTERISTICS
-!----------------------------------------------------------------
 !
       IMPLICIT NONE
 !

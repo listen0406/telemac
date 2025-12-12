@@ -1,22 +1,5 @@
-!                   *************************
-                    SUBROUTINE USER_CONDI3D_H
-!                   *************************
-!
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    USER INITIALISES DEPTH
-!
-!history  C.-T. PHAM (LNHE)
-!+        24/03/2017
-!+        V7P3
-!+   Creation from not splitted CONDIM
-!+   Called by CONDIM
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER INITIALISES DEPTH
+      SUBROUTINE USER_CONDI3D_H
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_USER_CONDI3D_H => USER_CONDI3D_H

@@ -1,43 +1,18 @@
-!                       *****************
-                        SUBROUTINE FASPDA
-!                       *****************
-!
+!> @brief Intepolates a variable on mesh points from values measured at other
+!!        points.
+!!
+!! @param[in]     X      X COORDINATES OF THE MESH
+!! @param[in]     Y      Y COORDINATES OF THE MESH
+!! @param[out]    VARINT INTERPOLATED VARIABLE AT X,Y
+!! @param[in]     NPOIN  NUMBER OF POINTS IN THE MESH
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     NBOR   GLOBAL NUMBERING OF THE BOUNDARY POINTS
+!! @param[in]     XRELV  X COORDINATES OF THE MEASURED POINTS
+!! @param[in]     YRELV  Y COORDINATES OF THE MEASURED POINTS
+!! @param[in]     VRELV  VALUES OF THE VARIABLE AT THE MEASURED POINTS
+!! @param[in]     NP     NUMBER OF MEASURED POINTS
+      SUBROUTINE FASPDA
      &(X,Y,VARINT,NPOIN,NPTFR,NBOR,XRELV,YRELV,VRELV,NP)
-!
-!***********************************************************************
-!
-! BIEF VERSION 4.0              17/08/94  J-C GALLAND   01 30 87 78 13
-!                                         J-M HERVOUET  01 30 87 80 18
-! MODIFIE POUR ARTEMIS 5.0      22/08/00  D AELBRECHT   01 30 87 74 12
-!
-!***********************************************************************
-!
-!   FONCTION : INTERPOLATION D'UNE VARIABLE SUR LES POINTS DU MAILLAGE A
-!              PARTIR DE POINTS RELEVES D'UN AUTRE MAILLAGE
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    X,Y         | -->|  COORDONNEES DU MAILLAGE
-! |    VARINT      | <--|  VARIABLE INTERPOLEE EN X,Y
-! |    NPOIN       | -->|  NOMBRE DE POINTS DU MAILLAGE.
-! |    XRELV       | -->|  ABCISSES DES POINTS RELEVES
-! |    YRELV       | -->|  ORDONNEES DES POINTS RELEVES
-! |    VRELV       | -->|  VALEURS DE LA VARIABLE AUX POINTS RELEVES
-! |    NP          | -->|  NOMBRE DE POINTS RELEVES
-! |    NBOR        | -->|  NUMEROTATION GLOBALE DES POINTS DE BORD
-! |    NPTFR       | -->|  NOMBRE DE POINTS DE BORD.
-! |    DM          | -->|  DISTANCE MINIMUM A LA COTE TOLEREE POUR
-! |                |    |  ACCEPTER UN POINT RELEVE.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-!
-! SOUS-PROGRAMME APPELE: CROSFR
-!
-!***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

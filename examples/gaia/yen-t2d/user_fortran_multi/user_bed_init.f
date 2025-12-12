@@ -1,20 +1,11 @@
-!                   ************************
-                    SUBROUTINE USER_BED_INIT
-!                   ************************
-!
+!>
+!! @param[in,out] NUMSTRAT   Number of initial physical layers
+!! @param[in,out] NPOIN      Number of points
+!! @param[in]     NSICLA     Number of sediment classes
+!! @param[in,out] ESTRATUM   Thickness of initial layers
+!! @param[in,out] RATIO_INIT Initial ratio of sediment classes
+      SUBROUTINE USER_BED_INIT
      &(NUMSTRAT,NPOIN,NSICLA,ESTRATUM,RATIO_INIT)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     NSICLA     Number of sediment classes
-!>@param[in]     NUMSTRAT   Number of initial physical layers
-!>@param[in,out] ESTRATUM   Thickness of initial layers
-!>@param[in,out] RATIO_INIT Initial ratio of sediment classes
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: AVA0

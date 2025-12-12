@@ -1,22 +1,5 @@
-!                   ***************************
-                    SUBROUTINE USER_CONDI3D_UVW
-!                   ***************************
-!
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    USER INITIALISES VELOCITY
-!
-!history  C.-T. PHAM (LNHE)
-!+        24/03/2017
-!+        V7P3
-!+   Creation from not splitted CONDIM
-!+   Called by CONDIM
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER INITIALISES VELOCITY
+      SUBROUTINE USER_CONDI3D_UVW
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_USER_CONDI3D_UVW => USER_CONDI3D_UVW

@@ -1,28 +1,13 @@
-!                   ************************
-                    SUBROUTINE SOURCE_MOMENT
-!                   ************************
-!
+!> @brief COMPUTES SOURCE TERMS FOR MOMENTUM EQUATION (CASE OF FINITE
+!!        VOLUMES). ARE CONSIDERED:
+!!        - FRICTION TERM.
+!!        - CORIOLIS FORCE
+!!        - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU
+!!
+!! @param[in,out] UA    (H,HU,HV) AT TN+1
+!! @param[in]     YASMO LOGIC: IF YES CONIDER REMAINING FORCES
+      SUBROUTINE SOURCE_MOMENT
      &(UA,YASMO)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief    COMPUTES SOURCE TERMS FOR MOMENTUM EQUATION (CASE OF FINITE
-!!          VOLUMES). ARE CONSIDERED:
-!!           - FRICTION TERM.
-!!           - CORIOLIS FORCE
-!!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU_FV
-!
-!>@history  R. ATA (EDF CHATOU LAB)
-!!
-!!        CREATION
-!!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  UA        (H,HU,HV) AT TN+1
-!>@param  [in]      YASMO     LOGIC: IF YES CONIDER REMAINING FORCES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

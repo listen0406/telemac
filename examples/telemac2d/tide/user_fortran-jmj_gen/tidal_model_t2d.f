@@ -1,31 +1,5 @@
-!                   **************************
-                    SUBROUTINE TIDAL_MODEL_T2D
-!                   **************************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V8P5
-!***********************************************************************
-!
-!brief    FINDS TIDAL BOUNDARY CONDITIONS AT THE OPEN SEA BOUNDARIES
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        30/05/2011
-!+        V6P1
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        02/10/2014
-!+        V7P0
-!+   BORD_TIDE_LEGOS changed into BORD_TIDE_MISC
-!+   (e.g. LEGOS-NEA, FES20XX, Previmer)
-!+   Default NODALCORR = 0 (not frozen, computed at each time step)
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|                |-->|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief FINDS TIDAL BOUNDARY CONDITIONS AT THE OPEN SEA BOUNDARIES
+      SUBROUTINE TIDAL_MODEL_T2D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -1,29 +1,13 @@
-!                   *******************
-                    SUBROUTINE IDWM_T2D
-!                   *******************
+!> @brief COMPUTES A WIND FIELD THAT VARIES IN TIME AND SPACE
+!!        USING INVERSE DISTANCE WEIGHTING METHOD.
+!!
+!! @param[in]     ELEV   WIND STATION DATA
+!! @param[in]     POINTS COORDINATES OF THE MESH POINT
+!! @param[in,out] IDWM   STORE THE INTERPOLATED WIND VALUES
+!! @param[in]     NPOIN  NUMBER OF POINTS IN THE MESH
+!! @param[in]     NUMSTA NUMBER OF WIND STATIONS
+      SUBROUTINE IDWM_T2D
      &(ELEV,POINTS,IDWM,NPOIN,NUMSTA)
-!
-!***********************************************************************
-! TELEMAC2D   V7P1                                   29/07/2016
-!***********************************************************************
-!
-!brief    USES INVERSE DISTANCE WEIGHTING METHOD TO COMPUTE A WIND FIELD
-!+               THAT VARIES IN TIME AND SPACE
-!
-!history  P. PRODANOVIC (RIGGS ENGINEERING LTD)
-!+        23/04/2014
-!+        V6P3
-!+   Initial version.
-!
-!history  P. PRODANOVIC (RIGGS ENGINEERING LTD)
-!+        29/05/2016
-!+        V7P0
-!+   Improvement to manage divisions by 0 when station and mesh nodes
-!+   are on the same point. Also, now allows proper interpolation for
-!+   directions between 359 and 1 degrees azimuth.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

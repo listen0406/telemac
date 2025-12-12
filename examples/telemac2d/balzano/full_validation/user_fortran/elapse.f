@@ -1,37 +1,10 @@
-!                   *****************
-                    SUBROUTINE ELAPSE
-!                   *****************
-!
+!> @brief PRINTS THE DURATION BETWEEN TWO TIMES GIVEN BY THE
+!!        CALL TO DATE_AND_TIME.
+!!
+!! @param[in]     TDEB TIME OF BEGINNING
+!! @param[in]     TFIN TIME OF END
+      SUBROUTINE ELAPSE
      &(TDEB,TFIN)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    PRINTS THE DURATION BETWEEN TWO TIMES GIVEN BY THE
-!+                CALL TO DATE_AND_TIME.
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/09/2001
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TDEB           |-->| TIME OF BEGINNING
-!| TFIN           |-->| TIME OF END
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY : T2D_FILES, T2DRFO

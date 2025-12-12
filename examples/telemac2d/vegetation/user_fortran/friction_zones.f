@@ -1,77 +1,28 @@
-!                   *************************
-                    SUBROUTINE FRICTION_ZONES
-!                   *************************
-!
+!> @brief COMPUTES FRICTION FOR EACH NODE AND ZONE.
+!!
+!! @param[in]     MESH       MESH STRUCTURE
+!! @param[in]     H          WATER DEPTH
+!! @param[in]     U          X-COMPONENT OF VELOCITY
+!! @param[in]     V          Y-COMPONENT OF VELOCITY
+!! @param[in]     CHESTR     FRICTION COEFFICIENTS
+!! @param[in]     CHBORD     FRICTION COEFFICIENTS ON BOUNDARIES
+!! @param[in]     NKFROT     LAW OF BOTTOM FRICTION FOR EVERY POINT
+!! @param[in]     NDEFMA     DEFAULT MANNING COEFFICIENT
+!! @param[in]     KFRO_B     LAW OF BOTTOM FRICTION FOR BOUNDARIES
+!! @param[in]     NDEF_B     DEFAULT MANNING COEFFICIENT OF BOUNDARIES
+!! @param[in]     LISRUG     TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
+!! @param[in]     VEGETATION IF YES, THERE IS VEGETATION FRICTION
+!! @param[in]     VK         KINEMATIC VISCOSITY
+!! @param[in]     KARMAN     VON KARMAN CONSTANT
+!! @param[in]     GRAV       GRAVITY
+!! @param[in,out] T1         WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2         WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] CF         ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in,out] CFBOR      ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARIES
+      SUBROUTINE FRICTION_ZONES
      &(MESH, H, U, V, CHESTR, CHBORD, NKFROT, NDEFMA,
      & KFRO_B, NDEF_B, LISRUG, VEGETATION, VK,
      & KARMAN, GRAV, T1, T2, CF, CFBOR)
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION FOR EACH NODE AND ZONE.
-!
-!history  F. HUVELIN
-!+        20/04/2004
-!+
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C.VILLARET (HRW)
-!+        22/09/2014
-!+        V7P0
-!+ Enhanced friction due to waves
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        11/05/2015
-!+        V7P1
-!+   For boundaries, depth renumbered before being sent to friction_calc.
-!
-!history R.KOPMANN (BAW)
-!+        31/10/2019
-!+        V8P0
-!+   Lateral boundary roughness coefficient is not read from table
-!+   but will set in the steering file or from the boundary file
-!+   15 possible coefficients, read of vegetation law
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
-!| CFBOR          |<--| ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARIES
-!| CHBORD         |-->| FRICTION COEFFICIENTS ON BOUNDARIES
-!| CHESTR         |-->| FRICTION COEFFICIENTS
-!| GRAV           |-->| GRAVITY
-!| H              |-->| WATER DEPTH
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| KFRO_B         |-->| LAW OF BOTTOM FRICTION FOR BOUNDARIES
-!| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
-!| MESH           |-->| MESH STRUCTURE
-!| NDEFMA         |-->| DEFAULT MANNING COEFFICIENT
-!| NDEF_B         |-->| DEFAULT MANNING COEFFICIENT OF BOUNDARIES
-!| NKFROT         |-->| LAW OF BOTTOM FRICTION FOR EVERY POINT
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| VEGETATION     |-->| IF YES, THERE IS VEGETATION FRICTION
-!| VK             |-->| KINEMATIC VISCOSITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_FRICTION_ZONES => FRICTION_ZONES

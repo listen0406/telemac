@@ -1,21 +1,6 @@
-!                   ********************
-                    SUBROUTINE USER_BORH
-!                   ********************
-!
-!
-!***********************************************************************
-! ARTEMIS
-!***********************************************************************
-!
-!brief    TAKES INTO ACCOUNT USER-SPECIFIED BOUNDARY CONDITIONS.
-!+        THEY ARE GIVEN BY SEGMENT.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief TAKES INTO ACCOUNT USER-SPECIFIED BOUNDARY CONDITIONS.
+!!        THEY ARE GIVEN BY SEGMENT.
+      SUBROUTINE USER_BORH
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

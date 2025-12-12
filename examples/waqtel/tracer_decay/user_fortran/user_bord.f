@@ -1,70 +1,55 @@
-!                   ********************
-                    SUBROUTINE USER_BORD
-!                   ********************
-!
+!> @brief USER MODIFIES THE BOUNDARY CONDITIONS ARRAYS
+!!        WHEN THEY VARY IN TIME.
+!!
+!! @details Imposed tracer.
+!!          The purpose is to impose a time-dependent boundary tracer value
+!!          for the first 6 hours, tracer concentration is 0 mg/l after.
+!!          An addition of an inner loop helps to realize it
+!!
+!! @param[in,out] HBOR   PRESCRIBED DEPTH
+!! @param[in,out] UBOR   X-COMPONENT OF PRESCRIBED VELOCITY
+!! @param[in,out] VBOR   Y-COMPONENT OF PRESCRIBED VELOCITY
+!! @param[in,out] TBOR   BLOCK WITH PRESCRIBED VALUES OF TRACERS
+!! @param[in,out] U      X-COMPONENT OF VELOCITY AT TIME N
+!! @param[in,out] V      Y-COMPONENT OF VELOCITY AT TIME N
+!! @param[in,out] H      DEPTH AT TIME N
+!! @param[in]     ZF     BOTTOM TOPOGRAPHY
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in,out] TRA05  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] TRA06  WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] LIHBOR TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in,out] LIUBOR TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in]     LITBOR TYPE OF BOUNDARY CONDITIONS ON TRACERS
+!! @param[in]     XNEBOR X-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
+!! @param[in]     YNEBOR Y-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPTFR2 NUMBER OF QUADRATIC BOUNDARY POINTS
+!! @param[in]     TEMPS  TIME IN SECONDS
+!! @param[in]     NDEBIT NUMBER OF BOUNDARIES WITH PRESCRIBED DISCHARGE
+!!                       AS GIVEN IN THE PARAMETER FILE
+!! @param[in]     NCOTE  NUMBER OF BOUNDARIES WITH PRESCRIBED ELEVATION
+!!                       AS GIVEN IN THE PARAMETER FILE
+!! @param[in]     NVITES NUMBER OF BOUNDARIES WITH VELOCITY PRESCRIBED
+!!                       AS GIVEN IN THE PARAMETER FILE
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in]     NTRACE NUMBER OF BOUNDARIES WITH TRACER PRESCRIBED
+!!                       AS GIVEN IN THE PARAMETER FILE
+!! @param[in]     NFRLIQ NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     NUMLIQ LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     KENT
+!! @param[in]     KENTU
+!! @param[in]     PROVEL OPTION FOR VELOCITY PROFILES
+!! @param[in]     MASK   BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     EQUA   STRING DESCRIBING THE EQUATIONS SOLVED
+!! @param[in]     NOMIMP NAME OF LIQUID BOUNDARIES FILE
+      SUBROUTINE USER_BORD
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,
      & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
      & XNEBOR,YNEBOR,NPOIN,NPTFR,NPTFR2,TEMPS,NDEBIT,NCOTE,NVITES,
      & NTRAC,NTRACE,NFRLIQ,NUMLIQ,KENT,KENTU,PROVEL,MASK,MESH,EQUA,
      & NOMIMP)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    USER MODIFIES THE BOUNDARY CONDITIONS ARRAYS
-!+                WHEN THEY VARY IN TIME.
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/03/2008
-!+        V5P9
-!+
-!history  Q. Zhang (?)
-!+        15/07/2013
-!+   Imposed tracer modified by qinghui zhang. 15 july 2013.
-!+   The purpose is to impose a time-dependent boundary tracer value
-!+   for the first 6 hours, tracer concentration is 0 mg/l after.
-!+   An addition of an inner loop helps to realize it
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
-!| H              |-->| DEPTH AT TIME N
-!| HBOR           |<->| PRESCRIBED DEPTH
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LITBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON TRACERS
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| MASK           |-->| BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
-!| MESH           |-->| MESH STRUCTURE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NCOTE          |-->| NUMBER OF BOUNDARIES WITH PRESCRIBED ELEVATION
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| NDEBIT         |-->| NUMBER OF BOUNDARIES WITH PRESCRIBED DISCHARGE
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NOMIMP         |-->| NAME OF LIQUID BOUNDARIES FILE
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NPTFR2         |-->| NUMBER OF QUADRATIC BOUNDARY POINTS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| NTRACE         |-->| NUMBER OF BOUNDARIES WITH TRACER PRESCRIBED
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| NVITES         |-->| NUMBER OF BOUNDARIES WITH VELOCITY PRESCRIBED
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| PROVEL         |-->| OPTION FOR VELOCITY PROFILES
-!| TBOR           |<--| BLOCK WITH PRESCRIBED VALUES OF TRACERS
-!| TEMPS          |-->| TIME IN SECONDS
-!| TRA05          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| TRA06          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| U              |-->| X-COMPONENT OF VELOCITY AT TIME N
-!| V              |-->| Y-COMPONENT OF VELOCITY AT TIME N
-!| UBOR           |<->| X-COMPONENT OF PRESCRIBED VELOCITY
-!| VBOR           |<->| Y-COMPONENT OF PRESCRIBED VELOCITY
-!| XNEBOR         |-->| X-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
-!| YNEBOR         |-->| Y-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_USER_BORD => USER_BORD

@@ -1,4 +1,4 @@
-!
+!> @brief
       MODULE MESURES_POSITIONS
 !**********************************************************************
 ! DECLARATION OF VARIABLES USED TO RECORD RESULTS
@@ -24,32 +24,22 @@
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE:: Y_INI
 !
       CONTAINS
-!                       **********************
-                        SUBROUTINE MESURES_ALG
-!                       **********************
 !
-     &(NP_TOT,N_A,X_A,Y_A,TAG,LT,DT,DTREAL,NCSIZE,IPID, POLY_ID)
-!
-!***********************************************************************
-!
-! SUBROUTINE USED TO RECORD PARTICLE POSITIONS
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : TELMAC
-!
-! SOUS-PROGRAMME APPELE : NEANT
-!
-!***********************************************************************
-!
+!> @brief SUBROUTINE TO RECORD PARTICLE POSITIONS
+!!
+!! @param[in]     NP_TOT  TOTAL NUMBER OF PARTICLES
+!! @param[in]     N_A     NUMBER OF ACTIVE PARTICLES
+!! @param[in]     X_A     X COORDINATES OF THE PARTICLES
+!! @param[in]     Y_A     Y COORDINATES OF THE PARTICLES
+!! @param[in]     TAG     TAGS OF THE PARTICLES
+!! @param[in]     LT      LOGICAL UNIT NUMBER FOR OUTPUT FILES
+!! @param[in]     DT      TIME STEP DURATION
+!! @param[in]     DTREAL  REAL TIME STEP
+!! @param[in]     NCSIZE  NUMBER OF PROCESSORS
+!! @param[in]     IPID    PROCESSOR ID
+!! @param[in]     POLY_ID IDENTIFIER FOR THE POLYGON FILE
+      SUBROUTINE MESURES_ALG
+     &(NP_TOT,N_A,X_A,Y_A,TAG,LT,DT,DTREAL,NCSIZE,IPID,POLY_ID)
 !
       USE BIEF, ONLY : INPOLY
       USE INTERFACE_PARALLEL, ONLY : P_SUM, P_MAX
