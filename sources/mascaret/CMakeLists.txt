@@ -663,3 +663,11 @@ target_link_libraries(homere_mascaret PRIVATE mascaret)
 
 install(TARGETS mascaret DESTINATION lib)
 install(TARGETS homere_mascaret DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/mascaret.dico
+  DESTINATION dictionaries
+)
+install(
+  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/data/
+  DESTINATION data/mascaret
+)

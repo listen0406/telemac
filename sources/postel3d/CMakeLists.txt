@@ -27,3 +27,7 @@ if (WIN32)
 endif()
 
 install(TARGETS postel3d DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/postel3d.dico
+  DESTINATION dictionaries
+)

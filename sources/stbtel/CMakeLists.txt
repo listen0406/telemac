@@ -62,3 +62,7 @@ endif()
 
 install(TARGETS stbtel DESTINATION lib)
 install(TARGETS homere_stbtel DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/stbtel.dico
+  DESTINATION dictionaries
+)

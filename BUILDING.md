@@ -186,6 +186,8 @@ By default this will:
 * `--clean` — delete the entire build directory and exit.
 * `--rebuild` — clean then configure & build again.
 * `--check` — run `compilation.check_code.check_code()` *without* building.
+* `--install <path>` — install TELEMAC in the given directory. Does not
+  perform the build, so TELEMAC must already have been built.
 
 ### 2.3 Examples
 
@@ -208,6 +210,14 @@ $ build_telemac.py -j 12
 $ cd $HOME/telemac
 $ export PATH=$PWD/scripts/python3:$PATH
 $ build_telemac.py -m telapy
+```
+
+**Linux, install in a specific directory**
+```bash
+$ cd $HOME/telemac
+$ export PATH=$PWD/scripts/python3:$PATH
+$ build_telemac.py -j 12
+$ build_telemac.py --install $HOME/.local/telemac
 ```
 
 When the build completes successfully, the script prints:
@@ -309,6 +319,21 @@ The runtime environment must match the build environment.
 **Tip** After a successful build, you can verify everything works by 
 navigating to `examples/telemac2d/goutteo` and running:  
 `telemac2d.py t2d_gouttedo.cas`
+
+### 3.5 Installation step
+
+After building, you can install TELEMAC in a specific directory:
+
+```bash
+cmake --install "$BUILD_DIR" --prefix $HOME/telemac
+```
+
+On Linux, installing in system directories (e.g., `/opt`) typically requires
+root privileges:
+
+```bash
+sudo cmake --install "$BUILD_DIR" --prefix /opt/telemac
+```
 
 ---
 

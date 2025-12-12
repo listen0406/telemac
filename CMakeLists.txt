@@ -288,4 +288,14 @@ else()
   configure_file(systel.slurm.cfg.in systel.cfg)
 endif()
 
+# Installation
 install(FILES ${CMAKE_BINARY_DIR}/systel.cfg DESTINATION .)
+install(FILES ${CMAKE_BINARY_DIR}/build_commands.json DESTINATION .)
+install(DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY} DESTINATION .)
+install(DIRECTORY
+  ${CMAKE_SOURCE_DIR}/scripts/python3
+  DESTINATION scripts
+  USE_SOURCE_PERMISSIONS
+  FILES_MATCHING PATTERN "*.py"
+  PATTERN "__pycache__" EXCLUDE
+)

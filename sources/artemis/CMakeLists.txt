@@ -77,3 +77,7 @@ endif()
 
 install(TARGETS artemis DESTINATION lib)
 install(TARGETS homere_artemis DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/artemis.dico
+  DESTINATION dictionaries
+)
