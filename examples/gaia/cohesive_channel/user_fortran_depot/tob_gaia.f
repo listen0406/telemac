@@ -1,60 +1,50 @@
-!                   *******************
-                    SUBROUTINE TOB_GAIA
-!                   *******************
-!
+!> @brief Computes the total stress at the bottom
+!!
+!! @param[in,out] TOB        Bed shear stress (total friction)
+!! @param[in,out] TOBW       Wave induced shear stress
+!! @param[in,out] TOBCW_MEAN Wave + current mean shear stress
+!! @param[in,out] TOBCW_MAX  Wave + current maximum shear stress
+!! @param[in]     THETAC     Current direction
+!! @param[in]     THETAW     Waves direction (deg wrt ox axis)
+!! @param[in,out] MU         Correction factor for bed roughness
+!! @param[in,out] KS         Total bed roughness
+!! @param[in,out] KSP        Bed skin roughness
+!! @param[in,out] KSR        Ripple bed roughness
+!! @param[in,out] CF         Quadratic friction coefficient
+!! @param[in,out] FW         Quadratic friction coefficient (wave)
+!! @param[in]     UETCAR     Square of the friction velocity (coupled t3d)
+!! @param[in]     CF_TEL     Quadratic friction coefficient (coupled t2d)
+!! @param[in,out] KS_TEL     Total bed roughness sent to telemac
+!! @param[in]     CODE       Calling program in coupling
+!! @param[in]     ICR        Skin friction correction
+!!                           Icr=0: mu=1
+!!                           Icr=1: skin friction correction use ksp
+!!                           Icr=2: ripple roughness use ksr, ksr
+!! @param[in]     KSPRATIO   Ratio between skin bed roughness and grain diameter
+!! @param[in]     HOULE      Wave effect
+!! @param[in]     GRAV       Acceleration of gravity
+!! @param[in]     XMVE       Fluid density (mass)
+!! @param[in]     XMVS       Sediment density (mass)
+!! @param[in]     VCE        Water viscosity
+!! @param[in]     KARMAN     Von karman constant
+!! @param[in]     ZERO       Zero
+!! @param[in]     HMIN       Minimum value of water depth
+!! @param[in]     HN         Water depth
+!! @param[in]     ACLADM     Mean diameter of active layer
+!! @param[in]     UNORM      Norm of the mean flow velocity
+!! @param[in]     UW         Wave orbital wave velocity
+!! @param[in]     TW         Wave period wave velocity
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     KSCALC     Bed roughness prediction
+!! @param[in]     IKS        Bed roughness predictor option
+!! @param[in]     DELTAR     Relative density = (rho-rho0)/rho0 (from t3d)
+!! @param[in]     H_TEL      Water depth from tel h (n+1)
+      SUBROUTINE TOB_GAIA
      & (TOB, TOBW, TOBCW_MEAN, TOBCW_MAX, THETAC, THETAW, MU,
      &  KS,KSP, KSR,CF,FW,UETCAR,CF_TEL,KS_TEL,CODE,
      &  ICR, KSPRATIO, HOULE,GRAV,XMVE,XMVS, VCE, KARMAN,
      &  ZERO,HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSCALC,IKS,
      &  DELTAR, H_TEL)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the total stress at the bottom
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     ACLADM     Mean diameter of active layer
-!>@param[in,out] CF         Quadratic friction coefficient
-!>@param[in]     CF_TEL     Quadratic friction coefficient (coupled t2d)
-!>@param[in]     CODE       Calling program in coupling
-!>@param[in]     DELTAR     Relative density = (rho-rho0)/rho0 (from t3d)
-!>@param[in,out] FW         Quadratic friction coefficient (wave)
-!>@param[in]     GRAV       Acceleration of gravity
-!>@param[in]     HMIN       Minimum value of water depth
-!>@param[in]     H_TEL      Water depth from tel h (n+1)
-!>@param[in]     HN         Water depth
-!>@param[in]     HOULE      Wave effect
-!>@param[in]     ICR        Skin friction correction
-!!                          Icr=0: mu=1
-!!                          Icr=1: skin friction correction use ksp
-!!                          Icr=2: ripple roughness use ksr, ksr
-!>@param[in]     IKS        Bed roughness predictor option
-!>@param[in]     KARMAN     Von karman constant
-!>@param[in,out] KS         Total bed roughness
-!>@param[in,out] KSP        Bed skin roughness
-!>@param[in]     KSPRATIO   Ratio between skin bed roughness and grain diameter
-!>@param[in]     KSCALC     Bed roughness prediction
-!>@param[in,out] KSR        Ripple bed roughness
-!>@param[in,out] KS_TEL     Total bed roughness sent to telemac
-!>@param[in,out] MU         Correction factor for bed roughness
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     THETAC     Current direction
-!>@param[in]     THETAW     Waves direction (deg wrt ox axis)
-!>@param[in,out] TOB        Bed shear stress (total friction)
-!>@param[in,out] TOBW       Wave induced shear stress
-!>@param[in,out] TOBCW_MEAN Wave + current mean shear stress
-!>@param[in,out] TOBCW_MAX  Wave + current maximum shear stress
-!>@param[in]     TW         Wave period wave velocity
-!>@param[in]     UW         Wave orbital wave velocity
-!>@param[in]     UETCAR     Square of the friction velocity (coupled t3d)
-!>@param[in]     UNORM      Norm of the mean flow velocity
-!>@param[in]     VCE        Water viscosity
-!>@param[in]     XMVE       Fluid density (mass)
-!>@param[in]     XMVS       Sediment density (mass)
-!>@param[in]     ZERO       Zero
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: NSAND, ES, LT, KS_T0

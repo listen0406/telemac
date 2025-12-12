@@ -1,34 +1,10 @@
-!                       ***************
-                        SUBROUTINE TEMP
-!                       ***************
-!
+!> @brief CALCULATES THE TIME IN SECONDS BETWEEN TWO DATES DAT AND DDC
+!!
+!! @param[out]    TV  TIME DIFFERENCE IN SECONDS
+!! @param[in]     DAT DATE OF A WIND RECORDING
+!! @param[in]     DDC DATE OF THE START OF THE CALCULATION
+      SUBROUTINE TEMP
      &(TV ,DAT,DDC)
-!
-!***********************************************************************
-!  TOMAWAC VERSION 1.0    01/02/95        F.MARCOS     (LNH) 30 87 72 66
-!***********************************************************************
-!
-!   FONCTION : CE SOUS-PROGRAMME CALCULE LE TEMPS EN SECONDE
-!              ENTRE LES DATES DAT ET DDC
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !    TV          !<-- !  ECART DE TEMPS EN SECONDES                  !
-! !    DAT         ! -->!  DATE D'UN ENREGISTREMENT DES VENTS          !
-! !    DDC         ! -->!  DATE DU DEBUT DU CALCUL                     !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : LECVEN
-!
-! SOUS-PROGRAMME APPELE : AUCUN
-!
-!***********************************************************************
 !
       IMPLICIT NONE
 !

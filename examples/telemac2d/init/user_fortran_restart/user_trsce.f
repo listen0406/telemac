@@ -1,27 +1,12 @@
-!                   *********************
-                    SUBROUTINE USER_TRSCE
-!                   *********************
-!
+!> @brief USER PRESCRIBES THE TRACER VALUES AT THE SOURCES.
+!!        THIS VALUE MAY VARY IN TIME.
+!!
+!! @param[in]     TIME  TIME
+!! @param[in]     I     SOURCE RANK
+!! @param[in]     ITRAC TRACER RANK
+!! @param[in,out] TRSCE TRACER AT THE SOURCE
+      SUBROUTINE USER_TRSCE
      &(TIME, I, ITRAC, TRSCE)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    USER PRESCRIBES THE TRACER VALUES AT THE SOURCES.
-!+                THIS VALUE MAY VARY IN TIME.
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/04/2008
-!+        V6P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| SOURCE RANK
-!| ITRAC          |-->| TRACER RANK
-!| TIME           |-->| TIME
-!| TRSCE          |<->| TRACER AT THE SOURCE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

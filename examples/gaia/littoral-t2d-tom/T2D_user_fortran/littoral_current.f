@@ -1,34 +1,22 @@
-!                   **************************
-                    SUBROUTINE LITTORAL_CURRENT
-!                   **************************
-     &    (H,UBOR,VBOR,U,V,LIUBOR,XNEBOR,YNEBOR,NBOR,NPTFR,NPTFR2,
-     &     KENT,KENTU)
-!
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   28/10/2010
-!***********************************************************************
-!
-!brief    FORCING OF THE LITTORAL CURRENT ALONG THE BOUNDARY
-!+        ASSUMING : BOTTOM FRICTION = WAVE INDUCED FORCING
-!
-!history  C.VILLARET  (HRW)
-!+        20/09/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KENT           |-->| FLAG: IMPOSED FLOW RATE
-!| KENTU          |-->| FLAG: IMPOSED VELOCITY
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| H              |-->| WATER DEPTH
-!| UBOR           |<->| X-COMPONENT OF PRESCRIBED VELOCITY
-!| VBOR           |<->| Y-COMPONENT OF PRESCRIBED VELOCITY
-!| XNEBOR         |-->| X-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
-!| YNEBOR         |-->| Y-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Forcing of the littoral current along the boundary
+!!        assuming : bottom friction = wave induced forcing
+!!
+!! @param[in]     H      Water depth
+!! @param[in,out] UBOR   X-component of prescribed velocity
+!! @param[in,out] VBOR   Y-component of prescribed velocity
+!! @param[in]     U      X-velocity field
+!! @param[in]     V      Y-velocity field
+!! @param[in]     LIUBOR Type of boundary conditions on velocity
+!! @param[in]     XNEBOR X-component of normal vector at boundary nodes
+!! @param[in]     YNEBOR Y-component of normal vector at boundary nodes
+!! @param[in]     NBOR   Global number of boundary points
+!! @param[in]     NPTFR  Number of boundary points
+!! @param[in]     NPTFR2 Number of boundary points (including double points)
+!! @param[in]     KENT   Flag: imposed flow rate
+!! @param[in]     KENTU  Flag: imposed velocity
+      SUBROUTINE LITTORAL_CURRENT
+     &(H,UBOR,VBOR,U,V,LIUBOR,XNEBOR,YNEBOR,NBOR,NPTFR,NPTFR2,
+     &KENT,KENTU)
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: FXWAVE, FYWAVE,CF

@@ -1,28 +1,9 @@
-!                       ******************************
-                        DOUBLE PRECISION FUNCTION FUNC
-!                       ******************************
-!
+!> @brief COMPUTES THE DISCREPANCY BETWEEN THE WATER HEIGHT AT X=0 
+!!        AND THE HEIGHT REQUIRED TO BALANCE THE WIND FORCE.
+!!
+!! @param[in]     X VALUE AT WHICH THE FUNCTION IS EVALUATED
+      DOUBLE PRECISION FUNCTION FUNC
      &(X)
-!
-!***********************************************************************
-! PROGICIEL : MITHRIDATE     01/06/90    PAINTER (LNH) 30 87 78 54
-!***********************************************************************
-!
-!     FONCTION:
-!     =========
-!
-!     FONCTION DONT LE ZERO CORRESPOND A LA HAUTEUR EN X=0
-!     QUAND LA SURFACE LIBRE EQUILIBRE LA FORCE DUE AU VENT
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |                |    |                                              |
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
 !
       USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
 !

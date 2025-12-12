@@ -1,78 +1,33 @@
-!                   *****************
-                    SUBROUTINE ERODNC
-!                   *****************
-!
+!> @brief MODELS EROSION FOR NON-COHESIVE SEDIMENTS.
+!!
+!! @param[in]     S3D_CFDEP   CONCENTRATION OF FRESH DEPOSIT DES DEPOTS FRAIS
+!! @param[in]     S3D_WCS     SETTLING VELOCITY FOR SAND
+!! @param[in,out] S3D_HDEP    THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
+!! @param[in,out] S3D_FLUER   EROSION  FLUX
+!! @param[in]     TOB         BOTTOM FRICTION
+!! @param[in]     DT          TIME STEP
+!! @param[in]     NPOIN2      NUMBER OF POINTS IN 2D
+!! @param[in]     NPOIN3      NUMBER OF 3D POINTS
+!! @param[in]     S3D_AC      CRITICAL SHIELDS PARAMETER
+!! @param[in]     S3D_RHOS    SEDIMENT DENSITY
+!! @param[in]     RHO0        WATER DENSITY AT REFERENCE CONCENTRATION
+!! @param[in]     HN          WATER DEPTH AT TIME N
+!! @param[in]     GRAV        GRAVITY ACCELERATION
+!! @param[in]     S3D_DMOY    MEAN DIAMETER OF GRAINS
+!! @param[in,out] S3D_CREF    EQUILIBRIUM CONCENTRATION
+!! @param[in,out] ZREF        REFERENCE ELEVATION
+!! @param[in]     S3D_ICQ     FLAG FOR REFERENCE CONCENTRATION FORMULA
+!! @param[in,out] RUGOF       FRICTION COEFFICIENT ON THE BOTTOM
+!! @param[in]     Z           NODE COORDINATES
+!! @param[in]     UETCAR      SQUARE OF THE FRICTION VELOCITY
+!! @param[in]     S3D_SETDEP  OPTION FOR THE TREATMENT OF SETTLING VELOCITY
+!! @param[in]     S3D_EPAINCO THICKNESS OF NON-COHESIVE SUB-LAYER
+!! @param[in]     S3D_MIXTE   LOGICAL, MIXED SEDIMENTS OR NOT
+      SUBROUTINE ERODNC
      &(S3D_CFDEP, S3D_WCS, S3D_HDEP , S3D_FLUER, TOB   , DT    ,
      & NPOIN2 , NPOIN3 , S3D_AC , S3D_RHOS, RHO0  , HN ,
      & GRAV   , S3D_DMOY, S3D_CREF , ZREF   , S3D_ICQ,RUGOF,
      & Z      , UETCAR , S3D_SETDEP, S3D_EPAINCO, S3D_MIXTE)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    MODELS EROSION FOR NON-COHESIVE SEDIMENTS.
-!
-!history  CAMILLE LEQUETTE
-!+        06/06/2003
-!+        V5P3
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        05/05/2014
-!+        V7P0
-!+   New extrapolation of Rouse profile removed. It spoils the test case
-!+   depot, which is so far the only official test case of Telemac-3D
-!+   with erosion and deposition. This must be clarified.
-!
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
-!+        13/10/2014
-!+        V7P0
-!+   New developments in sediment for mixed sediment transport
-!+   WC changed into S3D_WCS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| HN             |-->| WATER DEPTH AT TIME N
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| RHO0           |-->| WATER DENSITY AT REFERENCE CONCENTRATION
-!| RUGOF          |<->| FRICTION COEFFICIENT ON THE BOTTOM
-!| S3D_AC         |-->| CRITICAL SHIELDS PARAMETER
-!| S3D_CFDEP      |-->| CONCENTRATION OF FRESH DEPOSIT DES DEPOTS FRAIS
-!| S3D_CREF       |<->| EQUILIBRIUM CONCENTRATION
-!| S3D_DMOY       |-->| MEAN DIAMETER OF GRAINS
-!| S3D_EPAINCO    |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
-!| S3D_FLUER      |<->| EROSION  FLUX
-!| S3D_HDEP       |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
-!| S3D_ICQ        |-->| FLAG FOR REFERENCE CONCENTRATION FORMULA
-!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| S3D_RHOS       |-->| SEDIMENT DENSITY
-!| S3D_SETDEP     |-->| OPTION FOR THE TREATMENT OF SETTLING VELOCITY
-!| S3D_WCS        |-->| SETTLING VELOCITY FOR SAND
-!| TOB            |-->| BOTTOM FRICTION
-!| UETCAR         |-->| SQUARE OF THE FRICTION VELOCITY
-!| Z              |-->| NODE COORDINATES
-!| ZREF           |<->| REFERENCE ELEVATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY: KARMAN, PRANDTL, FICT, IELM2H,

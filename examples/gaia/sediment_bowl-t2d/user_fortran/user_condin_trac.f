@@ -1,21 +1,5 @@
-!                   ***************************
-                    SUBROUTINE USER_CONDIN_TRAC
-!                   ***************************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    USER INITIALISES THE PHYSICAL PARAMETERS TRAC
-!
-!history  J-M HERVOUET (LNHE)
-!+        30/08/2007
-!+        V6P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER INITIALISES THE PHYSICAL PARAMETERS TRAC
+      SUBROUTINE USER_CONDIN_TRAC
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

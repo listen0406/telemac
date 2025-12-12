@@ -1,45 +1,24 @@
-!                   **************************
-                    SUBROUTINE USER_T3D_CORFON
-!                   **************************
-!
+!> @brief USER MODIFIES THE BOTTOM TOPOGRAPHY.
+!!
+!! @param[in,out] SZF    STRUCTURE OF ZF
+!! @param[in,out] ST1    STRUCTURE OF T1
+!! @param[in,out] ST2    STRUCTURE OF T2
+!! @param[in,out] ZF     ELEVATION OF BOTTOM
+!! @param[in,out] T1     WORK ARRAY
+!! @param[in,out] T2     WORK ARRAY
+!! @param[in]     X      MESH COORDINATE
+!! @param[in]     Y      MESH COORDINATE
+!! @param[in,out] PRIVE  BLOCK OF PRIVATE ARRAYS FOR USER
+!! @param[in]     NPOIN2 NUMBER OF 2D POINTS
+!! @param[in]     LISFON NUMBER OF SMOOTHINGS REQUIRED
+!! @param[in]     MSK    IF YES, THERE ARE MASKED ELEMENTS
+!! @param[in]     MASKEL MASK OF ELEMENTS
+!! @param[in,out] MATR2D WORK MATRIX IN 2DH
+!! @param[in,out] MESH2D 2D MESH
+!! @param[in]     S      VOID STRUCTURE
+      SUBROUTINE USER_T3D_CORFON
      &(SZF, ST1, ST2, ZF, T1, T2, X, Y, PRIVE, NPOIN2,
      & LISFON, MSK, MASKEL, MATR2D, MESH2D, S)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    USER MODIFIES THE BOTTOM TOPOGRAPHY.
-!+
-!
-!history  J.M. JANIN  (LNH)
-!+        25/11/97
-!+        V5P1
-!+
-!
-!history  Y. AUDOUIN (LNHE)
-!+        22/10/18
-!+        V8P1
-!+   Creation from T3D_CORFON
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LISFON         |-->| NUMBER OF SMOOTHINGS REQUIRED
-!| MASKEL         |-->| MASK OF ELEMENTS
-!| MATR2D         |<->| WORK MATRIX IN 2DH
-!| MESH2D         |<->| 2D MESH
-!| MSK            |-->| IF YES, THERE ARE MASKED ELEMENTS
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| PRIVE          |<->| BLOCK OF PRIVATE ARRAYS FOR USER
-!| S              |-->| VOID STRUCTURE
-!| ST1            |<->| STRUCTURE OF T1
-!| ST2            |<->| STRUCTURE OF T2
-!| SZF            |<->| STRUCTURE OF ZF
-!| T1             |<->| WORK ARRAY
-!| T2             |<->| WORK ARRAY
-!| X              |-->| MESH COORDINATE
-!| Y              |-->| MESH COORDINATE
-!| ZF             |<->| ELEVATION OF BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

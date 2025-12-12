@@ -1,3 +1,4 @@
+!> @brief
       MODULE PNTS_MESURE
 !**********************************************************************
 ! DECLARATION OF VARIABLES USED TO RECORD THE FLOW
@@ -17,37 +18,13 @@
       DOUBLE PRECISION                :: EPS_MES(NX_PR,NY_PR)
       DOUBLE PRECISION                :: H_MES(NX_PR,NY_PR)
       END MODULE
-
-
-
-!                       ************************
-                        SUBROUTINE ENR_FLU
-!                       *************************
 !
+!> @brief SUBROUTINE TO RECORD FLUID VELOCITY PROFILES
+!!
+!! @param[in]     IKLE   Connectivity array of the mesh
+!! @param[in]     N_NODE Number of nodes per element
+      SUBROUTINE ENR_FLU
      &(IKLE,N_NODE)
-!
-!***********************************************************************
-!  ANTOINE JOLY
-!
-!***********************************************************************
-!
-! SUBROUTINE USED TO RECORD FLUID VELOCITY PROFILES
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : TELMAC
-!
-! SOUS-PROGRAMME APPELE : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -1,34 +1,21 @@
-!                   *********************
-                    SUBROUTINE WRITE_NRFO
-!                   *********************
-!
+
+!> @brief WRITES IN A FORMATTED FILE THE VELOCITIES U AND THE SCALAR
+!!        AT 3 POINTS OF THE SPACE
+!!
+!! @note THIS WRITING IS NECESSARY TO DRAW COMPARISON CURVES
+!!       WITH PIERRE-LOUIS VIOLLET'S EXPERIENCES
+!!
+!! @param[in]     NRFO   LOGICAL UNIT FOR FORMATTED RESULT FILE
+!! @param[in,out] VARSOR RESULTS OF THE COMPUTATION
+!! @param[in]     TEXT   NAMES FO VARIABLES OF THE COMPUTATION
+!! @param[in]     NPOIN3 NUMBER OF POINTS IN 3D
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF HORIZONTAL PLANES
+!! @param[in]     MAXTAB MAXIMUM NUMBER OF VARIABLES
+!! @param[in]     X      X COORDINATES
+!! @param[in]     Y      Y COORDINATES
+      SUBROUTINE WRITE_NRFO
      &(NRFO,VARSOR,TEXT,NPOIN3,NPOIN2,NPLAN,MAXTAB,X,Y)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!
-!brief    WRITES IN A FORMATTED FILE THE VELOCITIES U AND THE SCALAR
-!         AT 3 POINTS OF THE SPACE
-!         THIS WRITING IS NECESSARY TO DRAW COMPARISON CURVES
-!         WITH PIERRE-LOUIS VIOLLET S EXPERIENCES
-!
-!history  B. DELHOM (INCKA PREST)
-!+        15/10/2009
-!+        V6P0
-!+   Creation IN VERSION 5.9
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MAXTAB         |-->| MAXIMUM NUMBER OF VARIABLES
-!| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF POINTS IN 3D
-!| NRFO           |-->| LOGICAL UNIT FOR FORMATTED RESULT FILE
-!| VARSOR         |<->| RESULTS OF THE COMPUTATION
-!| TEXT           |-->| NAMES FO VARIABLES OF THE COMPUTATION
-!| X              |-->| ABSCISSA COORDONATES
-!| Y              |-->| ORDINATE COORDONATES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

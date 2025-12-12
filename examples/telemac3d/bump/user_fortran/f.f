@@ -1,28 +1,13 @@
-!                       ***************************
-                        DOUBLE PRECISION FUNCTION F
-!                       ***************************
-!
+!> @brief Computes friction term based on depth and flow parameters
+!!        for a bump.
+!!
+!! @param[in]     Z      Bottom elevation
+!! @param[in]     MAILLE Element index
+!! @param[in]     QFIXG  Fixed flow rate
+!! @param[in]     PRAD   Array of parameters related to the flow
+!! @param[in]     ST     Array of parameters related to the flow
+      DOUBLE PRECISION FUNCTION F
      &(Z,MAILLE,QFIXG,PRAD,ST)
-!
-!***********************************************************************
-! PROGICIEL : TELEMAC        07/12/88    J-M HERVOUET (LNH) 30 71 80 18
-!***********************************************************************
-!
-!  FONCTION  :
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   Z            | -->|
-! |   MAILLE       | -->|
-! |   QFIXG        | -->|
-! |   PRAD         | -->|
-! |   ST           | -->|
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC3D, ONLY : GRAV

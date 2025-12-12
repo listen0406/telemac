@@ -1,102 +1,33 @@
-!                   ****************
-                    SUBROUTINE METEO
-!                   ****************
-!
+!> @brief COMPUTES ATMOSPHERIC PRESSURE AND WIND VELOCITY FIELDS
+!!        (IN GENERAL FROM INPUT DATA FILES).
+!!
+!! @details  Converts the wind data to cartesian form, then interpolates. This
+!!           eliminates errors when interpolating direction between 359 and 1
+!!           degrees azimuth.
+!!
+!! @param[in,out] PATMOS         ATMOSPHERIC PRESSURE
+!! @param[in,out] WINDX          FIRST COMPONENT OF WIND VELOCITY
+!! @param[in,out] WINDY          SECOND COMPONENT OF WIND VELOCITY
+!! @param[in,out] FUAIR          VELOCITY OF WIND ALONG X, IF CONSTANT
+!! @param[in,out] FVAIR          VELOCITY OF WIND ALONG Y, IF CONSTANT
+!! @param[in]     AT             TIME
+!! @param[in]     LT             ITERATION NUMBER
+!! @param[in]     NPOIN          NUMBER OF POINTS IN THE MESH
+!! @param[in]     VENT           YES IF WIND TAKEN INTO ACCOUNT
+!! @param[in]     ATMOS          YES IF PRESSURE TAKEN INTO ACCOUNT
+!! @param[in]     ATMFILEA       LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
+!! @param[in]     ATMFILEB       LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
+!! @param[in]     FILES          BIEF_FILES STRUCTURES OF ALL FILES
+!! @param[in]     LISTIN         IF YES, PRINTS INFORMATION
+!! @param[in]     PATMOS_VALUE   VALUE OF ATMOSPHERIC PRESSURE IS CONSTANT
+!! @param[in]     AWATER_QUALITY
+!! @param[in,out] PLUIE
+!! @param[in]     AOPTWIND
+!! @param[in]     AWIND_SPD
+      SUBROUTINE METEO
      &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,AT,LT,NPOIN,VENT,ATMOS,
      & ATMFILEA,ATMFILEB,FILES,LISTIN,
      & PATMOS_VALUE,AWATER_QUALITY,PLUIE,AOPTWIND,AWIND_SPD)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES ATMOSPHERIC PRESSURE AND WIND VELOCITY FIELDS
-!+               (IN GENERAL FROM INPUT DATA FILES).
-!
-!warning  CAN BE ADAPTED BY USER
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/01/2004
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        30/01/2013
-!+        V6P3
-!+   Now 2 options with an example for reading a file. Extra arguments.
-!
-!history  C.-T. PHAM (LNHE)
-!+        09/07/2014
-!+        V7P0
-!+   Reading a file of meteo data for exchange with atmosphere
-!+   Only the wind is used here
-!
-!history R.ATA (LNHE)
-!+        09/11/2014
-!+        V7P0
-!+  introducion of water quality option + pluie is introduced as
-!+   an optional parameter + remove of my_option which is replaced
-!+   by a new keyword + value of patmos managed also with a new keyword
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        07/01/2015
-!+        V7P0
-!+  Adding optional arguments to remove USE DECLARATIONS_TELEMAC2D.
-!
-!history R.ATA (LNHE)
-!+        16/11/2015
-!+        V7P0
-!+  Adding USE WAQTEL...
-!
-!history A. LEROY (LNHE)
-!+        25/11/2015
-!+        V7P1
-!+  INTERPMETEO now writes directly in variables of WAQTEL which
-!+  can be used by the other modules. This makes it possible to
-!+  remove subsequent calls to INTERPMETEO in TELEMAC3D
-!
-!history  P. PRODANOVIC (RIGGS ENGINEERING LTD)
-!+        15/06/2016
-!+        V7P0
-!+   Converts the wind data to cartesian form, then interpolates. This
-!+   eliminates errors when interpolating direction between 359 and 1
-!+   degrees azimuth.
-!
-!history J.-M. HERVOUET (RETIRED)
-!+        01/07/2017
-!+        V7P2
-!+  Setting of UL moved outside the test IF(LT.EQ.0)... After a post by
-!+  Qilong Bi (thanks Qilong...).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME
-!| ATMFILEA       |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
-!| ATMFILEB       |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
-!| ATMOS          |-->| YES IF PRESSURE TAKEN INTO ACCOUNT
-!| FILES          |-->| BIEF_FILES STRUCTURES OF ALL FILES
-!| FUAIR          |<->| VELOCITY OF WIND ALONG X, IF CONSTANT
-!| FVAIR          |<->| VELOCITY OF WIND ALONG Y, IF CONSTANT
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
-!| LT             |-->| ITERATION NUMBER
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| PATMOS         |<--| ATMOSPHERIC PRESSURE
-!| PATMOS_VALUE   |-->| VALUE OF ATMOSPHERIC PRESSURE IS CONSTANT
-!| VENT           |-->| YES IF WIND TAKEN INTO ACCOUNT
-!| WINDX          |<--| FIRST COMPONENT OF WIND VELOCITY
-!| WINDY          |<--| SECOND COMPONENT OF WIND VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_WAQTEL,ONLY: TAIR_VALUE,ATMOSEXCH,RAYAED2

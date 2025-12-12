@@ -1,29 +1,14 @@
-!               ***************************************************
-                DOUBLE PRECISION FUNCTION DISTAN(X1,Y1,X2,Y2,X3,Y3)
-!               ***************************************************
-!
-!***********************************************************************
-! PROGICIEL : TELEMAC           23/07/91
-!
-!***********************************************************************
-!
-!   FONCTION : CETE FONCTION CALCULE LA DISTANCE ENTRE UNE DROITE
-! ET UN POINT SUR LE MAILLAGE
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    X1          | -->  ABSCISSE DU PREMIER POINT SUR LA DROITE
-! |    Y1          | -->| COORDONNEE DU PREMIER POINT SUR LA DROITE
-! |    X2          | -->  ABSCISSE DU DEUXIEME POINT SUR LA DROITE
-! |    Y2          | -->| COORDONNEE DU DEUXIEME POINT SUR LA DROITE
-! |    X           | -->| ABSCISSE DU POINT POUR LEQUEL ON CHERCHE DIST1
-! |    Y           | -->| COORDONNEE DU POINT POUR LEQUEL ON CHERCHE DIS
-! |    DISTAN      |<-- |  DISTANCE ENTRE LA DROITE ET LE POINT
-! |________________|____|_______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!***********************************************************************
+!> @brief CALCULATES THE DISTANCE BETWEEN A LINE AND A POINT
+!!        IN THE MESH.
+!!
+!! @param[in]     X COORDINATE OF THE FIRST POINT ON THE LINE
+!! @param[in]     Y COORDINATE OF THE FIRST POINT ON THE LINE
+!! @param[in]     X COORDINATE OF THE SECOND POINT ON THE LINE
+!! @param[in]     Y COORDINATE OF THE SECOND POINT ON THE LINE
+!! @param[in]     X COORDINATE OF THE POINT FOR WHICH THE DISTANCE IS SOUGHT
+!! @param[in]     Y COORDINATE OF THE POINT FOR WHICH THE DISTANCE IS SOUGHT
+!! @return        THE DISTANCE BETWEEN THE LINE AND THE POINT
+      DOUBLE PRECISION FUNCTION DISTAN(X1,Y1,X2,Y2,X3,Y3)
 !
 !
       USE DECLARATIONS_SPECIAL

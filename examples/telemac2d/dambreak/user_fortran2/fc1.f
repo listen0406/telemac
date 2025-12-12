@@ -1,28 +1,8 @@
-!                       *****************************
-                        DOUBLE PRECISION FUNCTION FC1
-!                       *****************************
-!
+!> @brief FINDS THE ROOT OF A SIXTH DEGREE POLYNOMIAL.
+!!
+!! @param[in]     X VALUE AT WHICH THE FUNCTION IS EVALUATED
+      DOUBLE PRECISION FUNCTION FC1
      &(X)
-!
-!***********************************************************************
-! PROGICIEL : TELEMAC        07/12/88    F. LEPEINTRE (LNH) 30 71 80 18
-!
-!***********************************************************************
-!
-!     FONCTION  : FONCTION APPELEE PAR LE SOUS-PROGRAMME EXACTE
-!                 DU CAS-TEST RUPTURE DE BARRAGE SUR FOND MOUILLE
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X            | -->|
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-!***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

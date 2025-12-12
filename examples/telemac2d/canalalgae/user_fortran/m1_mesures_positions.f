@@ -1,3 +1,4 @@
+!> @brief
       MODULE MESURES_POSITIONS
 !**********************************************************************
 ! DECLARATION OF VARIABLES USED TO RECORD RESULTS
@@ -65,38 +66,23 @@
       DOUBLE PRECISION                   ::VX_WRI(NY)
       DOUBLE PRECISION                   ::VY_WRI(NY)
       INTEGER :: FILE_ID
-
+!
       CONTAINS
-
-!                       **********************
-                        SUBROUTINE MESURES_ALG
-!                       **********************
 !
+!> @brief SUBROUTINE TO RECORD PARTICLE POSITIONS
+!!
+!! @param[in]     NP_TOT TOTAL NUMBER OF PARTICLES
+!! @param[in]     N_A    NUMBER OF ACTIVE PARTICLES
+!! @param[in]     X_A    X POSITIONS OF THE PARTICLES
+!! @param[in]     Y_A    Y POSITIONS OF THE PARTICLES
+!! @param[in]     TAG    TAGS OF THE PARTICLES
+!! @param[in]     LT     CURRENT TIME STEP NUMBER
+!! @param[in]     DT     TIME STEP DURATION
+!! @param[in]     DTREAL REAL TIME STEP DURATION
+!! @param[in]     NCSIZE NUMBER OF PROCESSORS
+!! @param[in]     IPID   PROCESSOR ID
+      SUBROUTINE MESURES_ALG
      &(NP_TOT,N_A,X_A,Y_A,TAG,LT,DT,DTREAL,NCSIZE,IPID)
-!
-!***********************************************************************
-!  ANTOINE JOLY
-!
-!***********************************************************************
-!
-! SUBROUTINE USED TO RECORD PARTICLE POSITIONS
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : TELMAC
-!
-! SOUS-PROGRAMME APPELE : NEANT
-!
-!***********************************************************************
-!
 !
       USE INTERFACE_PARALLEL, ONLY : P_SUM, P_MAX
       IMPLICIT NONE
@@ -547,38 +533,28 @@
 !
       RETURN
       END SUBROUTINE MESURES_ALG
-
-
-!                       ***************************
-                        SUBROUTINE MESURES_PROF_VIT
-!                       ***************************
 !
+!> @brief SUBROUTINE TO RECORD PARTICLE VELOCITY PROFILES
+!!
+!! @param[in]     NCSIZE
+!! @param[in]     IPID
+!! @param[in]     NP_TOT
+!! @param[in]     N_A
+!! @param[in]     X_A
+!! @param[in]     Y_A
+!! @param[in]     DX
+!! @param[in]     DY
+!! @param[in]     V_X
+!! @param[in]     V_Y
+!! @param[in]     V_X_0
+!! @param[in]     V_Y_0
+!! @param[in]     U_X
+!! @param[in]     U_Y
+!! @param[in]     U_X_0
+!! @param[in]     U_Y_0
+      SUBROUTINE MESURES_PROF_VIT
      &(NCSIZE,IPID,NP_TOT,N_A,X_A,Y_A,DX,DY,V_X,V_Y,V_X_0,V_Y_0,U_X,
      & U_Y,U_X_0,U_Y_0)
-!
-!***********************************************************************
-!  ANTOINE JOLY
-!
-!***********************************************************************
-!
-! SUBROUTINE USED TO RECORD THE PARTICLE VELOCITY PROFILES
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : TELMAC
-!
-! SOUS-PROGRAMME APPELE : NEANT
-!
-!***********************************************************************
-!
 !
       USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE

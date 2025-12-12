@@ -1,24 +1,5 @@
-!                   ************************
-                    SUBROUTINE USER_CONDIN_H
-!                   ************************
-!
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    USER INITIALISES THE PHYSICAL PARAMETERS U, V
-!
-!warning  USER SUBROUTINE
-
-!
-!
-!history  S REVILLON (STAGIAIRE)
-!+        04/2020
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER INITIALISES THE PHYSICAL PARAMETERS H
+      SUBROUTINE USER_CONDIN_H
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

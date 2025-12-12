@@ -1,26 +1,13 @@
-!                 *******************
-                  SUBROUTINE BORD_WAC
-!                 *******************
-!
+!> @brief Applies boundary conditions for spectral density
+!!        at specific points
+!!
+!! @param[in,out] F      Spectral density
+!! @param[in]     NDIRE  Number of directions
+!! @param[in]     NF     Number of frequencies
+!! @param[in]     NPOIN2 Number of points in 2D mesh
+!! @param[in]     IP     Index of the point where to apply the BC
+      SUBROUTINE BORD_WAC
      &(F,NDIRE,NF,NPOIN2,IP)
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !    F           ! <->!  DENSITE SPECTRALE                           !
-! !    NDIRE       ! -->!  NOMBRE DE DIRECTIONS                        !
-! !    NF          ! -->!  NOMBRE DE FREQUENCES                        !
-! !    NPOIN2      ! -->!  NOMBRE DE POINTS 2D                         !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! SOUS-PROGRAMME APPELE PAR : LIMWAC
-!
-!***********************************************************************
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC ,ONLY : MESH
