@@ -22,7 +22,7 @@ SUBROUTINE DIFF_JCOUT(grmin, grmaj, z, q, qinjec, &
 ! *********************************************************************
 ! PROGICIEL : MASCARET         F. DEMANGEON
 !
-! VERSION : V8P4R0                EDF-CEREMA
+! VERSION : 9.1                EDF-CEREMA
 ! *********************************************************************
 !
 ! FONCTION :

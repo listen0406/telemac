@@ -453,10 +453,6 @@ class UserFortranManager:
         curdir = os.getcwd()
         os.chdir(fortran_dir)
 
-        # Remove the current user Fortran library if it exists
-        if os.path.exists(self._lib_path):
-            os.remove(self._lib_path)
-
         try:
             # Compile Fortran files if needed
             new_lib_objs, new_exe_obj = self._compile_fortran_files(

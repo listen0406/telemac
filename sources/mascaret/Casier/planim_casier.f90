@@ -21,7 +21,7 @@ subroutine PLANIM_CASIER( Casier , Icasier , Option , Erreur )
 ! ******************************************************************
 ! PROGICIEL : MASCARET                     C. RISSOAN
 !
-! VERSION : V8P4R0                  EDF-CEREMA
+! VERSION : 9.1                  EDF-CEREMA
 !
 ! PLANIMETRAGE AUTOMATIQUE DE LA VARIABLE CASIER
 ! ******************************************************************

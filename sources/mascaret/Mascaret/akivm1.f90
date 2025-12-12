@@ -27,7 +27,7 @@ function AKIVM1( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !
 !                CALCUL DE L'INVARIANT DE RIEMMAN
 !                EN FONCTION DE LA SURFACE MOUILLEE SUR MAILLAGE INITIAL

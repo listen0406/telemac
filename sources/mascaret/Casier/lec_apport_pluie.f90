@@ -28,7 +28,7 @@ subroutine LEC_APPORT_PLUIE ( &
 ! PROGICIEL : MASCARET             C. RISSOAN
 !                                  F. ZAOUI
 !
-! VERSION : V8P4R0                  EDF-CEREMA
+! VERSION : 9.1                  EDF-CEREMA
 !
 ! LECTURE DE LA VARIABLE APPORT_PLUIE
 ! ******************************************************************

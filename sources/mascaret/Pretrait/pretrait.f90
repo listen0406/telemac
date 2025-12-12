@@ -75,7 +75,7 @@ subroutine  PRETRAIT                                       ( &
 ! PROGICIEL : MASCARET       S. MANDELKERN - N. GOUTAL
 !                            F. ZAOUI
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 ! *********************************************************************
 !  FONCTION : LECTURE DU FICHIER CAS PAR APPEL DU LOGICIEL DAMOCLES.
 !----------------------------------------------------------------------

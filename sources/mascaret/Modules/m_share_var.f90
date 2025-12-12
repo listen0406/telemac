@@ -20,7 +20,7 @@ MODULE M_SHARE_VAR
 ! PROGICIEL : MASCARET        F. DEMANGEON
 !                             F. ZAOUI
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 ! Commentaire : ce module constitue un regroupement de variables
 !               globales pour un acces direct depuis le simulateur

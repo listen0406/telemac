@@ -20,7 +20,7 @@ module M_STOCK_CALAGE_I
 !***********************************************************************
 ! PROGICIEL : MASCARET       A. LEBOSSE
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
    interface
 

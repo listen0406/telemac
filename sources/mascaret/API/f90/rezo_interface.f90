@@ -76,7 +76,7 @@ subroutine  REZO_INTERFACE    ( &
 !                             E. BEN SLAMA    S. MANDELKERN
 !                             F. ZAOUI
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : 9.1               EDF-CEREMA
 ! *********************************************************************
 ! FONCTION :
 !

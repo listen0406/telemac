@@ -21,7 +21,7 @@ subroutine SURVOL( Casier , NumeroCasier , Erreur )
 ! ******************************************************************
 ! PROGICIEL : MASCARET                  C. RISSOAN     F. ZAOUI
 !
-! VERSION : V8P4R0                  EDF-CEREMA
+! VERSION : 9.1                  EDF-CEREMA
 !
 !CALCUL DE LA SURFACE INONDEE ET DU VOLUME STOCKE DANS UN CASIER
 !******************************************************************

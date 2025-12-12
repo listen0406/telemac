@@ -33,7 +33,7 @@ subroutine LEC_SOURCE( &
 ! PROGICIEL : TRACER         M. LUCK
 !                            F. ZAOUI
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !*****************************************************************************
 
    !========================= Declarations ===========================

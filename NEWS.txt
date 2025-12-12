@@ -1,6 +1,9 @@
 Release 9.1.0 15/12/2025
 ========================
 
+Python: fix a crash occuring in TelApy quasi-Newton optimizer with recent
+versions of Scipy.
+
 HERMES: add support for MED meshes with paths up to 250 characters long.
 
 Python: information relating to TELEMAC modules is now centralised in the single
