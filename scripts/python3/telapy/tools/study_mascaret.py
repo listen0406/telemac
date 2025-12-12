@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as tick
 import numpy as np
 
-from config import CFGS, update_config
+from configuration.cfg import get_config
 
 # logging.basicConfig(level=logging.DEBUG)
 logging.basicConfig(level=logging.INFO)
@@ -150,11 +150,8 @@ class MascaretApi(object):
 
     def load_mascaret(self):
         """Load the MASCARET library"""
-        update_config()
-        if sys.platform.startswith("win"):
-            library = os.path.join(CFGS.get_build(), "bin", "libmascaret.dll")
-        else:
-            library = os.path.join(CFGS.get_build(), "lib", "libmascaret.so")
+        config = get_config()
+        library = config.get_module_info("mascaret")["lib"]
         self.logger.info(f"Loading {library}...")
         try:
             self.libmascaret = ctypes.CDLL(library)

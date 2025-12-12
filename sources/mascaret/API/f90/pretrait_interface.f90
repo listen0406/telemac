@@ -432,7 +432,8 @@ use M_XCAS_S
 !----------------
 pathNode = 'parametresGeneraux/versionCode'
 line = xcasReader(unitNum, pathNode)
-read(unit=line, fmt=*) VersionCode
+VersionCode = 3
+if (len(trim(line)).ne.0) read(unit=line, fmt=*) VersionCode
 
 
 ! Noyau SARAP/REZO/MASCARET
@@ -467,7 +468,9 @@ read(unit=line, fmt=*) Noyau
 ! Fichier Fortran
 !----------------
 pathNode = 'parametresGeneraux/progPrincipal'
-nom_fortran = xcasReader(unitNum, pathNode)
+line = xcasReader(unitNum, pathNode)
+nom_fortran = 'princi.f'
+if(len(trim(line)).ne.0) read(unit=line, fmt=*) nom_fortran
 
 ! Nom du fichier des bibliotheques
 !---------------------------------
@@ -482,7 +485,8 @@ endif
 ! ------------------------------------------------------
 pathNode = 'parametresGeneraux/presenceCasiers'
 line = xcasReader(unitNum, pathNode)
-read(unit=line, fmt=*) OptionCasier
+OptionCasier=.false.
+if(len(trim(line)).ne.0) read(unit=line, fmt=*) OptionCasier
 
 ! Courlis coupling (implies a MASCARET-COURLIS coupling)
 ! ------------------------------------------------------
@@ -511,13 +515,19 @@ endif
 ! ----------------------------------------------
 pathNode = 'parametresModelePhysique/perteChargeConf'
 line = xcasReader(unitNum, pathNode)
-read(unit=line, fmt=*) PerteChargeConfluent
+PerteChargeConfluent = .false.
+if(len(trim(line)).ne.0) read(unit=line, fmt=*) PerteChargeConfluent
 
 ! Perte de charge automatique due aux elargissements
 ! --------------------------------------------------
 pathNode = 'parametresNumeriques/perteChargeAutoElargissement'
 line = xcasReader(unitNum, pathNode)
-read(unit=line, fmt=*) PerteElargissementTrans
+if (Noyau==NOYAU_MASCARET) then
+  PerteElargissementTrans = .TRUE.
+else
+  PerteElargissementTrans = .FALSE.
+endif
+if(len(trim(line)).ne.0) read(unit=line, fmt=*) PerteElargissementTrans
 
 ! Calcul d'une onde de submersion
 !--------------------------------
@@ -557,13 +567,15 @@ end if
   !---------------------
   pathNode = 'parametresGeneraux/validationCode'
   line = xcasReader(unitNum, pathNode)
-  read(unit=line, fmt=*) CalculValidation
+  CalculValidation=.false.
+  if (len(trim(line)).ne.0) read(unit=line, fmt=*) CalculValidation
 
   ! Type de validation
   !-------------------
   pathNode = 'parametresGeneraux/typeValidation'
   line = xcasReader(unitNum, pathNode)
-  read(unit=line, fmt=*) typeValidation
+  typeValidation=1
+  if (len(trim(line)).ne.0) read(unit=line, fmt=*) typeValidation
 
 !=======================
 ! MODELISATION PHYSIQUE
@@ -1857,7 +1869,7 @@ read(unit=line, fmt=*) ModeleLit
       call DATE_S(chaine_date)
 
       if(VersionCode == 3) then
-        write(UniteListing,10000) ' V8P4R0 ', chaine_date
+        write(UniteListing,10000) ' V9PR1 ', chaine_date
       endif
 
       if(VersionCode == 2) then

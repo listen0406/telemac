@@ -8,11 +8,11 @@ import re
 import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path
-from struct import unpack, pack
+from struct import pack, unpack
 
 import numpy as np
 
-from config import add_config_argument, update_config, CFGS
+from configuration.cfg import add_config_arguments, get_config
 from data_manip.formats.conlim import Conlim
 from data_manip.formats.selafin import Selafin
 from utils.exceptions import TelemacException
@@ -409,7 +409,7 @@ Tools for handling DELWAQ files when created by TELEMAC
         '''),
         usage=' (--help for help)\n---------\n       =>  '
               '%(prog)s [option] delwaq.cas \n---------')
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(
         "--reset", action="store_true",
         dest="areset", default=False,
@@ -431,8 +431,8 @@ Tools for handling DELWAQ files when created by TELEMAC
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    update_config(options)
-    CFGS.compute_compilation_info()
+    config = get_config(options)
+    config.compute_compilation_info()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

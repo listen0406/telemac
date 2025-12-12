@@ -8,7 +8,7 @@ from collections import OrderedDict
 from copy import deepcopy
 from os import chdir, environ, getcwd, makedirs, path, remove
 
-from config import CFGS
+from configuration.cfg import get_config
 from data_manip.extraction.telemac_file import TelemacFile
 from data_manip.formats.mascaret_file import MascaretFile
 from execution.get import get_hpc_cmd
@@ -66,12 +66,11 @@ class AbstractVnvStudy(ABC):
         @returns (str) The path to the vnv working directory
         """
         # Get the relative path of case_dir
-        case_dir = path.relpath(self.case_dir, CFGS.config['val_root'])
-        vnv_working_dir = path.join(CFGS.get_build(),
-                                    "vnv",
-                                    case_dir,
-                                    self.name,
-                                    name)
+        config = get_config()
+        case_dir = path.relpath(self.case_dir, config.get_val_root())
+        vnv_working_dir = path.join(
+            config.get_build(), "vnv", case_dir, self.name, name
+        )
 
         return vnv_working_dir
 
@@ -227,7 +226,7 @@ class AbstractVnvStudy(ABC):
                 self.options.walltime = self.walltime
             self.options.jobname = "{}__{}".format(
                 path.basename(self.name), name)
-            if study.cfg['HPC'] == {} or self.options.mpi:
+            if study.settings['HPC'] == {} or self.options.mpi:
                 run_local_cas(study, self.options)
             else:
                 run_hpc_cas(study, self.options)
@@ -659,16 +658,17 @@ class AbstractVnvStudy(ABC):
         for name, command in self.commands.items():
             # Running bash command
             self.action_time[name] = [False, 0.0]
-            cfg = CFGS.config
+            settings = get_config().settings
             # Run the command through SLURM if we are in an HPC configuration
             # and not forced locally
             start_time = time.time()
-            if cfg['HPC'] != {} and not self.options.mpi and command['hpc']:
+            if settings['HPC'] != {} and not self.options.mpi and command['hpc']:
                 print("\n   ~> Submitting {}: \n{}\n".format(
                     name, command['cmd']))
-                hpc_cmd = get_hpc_cmd(cfg['HPC']).replace(
-                    '<root>', cfg['root'])
-                
+                hpc_cmd = get_hpc_cmd(settings['HPC']).replace(
+                    '<root>', settings['root']
+                )
+
                 if 'id_log' in self.options:
                     hpc_cmd = hpc_cmd.replace('<id_log>', self.options.id_log)
                 else:
@@ -677,9 +677,9 @@ class AbstractVnvStudy(ABC):
                 hpc_cmd = hpc_cmd.replace('<project>', self.options.project)
 
                 hpc_cmd = hpc_cmd + f' cmd:{self.file_name}:{name}'
-                stdin_file = cfg['HPC']['STDIN'][0]    # only one key for now
-                stdin = cfg['HPC']['STDIN'][1]
-                stdin = stdin.replace('<root>', cfg['root'])
+                stdin_file = settings['HPC']['STDIN'][0]    # only one key for now
+                stdin = settings['HPC']['STDIN'][1]
+                stdin = stdin.replace('<root>', settings['root'])
                 stdin = stdin.replace('<ncsize>', "1")
                 stdin = stdin.replace('<nctile>', str(self.options.nctile))
                 stdin = stdin.replace('<ncnode>', "1")
@@ -734,10 +734,11 @@ class AbstractVnvStudy(ABC):
         Post treatment on the results of the studies
         """
         # Settting the current dir to the working dir
-        case_dir = path.relpath(self.case_dir, CFGS.config['val_root'])
-        working_dir = path.join(CFGS.get_build(), 'vnv', case_dir)
+        config = get_config()
+        case_dir = path.relpath(self.case_dir, config.get_val_root())
+        working_dir = path.join(config.get_build(), 'vnv', case_dir)
         tmp_dir = getcwd()
-        #chdir(working_dir)
+        # chdir(working_dir)
         # Setting default values for action
         self.action_time['post'] = [False, 0.0]
         start_time = time.time()
@@ -747,7 +748,7 @@ class AbstractVnvStudy(ABC):
         # Updating action_time information
         self.action_time['post'] = [True, end_time - start_time]
         # Restore the previous working dir
-        #chdir(tmp_dir)
+        # chdir(tmp_dir)
 
     @abstractmethod
     def _init(self):

@@ -143,17 +143,21 @@ add_library(tomawac SHARED ${tomawac_sources})
 
 target_link_libraries(tomawac PUBLIC bief damocles ad_tomawac)
 
-add_dico_file(tomawac)
-
 add_executable(homere_tomawac homere_tomawac.F)
 set_property(TARGET homere_tomawac PROPERTY OUTPUT_NAME tomawac)
 target_link_libraries(homere_tomawac PRIVATE tomawac)
+if(WIN32)
+  target_link_libraries(homere_tomawac PRIVATE user_lib_injector)
+  target_link_options(homere_tomawac PRIVATE "-Wl,--undefined=InjectUserLibrary")
+endif()
 
-add_custom_command(TARGET homere_tomawac
-  POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-  $<TARGET_OBJECTS:homere_tomawac> ${OBJECT_DIRECTORY}
-)
-
-install(TARGETS tomawac DESTINATION lib)
+if(WIN32)
+  install(TARGETS tomawac RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS tomawac DESTINATION lib)
+endif()
 install(TARGETS homere_tomawac DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/tomawac.dico
+  DESTINATION dictionaries
+)

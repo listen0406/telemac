@@ -1,15 +1,13 @@
-!           *******************************
-            RECURSIVE FUNCTION CVSP_CHECK_L
-!           *******************************
-!
-     &(J,K, SOMETEXT) RESULT(RET)
-!
 !> @brief CHECKS IF SUM OF FRACTIONS = 1 FOR
 !!        A LAYER
 !
-!> @param[in]     J        Index of a point in mesh
-!> @param[in]     K        Index of a layer
-!> @param[in]     SOMETEXT Debuging text for log-output
+!! @param[in]     J        Index of a point in mesh
+!! @param[in]     K        Index of a layer
+!! @param[in]     SOMETEXT Debuging text for log-output
+!! @return        RET      .TRUE. if sum of fractions = 1 after correction,
+!!                         .FALSE. otherwise
+      RECURSIVE FUNCTION CVSP_CHECK_L
+     &(J,K, SOMETEXT) RESULT(RET)
 !
       USE BIEF_DEF, ONLY: NCSIZE
       USE BIEF

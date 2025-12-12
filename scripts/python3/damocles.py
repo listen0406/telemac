@@ -8,7 +8,7 @@ import sys
 from argparse import ArgumentParser
 from os import mkdir, path, remove, system
 
-from config import CFGS, add_config_argument, update_config
+from configuration.cfg import add_config_arguments, get_config
 from utils.exceptions import TelemacException
 from utils.files import get_file_content
 from utils.messages import Messages
@@ -393,10 +393,10 @@ def main():
     """
        Main program for the execution of damocles
     """
-#   ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    #   ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nLoading configuration\n'+'~'*72+'\n')
     parser = ArgumentParser()
-    parser = add_config_argument(parser)
+    parser = add_config_arguments(parser)
     parser.add_argument(\
                   "-m", "--modules",
                   dest="modules",
@@ -428,42 +428,47 @@ def main():
                   default=False,
                   help="Will generate the LaTeX file for the reference manual")
 
-#   ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     args = parser.parse_args()
     # path to the root
 
-    update_config(args)
+    config = get_config(args)
 
-#   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    #   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # Defining which modules to use
     if args.modules == '':
         module_list = ['artemis', 'postel3d', 'stbtel', 'telemac2d',
                        'telemac3d', 'tomawac', 'waqtel', 'gaia', 'khione']
     else:
         module_list = args.modules.split(';')
-    # Identify Root value
-    CFGS.compute_vnv_info()
-    root = CFGS.get_root()
-    exe_path = path.join(CFGS.get_build(), 'bin', 'damocles')
-    if sys.platform =='win32':
-        exe.path += '.exe'
+
+    config.compute_vnv_info()
+
+    exe_path = config.get_module_info('damocles')['exe']
     if not path.exists(exe_path):
         raise TelemacException(
             f'Cannot find {exe_path}: no such file or directory'
         )
+
+    root = config.get_root()
+
     # Looping on all modules
     for module in module_list:
-        module_path = path.join(root,
-                                'sources',
-                                module)
+        module_info = config.get_module_info(module)
+        input_dict = module_info['dico']
+        if input_dict == '':
+            raise TelemacException(
+                f'No dictionary found for module {module}...'
+            )
+
+        output_path = path.dirname(input_dict)
+
         if args.dump:
-            input_dict = path.join(module_path, module+".dico")
-            output_dict = path.join(module_path, module+"2.dico")
+            output_dict = path.join(output_path, f'{module}2.dico')
             gen_dump(exe_path, input_dict, output_dict)
 
         if args.dump2:
-            input_dict = path.join(module_path, module+".dico")
-            output_dict = path.join(module_path, module+"2.dico")
+            output_dict = path.join(output_path, f'{module}2.dico')
             gen_dump2(exe_path, input_dict, output_dict)
 
         if args.eficas:
@@ -476,10 +481,7 @@ def main():
                     fobj.write("#! /usr/bin/env python")
                     fobj.write("# -*- coding: utf-8 -*")
 
-            input_dict = path.join(module_path,
-                                   module+".dico")
-            input_dep = path.join(module_path,
-                                  module+".dico.dep")
+            input_dep = path.join(output_path, f'{module}.dico.dep')
             fancy_module = module
             cata_name = path.join(eficas_path,
                                   fancy_module+"_cata_auto.py")
@@ -490,18 +492,17 @@ def main():
                      cata_name, enum_name, ts_path+path.sep)
 
         if args.latex:
-            input_dict = path.join(module_path, module+".dico")
             latex_name = path.join(root, 'documentation', module, 'reference',\
                                   'latex', 'Corpus.tex')
             # English only
             lng = '2'
             gen_latex(exe_path, input_dict, latex_name, lng)
 
-#   ~~~~ Compile the validation documentation
+    #   ~~~~ Compile the validation documentation
 
     print('\n\n'+'~'*72)
 
-#   ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    #   ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
     return 0
 

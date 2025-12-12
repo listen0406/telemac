@@ -21,6 +21,7 @@ Examples
   $ build_telemac.py --check                                    # run check_code()
   $ build_telemac.py --fc gfortran                              # choose Fortran compiler
   $ build_telemac.py -b Debug -d $HOMETEL/builds/main-gnu-debug # debug + new build dir
+  $ build_telemac.py --install $HOME/telemac                    # install to $HOME/telemac
 """
 import argparse
 import logging
@@ -32,7 +33,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from compilation.check_code import check_code
+from build.check_code import check_code
 
 ALLOWED_MODULES: List[str] = [
     "api",
@@ -164,6 +165,7 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
             "  $ build_telemac.py --check\n"
             "  $ build_telemac.py --fc gfortran\n"
             "  $ build_telemac.py -b Debug -d $HOMETEL/builds/main-gnu-debug\n"
+            "  $ build_telemac.py --install $HOME/telemac\n"
         ),
         formatter_class=lambda prog: argparse.RawDescriptionHelpFormatter(
             prog, max_help_position=30, width=80
@@ -264,6 +266,13 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
         ),
     )
 
+    parser.add_argument(
+        "--install",
+        default=None,
+        metavar="INSTALL_DIR",
+        help=("Install TELEMAC to the specified directory."),
+    )
+
     return parser.parse_args(argv)
 
 
@@ -288,12 +297,8 @@ def main(argv: List[str]) -> int:
 
     # Check mode only
     if args.check:
-        try:
-            rc = check_code()
-            return rc if isinstance(rc, int) else 0
-        except Exception as e:
-            logging.error(f"check_code() failed: {e}")
-            return 1
+        check_code(root_dir)
+        return 0
 
     # Check Fortran compiler name (if provided)
     fc_name = ""
@@ -322,6 +327,38 @@ def main(argv: List[str]) -> int:
             build_dir = os.path.join(root_dir, "builds", f"{compiler}_{config}")
 
     build_dir = Path(build_dir).resolve()
+
+    # Install mode: skip build if only installing
+    if args.install:
+        install_dir = Path(args.install).resolve()
+
+        # Check if build directory exists
+        if not build_dir.exists():
+            logging.error(
+                f"Build directory does not exist: {build_dir}\n"
+                "Please build the project first before installing."
+            )
+            print(f"\n{RED}My work crashed{RESET}\n")
+            return 1
+
+        # Perform installation
+        logging.info(f"Installing from: {build_dir}")
+        logging.info(f"Installing to: {install_dir}")
+
+        install_cmd = [
+            args.cmake,
+            "--install",
+            str(build_dir),
+            "--prefix",
+            str(install_dir),
+        ]
+
+        rc = run(install_cmd)
+        if rc == 0:
+            print(f"\n{GREEN}Installation complete{RESET}\n")
+        else:
+            print(f"\n{RED}Installation failed{RESET}\n")
+        return rc
 
     # Cleaning
     if args.clean or args.rebuild:

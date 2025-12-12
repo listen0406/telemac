@@ -19,7 +19,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=12) FCT
+      CHARACTER(LEN=14) FCT
       DOUBLE PRECISION Q1,Q2
 !
 !-----------------------------------------------------------------------
@@ -30,7 +30,7 @@
 !
       IF(OKQ(I).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
-!       FCT WILL BE Q(1), Q(2), ETC, Q(99), DEPENDING ON I
+!       FCT WILL BE Q(1), Q(2), ETC, Q(9999), DEPENDING ON I
         FCT='Q(          '
         IF(I.LT.10) THEN
           WRITE(FCT(3:3),FMT='(I1)') I
@@ -38,8 +38,14 @@
         ELSEIF(I.LT.100) THEN
           WRITE(FCT(3:4),FMT='(I2)') I
           FCT(5:5)=')'
+        ELSEIF(I.LT.1000) THEN
+          WRITE(FCT(3:5),FMT='(I3)') I
+          FCT(6:6)=')'
+        ELSEIF(I.LT.10000) THEN
+          WRITE(FCT(3:6),FMT='(I4)') I
+          FCT(7:7)=')'
         ELSE
-          WRITE(LU,*) 'Q NOT PROGRAMMED FOR MORE THAN 99 BOUNDARIES'
+          WRITE(LU,*) 'Q NOT PROGRAMMED FOR MORE THAN 9999 BOUNDARIES'
           CALL PLANTE(1)
           STOP
         ENDIF

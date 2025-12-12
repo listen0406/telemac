@@ -1,24 +1,5 @@
-!                   **********************
-                    SUBROUTINE USER_CORFON
-!                   **********************
-!
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    MODIFIES THE BOTTOM TOPOGRAPHY.
-!
-!warning  USER SUBROUTINE
-!
-!history  F SOUILLE (LNHE)
-!+        22/10/2019
-!+        V8P1
-!+
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief MODIFIES THE BOTTOM TOPOGRAPHY.
+      SUBROUTINE USER_CORFON
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

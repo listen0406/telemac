@@ -1,30 +1,15 @@
-!                   *********************
-                    SUBROUTINE NONNEWT_FV
-!                   *********************
-!
+!> @brief COMPUTE FRICTION SLOPE SOURCE TERM FOR NON-NEWTONIAN FLUID.
+!!        SEMI-IMPLICIT FV TREATMENT.
+!!
+!! @note NON-NEWTONIAN MODELS : (1) BINGHAM WITH 3 DIFFERENT TREATMENT
+!!       OPTIONS
+!!       (2) HERSCHEL-BULKLEY
+!!
+!! @param[in]     IS   NODE NUMBER
+!! @param[in]     UA   (H,HU,HV) AT TN+1
+!! @param[in,out] AKAP SOURCE TERM COEFFICIENT USED IN SOURCE_MOMENT
+      SUBROUTINE NONNEWT_FV
      &(IS,UA,AKAP)
-!
-!***********************************************************************
-! TELEMAC2D   V8P3
-!***********************************************************************
-!
-!brief    COMPUTE FRICTION SLOPE SOURCE TERM FOR NON-NEWTONIAN FLUID.
-!         SEMI-IMPLICIT FV TREATMENT.
-!
-!note     NON-NEWTONIAN MODELS : (1) BINGHAM WITH 3 DIFFERENT TREATMENT
-!                                    OPTIONS
-!                                (2) HERSCHEL-BULKLEY
-!
-!history  P-L. LIGIER (SWECO)
-!+        22/06/2020
-!+        First version
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      IS     NODE NUMBER
-!>@param  [in]      UA     (H,HU,HV) AT TN+1
-!>@param  [in,out]  AKAP   SOURCE TERM COEFFICIENT USED IN SOURCE_MOMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

@@ -14,7 +14,7 @@ from datetime import datetime
 
 import numpy as np
 
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from execution.mascaret_cas import MascaretCas
 from utils.exceptions import TelemacException
 
@@ -92,11 +92,8 @@ class Mascaret():
 
     def load_mascaret(self):
         """Load the MASCARET library"""
-        update_config()
-        if sys.platform.startswith("win"):
-            library = os.path.join(CFGS.get_build(), "bin", "libmascaret.dll")
-        else:
-            library = os.path.join(CFGS.get_build(), "lib", "libmascaret.so")
+        config = get_config()
+        library = config.get_module_info("mascaret")["lib"]
         self.logger.info(f"Loading {library}...")
         try:
             self.libmascaret = ctypes.CDLL(library)
@@ -1044,13 +1041,13 @@ class Mascaret():
         del ibief
         del oribf
         del endbf            
-                   
+
         # variables
         elevation = [self.get('State.Z', i)
                      for i in range(self.nb_nodes)]
         discharge = [self.get('State.Q', i)
                      for i in range(self.nb_nodes)]
-          
+
         with open(out_file, 'w') as lig:
             # Header
             lig.write('RESULTATS CALCUL, DATE :  '

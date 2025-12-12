@@ -7,7 +7,7 @@ import shutil
 import time
 from filecmp import cmp
 
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from execution.telemac_cas import TelemacCas, get_dico
 from utils.exceptions import TelemacException
 
@@ -182,10 +182,10 @@ def copy_files(module, cas_file, dest, cpl_mod=None, cpl_cas=None):
     """
     from mpi4py import MPI
 
-    update_config()
+    build_dir = get_config().get_build()
 
-    if "build" in CFGS.config:
-        vnv_working_dir = os.path.join(CFGS.config["build"], "vnv", "api", dest)
+    if build_dir:
+        vnv_working_dir = os.path.join(build_dir, "vnv", "api", dest)
 
         # Create folders if they do not exist
         if MPI.COMM_WORLD.Get_rank() == 0:

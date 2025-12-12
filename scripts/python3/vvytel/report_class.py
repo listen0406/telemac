@@ -12,7 +12,7 @@ import time as ttime
 from collections import OrderedDict
 from os import path, sep
 
-from config import CFGS
+from configuration.cfg import get_config
 from utils.exceptions import TelemacException
 
 
@@ -107,7 +107,7 @@ def plot_bar_report_time(data, title, fig_name=''):
 def get_report_path(report_name, type_valid):
     """
     Build report full path
-    $HOMETEL/[report_name]_[config]_[version]_[type_valid]_[date].csv
+    [telemac_root]/[report_name]_[config]_[version]_[type_valid]_[date].csv
     where:
     - report_name is the one given as argument
     - config is the name of the configuration for which the validation is run
@@ -122,14 +122,16 @@ def get_report_path(report_name, type_valid):
     @returns (str) The path
     """
 
-    full_report_name = "{}_{}_{}_{}.csv".format(\
-                            report_name,
-                            CFGS.config.get('version', 'main'),
-                            type_valid,
-                            ttime.strftime("%Y-%m-%d-%Hh%Mmin%Ss",
-                                           ttime.localtime(ttime.time())))
+    config = get_config()
 
-    report_path = path.join(CFGS.get_root(), full_report_name)
+    full_report_name = "{}_{}_{}_{}.csv".format(
+        report_name,
+        config.get_version(),
+        type_valid,
+        ttime.strftime("%Y-%m-%d-%Hh%Mmin%Ss", ttime.localtime(ttime.time())),
+    )
+
+    report_path = path.join(config.get_root(), full_report_name)
 
     return report_path
 

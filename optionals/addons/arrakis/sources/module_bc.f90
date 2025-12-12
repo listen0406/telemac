@@ -60,125 +60,107 @@ end subroutine
 
 
 ! *****************************************************************************
+subroutine ghostcell_values(i, vars_bc, nvars_bc, time, time_bc, field_bc, &
+                            zs, h, u, q, qs, t)
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! Prepare ghost cell values for boundary conditions when boundary file is used
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+use module_data, only: ntrac, clhorz, clqoru, bedload, Lx
+use module_io, only: integer_to_string
+implicit none
+integer,       intent(in)                   :: i
+character(len=3), dimension(13), intent(in) :: vars_bc
+integer,       intent(in)                   :: nvars_bc
+real(kind=dp), intent(in)                   :: time
+real(kind=dp), intent(in)                   :: time_bc(:)
+real(kind=dp), intent(in)                   :: field_bc(:,:)
+real(kind=dp), intent(inout)                :: zs, h, u, q, qs
+real(kind=dp), intent(inout)                :: t(1:ntrac)
+real(kind=dp)                               :: val
+integer                                     :: k, l
+character(len=4)                            :: char_trac
+! -----------------------------------------------------------------------------
+! loop on fields in bc file
+do k=2,nvars_bc ! skip time
+  ! time interpolation
+  call time_interp_bc(time, time_bc, field_bc(:,k-1), val)
+  ! replace ghost cell imposed value with interpolated one
+  if (vars_bc(k).eq.'H') then
+    h = val
+    clhorz = 1
+  endif
+  if (vars_bc(k).eq.'ZS') then
+    zs = val
+    clhorz = 0
+  endif
+  if (vars_bc(k).eq.'Q') then
+    q = val/Lx(i)
+    clqoru = 1
+  endif
+  if (vars_bc(k).eq.'U') then
+    u = val
+    clqoru = 0
+  endif
+  if ((bedload.eqv..True.).and.(vars_bc(k).eq.'QS')) then
+    qs = val/Lx(i)
+  endif
+  ! tracers (tracer index up to 99 here)
+  if (ntrac.gt.0) then
+    do l=1,ntrac
+      char_trac = integer_to_string(l)
+      if ((vars_bc(k).eq."T"//char_trac(4:4)).or. &
+          (vars_bc(k).eq."T"//char_trac(3:4))) then
+        t(l) = val
+      endif
+    enddo
+  endif ! end if trac
+enddo ! end of field loop
+! check values
+if (h.lt.0d0) then
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  write(*,*) ' ERROR IN LIQ BOUNDARY FILE, IMPOSED WATER DEPTH H < 0 '
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  stop
+endif
+! -----------------------------------------------------------------------------
+end subroutine
+! *****************************************************************************
+
+
+
+! *****************************************************************************
 subroutine compute_cdl
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! boundary conditions
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: ntrac, time, clhorz, clqoru, use_bcfile_l, use_bcfile_r,&
+use module_data, only: time, use_bcfile_l, use_bcfile_r, &
                        bctype_l, bctypet_l, zsa, ha, ua, qa, ta, &
                        bctype_r, bctypet_r, zsb, hb, ub, qb, tb, &
                        time_bcl, time_bcr, field_bcl, field_bcr, &
                        bctypeqs_l, bctypeqs_r, vars_bcl, vars_bcr, &
-                       nvars_bcl, nvars_bcr, qsa, qsb, Jeqa, Jeqb, Lx, bedload
+                       nvars_bcl, nvars_bcr, qsa, qsb, Jeqa, Jeqb
 use module_io, only: integer_to_string
 implicit none
-real(kind=dp)    :: val_a, val_b
-integer          :: k, l
-character(len=4) :: char_trac
 ! -----------------------------------------------------------------------------
 ! LEFT BOUNDARY CONDITION
 ! -----------------------------------------------------------------------------
 ! ghost cell data from liq boundary file (time interpolation)
-! **************************************
 if (use_bcfile_l.eqv..True.) then
-  ! loop on fields in bc file
-  do k=2,nvars_bcl ! skip time
-    ! time interpolation
-    call time_interp_bc(time, time_bcl, field_bcl(:,k-1), val_a)
-    ! replace ghost cell imposed value with interpolated one
-    if (vars_bcl(k).eq.'H') then
-      ha = val_a
-      clhorz = 1
-    endif
-    if (vars_bcl(k).eq.'ZS') then
-      zsa = val_a
-      clhorz = 0
-    endif
-    if (vars_bcl(k).eq.'Q') then
-      qa = val_a/Lx(0)
-      clqoru = 1
-    endif
-    if (vars_bcl(k).eq.'U') then
-      ua = val_a
-      clqoru = 0
-    endif
-    if ((bedload.eqv..True.).and.(vars_bcl(k).eq.'QS')) then
-      qsa = val_a/Lx(0)
-    endif
-    ! tracers (tracer index up to 99 here)
-    if (ntrac.gt.0) then
-      do l=1,ntrac
-        char_trac = integer_to_string(l)
-        if ((vars_bcl(k).eq."T"//char_trac(4:4)).or. &
-            (vars_bcl(k).eq."T"//char_trac(3:4))) then
-          ta(l) = val_a
-        endif
-      enddo
-    endif ! end if trac
-  enddo ! end of field loop
-  ! check values
-  if (ha.lt.0d0) then
-    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
-    write(*,*) ' ERROR IN LIQ BOUNDARY FILE, IMPOSED WATER DEPTH H < 0 '
-    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
-    stop
-  endif
+  call ghostcell_values(1, vars_bcl, nvars_bcl, time, time_bcl, &
+                        field_bcl, zsa, ha, ua, qa, qsa, ta)
 end if
 ! compute fluxes of left boundary
-! *******************************
 call flux_cdl_ghostcell(1, bctype_l, bctypet_l, bctypeqs_l, zsa, ha, ua, qa, &
                         ta, qsa, Jeqa)
 ! -----------------------------------------------------------------------------
 ! RIGHT BOUNDARY CONDITION
 ! -----------------------------------------------------------------------------
 ! ghost cell data from liq boundary file (time interpolation)
-! *******************************
 if (use_bcfile_r.eqv..True.) then
-  ! loop on fields in bc file
-  do k=2,nvars_bcr ! skip time
-    ! time interpolation
-    call time_interp_bc(time, time_bcr, field_bcr(:,k-1), val_b)
-    ! replace ghost cell imposed value with interpolated one
-    if (vars_bcr(k).eq.'H') then
-      hb = val_b
-      clhorz = 1
-    endif
-    if (vars_bcr(k).eq.'ZS') then
-      zsb = val_b
-      clhorz = 0
-    endif
-    if (vars_bcr(k).eq.'Q') then
-      qb =-val_b/Lx(nx+1)
-      clqoru = 1
-    endif
-    if (vars_bcr(k).eq.'U') then
-      ub =-val_b
-      clqoru = 0
-    endif
-    if ((bedload.eqv..True.).and.(vars_bcr(k).eq.'QS')) then
-      qsb = val_b/Lx(nx+1)
-    endif
-    ! tracers (tracer index up to 99 here)
-    if (ntrac.gt.0) then
-      do l=1,ntrac
-        char_trac = integer_to_string(l)
-        if ((vars_bcr(k).eq."T"//char_trac(4:4)).or. &
-            (vars_bcr(k).eq."T"//char_trac(3:4))) then
-          tb(l) = val_b
-        endif
-      enddo
-    endif ! end if trac
-  enddo ! end of field loop
-  ! check values
-  if (hb.lt.0d0) then
-    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
-    write(*,*) ' ERROR IN LIQ BOUNDARY FILE, IMPOSED WATER DEPTH H < 0 '
-    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
-    stop
-  endif
+  call ghostcell_values(nx+1, vars_bcr, nvars_bcr, time, time_bcr, &
+                        field_bcr, zsb, hb, ub, qb, qsb, tb)
 end if
 ! compute fluxes of right boundary
-! ********************************
 call flux_cdl_ghostcell(nx, bctype_r, bctypet_r, bctypeqs_r, zsb, hb, ub, qb,&
                         tb, qsb, Jeqb)
 ! -----------------------------------------------------------------------------
@@ -207,9 +189,9 @@ subroutine flux_cdl_ghostcell(i, typcl, typclt, typclqs, zsu, hu, uu, qu, tu, &
 ! i==nx: right bnd flux computation
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: eps, eps_num, h, u, t, ntrac, clhorz, clqoru, fric, &
-&                       flut_l, flut_r, exner, bedload, qsed, bedload_formula, &
-&                       zb, dx, Lx, Rh, fric, bnd_extrapolation, bnd_flusrc, &
-&                       bnd_highord, ordre, corr_bp, corr_bm, bnd_warnings
+                       flut_l, flut_r, exner, bedload, qsed, bedload_formula, &
+                       zb, dx, Lx, Rh, fric, bnd_extrapolation, bnd_flusrc, &
+                       bnd_highord, ordre, corr_bp, corr_bm, bnd_warnings
 use module_bedload, only: qs
 implicit none
 integer, intent(in)       :: i, typcl, typclqs
@@ -396,9 +378,9 @@ elseif (typcl == 3) then
       if (sgn*ui.le.0d0) then
         ! torrential inflow: imposition of h and u
         if (clhorz.eq.0) then
-          he = zsu - ze
+          he = max(zsu - ze, eps)
         else
-          he = hu
+          he = max(hu, eps)
         endif
         if (bnd_warnings.eqv..True.) then
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
@@ -968,6 +950,274 @@ if (ntrac.gt.0) then
     t (nx+1,k) = t (nx,k)
   enddo
 endif
+! -----------------------------------------------------------------------------
+end subroutine
+! *****************************************************************************
+
+
+
+! *****************************************************************************
+subroutine compute_cdl_steady(upstream_control, skip_update, &
+                              ha0, hb0, qa0, qb0)
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! boundary conditions
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+use module_data, only: time, niter, use_bcfile_l, use_bcfile_r, &
+                       bctype_l, bctypet_l, zsa, ha, ua, qa, ta, &
+                       bctype_r, bctypet_r, zsb, hb, ub, qb, tb, &
+                       time_bcl, time_bcr, field_bcl, field_bcr, &
+                       vars_bcl, vars_bcr, nvars_bcl, nvars_bcr, qsa, qsb, &
+                       eps_evol_h, eps_evol_q, exner, &
+                       bctypeqs_l, bctypeqs_r, qsa, qsb, Jeqa, Jeqb
+implicit none
+real(kind=dp), intent(inout)   :: ha0, hb0, qa0, qb0
+logical,       intent(out)     :: upstream_control, skip_update
+! -----------------------------------------------------------------------------
+! check control side
+if ((bctype_l==2).and.(bctype_r==3)) then
+  upstream_control = .True.
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  write(*,*) ' UPSTREAM CONTROL NOT IMPLEMENTED YET  '
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  stop
+else if ((bctype_l==3).and.(bctype_r==2)) then
+  upstream_control = .False.
+else
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  write(*,*) ' BOUNDARY CONDITION TYPE NOT COMPATIBLE WITH STEADY KERNEL  '
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  stop
+endif
+! -----------------------------------------------------------------------------
+! LEFT BOUNDARY CONDITION
+! -----------------------------------------------------------------------------
+! ghost cell data from liq boundary file (time interpolation)
+if (use_bcfile_l.eqv..True.) then
+  call ghostcell_values(1, vars_bcl, nvars_bcl, time, time_bcl, &
+                        field_bcl, zsa, ha, ua, qa, qsa, ta)
+end if
+! compute fluxes of left boundary
+call cdl_steady(1, bctype_l, bctypet_l, bctypeqs_l, zsa, ha, ua, qa, ta, &
+                qsa, Jeqa)
+! -----------------------------------------------------------------------------
+! RIGHT BOUNDARY CONDITION
+! -----------------------------------------------------------------------------
+! ghost cell data from liq boundary file (time interpolation)
+if (use_bcfile_r.eqv..True.) then
+  call ghostcell_values(nx+1, vars_bcr, nvars_bcr, time, time_bcr, &
+                        field_bcr, zsb, hb, ub, qb, qsb, tb)
+end if
+! compute fluxes of right boundary
+call cdl_steady(nx, bctype_r, bctypet_r, bctypeqs_r, zsb, hb, ub, qb, tb, &
+                qsb, Jeqb)
+! -----------------------------------------------------------------------------
+! check if imposed values change, else skip update
+if (niter.eq.1) then
+  ha0 = 0d0
+  hb0 = 0d0
+  qa0 = 0d0
+  qb0 = 0d0
+endif
+if ((abs(ha-ha0).ge.eps_evol_h).or.&
+    (abs(hb-hb0).ge.eps_evol_h).or.&
+    (abs(qa-qa0).ge.eps_evol_q).or.&
+    (abs(qb-qb0).ge.eps_evol_q)) then
+  skip_update = .False.
+  ha0 = ha
+  hb0 = hb
+  qa0 = qa
+  qb0 = qb
+else 
+  skip_update = .True.
+endif
+if ((niter==1).or.(exner)) then
+  skip_update = .False.
+endif
+! -----------------------------------------------------------------------------
+end subroutine
+! *****************************************************************************
+
+
+
+! *****************************************************************************
+subroutine cdl_steady(i, typcl, typclt, typclqs, zsu, hu, uu, qu, tu, qsu, Jeq)
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! boundary conditions for the steady kernel
+! 
+! Ghost cells:
+!  u : user imposed values
+!  i : internal
+!  e : external
+! 
+!   Wu=ha,qa                             Wu=hb,qb <- user defined
+!    o---|---o---     ...      ---o---|---o
+!    0   A   1                   nx   B  nx+1
+!   We       Wi                  Wi       We
+! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+use module_data, only: eps, eps_num, Rh, Lx, zb, h, u, q, fric, ntrac, ht, t, & 
+                       clhorz, clqoru, &
+                       bedload, bedload_formula, qsed
+use module_bedload, only: qs
+implicit none
+integer, intent(in)       :: i, typcl, typclqs
+integer, intent(in)       :: typclt(:)
+real(kind=dp), intent(in) :: zsu, hu, uu, qu, qsu, Jeq
+real(kind=dp), intent(in) :: tu(:)
+real(kind=dp)             :: he, qe, ze, te, qsede, ueq
+integer                   :: j, k, shift
+! -----------------------------------------------------------------------------
+he = h(i)
+qe = q(i)
+
+! bottom
+if (i.eq.1) then
+  ze = zb(i-1)
+else
+  ze = zb(i+1)
+endif
+
+! ~~~~~~~~~
+! h imposed
+! ~~~~~~~~~
+if (typcl == 2) then
+! free surface imposed ~> compute water depth
+  if (clhorz.eq.0) then
+    he = zsu-ze
+  else
+    he = hu
+  endif
+! ~~~~~~~~~
+! u imposed
+! ~~~~~~~~~
+elseif (typcl == 3) then
+  ! flowrate imposed
+  if (clqoru.eq.1) then
+    qe = qu
+  ! velocity imposed ~> compute flowrate
+  else
+    qe = uu*max(h(i), eps)
+  endif
+else
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  write(*,*) ' BOUNDARY CONDITION TYPE NOT COMPATIBLE WITH STEADY KERNEL  '
+  write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  stop
+endif
+
+! Ghost cells
+if (i.eq.1) then
+  ! Left
+  h(0) = he
+  q(0) = qe
+else
+  ! right
+  h(nx+1) = he
+  q(nx+1) = qe
+endif
+
+! -----------------------------------------------------------------------------
+! bedload boundary conditions:
+! ----------------------------
+if (bedload.eqv..True.) then
+  ! ~~~~~~~~~~~~~~~~~~~~~
+  ! Dirichlet, qs imposed
+  ! ~~~~~~~~~~~~~~~~~~~~~
+  if(typclqs.eq.1) then
+    qsede = qsu
+  ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  ! Dirichlet, equilibrium slope
+  ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  else if(typclqs.eq.4) then
+    ! shift cell for computation of qsede
+    shift = 0
+    if (i.eq.1) then
+      j = i+shift
+    elseif (i.eq.nx) then
+      j = i-shift
+    endif
+    ! Grass formula -> Jeq replaced by equilibrium velocity
+    if (bedload_formula.le.2) then
+      ueq = sqrt(Jeq*fric(j)**2*Rh(j)**(4d0/3d0))
+      qsede = qs(h(j), ueq, Lx(j), 0d0, fric(j))
+    ! Other formulas (which depend on J)
+    else
+      qsede = qs(h(j), u(j), Lx(j), Jeq, fric(j))
+    endif
+  ! ~~~~~~
+  ! Neuman
+  ! ~~~~~~
+  elseif(typclqs.eq.2) then
+    qsede = qsed(i)
+  ! ~~~~~~~~
+  ! Periodic
+  ! ~~~~~~~~
+  elseif(typclqs.eq.3) then
+    if (i.eq.1) then
+      qsede = qsed(nx)
+    elseif (i.eq.nx) then
+      qsede = qsed(1)
+    endif
+  else
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++'
+    write(*,*) ' Unknown LEFT or RIGHT BEDLOAD BOUNDARY CONDITION   '
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++'
+    stop
+  endif
+
+  ! Ghost cells
+  if (i.eq.1) then
+    ! Left
+    qsed(0) = qsede
+  else
+    ! right
+    qsed(nx+1) = qsede
+  endif
+endif
+
+! -----------------------------------------------------------------------------
+! tracers boundary conditions:
+! ----------------------------
+if (ntrac.gt.0) then
+  do k=1,ntrac
+    ! ~~~~~~~~~
+    ! Dirichlet
+    ! ~~~~~~~~~
+    if (typclt(k) == 1) then
+      te = tu(k)
+    ! ~~~~~~
+    ! Neuman
+    ! ~~~~~~
+    elseif (typclt(k) == 2) then
+      te = t(i,k)
+    ! ~~~~~~~~
+    ! Periodic
+    ! ~~~~~~~~
+    elseif (typclt(k) == 3) then
+      if (i.eq.1) then
+        te = t(nx,k)
+      elseif (i.eq.nx) then
+        te = t(1,k)
+      endif
+    else
+      write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++'
+      write(*,*) ' Unknown LEFT or RIGHT TRACERBOUNDARY CONDITION   '
+      write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++'
+      stop
+    endif
+
+    ! Ghost cells
+    if (i.eq.1) then
+      ! Left
+      t(0,k) = te
+      ht(0,k) = h(0)*te
+    else
+      ! right
+      t(nx+1,k) = te
+      ht(nx+1,k) = h(nx+1)*te
+    endif
+  enddo
+endif
+
 ! -----------------------------------------------------------------------------
 end subroutine
 ! *****************************************************************************

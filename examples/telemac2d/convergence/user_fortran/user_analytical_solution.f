@@ -1,25 +1,19 @@
-!                   ***********************************
-                    SUBROUTINE USER_ANALYTICAL_SOLUTION
-!                   ***********************************
-!
+!> @brief Analytical solution for error_computation
+!!
+!! @param[in]     F          FIELD FOR ERROR COMPUTATION
+!! @param[in]     MESH       COARSER MESH CONTAINING THE SIMULATION RESULTS
+!! @param[in,out] FINEMESH   FINE MESH ON WHICH ERRORS ARE COMPUTED
+!! @param[in]     NELMAX
+!! @param[in]     NPOIN
+!! @param[in]     CORRESP
+!! @param[in]     RLEVELS
+!! @param[in]     NLEVEL
+!! @param[in]     IKLE
+!! @param[in]     FINEIKLE
+!! @param[in,out] ANALYTICAL
+      SUBROUTINE USER_ANALYTICAL_SOLUTION
      &(F,MESH,FINEMESH,NELMAX,NPOIN,CORRESP,RLEVELS,NLEVEL,
      & IKLE,FINEIKLE,ANALYTICAL)
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!Brief    Analytical solution for error_computation
-!
-!history  A. LEROY (LNHE) & J-M HERVOUET (jubilado)
-!+        26/09/2017
-!+        V7P3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |<--| FIELD FOR ERROR COMPUTATION
-!| FINEMESH       |<--| FINE MESH ON WHICH ERRORS ARE COMPUTED
-!| MESH           |<--| COARSER MESH CONTAINING THE SIMULATION RESULTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_HERMES

@@ -10,7 +10,7 @@ from argparse import ArgumentParser
 from os import chdir, getcwd, listdir, path, remove, sep, walk
 from shutil import rmtree
 
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from execution.wait_for_jobs import check_job_slurm, get_job_time_slurm
 from runcode import add_runcode_argument
 from utils.exceptions import TelemacException
@@ -43,7 +43,8 @@ TAGS = ["telemac2d",
         "med",
         "fv",
         "mascaret_cas",
-        "api"]
+        "api",
+        "tel2tom"]
 
 
 def check_python_rank_tags(py_file, options):
@@ -164,7 +165,7 @@ def run_validation_python_mpi(cfg, options, report, xcpts):
     list_files = get_list_python_files(cfg, options)
 
     n_files = len(list_files)
-    root = CFGS.get_root()
+    root = get_config().get_val_root()
     for ifile, py_file in enumerate(sorted(list_files)):
         if options.cleanup:
             clean_vnv_working_dir(py_file)
@@ -190,7 +191,7 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
         return
 
     n_files = len(list_files)
-    root = CFGS.get_root()
+    root = get_config().get_val_root()
 
     if options.cleanup:
         for ifile, py_file in enumerate(sorted(list_files)):
@@ -257,7 +258,7 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
                     split_path = action_path.split(sep)
                     abs_py_file = (
                         path.join(
-                            CFGS.config['val_root'], sep.join(split_path[-4:-1])
+                            root, sep.join(split_path[-4:-1])
                         )
                         + '.py'
                     )
@@ -414,9 +415,10 @@ def clean_vnv_working_dir(py_file):
 
     vnv_study_dir, _ = path.splitext(py_file)
     # Get the relative path of vnv_study_dir from the validation root
-    case_dir = path.relpath(vnv_study_dir, CFGS.config['val_root'])
-    # Remove it from the builds vnv folder
-    vnv_working_dir = path.join(CFGS.get_build(), "vnv",  case_dir)
+    config = get_config()
+    case_dir = path.relpath(vnv_study_dir, config.get_val_root())
+    # Remove it from the vnv subdirectory of the build directory
+    vnv_working_dir = path.join(config.get_build(), "vnv",  case_dir)
     if path.exists(vnv_working_dir):
         rmtree(vnv_working_dir)
 
@@ -519,7 +521,7 @@ def run_validation_notebooks(options, report, xcpts):
     @param report (Report) Contains execution time
     @param xcpts (Message) Error handler
     """
-    root = CFGS.get_root()
+    root = get_config().get_root()
 
     if options.args != []:
         # Files to run given in arguments
@@ -731,14 +733,15 @@ def config_corrections(options):
 
     @return (dict) The updated configuration
     """
+    config = get_config()
     # still in lower case
     if options.val_root != '':
-        CFGS.config['val_root'] = options.val_root
+        config.settings['val_root'] = options.val_root
     # parsing for proper naming
-    CFGS.compute_vnv_info()
-    print('    +> ' + ', '.join(CFGS.config['VALIDATION'].keys()))
+    config.compute_vnv_info()
+    print('    +> ' + ', '.join(config.settings['VALIDATION'].keys()))
 
-    return CFGS.config
+    return config.settings
 
 def main():
     """
@@ -750,11 +753,11 @@ def main():
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    update_config(options)
+    config = get_config(options)
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    git_banner(CFGS.get_root(), version=CFGS.get_version())
+    # ~~~~ Banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    git_banner(config.get_root(), version=config.get_version())
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # Checking if symlink is available

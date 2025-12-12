@@ -12,7 +12,11 @@ add_executable(homere_gretel homere_gretel.f)
 set_property(TARGET homere_gretel PROPERTY OUTPUT_NAME gretel)
 target_link_libraries(homere_gretel PRIVATE gretel)
 
-install(TARGETS gretel DESTINATION lib)
+if(WIN32)
+  install(TARGETS gretel RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS gretel DESTINATION lib)
+endif()
 install(TARGETS homere_gretel DESTINATION bin)
 
 # grehis_autop

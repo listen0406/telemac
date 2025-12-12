@@ -264,17 +264,21 @@ add_library(telemac2d SHARED ${telemac2d_sources})
 
 target_link_libraries(telemac2d PUBLIC bief damocles ad_telemac2d gaia khione nestor stbtel tomawac waqtel)
 
-add_dico_file(telemac2d)
-
 add_executable(homere_telemac2d homere_telemac2d.F)
 set_property(TARGET homere_telemac2d PROPERTY OUTPUT_NAME telemac2d)
 target_link_libraries(homere_telemac2d PRIVATE telemac2d)
+if(WIN32)
+  target_link_libraries(homere_telemac2d PRIVATE user_lib_injector)
+  target_link_options(homere_telemac2d PRIVATE "-Wl,--undefined=InjectUserLibrary")
+endif()
 
-add_custom_command(TARGET homere_telemac2d
-  POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-  $<TARGET_OBJECTS:homere_telemac2d> ${OBJECT_DIRECTORY}
-)
-
-install(TARGETS telemac2d DESTINATION lib)
+if(WIN32)
+  install(TARGETS telemac2d RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS telemac2d DESTINATION lib)
+endif()
 install(TARGETS homere_telemac2d DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/telemac2d.dico
+  DESTINATION dictionaries
+)

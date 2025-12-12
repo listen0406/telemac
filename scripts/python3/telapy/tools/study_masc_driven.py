@@ -11,11 +11,13 @@ import sys
 from collections import OrderedDict
 from datetime import datetime
 from xml.etree import ElementTree as ETree
-import numpy as np
+
 import matplotlib
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.ticker import FormatStrFormatter
 from telapy.api.masc import Mascaret
+
 matplotlib.use('Agg')
 
 
@@ -270,10 +272,21 @@ class MascaretStudy():
                 self.settings['files'][key_val[0]] = os.path.basename(value)
                 file_types.append(key_val[0])
                 if file_types[-1] not in ['res', 'listing']:
-                    os.symlink(os.path.join(self.paths['root'],
-                               file_names[-1]),
-                               os.path.join(self.paths['data'],
-                                            os.path.basename(file_names[-1])))
+                    src = os.path.normpath(
+                        os.path.join(self.paths['root'], file_names[-1])
+                    )
+                    dst = os.path.normpath(
+                        os.path.join(
+                            self.paths['data'], os.path.basename(file_names[-1])
+                        )
+                    )
+                    if os.path.exists(src):
+                        if sys.platform.startswith('win'):
+                            shutil.copy2(src, dst)
+                        else:
+                            os.symlink(src, dst)
+                    else:
+                        print(f'File not found: {src}')
                     file_names[-1] = os.path.basename(file_names[-1])
                 else:
                     self.settings['files'][key_val[0]] = \
@@ -304,10 +317,17 @@ class MascaretStudy():
                     self.settings['files'][key_val[0]][i] = \
                         os.path.basename(sub_value)
                     file_types.append(key_val[0])
-                    os.symlink(os.path.join(self.paths['root'],
-                               file_names[-1]),
-                               os.path.join(self.paths['data'],
-                               os.path.basename(file_names[-1])))
+                    src = os.path.join(self.paths['root'], file_names[-1])
+                    dst = os.path.join(
+                        self.paths['data'], os.path.basename(file_names[-1])
+                    )
+                    if os.path.exists(src):
+                        if sys.platform.startswith('win'):
+                            shutil.copy2(src, dst)
+                        else:
+                            os.symlink(src, dst)
+                    else:
+                        print(f'File not found: {src}')
                     file_names[-1] = os.path.basename(file_names[-1])
                     print('InExcept', file_names[-1])
 

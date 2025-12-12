@@ -49,4 +49,8 @@ add_library(nestor SHARED ${nestor_sources})
 
 target_link_libraries(nestor PUBLIC bief)
 
-install(TARGETS nestor DESTINATION lib)
+if(WIN32)
+  install(TARGETS nestor RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS nestor DESTINATION lib)
+endif()

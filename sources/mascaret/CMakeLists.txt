@@ -657,11 +657,21 @@ target_compile_options(mascaret PRIVATE
   $<$<CONFIG:Release>:$<$<COMPILE_LANG_AND_ID:Fortran,NAG>:-O2>>
 )
 
-add_dico_file(mascaret)
-
 add_executable(homere_mascaret homere_mascaret.f90)
 set_property(TARGET homere_mascaret PROPERTY OUTPUT_NAME mascaret)
 target_link_libraries(homere_mascaret PRIVATE mascaret)
 
-install(TARGETS mascaret DESTINATION lib)
+if(WIN32)
+  install(TARGETS mascaret RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS mascaret DESTINATION lib)
+endif()
 install(TARGETS homere_mascaret DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/mascaret.dico
+  DESTINATION dictionaries
+)
+install(
+  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/data/
+  DESTINATION data/mascaret
+)

@@ -14,7 +14,7 @@ elseif(CMAKE_Fortran_COMPILER_ID MATCHES "Intel")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -convert big_endian")
   set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -debug all -check all -traceback")
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "NAG")
-  set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -kind=byte -convert=BIG_ENDIAN -quiet")
+  set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -kind=byte -convert=BIG_ENDIAN -quiet -w=obs")
   set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -g -gline -C=alias -C=array -C=bits -C=dangling -C=do -C=intovf -C=present -C=pointer -C=recursion")
   if(CMAKE_VERSION LESS "3.30")
     # No optimization flags are set by CMake < 3.30 for the NAG Fortran compiler, so do it here
@@ -37,7 +37,11 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake)
 
 # Specify the output directories for all binaries and libraries
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+if(WIN32)
+  set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+else()
+  set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+endif()
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
@@ -48,13 +52,6 @@ set(CMAKE_Fortran_MODULE_DIRECTORY "${CMAKE_BINARY_DIR}/modules")
 if(CMAKE_Fortran_COMPILER_ID MATCHES "NAG" AND CMAKE_VERSION VERSION_LESS "3.20")
   add_compile_options("$<$<COMPILE_LANGUAGE:Fortran>:-I${CMAKE_Fortran_MODULE_DIRECTORY}>")
 endif()
-
-# Include TELEMACUtils to get useful functions
-include(${CMAKE_CURRENT_LIST_DIR}/cmake/TELEMACUtils.cmake)
-
-# Create a directory to store object files needed for User FORTRAN
-set(OBJECT_DIRECTORY ${CMAKE_BINARY_DIR}/obj)
-file(MAKE_DIRECTORY ${OBJECT_DIRECTORY})
 
 # Export compile commands (needed to compile User FORTRAN files)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -93,7 +90,7 @@ endif()
 
 option(USE_GOTM "Enable GOTM support" OFF)
 if(USE_GOTM)
-  find_package(GOTM 5.3.0 EXACT REQUIRED COMPONENTS turbulence util)
+  find_package(GOTM 5.3.0 REQUIRED COMPONENTS turbulence util)
 endif()
 
 option(BUILD_TELAPY "Build TelApy Python extension module" OFF)
@@ -111,10 +108,19 @@ if(BUILD_TELAPY OR BUILD_HERMES_WRAPPING)
     OUTPUT_VARIABLE F2PY_INCLUDE_DIR
     OUTPUT_STRIP_TRAILING_WHITESPACE
   )
+  execute_process(
+    COMMAND "${Python_EXECUTABLE}"
+    -c "import numpy.f2py; print(numpy.get_include())"
+    OUTPUT_VARIABLE NUMPY_INCLUDE_DIR
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+  )
 
   # Normalize paths to CMake path style
   if(WIN32)
     string(REPLACE "\\" "/" F2PY_INCLUDE_DIR ${F2PY_INCLUDE_DIR})
+  endif()
+  if(WIN32)
+    string(REPLACE "\\" "/" NUMPY_INCLUDE_DIR ${NUMPY_INCLUDE_DIR})
   endif()
 endif()
 
@@ -167,7 +173,7 @@ if("${CMAKE_GENERATOR}" MATCHES "Makefile")
   add_custom_command(
     OUTPUT build_commands.json
     COMMAND "${Python_EXECUTABLE}"
-    ${CMAKE_SOURCE_DIR}/scripts/python3/compilation/generate_build_commands.py
+    ${CMAKE_SOURCE_DIR}/scripts/python3/build/generate_build_commands.py
     ${CMAKE_BINARY_DIR} ${COMPILER_NAME}
     DEPENDS ${CMAKE_BINARY_DIR}/compile_commands.json
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
@@ -282,4 +288,14 @@ else()
   configure_file(systel.slurm.cfg.in systel.cfg)
 endif()
 
+# Installation
 install(FILES ${CMAKE_BINARY_DIR}/systel.cfg DESTINATION .)
+install(FILES ${CMAKE_BINARY_DIR}/build_commands.json DESTINATION .)
+install(DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY} DESTINATION .)
+install(DIRECTORY
+  ${CMAKE_SOURCE_DIR}/scripts/python3
+  DESTINATION scripts
+  USE_SOURCE_PERMISSIONS
+  FILES_MATCHING PATTERN "*.py"
+  PATTERN "__pycache__" EXCLUDE
+)

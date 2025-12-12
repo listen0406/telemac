@@ -160,7 +160,7 @@ CONTAINS
     INTEGER(KIND=KMED_INT) :: MAJOR, MINOR, REL
     INTEGER :: MY_ID
     INTEGER(KIND=KID) :: FID
-    CHARACTER(LEN=200) :: CFILE_NAME
+    CHARACTER(LEN=250) :: CFILE_NAME
     CHARACTER(LEN=MED_NAME_SIZE)    :: TITLE_MED
     CHARACTER(LEN=MED_SNAME_SIZE)   :: DT_UNIT
     CHARACTER(LEN=MED_SNAME_SIZE),ALLOCATABLE :: COOR_NAME(:)
@@ -539,7 +539,8 @@ CONTAINS
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR IN '// &
                           TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '// &
-                          'OPEN_BND_MED:READ'
+                          'OPEN_BND_MED:READ'//&
+                          ' GROUP NUMBER DIFFERENT FROM NUMBER OF LINES'
           RETURN
         ENDIF
       ENDDO
@@ -2095,7 +2096,8 @@ CONTAINS
           ! OTHERWISE IT IS AN ERROR
           WRITE(ERROR_MESSAGE,4500) TRAV1(I-1,2)
 4500      FORMAT('ERROR IN THE EDGE SEGMENTS MISSING SEGMENT', &
-                 ' FOR THE NODE ',I0)
+                 ' FOR THE NODE ',I0,': ', &
+                 ' MISSING OR INVALID GROUP NAMES IN BND FILE')
           IERR = -1
           RETURN
         ENDIF

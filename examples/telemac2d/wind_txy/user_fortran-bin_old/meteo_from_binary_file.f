@@ -1,38 +1,24 @@
-!                   **********************************
-                    SUBROUTINE METEO_FROM_BINARY_FILE
-!                   **********************************
+!> @brief READS ATMOSPHERIC DATA FROM A BINARY FILE
+!!
+!! @warning IF AN ASCII ATMOSPHERIC DATA FILE IS ALSO GIVEN,
+!!          THE VARIABLES PRESENT IN THE BINARY FILE WILL
+!!          OVERWRITE THOSE OF THE ASCII FILE
+!!          THIS ROUTINE CAN BE ADAPTED BY THE USERS TO ADD MORE VARIABLES
+!!
+!! @param[in,out] PATMOS   ATMOSPHERIC PRESSURE
+!! @param[in,out] WINDX    FIRST COMPONENT OF WIND VELOCITY
+!! @param[in,out] WINDY    SECOND COMPONENT OF WIND VELOCITY
+!! @param[in]     AT       TIME
+!! @param[in]     NPOIN    NUMBER OF POINTS IN THE MESH
+!! @param[in]     ATMOS    YES IF PRESSURE TAKEN INTO ACCOUNT
+!! @param[in]     ATMFILE
+!! @param[in]     FILES    BIEF_FILES STRUCTURES OF ALL FILES
+!! @param[in]     LISTIN   IF YES, PRINTS INFORMATION
+!! @param[in]     OPTWIND
+!! @param[in]     WIND_SPD
+      SUBROUTINE METEO_FROM_BINARY_FILE
      &(PATMOS,WINDX,WINDY,AT,NPOIN,ATMOS,
      & ATMFILE,FILES,LISTIN,OPTWIND,WIND_SPD)
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!brief    READS ATMOSPHERIC DATA FROM A BINARY FILE
-!
-!warning  IF AN ASCII ATMOSPHERIC DATA FILE IS ALSO GIVEN,
-!         THE VARIABLES PRESENT IN THE BINARY FILE WILL
-!         OVERWRITE THOSE OF THE ASCII FILE
-!         THIS ROUTINE CAN BE ADAPTED BY THE USERS TO ADD MORE VARIABLES
-!
-!history  A. LEROY (LNHE)
-!+        01/07/2016
-!+        V7P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME
-!| ATMOS          |-->| YES IF PRESSURE TAKEN INTO ACCOUNT
-!| FILES          |-->| BIEF_FILES STRUCTURES OF ALL FILES
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| PATMOS         |<--| ATMOSPHERIC PRESSURE
-!| WINDX          |<--| FIRST COMPONENT OF WIND VELOCITY
-!| WINDY          |<--| SECOND COMPONENT OF WIND VELOCITY
-!| ATMFILEA       |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
-!| ATMFILEB       |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_WAQTEL,ONLY: ATMOSEXCH

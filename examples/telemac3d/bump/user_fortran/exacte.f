@@ -1,42 +1,21 @@
-!                       *****************
-                        SUBROUTINE EXACTE
-!                       *****************
-!
+!> @brief Computes the exact solution for transcritical flow
+!!        over a bump with a hydraulic jump
+!!
+!! @note By convention, ZF=0 at the critical point
+!!
+!! @warning This implementation assumes a rectangular mesh
+!!
+!! @note ICONS = 1: classical conjugate depths
+!! @note ICONS = 2: "non-conservative" conjugate depths
+!!
+!! @param[out]    HN    Water depth
+!! @param[out]    U     Velocity U
+!! @param[in]     ZF    Bottom elevations
+!! @param[in]     X     X coordinates of mesh points
+!! @param[in]     NPOIN Number of points in the mesh
+!! @param[in]     ICONS Type of conjugate depths to use
+      SUBROUTINE EXACTE
      &(HN,U,ZF,X,NPOIN,ICONS)
-!
-!***********************************************************************
-! PROGICIEL : 'TELEMAC'       12/12/88    F. LEPEINTRE
-!                             10/02/92    J-M HERVOUET (REMPLACEMENT
-!                             DE ZRPOLY PAR ZBRENT, IMPLICIT NONE ET
-!                             DOUBLE PRECISION)
-!                             02/03/92    F. LEPEINTRE
-!***********************************************************************
-!
-!      FONCTION:    SOLUTION EXACTE DE L'ECOULEMENT TRANSCRITIQUE
-!                   SUR UN BUMP. AVEC UN RESSAUT
-!
-!                   PAR CONVENTION, ZF=0. AU POINT CRITIQUE
-!
-!      ATTENTION : ON UTILISE ICI LE FAIT QUE LE MAILLAGE
-!                  EST RECTANGULAIRE.
-!
-!
-!      ICONS = 1 : HAUTEURS CONJUGUEES CLASSIQUES
-!      ICONS = 2 : HAUTEURS CONJUGUEES "NON CONSERVATIVES"
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |     HN         |<-- |  HAUTEUR D'EAU.                              |
-! |     U          |<-- |  VITESSE U.
-! |     ZF         | -->|  COTE DU FOND.
-! |     X          | -->|  ABCISSES DES POINTS DU MAILLAGE
-! |     NPOIN      | -->|  NOMBRE DE POINTS DU MAILLAGE
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!**********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC3D, ONLY : GRAV

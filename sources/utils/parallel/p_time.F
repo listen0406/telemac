@@ -1,10 +1,6 @@
-!                   **********************
-                    REAL(KIND=R8) FUNCTION P_TIME
-!                   **********************
-!
-     &()
-!
 !> @brief TIME OF THE PROCESSOR.
+      REAL(KIND=R8) FUNCTION P_TIME
+     &()
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

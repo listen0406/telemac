@@ -2,15 +2,12 @@ r""" @brief collection of processing methods for runcode.py
 """
 
 import shutil
-import sys
-from os import getcwd, listdir, mkdir, path
+from os import getcwd, listdir, mkdir, path, remove
 
-from compilation.user_fortran_manager import UserFortranManager
-from config import CFGS
+from configuration.cfg import get_config
 from data_manip.computation.amp2wave import amp2wave
 from utils.exceptions import TelemacException
 from utils.files import is_newer, put_file_content, symlink_file
-from utils.messages import Messages
 
 
 def check_para_tilling(in_tile, in_node, in_size, ncruns, cas_ncsize):
@@ -113,7 +110,7 @@ def hide_root(string):
     @return (string) The updated string
     """
 
-    return string.replace(CFGS.get_root(), "<root>")
+    return string.replace(get_config().get_root(), "<root>")
 
 
 def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
@@ -508,49 +505,42 @@ def process_config(lang):
     return True
 
 
-def process_executable(
-    working_dir, pbuild_path, user_fortran_manager, code_name
-):
+def process_executable(working_dir, user_fortran_manager, code_name):
     """
-    @brief Process the excecutable including:
-           - Checking the presence of the current code executable
-           - If necessary, copying the FORTRAN files in the temporary directory
-           - If necessary, building a User FORTRAN library
-           The background of this function sits where the CAS file is located.
+    @brief Process the executable, in particular:
+           - Check for the presence of the currently used TELEMAC code
+             executable and copy it to the working directory
+           - If necessary, build a User Fortran dynamic library and executable
 
-    Also builds a User FORTRAN dynamic library if User FORTRAN files are
-    provided.
-
-    @param working_dir (str)  Working directory
-    @param pbuild_path (str) Location of the TELEMAC build directory
-    @param user_fortran_manager (UserFortranManager) An instance of a User Fortran manager used
-                                                     to build the user Fortran library
+    @param working_dir (str) Working directory
+    @param user_fortran_manager (UserFortranManager) An instance of a User
+                                                     Fortran manager
     @param code_name (str) The TELEMAC module name
-
-    @return exe_file: name of the executable command
     """
-    pbin = path.join(pbuild_path, 'bin')
-    # Exception error, if any
-    mes = Messages(size=10)
-    # Save the current diretory
-    curdir = getcwd()
-    # Copy the code executable to the working directory
-    exe_sfx = '.exe' if sys.platform == 'win32' else ''
-    exe_file = path.join(pbin, f'{code_name}{exe_sfx}')
+    # Copy the original executable to the working directory
+    module_info = get_config().get_module_info(code_name)
+    exe_file = module_info['exe']
     if not path.exists(exe_file):
         raise TelemacException(
             f'\nNot able to find {code_name} executable: '
-            f'{exe_file} \n'
-            '\n ... you may need to build it')
+            f'{exe_file}\n\n ... you may need to build it'
+        )
 
     shutil.copy2(exe_file, working_dir)
-    exe_file = path.join(working_dir, exe_file)
 
     if user_fortran_manager is not None:
         fortran_dir = path.join(working_dir, 'user_fortran')
-        user_fortran_manager.build_library(fortran_dir, working_dir)
+        user_fortran_manager.build(fortran_dir)
+    else:
+        user_lib = path.join(
+            working_dir,
+            path.basename(
+                module_info['lib'].replace(code_name, 'user_fortran')
+            ),
+        )
+        if path.exists(user_lib):
+            remove(user_lib)
 
-    return exe_file
 
 def print_twice(pipe, ofile, last_line):
 

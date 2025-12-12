@@ -1,24 +1,8 @@
-!                   **********************
-                    SUBROUTINE USER_CORPOR
-!                   **********************
-!
+!> @brief USER MODIFIES THE POROSITY OF ELEMENTS.
+!!
+!! @param[in,out] POROS POROSITY TO BE MODIFIED.
+      SUBROUTINE USER_CORPOR
      &(POROS)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    USER MODIFIES THE POROSITY OF ELEMENTS.
-!
-!history  J-M HERVOUET (LNHE)
-!+        01/03/1990
-!+        V5P2
-!+
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| POROS          |<->| POROSITY TO BE MODIFIED.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

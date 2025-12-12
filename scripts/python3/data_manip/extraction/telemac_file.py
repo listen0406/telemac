@@ -11,7 +11,7 @@ import numpy as np
 from scipy import interpolate
 from scipy.spatial import cKDTree
 
-from config import update_config
+from configuration.cfg import get_config
 from data_manip.extraction.linspace import curvilinear_abscissa, linspace_poly
 from data_manip.formats.serafin_file import SerafinFile
 from telapy.api.hermes import HermesFile, elem2str, ndp2elem
@@ -19,7 +19,7 @@ from utils.exceptions import TelemacException
 from utils.polygon import points_in_poly
 
 try:
-    update_config()
+    _ = get_config() # Ensure that configuration is loaded
     import _hermes
     HERMES_AVAIL = True
 except ImportError:

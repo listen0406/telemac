@@ -189,22 +189,26 @@ add_library(telemac3d SHARED ${telemac3d_sources})
 
 target_link_libraries(telemac3d PUBLIC bief damocles ad_telemac3d gaia khione nestor stbtel telemac2d tomawac waqtel)
 
-add_dico_file(telemac3d)
-
 if(USE_GOTM)
-  target_link_libraries(telemac3d PUBLIC GOTM::turbulence GOTM::util)
-  target_compile_definitions(telemac3d PUBLIC HAVE_GOTM)
+  target_link_libraries(telemac3d PRIVATE GOTM::turbulence GOTM::util)
+  target_compile_definitions(telemac3d PRIVATE HAVE_GOTM)
 endif()
 
 add_executable(homere_telemac3d homere_telemac3d.f)
 set_property(TARGET homere_telemac3d PROPERTY OUTPUT_NAME telemac3d)
 target_link_libraries(homere_telemac3d PRIVATE telemac3d)
+if(WIN32)
+  target_link_libraries(homere_telemac3d PRIVATE user_lib_injector)
+  target_link_options(homere_telemac3d PRIVATE "-Wl,--undefined=InjectUserLibrary")
+endif()
 
-add_custom_command(TARGET homere_telemac3d
-  POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-  $<TARGET_OBJECTS:homere_telemac3d> ${OBJECT_DIRECTORY}
-)
-
-install(TARGETS telemac3d DESTINATION lib)
+if(WIN32)
+  install(TARGETS telemac3d RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS telemac3d DESTINATION lib)
+endif()
 install(TARGETS homere_telemac3d DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/telemac3d.dico
+  DESTINATION dictionaries
+)

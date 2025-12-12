@@ -1,33 +1,9 @@
-!                   **********************
-                    SUBROUTINE USER_STRCHE
-!                   **********************
-!
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief    COMPUTES THE BOTTOM FRICTION COEFFICIENT
-!+                IF VARIABLE IN SPACE.
-!
-!note     IN PARAMETER ESTIMATION WITH A LIST OF TESTS,
-!+         THESE VALUES ARE DISCARDED.
-!
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER; THIS IS MERELY AN EXAMPLE
-!code
-!+  HERE A CONSTANT FRICTION VALUE IS GIVEN:
-!+
-!+  DO I=1,NPOIN
-!+    CHESTR%R(I) = 60.D0
-!+  ENDDO
-!
-!history  J-M HERVOUET (LNH)
-!+        01/10/96
-!+        V5P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES THE BOTTOM FRICTION COEFFICIENT
+!!        IF VARIABLE IN SPACE.
+!!
+!! @note IN PARAMETER ESTIMATION WITH A LIST OF TESTS,
+!!       THESE VALUES ARE DISCARDED.
+      SUBROUTINE USER_STRCHE
 !
       USE BIEF
 !

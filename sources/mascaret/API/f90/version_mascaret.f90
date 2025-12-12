@@ -31,7 +31,7 @@
         integer, intent(out) :: Micro   ! Numero de la version Micro de Mascaret
 
         Majeur = 9
-        Mineur = 0
+        Mineur = 1
         Micro  = 0
 
     end subroutine VERSION_MASCARET

@@ -1,20 +1,5 @@
-!                   **********************
-                    SUBROUTINE USER_CONDIH
-!                   **********************
-!
-!
-!***********************************************************************
-! ARTEMIS
-!***********************************************************************
-!
-!brief    USER INITIALISES THE PHYSICAL PARAMETERS.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER INITIALISES THE PHYSICAL PARAMETERS.
+      SUBROUTINE USER_CONDIH
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

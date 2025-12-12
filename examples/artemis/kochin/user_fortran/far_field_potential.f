@@ -1,22 +1,25 @@
-!     ******************************
+!> @brief Computes the far field potential
+!!
+!! @param[in]     X
+!! @param[in]     Y
+!! @param[in]     WNB
+!! @param[out]    PHI_RE
+!! @param[out]    PHI_IM
+!! @param[out]    DDXPHI_RE
+!! @param[out]    DDYPHI_RE
+!! @param[out]    DDXPHI_IM
+!! @param[out]    DDYPHI_IM
       SUBROUTINE FAR_FIELD_POTENTIAL
-!     ******************************
-
      &( X        , Y         , WNB       , PHI_RE   , PHI_IM,
      & DDXPHI_RE , DDYPHI_RE , DDXPHI_IM , DDYPHI_IM)
 !
       USE DECLARATIONS_ARTEMIS, ONLY : PI,DEUPI,RADDEG,DEGRAD
       IMPLICIT NONE
 !
-!.....Variables transmises
-!     """"""""""""""""""""
       DOUBLE PRECISION X     , Y     , WNB   , PHI_RE, PHI_IM
 !
-!CP
       DOUBLE PRECISION DDXPHI_RE , DDYPHI_RE , DDXPHI_IM , DDYPHI_IM
-!CP
-!.....Variables locales
-!     """""""""""""""""
+!
       INTEGER          IX    , II
       DOUBLE PRECISION R     , TETA  , XX    , MODZ  , ARGZ  ,
      &                 AUX1  , AUX2  , CORREC

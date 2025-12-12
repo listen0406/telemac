@@ -19,6 +19,12 @@ add_library(api SHARED ${api_sources})
 
 target_link_libraries(api PUBLIC artemis telemac2d telemac3d tomawac gretel)
 
+if(WIN32)
+  install(TARGETS api RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS api DESTINATION lib)
+endif()
+
 if(BUILD_TELAPY)
   # List of Fortran files to wrap in Python
   set(telapy_sources
@@ -66,8 +72,12 @@ if(BUILD_TELAPY)
     "${F2PY_INCLUDE_DIR}/fortranobject.c"
   )
 
-  target_include_directories(_api PRIVATE ${F2PY_INCLUDE_DIR} ${CMAKE_Fortran_MODULE_DIRECTORY})
+  target_include_directories(_api PRIVATE ${NUMPY_INCLUDE_DIR} ${F2PY_INCLUDE_DIR} ${CMAKE_Fortran_MODULE_DIRECTORY})
   target_link_libraries(_api PRIVATE Python::NumPy api)
  
-  install(TARGETS _api DESTINATION lib) 
+  if(WIN32)
+    install(TARGETS _api DESTINATION bin)
+  else()
+    install(TARGETS _api DESTINATION lib)
+  endif()
 endif()

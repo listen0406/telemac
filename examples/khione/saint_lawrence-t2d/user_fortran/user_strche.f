@@ -1,25 +1,9 @@
-!                   **********************
-                    SUBROUTINE USER_STRCHE
-!                   **********************
-!
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief    COMPUTES THE BOTTOM FRICTION COEFFICIENT
-!+                IF VARIABLE IN SPACE.
-!
-!note     IN PARAMETER ESTIMATION WITH A LIST OF TESTS,
-!+         THESE VALUES ARE DISCARDED.
-!
-!history  J-M HERVOUET (LNH)
-!+        01/10/96
-!+        V5P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES THE BOTTOM FRICTION COEFFICIENT
+!!        IF VARIABLE IN SPACE.
+!!
+!! @note IN PARAMETER ESTIMATION WITH A LIST OF TESTS,
+!!       THESE VALUES ARE DISCARDED.
+      SUBROUTINE USER_STRCHE
 !
       USE BIEF
       USE MOD_FIND_VARIABLE

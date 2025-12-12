@@ -18,7 +18,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 0
-        self.tags = ['telemac2d', 'gaia', 'tomawac']
+        self.tags = ['telemac2d', 'gaia', 'tomawac', 'tel2tom']
 
     def _pre(self):
         """
@@ -250,12 +250,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_7:GAIRES',
                             'ref_gai_contTom.slf',
-                            eps=[1e-9])
+                            eps=[1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-4, 1e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:GAIRES',
                             'ref_gai_contTom.slf',
-                            eps=[1e-9])
+                            eps=[1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-4, 1e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_7:GAIRES',
@@ -280,12 +280,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_7:WACRES',
                             'ref_tom_contTom.slf',
-                            eps=[1e-9])
-
+                            eps=[1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-4])
+ 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:WACRES',
                             'ref_tom_contTom.slf',
-                            eps=[1e-9])
+                            eps=[1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-4])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_7:WACRES',

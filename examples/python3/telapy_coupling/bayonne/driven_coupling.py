@@ -1,4 +1,4 @@
-from config import CFGS, update_config
+from configuration.cfg import get_config
 from telapy.coupling.long_cpl_driver import LongCplDriver
 
 coupling = {
@@ -87,8 +87,7 @@ config_run = {
     }
 }
 
-update_config()
-if 'mpi_cmdexec' in CFGS.config:
+if get_config().has_mpi():
     config_run["2D"]["Bayonne"]["Parallel"] = "yes"
 
 models_configs = {
@@ -141,7 +140,7 @@ models_configs = {
  
     "config_Bayonne" : {
         "files": {
-            "config_file" : CFGS.cfg_file,
+            "config_file" : get_config().cfg_file,
             "cas" : "../Input_Data/Bayonne/TelemacBayonne.cas"
         }
     }

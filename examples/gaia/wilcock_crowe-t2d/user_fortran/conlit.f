@@ -1,18 +1,11 @@
-!                   *****************
-                    SUBROUTINE CONLIT
-!                   *****************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Allows to impose time varying boundary conditions
+!> @brief Allows to impose time varying boundary conditions
 !!
-!!       Allows to impose a sand transport rate at some
-!!       boundary nodes (qbor and liqbor). It is then necessary
-!!       to also impose liebor = ksort at these nodes !
+!! @details
+!! Allows to impose a sand transport rate at some
+!! boundary nodes (qbor and liqbor). It is then necessary
+!! to also impose liebor = ksort at these nodes!
+      SUBROUTINE CONLIT
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
       USE DECLARATIONS_GAIA
       USE DECLARATIONS_TELEMAC
