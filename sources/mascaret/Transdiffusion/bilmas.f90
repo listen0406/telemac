@@ -25,7 +25,7 @@ SUBROUTINE BILMAS( MASSE , FLUMAS , FLUENT , FLUSOR , FLUSRC  , &
 !*****************************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - N.GOUTAL - M.LUCK
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !*****************************************************************************
 !
 !  FONCTION :

@@ -35,7 +35,7 @@ subroutine CCL(                     &
 ! *********************************************************************
 ! PROGICIEL : MASCARET        S.MANDELKERN
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : 9.1               EDF-CEREMA
 ! *********************************************************************
 !   FONCTION : CALCUL DES CONDITIONS AUX LIMITES
 !   --------

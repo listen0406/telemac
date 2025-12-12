@@ -20,7 +20,7 @@ module M_MASCARET_T
 !***********************************************************************
 ! PROGICIEL : MASCARET        J.-M. LACOMBE
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 use M_MODELE_MASCARET_T         ! Type MODELE_MASCARET_T
 use M_ETAT_MASCARET_T           ! Type ETAT_MASCARET_T

@@ -20,7 +20,7 @@ module M_LIMITE_I
 ! *********************************************************************
 ! PROGICIEL : MASCARET         N. GOUTAL       F. LEPEINTRE
 !
-! VERSION : V8P4R0                EDF-CEREMA
+! VERSION : 9.1                EDF-CEREMA
 ! *********************************************************************
 
    interface

@@ -22,7 +22,7 @@ function FCONJ( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !     FONCTION : FONCTION UTILISEE POUR LE CALCUL DE LA SOLUTION
 !                     ANALYTIQUE DANS LE SOUS-PROGRAMME SEUIL

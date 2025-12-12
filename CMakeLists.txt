@@ -1,21 +1,25 @@
 cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
 
 project(
-  TELEMAC-MASCARET
-  VERSION 9.0.0
+  TELEMAC
+  VERSION 9.1.0
   LANGUAGES Fortran C
 )
 
 # Additional compiler flags
 if(CMAKE_Fortran_COMPILER_ID MATCHES "GNU")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fconvert=big-endian")
-  set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -Wall -fcheck=all -fbacktrace -fbounds-check -finit-integer=-1 -finit-real=nan -ffpe-trap=invalid,zero,overflow")
+  set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -Wall -fcheck=all -fbacktrace \
+    -fbounds-check -finit-integer=-1 -finit-real=nan -ffpe-trap=invalid,zero,overflow"
+  )
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "Intel")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -convert big_endian")
   set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -debug all -check all -traceback")
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "NAG")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -kind=byte -convert=BIG_ENDIAN -quiet -w=obs")
-  set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -g -gline -C=alias -C=array -C=bits -C=dangling -C=do -C=intovf -C=present -C=pointer -C=recursion")
+  set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -g -gline -C=alias -C=array -C=bits \
+    -C=dangling -C=do -C=intovf -C=present -C=pointer -C=recursion"
+  )
   if(CMAKE_VERSION LESS "3.30")
     # No optimization flags are set by CMake < 3.30 for the NAG Fortran compiler, so do it here
     set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -g")
@@ -80,7 +84,9 @@ endif()
 option(USE_AED2 "Enable AED2 support" OFF)
 if(CMAKE_Fortran_COMPILER_ID MATCHES "NAG")
   if(USE_AED2)
-    message(WARNING "AED2 support is disabled because it is not compatible with the NAG Fortran compiler.")
+    message(WARNING
+      "AED2 support is disabled because it is not compatible with the NAG Fortran compiler."
+    )
     set(USE_AED2 OFF CACHE BOOL "AED2 support disabled for NAG compiler" FORCE)
   endif()
 endif()
@@ -201,54 +207,33 @@ set(TELEMAC_MODULES "system")
 ## Set TELEMAC version
 find_package(Git QUIET)
 if(Git_FOUND)
+  # Get current branch name
   execute_process(
-    COMMAND ${GIT_EXECUTABLE} tag --points-at HEAD
+    COMMAND ${GIT_EXECUTABLE} rev-parse --abbrev-ref HEAD
     RESULT_VARIABLE result
-    OUTPUT_VARIABLE GIT_TAG
+    OUTPUT_VARIABLE git_branch
     OUTPUT_STRIP_TRAILING_WHITESPACE
     ERROR_QUIET
   )
 
   if(result EQUAL 0)
-    if(GIT_TAG)
-      set(TELEMAC_VERSION GIT_TAG)
+    # Check if branch matches version pattern vX.Y
+    if(git_branch MATCHES "^v([0-9]+)\\.([0-9]+)$")
+      # Extract X.Y from vX.Y
+      set(TELEMAC_VERSION "${CMAKE_MATCH_1}.${CMAKE_MATCH_2}")
     else()
-      # Get current branch name
-      execute_process(
-        COMMAND ${GIT_EXECUTABLE} rev-parse --abbrev-ref HEAD
-        RESULT_VARIABLE result
-        OUTPUT_VARIABLE branch
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-      )
-      # Get current commit hash
-      execute_process(
-        COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
-        RESULT_VARIABLE result
-        OUTPUT_VARIABLE commit_hash
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-      )
-      # Get working copy state
-      execute_process(
-        COMMAND ${GIT_EXECUTABLE} diff-index --name-status --exit-code HEAD
-        RESULT_VARIABLE result
-        OUTPUT_VARIABLE changes
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-      )
-      if (NOT changes STREQUAL "")
-        set(state "-dirty")
-      endif()
-      set(TELEMAC_VERSION ${branch}-${commit_hash}${state})
+      # Any other branch: append '-dev' to the project version
+      set(TELEMAC_VERSION "${CMAKE_PROJECT_VERSION_MAJOR}.${CMAKE_PROJECT_VERSION_MINOR}-dev")
     endif()
   endif()
 endif()
 
+# Fallback to project version if Git info is not available
 if(NOT TELEMAC_VERSION)
   set(TELEMAC_VERSION ${CMAKE_PROJECT_VERSION})
 endif()
 
+## Archive extension based on platform
 if(NOT ARCHIVE_EXTENSION)
   if(WIN32)
     set(ARCHIVE_EXTENSION ".zip")
@@ -257,13 +242,15 @@ if(NOT ARCHIVE_EXTENSION)
   endif()
 endif()
 
+## Doxygen command
 set(DOXYGEN_COMMAND "doxygen")
 
+## MPI command
 if(MPI_FOUND)
   set(MPI_COMMAND "mpiexec -n <ncsize> <exename>")
 endif()
 
-# Configure systel.cfg depending on the presence of SLURM or not
+## Configure systel.cfg depending on the presence of SLURM or not
 find_program(SLURM_SBATCH_COMMAND sbatch DOC "Path to SLURM sbatch executable")
 find_program(SLURM_SRUN_COMMAND srun DOC "Path to SLURM srun executable")
 if(NOT SLURM_SRUN_COMMAND OR NOT SLURM_SBATCH_COMMAND)

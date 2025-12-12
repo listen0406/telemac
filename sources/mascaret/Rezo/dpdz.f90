@@ -36,7 +36,7 @@ subroutine  DPDZ           ( & ! Resultats
 !                             P. CHERUBINI
 !                             S. MANDELKERN
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : 9.1               EDF-CEREMA
 ! *********************************************************************
 !  FONCTION :
 !  --------

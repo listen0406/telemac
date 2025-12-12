@@ -22,7 +22,7 @@ subroutine CHAINAGE_REZO( Connect , Extremite , Matrice , OptionCasier, Liaison 
 ! PROGICIEL : MASCARET        F. ZAOUI
 !                             S. DELMAS     C. COULET
 !
-! VERSION : V8P4R0               EDF-CEREMA-ARTELIA
+! VERSION : 9.1               EDF-CEREMA-ARTELIA
 ! *********************************************************************
 ! - FONCTION :
 !              DETERMINATION DE LA TOPOLOGIE DE LA MATRICE CREUSE
