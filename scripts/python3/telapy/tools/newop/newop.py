@@ -3,16 +3,14 @@
 """
     A quasi-Newton optimizer based on the SciPy 'minimizer' function
 
-    Author(s): Fabrice Zaoui
-
-    Copyright EDF 2017-2018
-
-    Comments : using the L-BFGS-B optimization algorithm
+    Comments: using the L-BFGS-B optimization algorithm
 """
 
-from telapy.tools.newop.validate import validate
-from telapy.tools.newop.numval import numv
+import numpy as np
 from scipy.optimize import minimize
+
+from telapy.tools.newop.numval import numv
+from telapy.tools.newop.validate import validate
 
 
 class Newop(object):
@@ -88,7 +86,7 @@ class Newop(object):
             return None, None
 
         # call to SciPy minimizer
-        res = minimize(numv, varx0,
+        res = minimize(numv, np.asarray(varx0).flatten(),
                        args=(nproc, self.d_x, self.vdx, self.function),
                        bounds=self.bounds, method='L-BFGS-B',
                        jac=True,

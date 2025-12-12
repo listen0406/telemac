@@ -20,7 +20,7 @@ module M_LEC_LOI_TRACER_I
 !***********************************************************************
 ! PROGICIEL : TRACER         M. LUCK
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
    interface
 

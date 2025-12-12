@@ -21,7 +21,7 @@ subroutine SINGULARITE_REZO( Matrice , Singularite , X , Erreur )
 ! *********************************************************************
 ! PROGICIEL : MASCARET        F. ZAOUI
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : 9.1               EDF-CEREMA
 ! *********************************************************************
 ! FONCTION :
 !   - TABLE DE CORRESPONDANTE NO. SECTION --> NO. SINGULARITE                                 .

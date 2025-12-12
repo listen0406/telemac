@@ -30,7 +30,7 @@
 ! PROGICIEL : MASCARET       S. MANDELKERN
 !                            D. POIZAT
 !
-! VERSION : V8P4R0                EDF-CEREMA
+! VERSION : 9.1                EDF-CEREMA
 ! *********************************************************************
 !  FONCTION : LECTURE DES FICHIERS DE DONNEES HYDRAULIQUE
 !  --------   ET FUSION DES TABLEAUX AVEC CEUX ENTREES EN

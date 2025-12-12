@@ -37,7 +37,7 @@ subroutine LEC_FROTTEMENT ( &
 ! PROGICIEL : MASCARET        S. MANDELKERN
 !                             F. ZAOUI
 !
-! VERSION : V8P4R0                EDF-CEREMA
+! VERSION : 9.1                EDF-CEREMA
 ! *********************************************************************
 
    !========================= Declarations ===========================

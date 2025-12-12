@@ -277,7 +277,7 @@ SUBROUTINE PSING_D(zam, zamd, singularite, zref, zav, zavd&
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : 9.1               EDF-CEREMA
 ! *********************************************************************
 !
 !  FONCTION :
@@ -979,7 +979,7 @@ SUBROUTINE PERMAT_D(z, zd, q, qd, zinit, zinitd, x, zref, cf1, cf1d, cf2&
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : 9.1               EDF-CEREMA
 ! *********************************************************************
 !   FONCTION :
 !   --------
@@ -2180,7 +2180,7 @@ SUBROUTINE CALC_PC_CONFLU_D(pcsing, pcsingd, z, zd, q, qd, x, zref, &
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : 9.1               EDF-CEREMA
 ! *********************************************************************
 !============================== Instructions ================================
   USE M_PRECISION
@@ -3681,7 +3681,7 @@ SUBROUTINE SARAP_D(z, zd, q1, q2, p1, p1d, p2, p2d, b1, b1d, b2, b2d, bs&
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : 9.1               EDF-CEREMA
 ! *********************************************************************
 ! FONCTION :                                                          .
 ! .          CALCUL EN REGIME PERMANENT A L'AIDE DU CODE SARA         .

@@ -24,7 +24,7 @@ module M_INIT_VAR_SORTIE_TRACER_S
 !                            S. MANDELKERN
 !                            D. POIZAT
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !
 ! MODULE DECLARANT LES TYPES ET DEFINISSANT LES STRUCTURES
