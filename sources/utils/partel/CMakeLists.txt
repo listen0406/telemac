@@ -25,7 +25,11 @@ add_executable(homere_partel homere_partel.f)
 set_property(TARGET homere_partel PROPERTY OUTPUT_NAME partel)
 target_link_libraries(homere_partel PRIVATE partel)
 
-install(TARGETS partel DESTINATION lib)
+if(WIN32)
+  install(TARGETS partel RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS partel DESTINATION lib)
+endif()
 install(TARGETS homere_partel DESTINATION bin)
 
 # partel_para

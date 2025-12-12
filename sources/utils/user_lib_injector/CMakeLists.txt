@@ -1,4 +1,5 @@
 if(WIN32)
   add_library(user_lib_injector SHARED user_lib_injector.c dllmain.c)
   target_link_libraries(user_lib_injector PRIVATE shlwapi)
+  install(TARGETS user_lib_injector RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
 endif()

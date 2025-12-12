@@ -70,12 +70,16 @@ target_link_libraries(artemis PUBLIC bief damocles)
 add_executable(homere_artemis homere_artemis.f)
 set_property(TARGET homere_artemis PROPERTY OUTPUT_NAME artemis)
 target_link_libraries(homere_artemis PRIVATE artemis)
-if (WIN32)
+if(WIN32)
   target_link_libraries(homere_artemis PRIVATE user_lib_injector)
   target_link_options(homere_artemis PRIVATE "-Wl,--undefined=InjectUserLibrary")
 endif()
 
-install(TARGETS artemis DESTINATION lib)
+if(WIN32)
+  install(TARGETS artemis RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS artemis DESTINATION lib)
+endif()
 install(TARGETS homere_artemis DESTINATION bin)
 install(
   FILES ${CMAKE_CURRENT_SOURCE_DIR}/artemis.dico

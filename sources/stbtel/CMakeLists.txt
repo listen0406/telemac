@@ -55,12 +55,16 @@ target_link_libraries(stbtel PUBLIC bief damocles)
 add_executable(homere_stbtel homere_stbtel.f)
 set_property(TARGET homere_stbtel PROPERTY OUTPUT_NAME stbtel)
 target_link_libraries(homere_stbtel PRIVATE stbtel)
-if (WIN32)
+if(WIN32)
   target_link_libraries(homere_stbtel PRIVATE user_lib_injector)
   target_link_options(homere_stbtel PRIVATE "-Wl,--undefined=InjectUserLibrary")
 endif()
 
-install(TARGETS stbtel DESTINATION lib)
+if(WIN32)
+  install(TARGETS stbtel RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS stbtel DESTINATION lib)
+endif()
 install(TARGETS homere_stbtel DESTINATION bin)
 install(
   FILES ${CMAKE_CURRENT_SOURCE_DIR}/stbtel.dico

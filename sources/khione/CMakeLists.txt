@@ -31,4 +31,8 @@ add_library(khione SHARED ${khione_sources})
 
 target_link_libraries(khione PUBLIC bief damocles)
 
-install(TARGETS khione DESTINATION lib)
+if(WIN32)
+  install(TARGETS khione RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS khione DESTINATION lib)
+endif()
