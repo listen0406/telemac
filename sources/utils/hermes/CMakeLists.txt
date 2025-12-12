@@ -55,7 +55,11 @@ if(USE_MED)
   target_compile_definitions(hermes PUBLIC HAVE_MED)
 endif()
 
-install(TARGETS hermes DESTINATION lib)
+if(WIN32)
+  install(TARGETS hermes RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS hermes DESTINATION lib)
+endif()
 
 if(BUILD_HERMES_WRAPPING)
   # List of Fortran files to wrap in Python
@@ -129,5 +133,9 @@ if(BUILD_HERMES_WRAPPING)
   target_include_directories(_hermes PRIVATE ${NUMPY_INCLUDE_DIR} ${F2PY_INCLUDE_DIR} ${CMAKE_Fortran_MODULE_DIRECTORY})
   target_link_libraries(_hermes PRIVATE Python::NumPy hermes)
 
-  install(TARGETS _hermes DESTINATION lib)
+  if(WIN32)
+    install(TARGETS _hermes DESTINATION bin)
+  else()
+    install(TARGETS _hermes DESTINATION lib)
+  endif()
 endif()

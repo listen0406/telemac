@@ -267,12 +267,16 @@ target_link_libraries(telemac2d PUBLIC bief damocles ad_telemac2d gaia khione ne
 add_executable(homere_telemac2d homere_telemac2d.F)
 set_property(TARGET homere_telemac2d PROPERTY OUTPUT_NAME telemac2d)
 target_link_libraries(homere_telemac2d PRIVATE telemac2d)
-if (WIN32)
+if(WIN32)
   target_link_libraries(homere_telemac2d PRIVATE user_lib_injector)
   target_link_options(homere_telemac2d PRIVATE "-Wl,--undefined=InjectUserLibrary")
 endif()
 
-install(TARGETS telemac2d DESTINATION lib)
+if(WIN32)
+  install(TARGETS telemac2d RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS telemac2d DESTINATION lib)
+endif()
 install(TARGETS homere_telemac2d DESTINATION bin)
 install(
   FILES ${CMAKE_CURRENT_SOURCE_DIR}/telemac2d.dico

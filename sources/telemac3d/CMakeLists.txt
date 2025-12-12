@@ -197,12 +197,16 @@ endif()
 add_executable(homere_telemac3d homere_telemac3d.f)
 set_property(TARGET homere_telemac3d PROPERTY OUTPUT_NAME telemac3d)
 target_link_libraries(homere_telemac3d PRIVATE telemac3d)
-if (WIN32)
+if(WIN32)
   target_link_libraries(homere_telemac3d PRIVATE user_lib_injector)
   target_link_options(homere_telemac3d PRIVATE "-Wl,--undefined=InjectUserLibrary")
 endif()
 
-install(TARGETS telemac3d DESTINATION lib)
+if(WIN32)
+  install(TARGETS telemac3d RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS telemac3d DESTINATION lib)
+endif()
 install(TARGETS homere_telemac3d DESTINATION bin)
 install(
   FILES ${CMAKE_CURRENT_SOURCE_DIR}/telemac3d.dico
