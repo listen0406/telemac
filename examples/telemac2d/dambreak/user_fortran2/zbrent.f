@@ -1,36 +1,13 @@
-!                       *****************
-                        SUBROUTINE ZBRENT
-!                       *****************
-!
+!> @brief FINDS THE ROOT OF A FUNCTION USING BRENT'S METHOD
+!!        WITHIN A GIVEN INTERVAL [X1,X2].
+!!
+!! @param[in]     FC1   FUNCTION FOR WHICH THE ROOT IS SOUGHT
+!! @param[in]     EPS   DESIRED PRECISION
+!! @param[in]     X1    UPPER BOUND OF THE INTERVAL
+!! @param[in,out] X2    LOWER BOUND OF THE INTERVAL (X2 RETURNS THE ROOT)
+!! @param[in]     ITMAX MAXIMUM NUMBER OF ITERATIONS
+      SUBROUTINE ZBRENT
      &(FC1,EPS,X1,X2,ITMAX)
-!
-!***********************************************************************
-! BIEF VERSION 3.0           18/08/94    J-M HERVOUET (LNH) 30 87 80 18
-!
-!***********************************************************************
-!
-!  FONCTION  :  SOLUTION D'UNE EQUATION DONT UN ZERO UNIQUE EST ENTRE
-!               LES POINTS X1 ET X2.
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   FC1          | -->| FONCTION DONT ON CHERCHE LE ZERO
-! |                |    | DOIT ETRE DEFINIE EN DOUBLE PRECISION
-! |                |    | PAR AILLEURS.
-! |   EPS          | -->| PRECISION CHERCHEE.
-! |   X1,X2        | -->| ENCADREMENT DE LA SOLUTION ENTREE
-! |                |<-->| X2 = SOLUTION EN SORTIE.
-! |   ITMAX        | -->| NOMBRE MAXIMUM D'ITERATIONS.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-!  FONCTION APPELEE : FC1
-!
-!***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,27 +1,12 @@
-!                   ******************
-                    SUBROUTINE USER_SL
-!                   ******************
-!
+!> @brief USER PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     I  NUMBER OF LIQUID BOUNDARY
+!! @param[in]     N  GLOBAL NUMBER OF POINT
+!!                   IN PARALLEL NUMBER IN THE ORIGINAL MESH
+!! @param[in,out] SL FREE SURFACE ELEVATION
+      SUBROUTINE USER_SL
      &(I , N, SL)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    USER PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/08/1994
-!+        V6P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF LIQUID BOUNDARY
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER IN THE ORIGINAL MESH
-!| SL             |<->| FREE SURFACE ELEVATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -1,36 +1,22 @@
-!                   *******************************
-                    SUBROUTINE USER_UTIMP_TELEMAC2D
-!                   *******************************
-!
+!> @brief WRITES OUT ADDITIONAL OUTPUT REQUIRED BY THE USER.
+!!
+!! @note THIS SUBROUTINE IS CALLED IN THE SAME PLACES AS THE
+!!       MAIN TELEMAC2D OUTPUT SUBROUTINE (NAMED DESIMP),
+!!       I.E. CALLED TWICE:
+!!
+!! @note (1) ONCE PER RUN, WHEN LTL==0, INDEPENDENTLY OF WHETHER
+!!       'OUTPUT OF INITIAL CONDITIONS : YES' IS SET OR NOT
+!!
+!! @note (2) EACH TIME STEP JUST AFTER DESIMP-OUTPUT
+!!
+!! @param[in]     LTL     CURRENT TIME STEP
+!! @param[in]     ATL     TIME OF TIME STEP, IN SECONDS
+!! @param[in]     GRADEBL FIRST TIME STEP FOR GRAPHIC OUTPUTS
+!! @param[in]     GRAPRDL PERIOD OF GRAPHIC OUTPUTS
+!! @param[in]     LISDEBL FIRST TIME STEP FOR LISTING OUTPUTS
+!! @param[in]     LISPRDL PERIOD OF LISTING OUTPUTS
+      SUBROUTINE USER_UTIMP_TELEMAC2D
      &(LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    WRITES OUT ADDITIONAL OUTPUT REQUIRED BY THE USER.
-!
-!note     THIS SUBROUTINE IS CALLED IN THE SAME PLACES AS THE
-!+                MAIN TELEMAC2D OUTPUT SUBROUTINE (NAMED DESIMP),
-!+                I.E. CALLED TWICE:
-!+
-!note   (1) ONCE PER RUN, WHEN LTL==0, INDEPENDENTLY OF WHETHER
-!+             'OUTPUT OF INITIAL CONDITIONS : YES' IS SET OR NOT
-!note   (2) EACH TIME STEP JUST AFTER DESIMP-OUTPUT
-!
-!history  JACEK A. JANKOWSKI PINXIT, BAW KARLSRUHE, JACEK.JANKOWSKI@BAW.DE
-!+        **/08/2003
-!+        V5P4
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ATL            |-->| TIME OF TIME STEP, IN SECONDS
-!| GRADEBL        |-->| FIRST TIME STEP FOR GRAPHIC OUTPUTS
-!| GRAPRDL        |-->| PERIOD OF GRAPHIC OUTPUTS
-!| LISDEBL        |-->| FIRST TIME STEP FOR LISTING OUTPUTS
-!| LISPRDL        |-->| PERIOD OF LISTING OUTPUTS
-!| LTL            |-->| CURRENT TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

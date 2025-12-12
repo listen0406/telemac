@@ -1,25 +1,5 @@
-!                   **********************
-                    SUBROUTINE USER_CORFON
-!                   **********************
-!
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    MODIFIES THE BOTTOM TOPOGRAPHY.
-!
-!warning  USER SUBROUTINE
-
-!
-!history  S REVILLON (STAGIAIRE)
-!+        04/2020
-!+
-!+
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief MODIFIES THE BOTTOM TOPOGRAPHY.
+      SUBROUTINE USER_CORFON
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

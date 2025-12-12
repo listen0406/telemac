@@ -1,22 +1,5 @@
-!                   ****************************
-                    SUBROUTINE USER_CONDI3D_TRAC
-!                   ****************************
-!
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    USER INITIALISES TRACER(S)
-!
-!history  C.-T. PHAM (LNHE)
-!+        24/03/2017
-!+        V7P3
-!+   Creation from not splitted CONDIM
-!+   Called by CONDIM
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER INITIALISES TRACER(S)
+      SUBROUTINE USER_CONDI3D_TRAC
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_USER_CONDI3D_TRAC => USER_CONDI3D_TRAC

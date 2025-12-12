@@ -1,25 +1,13 @@
-!                       *****************
-                        SUBROUTINE EXACTE
-!                       *****************
-!
+!> @brief COMPUTES THE EXACT SOLUTION FOR THE
+!!        CANAL FLOW WITH WIND CASE.
+!!
+!! @param[out]    FEXA  ARRAY TO STORE THE EXACT SOLUTION
+!! @param[in]     X     X COORDINATES OF THE MESH POINTS
+!! @param[in]     Y     Y COORDINATES OF THE MESH POINTS
+!! @param[in]     NPOIN NUMBER OF POINTS IN THE MESH
+!! @param[in]     ZF    BOTTOM ELEVATIONS AT THE MESH POINTS
+      SUBROUTINE EXACTE
      &(FEXA,X,Y,NPOIN,ZF)
-!
-!***********************************************************************
-! PROGICIEL : EX-PROGRAMME DE F. LEPEINTRE
-!***********************************************************************
-!
-!     FONCTION:
-!     =========
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |                |    |                                              |
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!**********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: GRAV

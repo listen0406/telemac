@@ -1,29 +1,7 @@
-!                   **********************
-                    SUBROUTINE USER_BORD3D
-!                   **********************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief    SPECIFIC BOUNDARY CONDITIONS NOT IMPLEMENTED IN USUAL BORD3D.
-!
-!warning  MAY BE MODIFIED BY THE USER
-!
-!history  C.-T. PHAM (LNHE)
-!+        04/04/2017
-!+        V7P3
-!+   Creation from BORD3D and 4 examples of TELEMAC-3D:
-!+   stratification, tetra, NonLinearWave and Viollet
-!+   Prescribed stratification over the vertical along a liquid boundary
-!+   for stratification and tetra cases
-!+   Specific boundary conditions for H, U, V and P for lateral
-!+   boundaries for NonLinearWave case
-!+   Specific boundary conditions for U, V, temp, epsilon for Viollet
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief SPECIFIC BOUNDARY CONDITIONS NOT IMPLEMENTED IN USUAL BORD3D.
+!!
+!! @warning MAY BE MODIFIED BY THE USER
+      SUBROUTINE USER_BORD3D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

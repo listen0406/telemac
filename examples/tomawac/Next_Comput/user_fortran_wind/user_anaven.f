@@ -1,34 +1,16 @@
-!                       *****************
-                        SUBROUTINE ANAVEN
-!                       *****************
-!
-!
-!***********************************************************************
-!  TOMAWAC VERSION 1.0    07/06/95       M. BENOIT (LNH) 30 87 72 66
-!***********************************************************************
-!
-!     FONCTION  : PERMET LA SPECIFICATION D'UN VENT ANALYTIQUE
-!                 (EVENTUELLEMENT VARIABLE EN TEMPS)
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !    UV,VV       !<-- ! COMPOSANTES DU CHAMP DE VENT INITIAL         !
-! !    X,Y         ! -->! COORDONNEES DES POINTS DU MAILLAGE 2D        !
-! !    NPOIN2      ! -->! NOMBRE DE POINTS 2D                          !
-! !    AT          !<-- ! TEMPS DU CALCUL                              !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-!  APPELE PAR : CONDIW,SEMIMP
-!
-!  SOUS-PROGRAMME APPELE : NEANT
-!
-!***********************************************************************
+!> @brief USER SPECIFIES AN ANALYTICAL WIND
+!!        (CAN BE VARIABLE IN TIME).
+!!
+!! @param[in]     AT     COMPUTATION TIME
+!! @param[in]     DDC    DATE OF COMPUTATION BEGINNING
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[out]    UV     WIND VELOCITY ALONG X AT THE MESH POINTS
+!! @param[out]    VV     WIND VELOCITY ALONG Y AT THE MESH POINTS
+!! @param[in]     VX_CTE WIND ALONG X (CONSTANT VALUE IN STEERING FILE)
+!! @param[in]     VY_CTE WIND ALONG Y (CONSTANT VALUE IN STEERING FILE)
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+      SUBROUTINE USER_ANAVEN
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, AT, UV, VV

@@ -1,33 +1,18 @@
-!                   **********************
-                    SUBROUTINE USER_LIMWAC
-!                   **********************
-!
+!> @brief USER LIMIT SPECTRUM.
+!!
+!! @param[in,out] F        VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in,out] FBOR     SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
+!! @param[in]     NPTFR    NUMBER OF BOUNDARY POINTS
+!! @param[in,out] NDIRE    NUMBER OF DIRECTIONS
+!! @param[in,out] NF       NUMBER OF FREQUENCIES
+!! @param[in]     NPOIN2   NUMBER OF POINTS IN 2D MESH
+!! @param[in]     KENT     B.C.: A SPECTRUM IS PRESCRIBED AT THE BOUNDARY
+!! @param[in]     PRIVE    USER WORK TABLE
+!! @param[in]     NPRIV    NUMBER OF PRIVATE ARRAYS
+!! @param[in]     IMP_FILE MESH FILE WITH THE IMPOSED SPECTRA
+      SUBROUTINE USER_LIMWAC
      &(F     , FBOR  , NPTFR , NDIRE , NF    , NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!brief    USER LIMIT SPECTRUM.
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FBOR           |<->| SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| IMP_FILE       |-->| MESH FILE WITH THE IMPOSED SPECTRA
-!| KENT           |-->| B.C.: A SPECTRUM IS PRESCRIBED AT THE BOUNDARY
-!| KSORT          |-->| B.C.: FREE BOUNDARY: NO ENERGY ENTERING THE DOMAIN
-!| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPRIV          |-->| NUMBER OF PRIVATE ARRAYS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| PRIVE          |-->| USER WORK TABLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_USER_LIMWAC => USER_LIMWAC
       USE DECLARATIONS_TOMAWAC, ONLY : FB_CTE, DEUPI, FREQ, LIFBOR, NBOR

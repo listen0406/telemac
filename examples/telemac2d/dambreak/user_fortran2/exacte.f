@@ -1,46 +1,27 @@
-!                       *****************
-                        SUBROUTINE EXACTE
-!                       *****************
+!> @brief COMPUTES THE EXACT SOLUTION OF THE DAM BREAK PROBLEM
+!!        ON A WET BED IN A RECTANGULAR CHANNEL.
+!!
+!! @warning Conventions:   ******
+!!                         *    *     ^
+!!                         *    *     | X
+!!                         *    * JM  |
+!!                         *    *     |
+!!                         *    *     |
+!!                         *    *     |
+!!                         ******     |
+!!                           IM
+!!
+!! @param[in,out] H     WATER DEPTH
+!! @param[in,out] U     EXACT VELOCITY IN X DIRECTION
+!! @param[in,out] V     EXACT VELOCITY IN Y DIRECTION
+!! @param[in]     YG    WATER DEPTH LEFT OF THE DAM
+!! @param[in]     YD    WATER DEPTH RIGHT OF THE DAM
+!! @param[in]     X     COORDINATES OF THE POINTS (DAM AT 0.)
+!! @param[in]     T     TIME (START AT 0.)
+!! @param[in]     NPOIN NUMBER OF POINTS IN THE MESH
+      SUBROUTINE EXACTE
 !
      &(H,U,V,YG,YD,X,T,NPOIN)
-!
-!***********************************************************************
-! PROGICIEL : TELEMAC        07/12/88    F. LEPEINTRE (LNH) 30 71 80 18
-!
-!***********************************************************************
-!
-!     FONCTION  : SOLUTION EXACTE DE LA RUPTURE DE BARRAGE SUR
-!                 FOND MOUILLE, DANS UN RECTANGLE.
-!
-!     ATTENTION AUX CONVENTIONS :    ******
-!                                    *    *     ^
-!                                    *    *     |
-!                                    *    * JM  | X
-!                                    *    *     |
-!                                    *    *     |
-!                                    *    *     |
-!                                    ******     |
-!                                      IM
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   H            |<-- | HAUTEUR D'EAU.
-! |   U            |<-- | VITESSE EXACTE SELON X.
-! |   V            |<-- | VITESSE EXACTE SELON Y.
-! |   YG           | -->| HAUTEUR D'EAU A GAUCHE DU BARRAGE.
-! |   YD           | -->| HAUTEUR D'EAU A DROITE DU BARRAGE.
-! |   X            | -->| COORDONNEES DES POINTS (BARRAGE EN 0.)
-! |   T            | -->| TEMPS (DEPART A 0.)
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-!   SOUS-PROGRAMMES APPELES : DEGRE3, FONCTION FC1
-!
-!***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: GRAV

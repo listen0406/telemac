@@ -1,96 +1,18 @@
-!                   ***********************
-                    SUBROUTINE  USER_LIMWAC
-!                   ***********************
+!> @brief USER LIMIT SPECTRUM.
+!!
+!! @param[in,out] F        VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in,out] FBOR     SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
+!! @param[in]     NPTFR    NUMBER OF BOUNDARY POINTS
+!! @param[in,out] NDIRE    NUMBER OF DIRECTIONS
+!! @param[in,out] NF       NUMBER OF FREQUENCIES
+!! @param[in]     NPOIN2   NUMBER OF POINTS IN 2D MESH
+!! @param[in]     KENT     B.C.: A SPECTRUM IS PRESCRIBED AT THE BOUNDARY
+!! @param[in]     PRIVE    USER WORK TABLE
+!! @param[in]     NPRIV    NUMBER OF PRIVATE ARRAYS
+!! @param[in]     IMP_FILE MESH FILE WITH THE IMPOSED SPECTRA
+      SUBROUTINE USER_LIMWAC
      &(F     , FBOR  , NPTFR , NDIRE , NF    , NPOIN2,
      & KENT  , PRIVE , NPRIV , IMP_FILE)
-!
-!***********************************************************************
-! TOMAWAC   V7P3                                   23/02/2017
-!***********************************************************************
-!
-!brief    BOUNDARY CONDITIONS.
-!
-!warning  BY DEFAULT, THE BOUNDARY CONDITIONS SPECIFIED IN THE FILE
-!+            DYNAM ARE DUPLICATED ON ALL THE DIRECTIONS AND FREQUENCIES
-!
-!history  F. MARCOS (LNH)
-!+        01/02/95
-!+        V1P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        20/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
-!history  E. GAGNAIRE-RENOU & J.-M. HERVOUET (EDF R&D, LNHE)
-!+        12/03/2013
-!+        V6P3
-!+   A line IF(LIMSPE.EQ.0...) RETURN removed.
-!
-!history  A. JOLY (EDF R&D, LNHE)
-!+        23/02/2017
-!+        V7P3
-!+   SPECTRA READ FROM AN EXTERNAL MESH CAN NOW BE IMPOSED ON THE
-!+   OPEN BOUNDARIES.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| APHILL         |-->| BOUNDARY PHILLIPS CONSTANT
-!| AT             |-->| COMPUTATION TIME
-!| BOUNDARY_COLOUR|-->| COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
-!| DDC            |-->| DATE OF COMPUTATION BEGINNING
-!| DEPTH          |-->| WATER DEPTH
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FBOR           |<->| SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
-!| FETCHL         |-->| BOUNDARY MEAN FETCH VALUE
-!| FPICL          |-->| BOUNDARY PEAK FREQUENCY
-!| FPMAXL         |-->| BOUNDARY MAXIMUM PEAK FREQUENCY
-!| FRA            |<--| DIRECTIONAL SPREADING FUNCTION VALUES
-!| FRABL          |-->| BOUNDARY ANGULAR DISTRIBUTION FUNCTION
-!| GAMMAL         |-->| BOUNDARY PEAK FACTOR
-!| HM0L           |-->| BOUNDARY SIGNIFICANT WAVE HEIGHT
-!| IMP_FILE       |-->| MESH FILE WITH THE IMPOSED SPECTRA
-!| KENT           |-->| B.C.: A SPECTRUM IS PRESCRIBED AT THE BOUNDARY
-!| KSORT          |-->| B.C.: FREE BOUNDARY: NO ENERGY ENTERING THE DOMAIN
-!| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
-!| LIMSPE         |-->| TYPE OF BOUNDARY DIRECTIONAL SPECTRUM
-!| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| LUFO1           |-->| LOGICAL UNIT NUMBER OF THE USER FORMATTED FILE
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPRIV          |-->| NUMBER OF PRIVATE ARRAYS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| PRIVE          |-->| USER WORK TABLE
-!| SIGMAL         |-->| BOUNDARY SPECTRUM VALUE OF SIGMA-A
-!| SIGMBL         |-->| BOUNDARY SPECTRUM VALUE OF SIGMA-B
-!| SPEC           |<--| VARIANCE DENSITY FREQUENCY SPECTRUM
-!| SPEULI         |-->| INDICATES IF B.C. SPECTRUM IS MODIFIED BY USER
-!| SPRE1L         |-->| BOUNDARY DIRECTIONAL SPREAD 1
-!| SPRE2L         |-->| BOUNDARY DIRECTIONAL SPREAD 2
-!| TETA1L         |-->| BOUNDARY MAIN DIRECTION 1
-!| TETA2L         |-->| BOUNDARY MAIN DIRECTION 2
-!| UV, VV         |-->| WIND VELOCITIES AT THE MESH POINTS
-!| VENSTA         |-->| INDICATES IF THE WIND IS STATIONARY
-!| VENT           |-->| INDICATES IF WIND IS TAKEN INTO ACCOUNT
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XLAMDL         |-->| BOUNDARY WEIGHTING FACTOR FOR ANGULAR
-!|                |   | DISTRIBUTION FUNCTION
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_USER_LIMWAC => USER_LIMWAC
       USE DECLARATIONS_TOMAWAC, ONLY : UV2D,VV2D,PROF,FB_CTE,NPB,

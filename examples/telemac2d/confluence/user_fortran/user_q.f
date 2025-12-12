@@ -1,25 +1,10 @@
-!                   *****************
-                    SUBROUTINE USER_Q
-!                   *****************
-!
+!> @brief USER PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     I NUMBER OF THE LIQUID BOUNDARY
+!! @param[in,out] Q DISCHARGE VALUE
+      SUBROUTINE USER_Q
      &(I, Q)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    USER PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/01/2004
-!+        V5P6
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF THE LIQUID BOUNDARY.
-!| Q              |<->| DISCHARGE VALUE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

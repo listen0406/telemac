@@ -1,3 +1,23 @@
+!!> @brief INITIALISES THE FREE SURFACE ELEVATION BASED ON
+!!         THE GEOMETRY OF THE CHANNEL.
+!!
+!! @param[in]     XLE
+!! @param[in]     YLI
+!! @param[in]     ZLI
+!! @param[in]     XRI
+!! @param[in]     YRI
+!! @param[in]     ZRE
+!! @param[in,out] XM
+!! @param[in,out] YM
+!! @param[in,out] ZM
+!! @param[in]     X
+!! @param[in]     Y
+!! @param[in,out] ZS
+!! @param[in]     ZF
+!! @param[in,out] IKLE
+!! @param[in,out] ELEM
+!! @param[in]     NSEC
+!! @param[in]     NPOIN2
       SUBROUTINE SURFINI
      &  (XLE,YLI,ZLI,XRI,YRI,ZRE,XM,YM,ZM,
      &   X,Y,ZS,ZF,IKLE,ELEM,NSEC,NPOIN2)
