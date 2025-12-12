@@ -24,7 +24,7 @@ subroutine OPT2FORT(    &
 ! *********************************************************************
 ! PROGICIEL : MASCARET       S. MANDELKERN
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 ! *********************************************************************
 !  FONCTION : TRANSFORMATION DES POINTS VIRGULES D UNE CHAINE
 !  --------   DE CARACTERES EN CARACTERE BLANC

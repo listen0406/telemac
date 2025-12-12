@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 ! *********************************************************************
    !.................................................................................................................................
    ! Importation de l'etat Mascaret a partir du fichier natif contenant la ligne d'eau initiale

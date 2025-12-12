@@ -21,7 +21,7 @@ SUBROUTINE VVPROP( TI1 , TI2 , TIS1 , TIS2 , LAMDI1 , LAMDI2 , BETA , UG , CG , 
 !***********************************************************************
 ! PROGICIEL : MASCARET        F. MAUREL          N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !   FONCTION : CALCUL DES VALEURS PROPRES ET DES VECTEURS PROPRES 
 !                 DE LA LINEARISEE DE ROE -IMPLICITATION

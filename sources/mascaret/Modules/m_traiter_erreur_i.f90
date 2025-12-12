@@ -20,7 +20,7 @@ module M_TRAITER_ERREUR_I
 !***********************************************************************
 ! PROGICIEL : MASCARET     N. GOUTAL
 !
-! VERSION : V8P4R0            EDF-CEREMA
+! VERSION : 9.1            EDF-CEREMA
 !***********************************************************************
 interface TRAITER_ERREUR
 

@@ -50,7 +50,7 @@ subroutine SOURCE(          &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !   FONCTION : RESOLUTION DES EQUATIONS DE SAINT VENANT
 !                      PAR UN SCHEMA DE ROE

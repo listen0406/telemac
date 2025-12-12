@@ -49,7 +49,7 @@ subroutine FLUDEV( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !   FONCTION :  CALCUL DES FLUX DU AU DEVERSEMENT
 !                    AU DESSUS D'UN BARRAGE

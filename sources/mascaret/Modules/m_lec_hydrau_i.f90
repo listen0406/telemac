@@ -21,7 +21,7 @@ module M_LEC_HYDRAU_I
 ! PROGICIEL : MASCARET        S. MANDELKERN
 !                             D. POIZAT
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
    interface
 

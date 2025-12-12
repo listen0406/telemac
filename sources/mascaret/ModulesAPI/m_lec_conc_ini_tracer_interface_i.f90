@@ -20,7 +20,7 @@ module M_LEC_CONC_INI_TRACER_INTERFACE_I
 !***********************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - M.LUCK
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 
    interface

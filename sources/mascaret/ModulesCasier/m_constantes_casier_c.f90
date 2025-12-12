@@ -20,7 +20,7 @@ module M_CONSTANTES_CASIER_C
 !***********************************************************************
 ! PROGICIEL : MASCARET        A. LEBOSEE    C. RISSOAN
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 
    !=========================== Declarations ==============================

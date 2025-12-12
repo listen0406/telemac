@@ -32,7 +32,7 @@ subroutine BORNE( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !
 !             CALCUL DES BORNES AMONT et AVAL POUR UN BIEF
 !

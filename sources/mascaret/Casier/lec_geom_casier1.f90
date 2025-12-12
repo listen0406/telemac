@@ -24,7 +24,7 @@ subroutine LEC_GEOM_CASIER1( &
 ! .....................................................................
 !  PROGICIEL : MASCARET        C. RISSOAN
 !
-!    VERSION : V8P4R0        EDF-CEREMA
+!    VERSION : 9.1        EDF-CEREMA
 ! .....................................................................
 !
 !

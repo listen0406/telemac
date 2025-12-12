@@ -29,7 +29,7 @@ function PRES( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !     FONCTION : CALCUL DU TERME DE PRESSION  EN FONCTION DE LA
 !                     SURFACE MOUILLEE AUX INTERFACES DE CELLULES
