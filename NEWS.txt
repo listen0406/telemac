@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+HERMES: add support for MED meshes with paths up to 250 characters long.
+
 Python: information relating to TELEMAC modules is now centralised in the single
 Config instance for more secure and robust access.
 
