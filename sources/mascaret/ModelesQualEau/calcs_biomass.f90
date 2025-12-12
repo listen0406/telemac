@@ -25,7 +25,7 @@ SUBROUTINE CALCS_BIOMASS( RNU , S , &
 !***********************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - N.GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION : MODELE DE QUALITE D'EAU BIOMASS

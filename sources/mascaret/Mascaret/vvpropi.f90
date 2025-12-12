@@ -23,7 +23,7 @@ SUBROUTINE VVPROPI( LAMDA1 , LAMDA2 , T1 , T2 , TS1 , TS2 , &
 !***********************************************************************
 ! PROGICIEL : MASCARET        F. MAUREL          N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !   FONCTION : CALCUL DES VALEURS PROPRES ET DES VECTEURS PROPRES 
 !                 DE LA LINEARISEE DE ROE -IMPLICITATION

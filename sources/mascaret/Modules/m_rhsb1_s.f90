@@ -23,7 +23,7 @@ module M_RHSB1_S
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : V8P4R0             EDF-CEREMA
+! VERSION : 9.1             EDF-CEREMA
 !***********************************************************************
    contains
 
@@ -143,7 +143,7 @@ module M_RHSB1_S
    !                             S. PERON
    !                             S. MANDELKERN
    !
-   ! VERSION : V8P4R0             EDF-CEREMA
+   ! VERSION : 9.1             EDF-CEREMA
    !***********************************************************************
    !
    !   FONCTION :
@@ -304,7 +304,7 @@ end subroutine RHSB1_S
   !***********************************************************************
    ! PROGICIEL : MASCARET       S. MANDELKERN
    !
-   ! VERSION : V8P4R0             EDF-CEREMA
+   ! VERSION : 9.1             EDF-CEREMA
    !***********************************************************************
    !  FONCTION :
    !  --------

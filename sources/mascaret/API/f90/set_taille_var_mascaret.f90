@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       B.MARCHAND (marchand@deltacad.fr)
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 ! *********************************************************************
    ! .................................................................................................................................
    ! Permet de definir les tailles maximum des valeurs d'une variable

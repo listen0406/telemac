@@ -30,7 +30,7 @@ module M_LIAISON_SEUIL_I
 ! *********************************************************************
 ! PROGICIEL : MASCARET        S. DELMAS    C. COULET
 !                             
-! VERSION : V8P4R0         EDF-CEREMA-ARTELIA
+! VERSION : 9.1         EDF-CEREMA-ARTELIA
 ! *********************************************************************
 !  FONCTION :
 !  --------

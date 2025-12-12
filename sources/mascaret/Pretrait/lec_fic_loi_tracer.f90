@@ -27,7 +27,7 @@ Subroutine LEC_FIC_LOI_TRACER( &
 !*****************************************************************************
 ! PROGICIEL : TRACER         M. LUCK
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !*****************************************************************************
 !  Fonction : Lecture du fichier contenant une loi de type temps-concentration
 !  --------

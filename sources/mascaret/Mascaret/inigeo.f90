@@ -44,7 +44,7 @@ subroutine INIGEO ( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !
 !   FONCTION : CREATION DU MAILLAGE 2D DANS LE CONFLUENT
