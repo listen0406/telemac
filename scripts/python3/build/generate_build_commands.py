@@ -144,8 +144,12 @@ def process_lib_link_arg(
 
     @return Tuple[str, str] Updated (link_command, link_module).
     """
-    # Ignore CMake and Windows specific arguments
-    if arg.startswith("CMakeFiles") or "major-image" in arg:
+    # Ignore CMake and Windows specific arguments, as well as adjoint objects
+    if (
+        arg.startswith("CMakeFiles")
+        or "major-image" in arg
+        or arg.endswith(".o")
+    ):
         return link_command, link_module
 
     if arg.endswith(".rsp"):
