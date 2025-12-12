@@ -20,7 +20,7 @@ module M_SINGULARITE_REZO_I
 !***********************************************************************
 ! PROGICIEL : MASCARET     F. ZAOUI
 !
-! VERSION : V8P4R0             EDF-CEREMA
+! VERSION : 9.1             EDF-CEREMA
 !***********************************************************************
 interface
 

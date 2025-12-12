@@ -26,7 +26,7 @@ subroutine LEC_CASIER( &
 ! PROGICIEL : MASCARET             C. RISSOAN
 !                                  F. ZAOUI
 !
-! VERSION : V8P4R0                  EDF-CEREMA
+! VERSION : 9.1                  EDF-CEREMA
 !
 ! LECTURE DE LA VARIABLE CASIER
 ! ******************************************************************

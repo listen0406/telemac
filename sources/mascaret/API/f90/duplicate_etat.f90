@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 ! *********************************************************************
   function DUPLICATE_ETAT(Source, Dest)
     use M_ETAT_MASCARET_T

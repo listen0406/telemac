@@ -24,7 +24,7 @@ module m_xcas_s
 !  Comments: A reader for Mascaret .xcas file
 !     Please do not use for anything else (not a xml parser)
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !
   implicit none
 

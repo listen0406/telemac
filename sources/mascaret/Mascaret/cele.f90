@@ -26,7 +26,7 @@ function CELE( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !     FONCTION : CALCUL DE LA SURFACE MOUILLEE
 !                     EN FONCTION DU TIRANT D'EAU SUR MAILLAGE INITIAL

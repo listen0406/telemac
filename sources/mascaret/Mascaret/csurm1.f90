@@ -25,7 +25,7 @@ function CSURM1( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !     FONCTION : CALCUL DU TIRANT D'EAU A PARTIR DE LA SURFACE
 !                     MOUILLEE SUR MAILLAGE INITIAL

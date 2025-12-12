@@ -32,7 +32,7 @@ subroutine LEC_CONC_INI_TRACER_INTERFACE( &
 ! PROGICIEL : TRACER         S.MANDELKERN - M. LUCK
 !!                           F. ZAOUI
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION : LECTURE DU FICHIER DES CONCENTRATIONS INITIALES

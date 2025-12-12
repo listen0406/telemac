@@ -20,7 +20,7 @@ SUBROUTINE PROMVT( A , B , C , N )
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !   CODE MASCARET : PRODUIT MATRICE VECTEUR
 !
