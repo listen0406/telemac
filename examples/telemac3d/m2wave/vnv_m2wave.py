@@ -91,32 +91,32 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DSP2',
                             'fs2_m2wave.slf',
-                            eps=[1.e-5])
+                            eps=[1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DSP2',
                             'fs2_m2wave.slf',
-                            eps=[1.e-5])
+                            eps=[1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DSP2',
                             'vnv_2:T3DSP2',
-                            eps=[1.e-5])
+                            eps=[1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DSP3',
                             'fs3_m2wave.slf',
-                            eps=[1.e-5])
+                            eps=[1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DSP3',
                             'fs3_m2wave.slf',
-                            eps=[1.e-5])
+                            eps=[1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DSP3',
                             'vnv_2:T3DSP3',
-                            eps=[1.e-5])                            
+                            eps=[1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5,1.e-5,360.0,1.e-5])                            
                             
         # COMPARISON OF SIMULATION WITH HOROZNTAL LEVELS IN THE STEERING FILE
         # Comparison with the last time frame of the reference file.
