@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 ! *********************************************************************
   !.................................................................................................................................
   ! Sauvegarde en memoire de l'etat courant d'une instance de Mascaret pour un usage ulterieur

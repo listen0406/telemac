@@ -20,7 +20,7 @@
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !                            F. ZAOUI
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 ! *********************************************************************
 subroutine  PRETRAIT_INTERFACE                             ( &
   VersionCode, Noyau                                       , &
@@ -77,7 +77,7 @@ subroutine  PRETRAIT_INTERFACE                             ( &
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE - S. MANDELKERN - N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 ! *********************************************************************
 !  FONCTION : LECTURE DU FICHIER CAS PAR APPEL DU LOGICIEL DAMOCLES.
 !----------------------------------------------------------------------

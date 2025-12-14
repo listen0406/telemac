@@ -34,7 +34,7 @@ function QSING( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !  FONCTION :  CALCUL DU DEBIT TRANSITANT A TRAVERS UNE SINGULARITE
 !                    EN STANDARD, EST PROGRAMME LE DEBIT TRANSITANT

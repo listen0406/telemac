@@ -20,7 +20,7 @@ SUBROUTINE PROMAT( A , B , C , N )
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !   FONCTION : PRODUIT DE 2 MATRICES CARREES
 !

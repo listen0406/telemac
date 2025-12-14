@@ -29,7 +29,7 @@ subroutine DICHODM ( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL             F. MAUREL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************!
 ! FONCTION :        RECHERCHE PAR DICHOTOMIE DES BORNES DE L'INTERVALLE
 !                   CONTENANT LA SURFACE MOUILLEE SURF SUR LE MAILLAGE

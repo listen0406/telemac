@@ -41,7 +41,7 @@ subroutine SOLEX ( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
 !     FONCTION : SOLUTION ANALYTIQUE DE LA RUPTURE DE BARRAGE 
 !

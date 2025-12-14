@@ -21,7 +21,7 @@ MODULE M_CALAGE_N2QN1_I
 ! PROGICIEL : MASCARET        F. DEMANGEON
 !                             F. ZAOUI
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : 9.1              EDF-CEREMA
 !***********************************************************************
   INTERFACE 
 

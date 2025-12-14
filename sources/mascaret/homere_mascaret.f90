@@ -579,7 +579,7 @@ program HOMERE_MASCARET
    retour        = 0
    !Erreur%arbredappel = 'MAIN'
    Print *
-   Print * ,'TELEMAC-MASCARET V8P4R0 == Copyright (C) 2000-2022 EDF-CEREMA =='
+   Print * ,'MASCARET 9.1 == Copyright (C) 2000-2025 EDF-CEREMA =='
    Print *
    Print * , 'Data File : ' // TRIM(FichierMotCle%Nom)
    Print *

@@ -30,7 +30,7 @@ subroutine DECODER_GEOM( &
 ! PROGICIEL : MASCARET         S. MANDELKERN
 !                              D. POIZAT
 !
-! VERSION : V8P4R0                EDF-CEREMA
+! VERSION : 9.1                EDF-CEREMA
 ! *********************************************************************
 !  FONCTION : DECODAGE D UNE CHAINE DE CARACTERE DANS LE BUT
 !  --------   DE DECELER LA PRESENCE DU MOT CLE

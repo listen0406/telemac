@@ -61,7 +61,7 @@ else()
   install(TARGETS hermes DESTINATION lib)
 endif()
 
-if(BUILD_HERMES_WRAPPING)
+if(BUILD_HERMES_WRAPPER)
   # List of Fortran files to wrap in Python
   set(hermes_api_sources
     add_data.f90
