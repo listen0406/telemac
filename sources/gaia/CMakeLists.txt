@@ -127,6 +127,8 @@ add_library(gaia SHARED ${gaia_sources})
 
 target_link_libraries(gaia PUBLIC bief damocles ad_gaia nestor tomawac)
 
-add_dico_file(gaia)
-
-install(TARGETS gaia DESTINATION lib)
+if(WIN32)
+  install(TARGETS gaia RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS gaia DESTINATION lib)
+endif()
