@@ -27,7 +27,7 @@
       USE INTERFACE_TELEMAC2D, EX_INIT_FV => INIT_FV
       USE DECLARATIONS_TELEMAC2D, ONLY: DIFVIT,LEOPRD,NPOIN,ITURB,
      &                            NELMAX,IKLE,NELEM,DTCAS,U,V,HN,X,Y,
-     &                            AT,LT,SORDER,MXPTVS,NSEG,VERTIC
+     &                            AT,LT,SORDER,MXPTVS,NSEG,VERTIC,NGRID
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -163,9 +163,13 @@
         STOP
       ENDIF
 !
-!-----------------------------------------------------------------------
+      IF(NGRID.GT.0) THEN
+        WRITE(LU,*) 'GRIDS NOT COMPATIBLE WITH FINITE VOLUME SCHEME'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
+!-----------------------------------------------------------------------
 !
       RETURN
       END
-!

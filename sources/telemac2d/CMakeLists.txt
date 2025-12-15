@@ -125,6 +125,10 @@ set(telemac2d_sources
   lambert93.f
   lecbreach.f
   lecbus.f
+  lecgrd.f
+  grid_headlosses.f
+  user_grid_headlosses.f
+  read_grid_data.f
   lecdon_telemac2d.f
   lecdon_telemac2d_gaia.f
   lecdon_telemac2d_khione.f

@@ -1739,3 +1739,110 @@ available at the moment.\\
 This will be implemented in later releases.
 \end{itemize}
 
+
+\section{Grids}
+\subsection{General Overview}
+Since release 9.2, \telemac{2D} offers the possibility to account for fine grids as obstacles to the flow. Such obstacles are modelled using local additionnal headlosses, based on the work from Raynal et. al. (\cite{Raynal2012}, \cite{Raynal2013}).
+Based on several lab experiements, they fitted a formula for the headloss coefficent induced by an angled grid which only depends on the geometrical parameters of the grid, and on the angle with the flow.
+\begin{figure}[h!]
+\raisebox{0.5\height}{\includegraphics[width=0.6\textwidth]{./graphics/schema_1.png}}
+\includegraphics[width=0.45\textwidth]{./graphics/schema_2.png}
+
+\caption{Illustration of an angled fine grid and relative parameters}
+\label{fig:crit4+5}
+\end{figure}
+\newline
+The final formula for headloss coefficient $\xi$, which is used in \telemac{2D} is the following one :
+\[ \xi = K \times \left( \frac{O_g}{1 - O_g} \right) ^ {1.6} \times \underbrace{\left( 1 + \kappa \times \left( \frac{90 - \alpha}{90} \right) ^{2.35} \times \left( \frac{1 - O_g}{O_g} \right) \right)}_{K_\alpha} \]
+in which $O_g$ is the global obstruction of the grid, $K$ and $\kappa$ are two coefficients that depend on the bar shape (which can be either rectangular, of hydrodynamically shaped), and $\alpha$ is the angle of the grid with the flow.
+The global obstruciton of the grid $O_g$ can be further defined as the sum of the obstruction due to the vertical bars $O_b$, and the obstruction due to the horizontal spacers holding the vertical bars $O_{sp}$, which gives :
+\[ O_g = O_b + O_{sp} \text{ with : } \]
+\[ O_b = \frac{N_b \times b + 2 \times b_{\text{ext}}}{L_g} \text{  ;  }
+ O_{sp} = (1 - O_b) \times \frac{N_{sp, im} \times D_{sp}}{H_{g, im}} \]
+Finally, the additional headloss that can possibly be induced if clogging of the grid occurs is accounting for using an additional obstruction :
+\[ O_g = O_g + (1- O_g) \times C \]
+where $C$ is the clogging ratio (between 0 and 1).
+
+A summary of all the parameters relative to the grid can be found in the table below.
+\begin{table}[h!]
+\centering
+\caption{Grid relative parameters}
+\begin{tabular}{|c|c|}
+\hline
+  Bar width & $b$ \\
+   \hline
+Bar depth & $p$ \\
+\hline
+Bar spacing & $e$ \\
+\hline
+Grid length & $L_g$ \\
+\hline
+Immersed grid height & $H_{g,im}$ \\
+\hline
+Grid orientation with flow & $\alpha$ \\
+\hline
+Bar profile (rectangle or hydrodynamic) &  \\
+\hline
+Clogging percentage & $C$ \\
+\hline
+Lateral supports size & $b_{ext}$ \\
+\hline
+Diameters of transversal spacers & $D_{sp}$ \\
+\hline
+Number of immersed transversal spacers & $N_{sp,im}$ \\
+\hline
+\end{tabular} \\
+\label{tab:coef:verheij2003}
+\end{table}
+\\
+
+A specific test case reproducing the laboratory experiments was built to validate the implementation. It is available under the examples/telemac2d/grids folder. Specific documentation of the test case and its results can be found in the validation documentation folder of \telemac{2D}.
+
+An important point is that the validity range of the current implementation is obviously the one from the lab experiment, which is :
+\begin{itemize}
+\item A ratio of spacing between bar over bar width $\left( \frac{e}{b} \text{ in } [1; 3]\right)$
+\item An angle with the flow $\alpha$ between 90° (perpendicular grid) and 30°
+\end{itemize}
+
+\subsection{Using fine grids in the simulation}
+Accounting for a fine grid obstacle in \telemac{2D} is done with the use of 3 keywords:
+\begin{itemize}
+\item \telkey{NUMBER OF GRIDS} to define the number of grids in the model
+\item \telkey{GRIDS PARAMETER FILE} in which all the geometrical parameters are defined. An example of the file is shown below.In addition to all geometrical parameters, the user also has to provide a downstream and an usptream reference point that will be used for the automatic calculation of the grid angle with the flow. These reference points should be placed not to far from the grid, to be representative of average flow conditions upstream of the grid. \textbf{(Only the real upstream point, determined during computation is actually used for the computation of headlosses)}. 
+
+Note that the orientation angle given in the parameter file \textbf{corresponds to the angle with horizontal axis} $Ox$, unless Auto\_angle parameter is set to 0 (in that case, the angle with the flow is not determined automatically in the code, and the given angle in the parameter file is then supposed to be the angle of the grid with the flow).
+
+\begin{lstlisting}[language=bash]
+# Number of grids
+1
+# Grids parameters
+Bar_width(m)   Bar_depth(m)   Bar_spacing(m)   Grid_length(m)  Grid_height(m) Orientation_angle (degrees)  Bar_profile   Clogging_rate(%)  B_ext(m)  D_sp(m)  N_sp X_upstream   Y_upstream   X_downstream   Y_downstream	Auto_angle
+0.005  0.04  0.015 	0.693  0.52  60  PR  0.0  0.015  0.02  3  1  0.3  7  0.3  1
+\end{lstlisting}
+\item \telkey{GRIDS GEOMETRY FILE} to define the grids location through polygons (every node located inside the polygons will be considered as part of the grid). An example of the file is shown below.
+\begin{lstlisting}[language=bash]
+#
+#GRID 1
+#
+X(1)  Y(1)
+4.854455 -0.023088
+5.503794 0.624548
+5.634002 0.617740
+5.422945 0.345409
+5.229761 0.179458
+5.041683 -0.029046
+#
+#GRID 2
+#
+X(1)  Y(1)
+4.15 0.
+4.35 0.624548
+4.15 0.617740
+4.35 0.
+\end{lstlisting}
+
+
+\end{itemize}
+Additionaly, an output file can be specified through the keyword \telkey{GRIDS OUTPUT FILE}. This output file contains specific information related to grids and calculated during the simulation, and is mainly used for debugging. \newline
+The current implementation may not be suitable for every case, which is why the user can write its own implementation in the \telfile{USER\_GRID\_HEADLOSSES} routine which will be called if the keyword \telkey{GRIDS FORMULA} is set to 0. Default value for this keyword is 1, for the use of the Raynal et.al. formula.
+

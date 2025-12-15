@@ -1,5 +1,7 @@
 Latest changes
 ==============
+TELEMAC-2D: Add new type of obstacles: fine grids. Headloss based 
+implementation.
 
 GAIA: local Lax-Friedrichs flux for stabilising the Exner equation
 2 new keywords: BEDLOAD FLUX SCHEME (option 1 to choose new Grass formula,

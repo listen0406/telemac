@@ -1164,6 +1164,42 @@
         ENDIF
       ENDIF
 !
+!-----------------------------------------------------------------------
+!
+!  ARRAYS USED FOR GRIDS
+!
+      IF(NGRID.GT.0) THEN
+        CALL BIEF_ALLVEC(1,LRGBAR ,'LRGBAR',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(1,DPTHBAR,'DPTHBAR',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(1,SPCBAR ,'SPCBAR',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(1,LONGGRD,'LONGGRD',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(1,HAUGRD ,'HAUGRD',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(1,ANGGRD ,'ANGGRD',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CTSHGRD,'CTSHGRD',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(2,NBAR   ,'NBAR  ',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(2,IUPGRD ,'IUPGRD',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(2,IDWNGRD,'IDWNGRD',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(2,NUMSPC ,'NUMSPC',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(1,DIAMSP ,'DIAMSP',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(1,BEXTSP ,'BEXTSP',NGRID,1,0,MESH)
+        CALL BIEF_ALLVEC(2,AUTOANG,'AUTOANG',NGRID,1,0,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,LRGBAR ,'LRGBAR',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,DPTHBAR,'DPTHBAR',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,SPCBAR ,'SPCBAR',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,LONGGRD,'LONGGRD',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,HAUGRD ,'HAUGRD',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,ANGGRD ,'ANGGRD',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,CTSHGRD,'CTSHGRD',0,1,0,MESH)
+        CALL BIEF_ALLVEC(2,NBAR   ,'NBAR  ',0,1,0,MESH)
+        CALL BIEF_ALLVEC(2,IUPGRD ,'IUPGRD',0,1,0,MESH)
+        CALL BIEF_ALLVEC(2,IDWNGRD,'IDWNGRD',0,1,0,MESH)
+        CALL BIEF_ALLVEC(2,NUMSPC ,'NUMSPC',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,DIAMSP ,'DIAMSP',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,BEXTSP ,'BEXTSP',0,1,0,MESH)
+        CALL BIEF_ALLVEC(2,AUTOANG,'AUTOANG',0,1,0,MESH)
+      ENDIF
+!
 !=======================================================================
 !     VARIABLES FOR SECONDARY CURRENTS
 !-----------------------------------------------------------------------
@@ -1326,6 +1362,27 @@
         ALLOCATE(AREA_P(1))
         ALLOCATE(TNP(1))
         ALLOCATE(PT_IN_POLY(1,1))
+      ENDIF
+!_______________________________________________________________________
+!
+!  ARRAYS FOR GRIDS REGIONS
+!_______________________________________________________________________
+!
+      IF(ALLOCATED(XGRID)) THEN
+        DEALLOCATE(XGRID)
+        DEALLOCATE(YGRID)
+        DEALLOCATE(PTS_GRD)
+      ENDIF
+      IF(NGRID.GT.0)THEN
+        IF(T2D_FILES(T2DGLF)%NAME(1:1).NE.' ') THEN
+          ALLOCATE(XGRID(MAXPTGRD,NGRID))
+          ALLOCATE(YGRID(MAXPTGRD,NGRID))
+          ALLOCATE(PTS_GRD(MAXPTGRD))
+        ELSE
+          ALLOCATE(XGRID(1,1))
+          ALLOCATE(YGRID(1,1))
+          ALLOCATE(PTS_GRD(1))
+        ENDIF
       ENDIF
 !
 !_______________________________________________________________________

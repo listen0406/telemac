@@ -874,6 +874,24 @@
 !
 !-----------------------------------------------------------------------
 !
+! READS THE GEOMETRY OF GRIDS
+!
+      IF(NGRID.GT.0) THEN
+        ALLOCATE(PROFBAR(NGRID))
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING LECGRD'
+        CALL LECGRD(T2D_FILES(T2DGRD)%LU,NGRID,LRGBAR%R,DPTHBAR%R,
+     &              SPCBAR%R,LONGGRD%R,HAUGRD%R,ANGGRD%R,PROFBAR,
+     &              CTSHGRD%R,NBAR%I,IUPGRD%I,IDWNGRD%I,NUMSPC%I,
+     &              DIAMSP%R,BEXTSP%R,AUTOANG%I)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM LECGRD'
+        ! Geometric attributes
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING READ_SOURCE_DATA'
+        CALL READ_GRID_DATA(T2D_FILES(T2DGLF)%LU,NGRID)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM READ_SOURCE_DATA'
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 ! INITIAL CONDITIONS FOR K-EPSILON MODEL AND DIFFUSION
 !
 !   K-EPSILON
