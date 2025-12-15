@@ -88,61 +88,6 @@
 !     0.40 IS THE KARMAN CONSTANT THAT SHOULD BE PARAMETERISED SOMEWHERE
       DOUBLE PRECISION, PARAMETER :: CSTE=11.036D0
 !
-! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-!
-! ----------------------------------------------------------------------------------------------
-!  QUADRATIC FRICTION COEFICIENT       :  ---> CF
-!-----------------------------------------------------------------------
-!
-!     INTERNAL COUPLING WITH TELEMAC2D OR 3D
-!               UETCAR IS CF IN TELEMAC-2D
-!               UETCAR IS UETCAR IN TELEMAC3D ?
-!  KSP : skin friction
-!  KSR: ripple roughness
-!  KS : total bed roughness
-!  initialisation
-!
-      IF(NSAND.GT.0) THEN
-        CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
-        CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
-!
-        IF(KSCALC) THEN
-!
-!     Saving the ks_tel at the first time step
-          IF(LT.EQ.0) CALL OS('X=Y     ', X=KS_T0, Y=KS_TEL)
-!
-!     bed roughness predictor
-!
-          CALL KS_GAIA(IKS,KS,KSP,KSR,KSPRATIO,HOULE,
-     &                    GRAV,XMVE,XMVS,VCE,
-     &                    HN,ACLADM,UNORM,UW,TW,NPOIN)
-
-!     If there is sediment at the bottom, the dune roughness is sent to telemac
-!     otherwise the initial telemac value is taken
-          DO I = 1,NPOIN
-            IF(ES(I,1).GT.0.D0) THEN
-              KS_TEL%R(I) = KS%R(I)
-            ELSE
-              KS_TEL%R(I) = KS_T0%R(I)
-            ENDIF
-          ENDDO
-        ELSE
-!
-!         here the total bed roughness is calculated as a function of friction coefficient
-!         issued from Telemac
-!
-          CALL OV('X=Y     ', X=CF%R, Y=CF_TEL%R, DIM1=CF%DIM1)
-          DO I =1,NPOIN
-            A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO))
-            KS%R(I)=CSTE*HN%R(I)*EXP(A)
-            KS%R(I)=MAX(KS%R(I),KSP%R(I))
-          ENDDO
-!
-        ENDIF
-      ELSE
-        CALL OV('X=Y     ', X=CF%R, Y=CF_TEL%R, DIM1=CF%DIM1)
-      ENDIF
-!
 ! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !      CURRENT SHEAR STRESS
 !  --> TOB
