@@ -1,21 +1,23 @@
-!> @brief READS COORINATES OF POLYGONES DEFINING THE GRIDS LOCATIONS
+!> @brief READS COORDINATES OF POLYGONES DEFINING THE GRIDS LOCATIONS
 !!
-!! @param[in] NFIC     LOGICAL UNIT OF FILE
-!! @param[in] NGRD     NUMBER OF GRIDS
-!
-                    SUBROUTINE READ_GRID_DATA
+!! @param[in]     NFIC LOGICAL UNIT OF FILE
+!! @param[in]     NGRD NUMBER OF GRIDS
+      SUBROUTINE READ_GRID_DATA
      &(NFIC,NGRD)
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : PTS_GRD,XGRID,YGRID
-      USE INTERFACE_TELEMAC2D, EX_READ_GRID_DATA =>READ_GRID_DATA
+      USE INTERFACE_TELEMAC2D, EX_READ_GRID_DATA => READ_GRID_DATA
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-      INTEGER         , INTENT(IN)    :: NFIC,NGRD
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IDEB,IFIN,IREG,IND
+      INTEGER, INTENT(IN) :: NFIC,NGRD
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER IDEB,IFIN,IREG
       CHARACTER(LEN=144) :: LIGNE
       CHARACTER(LEN=1)   :: WHAT
       LOGICAL FIRST
@@ -24,11 +26,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!
-      FIRST=.TRUE.
+      FIRST = .TRUE.
 !
       REWIND(NFIC)
-      IND=0
 !     SKIPS COMMENTS
 1     CONTINUE
       IF(FIRST) THEN
@@ -38,7 +38,7 @@
 !       SO HERE ERROR IS TREATED AS END
         READ(NFIC,FMT='(A)',END=1000,ERR=1000) LIGNE
       ENDIF
-      IF(LIGNE(1:1).EQ.'#') GO TO 1
+      IF(LIGNE(1:1).EQ.'#') GOTO 1
 !
 !     IDENTIFIES FIRST CHARACTER OF NAME
 2     CONTINUE
@@ -50,7 +50,7 @@
           READ(NFIC,FMT='(A)') LIGNE
           IDEB=1
         ENDIF
-        GO TO 2
+        GOTO 2
       ENDIF
       IF(LIGNE(IDEB:IDEB+1).EQ.'X(') THEN
         WHAT=LIGNE(IDEB:IDEB)
@@ -65,12 +65,11 @@
             CALL PLANTE(1)
             STOP
           ENDIF
-          GO TO 3
+          GOTO 3
         ENDIF
         READ(LIGNE(IDEB:IFIN-1),*) IREG
         PTS_GRD(IREG)=0
         WRITE(LU,*) 'INITIALISATION IREG=',IREG
-        IND=IND+1
 4       CONTINUE
         READ(NFIC,FMT='(A)',END=1001,ERR=999) LIGNE
         IF(LIGNE(1:1).NE.'#'.AND.LIGNE.NE.'') THEN
@@ -80,12 +79,12 @@
             READ(LIGNE,*,ERR=999) XGRID(PTS_GRD(IREG),IREG),
      &                            YGRID(PTS_GRD(IREG),IREG)
           ENDIF
-          GO TO 4
+          GOTO 4
         ENDIF
 !       END OF BLOCK FOR REGION IREG
 !       TREATS THE NEXT REGION
 1001    FIRST=.FALSE.
-        GO TO 1
+        GOTO 1
       ELSE
         WRITE(LU,*) 'ERROR IN THE GRID LOCATION FILE'
         WRITE(LU,*) 'THE FIRST LINE AFTER COMMENTS:',LIGNE

@@ -162,16 +162,14 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!
       IF(NGRID.GT.0) THEN
-        WRITE(LU,*) 'GRIDS NOT COMPATIBLE'
-        WRITE(LU,*) 'WITH FINITE VOLUME SCHEME'
+        WRITE(LU,*) 'GRIDS NOT COMPATIBLE WITH FINITE VOLUME SCHEME'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!
       RETURN
       END
-!

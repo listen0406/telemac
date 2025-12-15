@@ -23,12 +23,10 @@
      & UNSV2D,MSK,MASKEL,HFROT)
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC2D, ONLY: NGRID
       USE INTERFACE_TELEMAC2D, EX_FRICTI => FRICTI
 !
       USE DECLARATIONS_SPECIAL
-      
-      USE DECLARATIONS_TELEMAC2D, ONLY: NGRID, DEBUG
-      
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -124,20 +122,20 @@
 !
 !-----------------------------------------------------------------------
 !
-      ! FIRST CALCULATION OF FU_DRAG FV_DRAG USING USER_DRAGFO
+!     FIRST CALCULATION OF FU_DRAG FV_DRAG USING USER_DRAGFO
       IF(VERTIC) THEN
         CALL CPSTVC(UN,FUDRAG)
         CALL CPSTVC(VN,FVDRAG)
         CALL DRAGFO(FUDRAG,FVDRAG)
       ENDIF
-      ! CALCULATION OF FINE GRIDS DRAGFORCE AND ADDING TO FU, FV
-      IF(NGRID.GT.0)THEN
-        IF(.NOT.VERTIC)THEN
+!
+!     CALCULATION OF FINE GRIDS DRAGFORCE AND ADDING TO FU_DRAG, FV_DRAG
+      IF(NGRID.GT.0) THEN
+        IF(.NOT.VERTIC) THEN
           CALL CPSTVC(UN,FUDRAG)
           CALL CPSTVC(VN,FVDRAG)
         ENDIF
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GRID_HEADLOSSES'
-        CALL GRID_HEADLOSSES(FUDRAG, FVDRAG)          
+        CALL GRID_HEADLOSSES(FUDRAG,FVDRAG)
       ENDIF
 !
 !-----------------------------------------------------------------------

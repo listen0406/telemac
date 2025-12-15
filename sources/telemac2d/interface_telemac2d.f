@@ -763,26 +763,6 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE GRID_HEADLOSSES(FUDRAG,FVDRAG)
-      USE BIEF_DEF
-      IMPLICIT NONE
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: FUDRAG,FVDRAG
-        END SUBROUTINE
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
-        SUBROUTINE USER_GRID_HEADLOSSES(FUDRAG,FVDRAG)
-      USE BIEF_DEF
-      IMPLICIT NONE
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: FUDRAG,FVDRAG
-        END SUBROUTINE
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
         SUBROUTINE USER_DRAGFO(FUDRAG,FVDRAG)
       USE BIEF_DEF
       IMPLICIT NONE
@@ -1347,6 +1327,28 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE GRID_HEADLOSSES
+     &(FUDRAG,FVDRAG)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: FUDRAG,FVDRAG
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_GRID_HEADLOSSES
+     &(FUDRAG,FVDRAG)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: FUDRAG,FVDRAG
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE HYD_FV
      &(NUBO,W,VNOCL,ELTSEG,CE,IFABOR,FLUHTEMP,NEISEG)
       USE BIEF_DEF
@@ -1595,27 +1597,26 @@
 !      
       INTERFACE
         SUBROUTINE LECGRD
-     & (IFIC, NGRID, LRGBAR, DPTHBAR, SPCBAR, LONGGRD, HAUGRD, ANGGRD,
-     & PROFBAR, CTRASH, NBAR, IUPGRD, IDWNGRD, NUMSPC, DIAMSP, BEXTSP,
-     & AUTOANG)
+     &(IFIC,NGRID,LRGBAR,DPTHBAR,SPCBAR,LONGGRD,HAUGRD,ANGGRD,PROFBAR,
+     & CTSHGRD,NBAR,IUPGRD,IDWNGRD,NUMSPC,DIAMSP,BEXTSP,AUTOANG)
       USE BIEF_DEF
       IMPLICIT NONE
-      INTEGER          , INTENT(IN)    :: IFIC,NGRID
-      DOUBLE PRECISION , INTENT(INOUT) :: HAUGRD(NGRID)
-      DOUBLE PRECISION , INTENT(INOUT) :: ANGGRD(NGRID)
-      DOUBLE PRECISION , INTENT(INOUT) :: CTRASH(NGRID)
-      DOUBLE PRECISION , INTENT(INOUT) :: LONGGRD(NGRID)
-      DOUBLE PRECISION , INTENT(INOUT) :: LRGBAR(NGRID)
-      DOUBLE PRECISION , INTENT(INOUT) :: SPCBAR(NGRID)
-      DOUBLE PRECISION , INTENT(INOUT) :: DPTHBAR(NGRID)
-      INTEGER , INTENT(INOUT)          :: NBAR(NGRID)
-      INTEGER , INTENT(INOUT)          :: IUPGRD(NGRID)
-      INTEGER , INTENT(INOUT)          :: IDWNGRD(NGRID)
-      INTEGER , INTENT(INOUT)          :: NUMSPC(NGRID)
-      DOUBLE PRECISION , INTENT(INOUT) :: DIAMSP(NGRID)
-      DOUBLE PRECISION , INTENT(INOUT) :: BEXTSP(NGRID)
-      CHARACTER(LEN=2) , INTENT(INOUT) :: PROFBAR(NGRID)
-      INTEGER, INTENT(INOUT)           :: AUTOANG(NGRID)
+      INTEGER,          INTENT(IN)    :: IFIC,NGRID
+      DOUBLE PRECISION, INTENT(INOUT) :: HAUGRD(NGRID)
+      DOUBLE PRECISION, INTENT(INOUT) :: ANGGRD(NGRID)
+      DOUBLE PRECISION, INTENT(INOUT) :: CTSHGRD(NGRID)
+      DOUBLE PRECISION, INTENT(INOUT) :: LONGGRD(NGRID)
+      DOUBLE PRECISION, INTENT(INOUT) :: LRGBAR(NGRID)
+      DOUBLE PRECISION, INTENT(INOUT) :: SPCBAR(NGRID)
+      DOUBLE PRECISION, INTENT(INOUT) :: DPTHBAR(NGRID)
+      INTEGER, INTENT(INOUT)          :: NBAR(NGRID)
+      INTEGER, INTENT(INOUT)          :: IUPGRD(NGRID)
+      INTEGER, INTENT(INOUT)          :: IDWNGRD(NGRID)
+      INTEGER, INTENT(INOUT)          :: NUMSPC(NGRID)
+      DOUBLE PRECISION, INTENT(INOUT) :: DIAMSP(NGRID)
+      DOUBLE PRECISION, INTENT(INOUT) :: BEXTSP(NGRID)
+      CHARACTER(LEN=2), INTENT(INOUT) :: PROFBAR(NGRID)
+      INTEGER, INTENT(INOUT)          :: AUTOANG(NGRID)
         END SUBROUTINE
       END INTERFACE
 !
@@ -2390,16 +2391,6 @@
       LOGICAL         , INTENT(OUT)      :: FOUND
         END SUBROUTINE
       END INTERFACE
-
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
-        SUBROUTINE READ_SOURCE_DATA(NFIC,NREG)
-      IMPLICIT NONE
-      INTEGER         , INTENT(IN)       :: NFIC,NREG
-        END SUBROUTINE
-      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
@@ -2407,6 +2398,15 @@
         SUBROUTINE READ_GRID_DATA(NFIC,NGRD)
       IMPLICIT NONE
       INTEGER         , INTENT(IN)       :: NFIC,NGRD
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE READ_SOURCE_DATA(NFIC,NREG)
+      IMPLICIT NONE
+      INTEGER         , INTENT(IN)       :: NFIC,NREG
         END SUBROUTINE
       END INTERFACE
 !

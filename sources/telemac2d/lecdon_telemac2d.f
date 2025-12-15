@@ -195,8 +195,6 @@
       SECCURRENTS = MOTLOG(ADRESS(3,49))
 !
 !     ANALYSIS OF 'SUBMIT' CHAINS
-      WRITE(*,*) 'MAXLU_T2D', MAXLU_T2D
-
 !
       CALL READ_SUBMIT(T2D_FILES, MAXLU_T2D, FILE_DESC, MAXKEYWORD)
 !
@@ -536,9 +534,9 @@
       NWEIRS    = MOTINT( ADRESS(1,45) )
       NBUSE     = MOTINT( ADRESS(1, 6) )
       OPTBUSE   = MOTINT( ADRESS(1,102) )
-      !GRIDS
+!     GRIDS
       NGRID     = MOTINT( ADRESS(1,127) )
-      FMLGRD   = MOTINT( ADRESS(1,126) )
+      FMLGRD    = MOTINT( ADRESS(1,126) )
       NTYPFR = DIMEN(1,47)
       THOMFR=.FALSE.
       IF(NTYPFR.NE.0) THEN
@@ -3143,16 +3141,15 @@
 !
 !-----------------------------------------------------------------------
 !
-!     IN CASE OF GRIDS, A GRID DATA FILE HAS TO BE GIVEN
-!      
-      IF((NGRID.GT.0).AND.((T2D_FILES(T2DGLF)%NAME(1:1).EQ.' ').OR.
-     &  (T2D_FILES(T2DGRD)%NAME(1:1).EQ.' '))) THEN
+!     IN CASE OF GRIDS, A GRIDS DATA FILE HAS TO BE GIVEN
+!
+      IF(NGRID.GT.0.AND.(T2D_FILES(T2DGLF)%NAME(1:1).EQ.' '.OR.
+     &                   T2D_FILES(T2DGRD)%NAME(1:1).EQ.' ')) THEN
         WRITE(LU,*) 'LECDON: NUMBER OF GRIDS > 0'
-        WRITE(LU,*) 'PLEASE GIVE A GRID DATA AND GEOMETRY FILE'
+        WRITE(LU,*) 'PLEASE GIVE GRIDS DATA AND GRIDS GEOMETRY FILES'
         CALL PLANTE(1)
         STOP
       ENDIF
-      
 !
 !-----------------------------------------------------------------------
 !

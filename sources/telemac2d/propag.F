@@ -217,7 +217,7 @@
      &                                 ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,
      &                                 KDDL
       USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
-     & NSP_DIST,DEBU,TROUVE,II01,II02,XTMP01, NGRID
+     & NSP_DIST,DEBU,TROUVE,II01,II02,XTMP01,NGRID
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
@@ -884,7 +884,7 @@
 !     COMPUTES THE DIAGONAL MATRICES: - FU* (MASS OF THE BASES)
 !                                AND: - FV* (MASS OF THE BASES)
 !
-      IF((KFROT.NE.0).OR.(VERTIC).OR.(NGRID.GT.0)) THEN
+      IF(KFROT.NE.0.OR.VERTIC.OR.NGRID.GT.0) THEN
 !
 !       T3,T4 : BOTTOM FRICTION      T5,T6 : VERTICAL STRUCTURES
 !
@@ -902,7 +902,7 @@
         CALL OS('X=XY    ', X=T3 , Y=T2 )
         CALL OS('X=XY    ', X=T4 , Y=T2 )
 !
-        IF((VERTIC).OR.(NGRID.GT.0)) THEN
+        IF(VERTIC.OR.NGRID.GT.0) THEN
           CALL VECTOR(T2,'=','MASBAS          ',IELMU,
      &              -1.D0,S,S,S,S,S,S,MESH,.FALSE.,TE3)
           CALL OS('X=XY    ', X=T5, Y=T2)
