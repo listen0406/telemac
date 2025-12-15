@@ -94,7 +94,7 @@
         ELSE
           CALL OV('X=Y     ', X=CF_GAI%R, Y=CF%R, DIM1=CF%DIM1)
           DO I =1,NPOIN
-            A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO_GA))
+            A = -KARMAN*SQRT(2.D0/MAX(CF_GAI%R(I),ZERO_GA))
             KS%R(I)=CSTE*H%R(I)*EXP(A)
             KS%R(I)=MAX(KS%R(I),KSP%R(I))
           ENDDO
