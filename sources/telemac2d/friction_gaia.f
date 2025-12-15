@@ -81,11 +81,12 @@
         CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
         IF (KSCALC) THEN
           CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
-          CALL KS_GAIA(IKS,CHESTRGA,KSP,KSR,KSPRATIO,HOULE,
+          CALL KS_GAIA(IKS,KS,KSP,KSR,KSPRATIO,HOULE,
      &                 GRAV,XMVE,XMVS,VCE,
      &                 H,ACLADM,Temp,UW,TW,NPOIN)
           KFROTGA = 5
           DO I = 1, NPOIN
+            CHESTRGA%R(I)=KS%R(I)
             IF(ES(I,1).GT.0.D0) THEN
               CHESTR%R(I) = CHESTRGA%R(I)
             ENDIF
