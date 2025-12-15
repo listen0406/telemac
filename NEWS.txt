@@ -1,6 +1,14 @@
 Latest changes
 ==============
 
+GAIA: local Lax-Friedrichs flux for stabilising the Exner equation
+2 new keywords: BEDLOAD FLUX SCHEME (option 1 to choose new Grass formula,
+option 0 for centered or upwind scheme = default)
+COEFFICIENT FOR BEDLOAD FLUX: calibration parameter from Grass formula
+
+Release 9.1.0 15/12/2025
+========================
+
 Python: fix a crash occuring in TelApy quasi-Newton optimizer with recent
 versions of Scipy.
 
@@ -62,11 +70,6 @@ allowed in the LIQUID BOUNDARIES FILE
 
 Python: using 'build_telemac.py --check' to check TELEMAC Fortran coding
 conventions now works correctly on Windows.
-
-GAIA: local Lax-Friedrichs flux for stabilising the Exner equation
-2 new keywords: BEDLOAD FLUX SCHEME (option 1 to choose new Grass formula,
-option 0 for centered or upwind scheme = default)
-COEFFICIENT FOR BEDLOAD FLUX: calibration parameter from Grass formula
 
 TELEMAC-3D: fix mass balance diagnostics for sink terms when using 
 the LIPS scheme.
