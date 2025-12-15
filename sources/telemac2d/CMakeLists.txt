@@ -106,6 +106,7 @@ set(telemac2d_sources
   gradnod.f
   gradnodt.f
   gradz.f
+  grid_headlosses.f
   homere_adj_t2d.f
   hpropa.f
   href.f
@@ -125,14 +126,11 @@ set(telemac2d_sources
   lambert93.f
   lecbreach.f
   lecbus.f
-  lecgrd.f
-  grid_headlosses.f
-  user_grid_headlosses.f
-  read_grid_data.f
   lecdon_telemac2d.f
   lecdon_telemac2d_gaia.f
   lecdon_telemac2d_khione.f
   lecdon_telemac2d_waqtel.f
+  lecgrd.f
   lecsng.f
   lecsng2.f
   limiter.f
@@ -186,6 +184,7 @@ set(telemac2d_sources
   read_fic_points.f
   read_fic_polygon.f
   read_fic_sources.f
+  read_grid_data.f
   read_sections_telemac2d.f
   read_source_data.f
   receding.f
@@ -233,6 +232,7 @@ set(telemac2d_sources
   user_def_zones.f
   user_dragfo.f
   user_flot.f
+  user_grid_headlosses.f
   user_href.f
   user_lagran.f
   user_maskob.f
