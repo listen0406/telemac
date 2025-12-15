@@ -37,6 +37,7 @@
 
       USE BIEF
       USE INTERFACE_GAIA, ONLY: KS_GAIA
+      USE DECLARATIONS_GAIA, ONLY: KS, CF_GAI=>CF
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -76,9 +77,9 @@
       IF (CFGACALC) THEN
           CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
       ELSEIF (NSAND.GT.0) THEN
+        CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
+        CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
         IF (KSCALC) THEN
-          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
-          CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
           CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
           CALL KS_GAIA(IKS,CHESTRGA,KSP,KSR,KSPRATIO,HOULE,
      &                 GRAV,XMVE,XMVS,VCE,
@@ -90,11 +91,11 @@
             ENDIF
           ENDDO
         ELSE
-          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
+          CALL OV('X=Y     ', X=CF_GAI%R, Y=CF%R, DIM1=CF%DIM1)
           DO I =1,NPOIN
             A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO_GA))
-            CHESTRGA%R(I)=CSTE*H%R(I)*EXP(A)
-            CHESTRGA%R(I)=MAX(CHESTRGA%R(I),KSP%R(I))
+            KS%R(I)=CSTE*H%R(I)*EXP(A)
+            KS%R(I)=MAX(KS%R(I),KSP%R(I))
           ENDDO
         ENDIF
       ENDIF     
