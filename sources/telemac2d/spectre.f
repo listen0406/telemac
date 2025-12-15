@@ -84,6 +84,7 @@
 !-----------------------------------------------------------------------
 !
       USE_SPECTRE = (NPERIAF_IN.GT.0) .AND.(NVARTOT.GT.0)
+      NPERIAF = NPERIAF_IN
       IF (.NOT.USE_SPECTRE) RETURN
 
       NVAR=COUNT(SORSPE)
@@ -99,7 +100,6 @@
       NCALL=NCALL+1
       !THIS WILL GIVE AN UNIQUE ID
 
-      NPERIAF = NPERIAF_IN
       IF (NPERIAF.GT.MAX_PERIAF) THEN
         WRITE(LU,*) 'TOO MANY PERIODS FOR SPECTRAL ANALYSIS ',
      &    NPERIAF, '; MUST BE BELOW ', MAX_PERIAF
