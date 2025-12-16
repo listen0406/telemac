@@ -8,8 +8,8 @@
 /
 TITLE = 'TELEMAC 2D: BUMP CASE FE'
 /
-GEOMETRY FILE                   = Geo_0_05_30.slf
-BOUNDARY CONDITIONS FILE        = Geo_0_05_30.cli
+GEOMETRY FILE                   = geo_0_05_30.slf
+BOUNDARY CONDITIONS FILE        = geo_0_05_30.cli
 RESULTS FILE       = r2d_0_05_30_use_NOalpha2_U_amont.slf
 /FORTRAN FILE = 'user_fortran'
 /
