@@ -46,7 +46,6 @@ PRESCRIBED ELEVATIONS           = 0.3;0.
 /
 LAW OF BOTTOM FRICTION          = 0
 VELOCITY DIFFUSIVITY            = 0.
-OPTION FOR THE TREATMENT OF TIDAL FLATS = 3
 /----------------------------------------------
 /  STRUCTURES
 /

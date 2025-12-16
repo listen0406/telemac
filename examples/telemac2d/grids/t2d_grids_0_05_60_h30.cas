@@ -10,7 +10,7 @@ TITLE = 'TELEMAC 2D: BUMP CASE FE'
 /
 GEOMETRY FILE                   = geo_grids_0_05_60.slf
 BOUNDARY CONDITIONS FILE        = geo_grids_0_05_60.cli
-RESULTS FILE       = r2d_0_05_30_use_NOalpha2_U_amont.slf
+RESULTS FILE       = r2d_0_05_60_use_NOalpha2_U_amont.slf
 /FORTRAN FILE = 'user_fortran'
 /
 /----------------------------------------------
@@ -46,7 +46,6 @@ PRESCRIBED ELEVATIONS           = 0.3;0.
 /
 LAW OF BOTTOM FRICTION          = 0
 VELOCITY DIFFUSIVITY            = 0.
-OPTION FOR THE TREATMENT OF TIDAL FLATS = 3
 /----------------------------------------------
 /  STRUCTURES
 /
