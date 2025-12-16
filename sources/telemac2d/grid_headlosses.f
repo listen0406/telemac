@@ -83,11 +83,11 @@
             H_UP  = HN%R(IUPGRD%I(IGRD))
             SL_UP = ZF%R(IUPGRD%I(IGRD)) + H_UP
           ENDIF
-          IF(IDWGRD%I(IGRD).GT.0) THEN
-            UNORM_DWN = SQRT(UN%R(IDWGRD%I(IGRD))**2
-     &                      +VN%R(IDWGRD%I(IGRD))**2)
-            H_DWN  = HN%R(IDWGRD%I(IGRD))
-            SL_DWN = ZF%R(IDWGRD%I(IGRD)) + H_DWN
+          IF(IDWNGRD%I(IGRD).GT.0) THEN
+            UNORM_DWN = SQRT(UN%R(IDWNGRD%I(IGRD))**2
+     &                      +VN%R(IDWNGRD%I(IGRD))**2)
+            H_DWN  = HN%R(IDWNGRD%I(IGRD))
+            SL_DWN = ZF%R(IDWNGRD%I(IGRD)) + H_DWN
           ENDIF
 
           ! GATHERING PARALLEL VALUES
@@ -116,35 +116,35 @@
 
           ! LATERAL OBSTRUCTION OB
           O_B = (NBAR%I(IGRD)*LRGBAR%R(IGRD) + 2.D0*BEXTSP%R(IGRD))
-     &         /LONGRD%R(IGRD)
+     &         /LONGGRD%R(IGRD)
           SPC_HOR_BAR = HAUGRD%R(IGRD)/(NUMSPC%I(IGRD)-1.D0)
           N_SP_IM = FLOOR(H_AM/SPC_HOR_BAR) + 1
           O_SP = (1.D0-O_B)*(N_SP_IM*DIAMSP%R(IGRD))/H_AM
           O_G = O_B + O_SP
 
           ! ACCOUNTING FOR ADDITIONAL TRASH COEFFICIENT
-          IF(CTHGRD%R(IGRD).GT.0.D0) THEN
-            IF(CTHGRD%R(IGRD).GT.1.D0) THEN
+          IF(CTSHGRD%R(IGRD).GT.0.D0) THEN
+            IF(CTSHGRD%R(IGRD).GT.1.D0) THEN
               WRITE(LU,*) 'PROBLEM WITH TRASH COEFFICIENT ON GRID', IGRD
               WRITE(LU,*) 'TRASH COEFFICIENT SHOULD BE LOWER THAN 1.'
-              WRITE(LU,*) 'TRASH COEFFICIENT IS', CTHGRD%R(IGRD)
+              WRITE(LU,*) 'TRASH COEFFICIENT IS', CTSHGRD%R(IGRD)
               CALL PLANTE(1)
             ENDIF
-            O_G = O_G + (1.D0-O_G)*CTHGRD%R(IGRD)
+            O_G = O_G + (1.D0-O_G)*CTSHGRD%R(IGRD)
           ENDIF
 
           ANGLE = -999.D0
           ! AUTOMATIC CALCULATION OF GRID ANGLE WITH FLOW DIRECTION
-          IF(AUTANG%I(IGRD).GT.0) THEN
+          IF(AUTOANG%I(IGRD).GT.0) THEN
             ! ANGGRD CONTAINS ANGLE WITH X AXIS
             ! WE NEED ANGLE BETWEEN FLOW AND X AXIS
             ! TANGENTIAL VECTOR OF THE GRID
             TX = COS(PI/180.D0*ANGGRD%R(IGRD))
             TY = SIN(PI/180.D0*ANGGRD%R(IGRD))
             ! SCALAR PRODUCT BETWEEN VELOCITY AND TANGENTIAL VECTOR
-            IF(USE_DOWN.AND.IDWGRD%I(IGRD).GT.0) THEN
-              U_AM = UN%R(IDWGRD%I(IGRD))
-              V_AM = VN%R(IDWGRD%I(IGRD))
+            IF(USE_DOWN.AND.IDWNGRD%I(IGRD).GT.0) THEN
+              U_AM = UN%R(IDWNGRD%I(IGRD))
+              V_AM = VN%R(IDWNGRD%I(IGRD))
               SCAL = U_AM*TX + V_AM*TY
               ! ANGLE
               IF(UNORM.GT.1.D-6) THEN
@@ -179,8 +179,8 @@
           DO I=1,BIEF_NBPTS(11,MESH)
             IF(INPOLY(X(I),Y(I),XGRID(1:PTS_GRD(IGRD),IGRD),
      &                YGRID(1:PTS_GRD(IGRD),IGRD),PTS_GRD(IGRD))) THEN
-              FUDRAG%R(I) = FUDRAG%R(I) - 0.5D0*K*UNORM*LONGRD%R(IGRD)
-              FVDRAG%R(I) = FVDRAG%R(I) - 0.5D0*K*UNORM*LONGRD%R(IGRD)
+              FUDRAG%R(I) = FUDRAG%R(I) - 0.5D0*K*UNORM*LONGGRD%R(IGRD)
+              FVDRAG%R(I) = FVDRAG%R(I) - 0.5D0*K*UNORM*LONGGRD%R(IGRD)
               AIRE = AIRE + T1%R(I)
             ENDIF
           ENDDO
