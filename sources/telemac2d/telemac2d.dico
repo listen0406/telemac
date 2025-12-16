@@ -9562,8 +9562,8 @@ dans le modele.'
 AIDE1 =
 'File to describe existing grids locations in the model.'
 /
-NOM = 'FICHIER DE PARAMETRES DES GRILLES'
-NOM1 = 'GRIDS PARAMETER FILE'
+NOM = 'FICHIER DE DONNEES DES GRILLES'
+NOM1 = 'GRIDS DATA FILE'
 TYPE = STRING
 INDEX = 45
 TAILLE = 1

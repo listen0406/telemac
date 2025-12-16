@@ -31,13 +31,6 @@
 !
 !     INITIALISING FUDRAG, FVDRAG IF NOT DONE ALREADY BY DRAGFO
 !
-      IF(.NOT.VERTIC) THEN
-        CALL CPSTVC(UN,FUDRAG)
-        CALL CPSTVC(VN,FVDRAG)
-        CALL OS('X=C     ', X=FUDRAG, C=0.D0)
-        CALL OS('X=C     ', X=FVDRAG, C=0.D0)
-      ENDIF
-
       WRITE(LU,*) 'SUBROUTINE USER_GRID_HEADLOSSES HAS TO BE MODIFIED'
       WRITE(LU,*) 'WITH GRID FORMULA = 0'
       CALL PLANTE(1)
@@ -65,8 +58,8 @@
 !      DO I=1,BIEF_NBPTS(11,MESH)
 !        IF(INPOLY(X(I),Y(I),XSOM,YSOM,NSOM)) THEN
 !          UNORM = SQRT(UN%R(I)**2+VN%R(I)**2)
-!          FUDRAG%R(I) = -0.5D0*UNORM**2
-!          FVDRAG%R(I) = -0.5D0*UNORM**2
+!          FUDRAG%R(I) = FUDRAG%R(I) - 0.5D0*UNORM**2
+!          FVDRAG%R(I) = FVDRAG%R(I) - 0.5D0*UNORM**2
 !        ENDIF
 !      ENDDO
 !

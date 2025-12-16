@@ -19,7 +19,7 @@ class VnvStudy(AbstractVnvStudy):
 
     def _init(self):
         """
-        Defines the general parameter
+        Defines the general DATA
         """
         self.rank = 1
         self.tags = ['telemac2d']
@@ -47,7 +47,7 @@ class VnvStudy(AbstractVnvStudy):
 
             # canal parallel mode (automatic creation of cas file)
             cas = TelemacCas('t2d_cas_0_05_90_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_90_e7_5_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_90_e7_5_PH.txt')
             self.add_study(self.names[1],
                            'telemac2d',
                            't2d_cas_0_05_90_e7_5_PH_h30.cas',
@@ -57,7 +57,7 @@ class VnvStudy(AbstractVnvStudy):
 
             # canal parallel mode (automatic creation of cas file)
             cas = TelemacCas('t2d_cas_0_05_90_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_90_e10_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_90_e10_PH.txt')
             self.add_study(self.names[2],
                            'telemac2d',
                            't2d_cas_0_05_90_e10_PH_h30.cas',
@@ -67,7 +67,7 @@ class VnvStudy(AbstractVnvStudy):
 
             # canal parallel mode (automatic creation of cas file)
             cas = TelemacCas('t2d_cas_0_05_90_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_90_e15_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_90_e15_PH.txt')
             self.add_study(self.names[3],
                            'telemac2d',
                            't2d_cas_0_05_90_e15_PH_h30.cas',
@@ -76,7 +76,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_60_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_60_e5_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_60_e5_PH.txt')
             cas.set('RESULTS FILE', 'r2d_60_e5_PH.slf')
             self.add_study(self.names[4],
                            'telemac2d',
@@ -86,7 +86,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_60_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_60_e7_5_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_60_e7_5_PH.txt')
             cas.set('RESULTS FILE', 'r2d_60_e7_5_PH.slf')
             self.add_study(self.names[5],
                            'telemac2d',
@@ -96,7 +96,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_60_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_60_e10_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_60_e10_PH.txt')
             cas.set('RESULTS FILE', 'r2d_60_e10_PH.slf')
             self.add_study(self.names[6],
                            'telemac2d',
@@ -106,7 +106,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_60_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_60_e15_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_60_e15_PH.txt')
             cas.set('RESULTS FILE', 'r2d_60_e15_PH.slf')
             self.add_study(self.names[7],
                            'telemac2d',
@@ -116,7 +116,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
             # Angle 45
             cas = TelemacCas('t2d_cas_0_05_45_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_45_e5_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_45_e5_PH.txt')
             cas.set('RESULTS FILE', 'r2d_45_e5_PH.slf')
             self.add_study(self.names[8],
                            'telemac2d',
@@ -126,7 +126,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_45_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_45_e7_5_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_45_e7_5_PH.txt')
             cas.set('RESULTS FILE', 'r2d_45_e7_5_PH.slf')
             self.add_study(self.names[9],
                            'telemac2d',
@@ -136,7 +136,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_45_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_45_e10_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_45_e10_PH.txt')
             cas.set('RESULTS FILE', 'r2d_45_e10_PH.slf')
             self.add_study(self.names[10],
                            'telemac2d',
@@ -146,7 +146,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_45_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_45_e15_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_45_e15_PH.txt')
             cas.set('RESULTS FILE', 'r2d_45_e15_PH.slf')
             self.add_study(self.names[11],
                            'telemac2d',
@@ -156,7 +156,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_30_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_30_e5_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_30_e5_PH.txt')
             cas.set('RESULTS FILE', 'r2d_30_e5_PH.slf')
             self.add_study(self.names[12],
                            'telemac2d',
@@ -166,7 +166,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_30_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_30_e7_5_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_30_e7_5_PH.txt')
             cas.set('RESULTS FILE', 'r2d_30_e7_5_PH.slf')
             self.add_study(self.names[13],
                            'telemac2d',
@@ -176,7 +176,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_30_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_30_e10_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_30_e10_PH.txt')
             cas.set('RESULTS FILE', 'r2d_30_e10_PH.slf')
             self.add_study(self.names[14],
                            'telemac2d',
@@ -186,7 +186,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_30_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_30_e15_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_30_e15_PH.txt')
             cas.set('RESULTS FILE', 'r2d_30_e15_PH.slf')
             self.add_study(self.names[15],
                            'telemac2d',
@@ -196,7 +196,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_30_inv_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_30_e5_PH.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_30_e5_PH.txt')
             cas.set('RESULTS FILE', 'r2d_30_e15_PH.slf')
             self.add_study(self.names[16],
                            'telemac2d',
@@ -213,7 +213,7 @@ class VnvStudy(AbstractVnvStudy):
                            '30_e10_PR', '30_e15_PR']
 
             cas = TelemacCas('t2d_cas_0_05_90_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_90_e5_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_90_e5_PR.txt')
             self.add_study(self.names[ideb_name + 1],
                            'telemac2d',
                            't2d_cas_0_05_90_e5_PR_h30.cas',
@@ -222,7 +222,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_90_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_90_e7_5_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_90_e7_5_PR.txt')
             self.add_study(self.names[ideb_name + 2],
                            'telemac2d',
                            't2d_cas_0_05_90_e7_5_PR_h30.cas',
@@ -232,7 +232,7 @@ class VnvStudy(AbstractVnvStudy):
 
             # canal parallel mode (automatic creation of cas file)
             cas = TelemacCas('t2d_cas_0_05_90_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_90_e10_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_90_e10_PR.txt')
             self.add_study(self.names[ideb_name + 3],
                            'telemac2d',
                            't2d_cas_0_05_90_e10_PR_h30.cas',
@@ -242,7 +242,7 @@ class VnvStudy(AbstractVnvStudy):
 
             # canal parallel mode (automatic creation of cas file)
             cas = TelemacCas('t2d_cas_0_05_90_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_90_e15_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_90_e15_PR.txt')
             self.add_study(self.names[ideb_name + 4],
                            'telemac2d',
                            't2d_cas_0_05_90_e15_PR_h30.cas',
@@ -251,7 +251,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_60_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_60_e5_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_60_e5_PR.txt')
             cas.set('RESULTS FILE', 'r2d_60_e5_PR.slf')
             self.add_study(self.names[ideb_name + 5],
                            'telemac2d',
@@ -261,7 +261,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_60_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_60_e7_5_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_60_e7_5_PR.txt')
             cas.set('RESULTS FILE', 'r2d_60_e7_5_PR.slf')
             self.add_study(self.names[ideb_name + 6],
                            'telemac2d',
@@ -271,7 +271,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_60_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_60_e10_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_60_e10_PR.txt')
             cas.set('RESULTS FILE', 'r2d_60_e10_PR.slf')
             self.add_study(self.names[ideb_name + 7],
                            'telemac2d',
@@ -281,7 +281,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_60_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_60_e15_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_60_e15_PR.txt')
             cas.set('RESULTS FILE', 'r2d_60_e15_PR.slf')
             self.add_study(self.names[ideb_name + 8],
                            'telemac2d',
@@ -291,7 +291,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
             # Angle 45
             cas = TelemacCas('t2d_cas_0_05_45_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_45_e5_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_45_e5_PR.txt')
             cas.set('RESULTS FILE', 'r2d_45_e5_PR.slf')
             self.add_study(self.names[ideb_name + 9],
                            'telemac2d',
@@ -301,7 +301,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_45_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_45_e7_5_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_45_e7_5_PR.txt')
             cas.set('RESULTS FILE', 'r2d_45_e7_5_PR.slf')
             self.add_study(self.names[ideb_name + 10],
                            'telemac2d',
@@ -311,7 +311,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_45_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_45_e10_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_45_e10_PR.txt')
             cas.set('RESULTS FILE', 'r2d_45_e10_PR.slf')
             self.add_study(self.names[ideb_name + 11],
                            'telemac2d',
@@ -321,7 +321,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_45_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_45_e15_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_45_e15_PR.txt')
             cas.set('RESULTS FILE', 'r2d_45_e15_PR.slf')
             self.add_study(self.names[ideb_name + 12],
                            'telemac2d',
@@ -331,7 +331,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_30_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_30_e5_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_30_e5_PR.txt')
             cas.set('RESULTS FILE', 'r2d_30_e5_PR.slf')
             self.add_study(self.names[ideb_name + 13],
                            'telemac2d',
@@ -341,7 +341,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_30_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_30_e7_5_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_30_e7_5_PR.txt')
             cas.set('RESULTS FILE', 'r2d_30_e7_5_PR.slf')
             self.add_study(self.names[ideb_name + 14],
                            'telemac2d',
@@ -351,7 +351,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_30_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_30_e10_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_30_e10_PR.txt')
             cas.set('RESULTS FILE', 'r2d_30_e10_PR.slf')
             self.add_study(self.names[ideb_name + 15],
                            'telemac2d',
@@ -361,7 +361,7 @@ class VnvStudy(AbstractVnvStudy):
             del cas
 
             cas = TelemacCas('t2d_cas_0_05_30_h30.cas', get_dico('telemac2d'))
-            cas.set('GRIDS PARAMETER FILE', 'grid_file_30_e15_PR.txt')
+            cas.set('GRIDS DATA FILE', 'grid_file_30_e15_PR.txt')
             cas.set('RESULTS FILE', 'r2d_30_e15_PR.slf')
             self.add_study(self.names[ideb_name + 16],
                            'telemac2d',
