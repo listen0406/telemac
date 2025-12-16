@@ -368,7 +368,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,
     try:
         cmap = mpl.colormaps[cmap_name]
     except:
-        cmap = matplotlib.cm.get_cmap(name=cmap_name, lut=None)
+        cmap = mpl.cm.get_cmap(name=cmap_name, lut=None)
 
     # Setting levels with min, max and nv values if levels is not prescribed
     if vmax is not None or vmin is not None:
