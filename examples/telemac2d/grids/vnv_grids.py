@@ -37,7 +37,7 @@ class VnvStudy(AbstractVnvStudy):
                            '90_e10_PH', '90_e15_PH', '60_e5_PH', '60_e7.5_PH',
                            '60_e10_PH', '60_e15_PH', '45_e5_PH', '45_e7.5_PH',
                            '45_e10_PH', '45_e15_PH', '30_e5_PH', '30_e7.5_PH',
-                           '30_e10_PH', '30_e15_PH', '30_e5_PH_inv'
+                           '30_e10_PH', '30_e15_PH', '30_e5_PH_inv', '30_e5_PH_par'
                            ]
 
             # canal scalar mode
@@ -201,6 +201,16 @@ class VnvStudy(AbstractVnvStudy):
             self.add_study(self.names[16],
                            'telemac2d',
                            't2d_grids_0_05_30_e5_PH_h30_inv.cas',
+                           cas=cas)
+
+            del cas
+
+            cas = TelemacCas('t2d_grids_0_05_30_h30.cas', get_dico('telemac2d'))
+            cas.set('PARALLEL PROCESSORS', 4)
+            cas.set('RESULTS FILE', 'r2d_30_e15_PH_par.slf')
+            self.add_study(self.names[17],
+                           'telemac2d',
+                           't2d_grids_0_05_30_e5_PH_h30_par.cas',
                            cas=cas)
 
             del cas

@@ -1743,7 +1743,7 @@ This will be implemented in later releases.
 \section{Grids}
 \subsection{General overview}
 Since release 9.2, \telemac{2D} offers the possibility to account for fine grids as obstacles to the flow. Such obstacles are modelled using local additionnal headlosses, based on the work from Raynal et al. (\cite{Raynal2012}, \cite{Raynal2013}).
-Based on several lab experiments, they fitted a formula for the headloss coefficient induced by an angled grid which only depends on the geometrical parameters of the grid, and on the angle with the flow.
+Based on several lab experiments, they fitted a formula for the headloss coefficient induced by an angled grid which only depends on the geometrical parameters of the grid, and on the angle with the flow. \textbf{All the angles used hereafter are expressed in degrees}. 
 \begin{figure}[h!]
 \raisebox{0.5\height}{\includegraphics[width=0.6\textwidth]{./graphics/schema_1.png}}
 \includegraphics[width=0.45\textwidth]{./graphics/schema_2.png}
@@ -1810,7 +1810,7 @@ Accounting for a fine grid obstacle in \telemac{2D} is done with the use of 3 ke
 \item \telkey{NUMBER OF GRIDS} to define the number of grids in the model,
 \item \telkey{GRIDS DATA FILE} in which all the geometrical parameters are defined. An example of the file is shown below. In addition to all geometrical parameters, the user also has to provide a downstream and an usptream reference point that will be used for the automatic calculation of the grid angle with the flow. These reference points should be placed not too far from the grid, to be representative of average flow conditions upstream of the grid. \textbf{(Only the real upstream point, determined during computation is actually used for the computation of headlosses)}. 
 
-Note that the orientation angle given in the parameter file \textbf{corresponds to the angle with horizontal axis} $Ox$, unless Auto\_angle parameter is set to 0 (in that case, the angle with the flow is not determined automatically in the code, and the given angle in the parameter file is then supposed to be the angle of the grid with the flow).
+Note that the orientation angle given in the parameter file \textbf{corresponds to the angle with horizontal axis} $Ox$, unless Auto\_angle parameter is set to 0 (in that case, the angle with the flow is not determined automatically in the code, and the given angle in the parameter file is then supposed to be the angle of the grid with the flow). The angle value shall be expressed in degrees.
 
 \begin{lstlisting}[language=bash]
 # Number of grids
