@@ -75,8 +75,10 @@ set(tomawac_sources
   qbrek1.f
   qbrek10.f
   qbrek2.f
+  qbrek20.f
   qbrek3.f
   qbrek4.f
+  qbrek40.f
   qdscur.f
   qdscur20.f
   qfrot1.f
