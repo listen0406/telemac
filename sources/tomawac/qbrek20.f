@@ -1,37 +1,19 @@
-!                   ******************
-                    SUBROUTINE QBREK20
-!                   ******************
-!
-     & (F     , FCAR  , VARIAN, NF    , NDIRE , NPOIN2,DT)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   23/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE DEPTH-INDUCED
-!+                BREAKING SOURCE TERM BASED ON THORNTON AND GUZA (1983).
-!
-!note     THIS SOURCE TERM IS LINEAR IN F(FREQ,TETA), AND THE LINEAR
-!+          COEFFICIENT DOES NOT VARY WITH TIME.
-!
-!reference  THORNTON AND GUZA (1983) :
-!+                     "TRANSFORMATION OF WAVE HEIGHT DISTRIBUTION".
-!
-!history  F. BECQ; M. BENOIT (EDF/DER/LNH)
-!+        14/02/96
-!+        V1P1
-!+
+!> @brief    COMPUTES THE CONTRIBUTION OF THE DEPTH-INDUCED
+!!           BREAKING SOURCE TERM BASED ON THORNTON AND GUZA (1983).
+!!
+!! @note   THIS SOURCE TERM IS LINEAR IN F(FREQ,TETA), AND THE LINEAR
+!!         COEFFICIENT DOES NOT VARY WITH TIME.
+!!
+!! @par Reference  
+!!      THORNTON AND GUZA (1983) :
+!!      "TRANSFORMATION OF WAVE HEIGHT DISTRIBUTION".
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BORETG         |-->| COEFFICIENT B OF WAVE BREAKING TG MODEL
-!| DEPTH          |-->| WATER DEPTH
-!| F              |<->| DIRECTIONAL SPECTRUM
-!| FCAR           |-->| CHARACTERISTIC FREQUENCY
-!| GAMATG         |-->| GAMMA CONSTANT OF WAVE BREAKING TG MODEL
-!| IWHTG          |-->| WEIGHT. FUN.SELECTION OF WAVE BREAKING TG MODEL
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| VARIAN         |-->| SPECTRUM VARIANCE
+
+
+        SUBROUTINE QBREK20
+     & (F     , FCAR  , VARIAN, NF    , NDIRE , NPOIN2,DT)
+     
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, BORETG, GAMATG, IWHTG,

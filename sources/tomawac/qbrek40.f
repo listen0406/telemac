@@ -1,37 +1,26 @@
-!                   ******************
-                    SUBROUTINE QBREK40
-!                   ******************
-!
+!> @brief  COMPUTES THE CONTRIBUTION OF THE DEPTH-INDUCED
+!!         BREAKING SOURCE TERM BASED ON IZUMIYA ET HORIKAWA (1984).
+!!
+!! @note   THIS SOURCE TERM IS LINEAR IN F(FREQ,TETA), AND THE LINEAR
+!!         COEFFICIENT DOES NOT VARY WITH TIME.
+!!
+!! @par Reference
+!!  IZUMIYA T., HORIKAWA K. (1984) :
+!!  "WAVE ENERGY EQUATION APPLICABLE IN AND OUTSIDE
+!!  THE SURF ZONE". COASTAL ENGINEERING IN JAPAN, VOL 17, PP 119-137.
+!!
+!! @param[in,out] DEPTH          | WATER DEPTH
+!! @param[in,out] F              | DIRECTIONAL SPECTRUM
+!! @param[in,out] FCAR           | CHARACTERISTIC FREQUENCY
+!! @param[in,out] NF             | NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE          | NUMBER OF DIRECTIONS
+!! @param[in,out] NPOIN2         | NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TSTOT          TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] VARIAN         | SPECTRUM VARIANCE
+
+      SUBROUTINE QBREK40
      &(F     , FCAR  , VARIAN, NF    , NDIRE , NPOIN2,DT)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   23/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE DEPTH-INDUCED
-!+                BREAKING SOURCE TERM BASED ON IZUMIYA ET HORIKAWA (1984).
-!
-!note     THIS SOURCE TERM IS LINEAR IN F(FREQ,TETA), AND THE LINEAR
-!+          COEFFICIENT DOES NOT VARY WITH TIME.
-!
-!reference  IZUMIYA T., HORIKAWA K. (1984) :
-!+                     "WAVE ENERGY EQUATION APPLICABLE IN AND OUTSIDE
-!+                      THE SURF ZONE". COASTAL ENGINEERING IN JAPAN, VOL 17, PP 119-137.
-!
-!history  F. BECQ; M. BENOIT (EDF/DER/LNH)
-!+        26/03/96
-!+        V1P1
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEPTH          |-->| WATER DEPTH
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FCAR           |-->| CHARACTERISTIC FREQUENCY
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| VARIAN         |-->| SPECTRUM VARIANCE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 !
       USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT, DEPTH,
      &                BETABR, DISSIP_BREAK, DEUPI, CALC_DISSIP,
