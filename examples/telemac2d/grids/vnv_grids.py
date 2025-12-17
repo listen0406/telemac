@@ -21,7 +21,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general DATA
         """
-        self.rank = 1
+        self.rank = 2
         self.tags = ['telemac2d']
         self.pre_pr = True
         self.pre_ph = True
@@ -384,6 +384,22 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('30_e5_PH:T2DRES',
+                            'f2d_30_e5_PH.slf',
+                            eps=[2.e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('30_e5_PH_par:T2DRES',
+                            'f2d_30_e5_PH.slf',
+                            eps=[2.e-6])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('30_e5_PH:T2DRES',
+                            '30_e5_PH_par:T2DRES',
+                            eps=[2.e-6])
+
 
     def _post(self):
         """
