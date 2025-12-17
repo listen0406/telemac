@@ -1753,7 +1753,7 @@ Based on several lab experiments, they fitted a formula for the headloss coeffic
 \end{figure}
 \newline
 The final formula for headloss coefficient $\xi$, which is used in \telemac{2D} is the following one:
-\[ \xi = K \times \left( \frac{O_g}{1 - O_g} \right) ^ {1.6} \times \underbrace{\left( 1 + \kappa \times \left( \frac{90 - \alpha}{90} \right) ^{2.35} \times \left( \frac{1 - O_g}{O_g} \right) \right)}_{K_\alpha} \]
+\[ \xi = K \times \left( \frac{O_g}{1 - O_g} \right) ^ {1.6} \times \underbrace{\left( 1 + \kappa \times \left( \frac{90 - \alpha}{90} \right) ^{2.35} \times \left( \frac{1 - O_g}{O_g} \right) ^3 \right)}_{K_\alpha} \]
 in which $O_g$ is the global obstruction of the grid, $K$ and $\kappa$ are two coefficients that depend on the bar shape (which can be either rectangular, of hydrodynamically shaped), and $\alpha$ is the angle of the grid with the flow.
 The global obstruction of the grid $O_g$ can be further defined as the sum of the obstruction due to the vertical bars $O_b$, and the obstruction due to the horizontal spacers holding the vertical bars $O_{sp}$, which gives:
 \[ O_g = O_b + O_{sp} \text{ with: } \]
