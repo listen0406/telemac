@@ -49,6 +49,7 @@ set(telemac2d_sources
   debimp.f
   debsce.f
   declarations_telemac2d.f
+  dedx.f
   def_zones.f
   diff_dt.f
   diffusion_flux_fv.f
@@ -144,6 +145,7 @@ set(telemac2d_sources
   metgra.f
   mixlength.f
   nestor_t2d_interface.f
+  neumann.f
   newstr.f
   nodalf_pugh.f
   nodalf_schureman.f
