@@ -27,9 +27,9 @@
       INTEGER I,IGRD,N_SP_IM,NSORGRD
       DOUBLE PRECISION UNORM,AIRE,SOM,ANGLE,SCAL,TX,TY,U_AM,V_AM
       LOGICAL, SAVE :: INIT_SORGRID = .TRUE.
-      DOUBLE PRECISION COEFF_A,COEFF_C,K,PI,H_AM
+      DOUBLE PRECISION COEFF_A,COEFF_C,K,PI,H_AM,DTR,RTD
       DOUBLE PRECISION UNORM_UP,H_UP,SL_UP,UNORM_DWN,H_DWN,SL_DWN
-      DOUBLE PRECISION O_B,O_SP ,O_G,SPC_HOR_BAR,HEAD_DWN,HEAD_UP
+      DOUBLE PRECISION O_B,O_SP,O_G,SPC_HOR_BAR,HEAD_DWN,HEAD_UP
       LOGICAL USE_DOWN
 !
 !-----------------------------------------------------------------------
@@ -49,16 +49,18 @@
 !
       IF(FMLGRD.EQ.1) THEN
         PI = ATAN(1.D0)*4.D0
+        DTR = PI/180.D0
+        RTD = 180.D0/PI
         DO IGRD = 1,NGRID
 !         COEFFICIENTS ACCORDING TO BAR PROFILE
           IF(PROFBAR(IGRD).EQ.'PH') THEN
 !         HYDRODYNAMIC PROFILE
-            COEFF_A = 1.7
-            COEFF_C = 2.78
+            COEFF_A = 1.7D0
+            COEFF_C = 2.78D0
           ELSEIF(PROFBAR(IGRD).EQ.'PR') THEN
 !           RECTANGULAR PROFILE
-            COEFF_A = 2.89
-            COEFF_C = 1.69
+            COEFF_A = 2.89D0
+            COEFF_C = 1.69D0
           ELSE
             WRITE(LU,*) 'PROBLEM WITH GRID NUMBER ',IGRD
             WRITE(LU,*) 'BAR PROFILE NOT IMPLEMENTED YET ',PROFBAR(IGRD)
@@ -139,8 +141,8 @@
             ! ANGGRD CONTAINS ANGLE WITH X AXIS
             ! WE NEED ANGLE BETWEEN FLOW AND X AXIS
             ! TANGENTIAL VECTOR OF THE GRID
-            TX = COS(PI/180.D0*ANGGRD%R(IGRD))
-            TY = SIN(PI/180.D0*ANGGRD%R(IGRD))
+            TX = COS(DTR*ANGGRD%R(IGRD))
+            TY = SIN(DTR*ANGGRD%R(IGRD))
             ! SCALAR PRODUCT BETWEEN VELOCITY AND TANGENTIAL VECTOR
             IF(USE_DOWN.AND.IDWNGRD%I(IGRD).GT.0) THEN
               U_AM = UN%R(IDWNGRD%I(IGRD))
@@ -148,7 +150,7 @@
               SCAL = U_AM*TX + V_AM*TY
               ! ANGLE
               IF(UNORM.GT.1.D-6) THEN
-                ANGLE = 180.D0/PI*ACOS(SCAL/UNORM)
+                ANGLE = RTD*ACOS(SCAL/UNORM)
               ELSE
                 ANGLE = ANGGRD%R(IGRD)
               ENDIF
@@ -158,7 +160,7 @@
               SCAL = U_AM*TX + V_AM*TY
               ! ANGLE
               IF(UNORM.GT.1.D-6) THEN
-                ANGLE = 180.D0/PI*ACOS(SCAL/UNORM)
+                ANGLE = RTD*ACOS(SCAL/UNORM)
               ELSE
                 ANGLE = ANGGRD%R(IGRD)
               ENDIF
@@ -172,9 +174,9 @@
           ANGLE = MAX(ANGLE, 30.D0)
 
           ! FINAL COMPUTATION OF HEADLOSS COEFFICENT
-          K = COEFF_A*((O_G/(1.D0-O_G))**1.6)
-     &       *(1.D0+COEFF_C*(((90.D0-ANGLE)/90)**2.35)
-     &                     *((1.D0-O_G)/O_G)**3)
+          K = COEFF_A*((O_G/(1.D0-O_G))**1.6D0)
+     &         *(1+COEFF_C*(((90.D0-ANGLE)/90.D0)**2.35D0)
+     &                    *((1.D0-O_G)/O_G)**3)
 
           DO I=1,BIEF_NBPTS(11,MESH)
             IF(INPOLY(X(I),Y(I),XGRID(1:PTS_GRD(IGRD),IGRD),
