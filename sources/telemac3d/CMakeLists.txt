@@ -23,6 +23,7 @@ set(telemac3d_sources
   deall_telemac3d.F
   debimp_3d.f
   declarations_telemac3d.f
+  dedx3.f
   dessed.f
   diag_murd.f
   diff3d.F
@@ -144,6 +145,7 @@ set(telemac3d_sources
   user_condi3d_p.f
   user_condi3d_trac.f
   user_condi3d_uvw.f
+  user_dedx3.f
   user_driuti.f
   user_flot3d.f
   user_hindering_formula.f
