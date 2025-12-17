@@ -385,7 +385,7 @@
 !! @param[in] DEPTH   Water depth
 !! @param[in] UNSV2D  Inverse of the base function
 
-      SUBROUTINE PROPA_SURF_ROL(ISCT,TPEAK,MEANDIR,DEPTH,UNSV2D)
+      SUBROUTINE PREPO_INFRAGRAV(ISCT,TPEAK,MEANDIR,DEPTH,UNSV2D)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
