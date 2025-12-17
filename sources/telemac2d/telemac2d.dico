@@ -9536,11 +9536,11 @@ AIDE =
 'Nombre de grilles fines prises en compte dans le calcul.
 La description de ces grilles se fait via un fichier de geometrie
 \telkey{FICHIER DE GEOMETRIE DES GRILLES} et via un fichier de
-parametres \telkey{FICHIER DE PARAMETRES DES GRILLES}'
+parametres \telkey{FICHIER DE DONNEES DES GRILLES}'
 AIDE1 =
 'Number of fine grids taken into account. Grids description
 through a geometry file \telkey{GRIDS GEOMETRY FILE}
-and a parameter file \telkey{GRIDS PARAMETER FILE}.'
+and a parameter file \telkey{GRIDS DATA FILE}.'
 /
 NOM = 'FICHIER DE GEOMETRIE DES GRILLES'
 NOM1 = 'GRIDS GEOMETRY FILE'
