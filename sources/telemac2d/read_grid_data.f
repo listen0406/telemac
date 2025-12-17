@@ -1,9 +1,8 @@
 !> @brief READS COORDINATES OF POLYGONES DEFINING THE GRIDS LOCATIONS
 !!
 !! @param[in]     NFIC LOGICAL UNIT OF FILE
-!! @param[in]     NGRD NUMBER OF GRIDS
       SUBROUTINE READ_GRID_DATA
-     &(NFIC,NGRD)
+     &(NFIC)
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : PTS_GRD,XGRID,YGRID
       USE INTERFACE_TELEMAC2D, EX_READ_GRID_DATA => READ_GRID_DATA
@@ -13,7 +12,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NFIC,NGRD
+      INTEGER, INTENT(IN)    :: NFIC
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
