@@ -1,24 +1,15 @@
-!                   *******************
-                    SUBROUTINE USER_DEDX3
-!                   *******************
-!
-     &(I, TIME, N, ENTET, DEDX3)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    USER PRESCRIBES THE FREE SURFACE ELEVATION GRADIENT
+!> @brief    USER PRESCRIBES THE FREE SURFACE ELEVATION GRADIENT
 !+                IMPOSED LIQUID BOUNDARIES.
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
-!| I              |-->| NUMBER OF LIQUID BOUNDARY
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
-!| DEDX3          |<->| THE FREE SURFACE ELEVATION GRADIENT
-!| TIME           |-->| TIME OF TIME STEP
+!!@param[in] ENTET       IF YES, LISTING PRINTOUTS ALLOWED
+!!@param[in] I           NUMBER OF LIQUID BOUNDARY
+!!@param[in] N           GLOBAL NUMBER OF POINT IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
+!!@param[in,out] DEDX3   THE FREE SURFACE ELEVATION GRADIENT
+!!@param[in] TIME        TIME OF TIME STEP
+
+
+       SUBROUTINE USER_DEDX3
+     &(I, TIME, N, ENTET, DEDX3)
+!     
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL

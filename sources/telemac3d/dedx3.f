@@ -1,23 +1,17 @@
-!                   *****************************
-                    DOUBLE PRECISION FUNCTION DEDX3
-!                   *****************************
-!
-     &( I , TIME , N , ENTET )
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    PRESCRIBES THE FREE SURFACE ELEVATION GRADIENT
-!+                IMPOSED LIQUID BOUNDARIES.
+!> @brief   PRESCRIBES THE FREE SURFACE ELEVATION GRADIENT
+!+          IMPOSED LIQUID BOUNDARIES.
 !
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
-!| I              |-->| NUMBER OF LIQUID BOUNDARY
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
-!| TIME           |-->| TIME OF TIME STEP
+!!@param[in] ENTET   IF YES, LISTING PRINTOUTS ALLOWED
+!!@param[in] I       NUMBER OF LIQUID BOUNDARY
+!!@param[in] N       GLOBAL NUMBER OF POINT
+!!                   IN PARALLEL NUMBER OF POINT IN ORIGINAL MESH
+!!@param[in] TIME    TIME OF TIME STEP
+
+      DOUBLE PRECISION FUNCTION DEDX3
+     &( I , TIME , N , ENTET )
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL

@@ -1,28 +1,31 @@
-!     ******************
+!> @brief    NEUMANN BOUNDARIES
+!!
+!!@param[in,out] UBOR  U VELOCITY AT THE BOUNDARY
+!!@param[in,out] VBOR  V VELOCITY AT THE BOUNDARY
+!!@param[in]     FU    FORCE IN X DIRECTION
+!!@param[in]     FV    FORCE IN WHY DRIECTION
+!!@param[in]     FU_IMP   IMPLICIT PART OF THE FORCE
+!!@param[in]     MESH     MESH
+!!@param[in]     DEDX     WATER LEVEL GRADIENT AT THE BOUNDARY
+!!@param[in]     DEDXBOR  INITIAL WATER LEVEL GRADIENT AT THE BOUNDARY
+!!@param[in]     NUMLIQ   V VELOCITY AT THE BOUNDARY
+!!@param[in]     TETAU    IMPLICITATION COEFFCIENT
+!!@param[in]     LIUBOR   BOUNDERY TYPE
+!!@param[in]     FRTYPE   BOUNDERY TYPE
+!!@param[in]     GRAV     ACCELERATION DUE TO GRAVITY
+!!@param[in]     NGRAD_COTE  
+!!@param[in]     H       WATER DEPTH
+!!@param[in]     VOLU2D  VOLUME AT THE NODES
+!!@param[in]     NPOIN   NUMBER OF NODES
+!!@param[in]     NPTFR   NUMBER OF BOUNDARY NODES
+!!@param[in]     MAXFRO  MAX NUMBER OF BOUNDARIES
+
+
       SUBROUTINE NEUMANN
-!     ******************
-!
      &(UBOR,VBOR,FU,FV,FU_IMP,MESH,DEDX,DEDXBOR,DT,
      & NUMLIQ,TETAU,LIUBOR,FRTYPE,GRAV,NGRAD_COTE,
      & H,VOLU2D,NPOIN,NPTFR,MAXFRO)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   09/07/2014
-!***********************************************************************
-!
-!brief    NEUMANN BOUNDARIES
-!
-!note    1.) 
-!
-!warning  
-!
-!history  WA BREUGEM () IMDC
-!+        13/08/2015
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TIME          |-->| TIME
+!     
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -57,8 +60,6 @@
 !***********************************************************************
 
 ! COMPUTE NEUMANN BOUNDARIES
-       
-
       IF (NGRAD_COTE.EQ.0) THEN
         RETURN
       ENDIF

@@ -1,48 +1,11 @@
-!     ****************************
+!> @brief    PRESCRIBES THE FREE SURFACE GRADIENT FOR LEVEL IMPOSED
+!!                LIQUID BOUNDARIES.
+!!@param[in] I  NUMBER OF LIQUID BOUNDARIES
+!!@param[in] N  GLOBAL NUMBER OF POINTS IN PARALLEL NUMBER IN THE ORIGINAL MESH
+
       DOUBLE PRECISION FUNCTION DEDX
-!     ****************************
-!
      &( I , N )
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   08/11/2011
-!***********************************************************************
-!
-!brief    PRESCRIBES THE FREE SURFACE GRADIENT FOR LEVEL IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/08/1994
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification size FCT due to modification of TRACER numbering
 
-!history  ALEXANDER BREUGEM(IMDC)
-!+        15/03/2017
-!+        V7P2
-!+   Modification size FCT due to modification of TRACER numbering
-
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF LIQUID BOUNDARY
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER IN THE ORIGINAL MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
