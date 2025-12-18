@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+Build: building TELEMAC on Windows without MPI now works correctly. Fix a
+regression introduced when switching the build system to CMake.
+
 GAIA: local Lax-Friedrichs flux for stabilising the Exner equation
 2 new keywords: BEDLOAD FLUX SCHEME (option 1 to choose new Grass formula,
 option 0 for centered or upwind scheme = default)

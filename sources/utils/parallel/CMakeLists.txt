@@ -41,8 +41,10 @@ set(parallel_sources
 
 add_library(parallel SHARED ${parallel_sources})
 
+target_link_libraries(parallel PUBLIC special)
+
 if(MPI_FOUND)
-  target_link_libraries(parallel PUBLIC special MPI::MPI_Fortran)
+  target_link_libraries(parallel PUBLIC MPI::MPI_Fortran)
   target_compile_definitions(parallel PUBLIC HAVE_MPI)
 endif()
 
