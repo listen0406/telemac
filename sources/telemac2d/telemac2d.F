@@ -998,11 +998,11 @@
 !
         IF(SUSP1) THEN
 !
-          CALL FRICTION_GAIA(HN,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
-     &                       IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
-     &                       CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
-     &                       KARMAN,UW,TW,NSAND,NPOIN,NOMBLAY,T2,MESH,
-     &                       CODE1,ZERO_GA,ES,CFGAIA)
+          CALL FRICTION_GAIA(H,HN,U,V,CF,CHESTR,KFROTGA,FFONGA,
+     &                       CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,
+     &                       KSCALC,CFGACALC,HOULE,XMVE,XMVS0(1),VCE,
+     &                       GRAV,KARMAN,UW,TW,NSAND,NPOIN,NOMBLAY,T2,
+     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !          
@@ -1017,11 +1017,11 @@
 !
         ELSEIF(GAIA_CHARR.AND.YAGAI) THEN
 !
-          CALL FRICTION_GAIA(HN,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
-     &                       IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
-     &                       CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
-     &                       KARMAN,UW,TW,NSAND,NPOIN,NOMBLAY,T2,MESH,
-     &                       CODE1,ZERO_GA,ES,CFGAIA)
+          CALL FRICTION_GAIA(H,HN,U,V,CF,CHESTR,KFROTGA,FFONGA,
+     &                       CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,
+     &                       KSCALC,CFGACALC,HOULE,XMVE,XMVS0(1),VCE,
+     &                       GRAV,KARMAN,UW,TW,NSAND,NPOIN,NOMBLAY,T2,
+     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(
@@ -1231,11 +1231,11 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
 !
-          CALL FRICTION_GAIA(HN,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
-     &                       IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
-     &                       CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
-     &                       KARMAN,UW,TW,NSAND,NPOIN,NOMBLAY,T2,MESH,
-     &                       CODE1,ZERO_GA,ES,CFGAIA)
+          CALL FRICTION_GAIA(H,HN,U,V,CF,CHESTR,KFROTGA,FFONGA,
+     &                       CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,
+     &                       KSCALC,CFGACALC,HOULE,XMVE,XMVS0(1),VCE,
+     &                       GRAV,KARMAN,UW,TW,NSAND,NPOIN,NOMBLAY,T2,
+     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
 !
         CALL GAIA_STEP(
      &       LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,

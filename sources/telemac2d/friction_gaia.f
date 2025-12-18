@@ -9,6 +9,7 @@
 !! @param[in]     YAFV      IF YES FINITE VOLUMES
 !! @param[in]     GRAV      GRAVITY
 !! @param[in]     H         WATER DEPTH
+!! @param[in]     HN        WATER DEPTH at step N
 !! @param[in]     HOULE     Logical, wave effect or not
 !! @param[in]     IKS       Flag, choice of bed roughness predictor
 !! @param[in,out] KSP       Bed skin roughness
@@ -28,7 +29,7 @@
 !! @param[in]     XMVS      Sediment density
 !! @param[in]     CODE      CALLED PROGRAM IN COUPLING
       SUBROUTINE FRICTION_GAIA
-     & (H,U,V,
+     & (H,HN,U,V,
      & CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      & IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
      & HOULE,XMVE,XMVS,VCE,GRAV,KARMAN,UW,TW,NSAND,
@@ -37,7 +38,7 @@
 
       USE BIEF
       USE INTERFACE_GAIA, ONLY: KS_GAIA
-      USE DECLARATIONS_GAIA, ONLY: KS, CF_GAI=>CF
+      USE DECLARATIONS_GAIA, ONLY: KS_GAI=>KS, CF_GAI=>CF
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -50,7 +51,7 @@
       TYPE(BIEF_OBJ),    INTENT(INOUT):: Temp,CHESTR,CHESTRGA,CFGA,CF
       TYPE(BIEF_OBJ),    INTENT(IN)   :: ACLADM, TW, UW
       TYPE(BIEF_OBJ),    INTENT(INOUT):: KSP,KSR
-      TYPE(BIEF_OBJ),    INTENT(IN)   :: H,U,V
+      TYPE(BIEF_OBJ),    INTENT(IN)   :: H,HN,U,V
       TYPE(BIEF_MESH),   INTENT(INOUT):: MESH
       CHARACTER(LEN=24),  INTENT(IN)  :: CODE
       DOUBLE PRECISION,   INTENT(INOUT)  :: ES(NPOIN,NOMBLAY)      
@@ -74,47 +75,53 @@
 !     -recomputed from bed features (KSCALC only when sand)
 !     -or (with sand) recomputed to match friction (Nikuradse) and passed to hydro
 !     -else (mud) unchanged
-      IF (CFGACALC) THEN
-          CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
-      ELSEIF (NSAND.GT.0) THEN
+      IF (NSAND.GT.0) THEN
         CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
         CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
         IF (KSCALC) THEN
           CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
-          CALL KS_GAIA(IKS,KS,KSP,KSR,KSPRATIO,HOULE,
+          CALL KS_GAIA(IKS,KS_GAI,KSP,KSR,KSPRATIO,HOULE,
      &                 GRAV,XMVE,XMVS,VCE,
      &                 H,ACLADM,Temp,UW,TW,NPOIN)
           KFROTGA = 5
           DO I = 1, NPOIN
-            CHESTRGA%R(I)=KS%R(I)
+            CHESTRGA%R(I)=KS_GAI%R(I)
             IF(ES(I,1).GT.0.D0) THEN
               CHESTR%R(I) = CHESTRGA%R(I)
             ENDIF
           ENDDO
         ELSE
-          CALL OV('X=Y     ', X=CF_GAI%R, Y=CF%R, DIM1=CF%DIM1)
           DO I =1,NPOIN
-            A = -KARMAN*SQRT(2.D0/MAX(CF_GAI%R(I),ZERO_GA))
-            KS%R(I)=CSTE*H%R(I)*EXP(A)
-            KS%R(I)=MAX(KS%R(I),KSP%R(I))
+            A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO_GA))
+            KS_GAI%R(I)=CSTE*H%R(I)*EXP(A)
+            KS_GAI%R(I)=MAX(KS_GAI%R(I),KSP%R(I))
           ENDDO
         ENDIF
+      ENDIF
+      IF (CFGACALC) THEN
+          CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
       ENDIF     
 !     Then determination the friction coefficient:
 !     - for set or KSCALC computed parameter -> applying friction law
-      IF ((KSCALC).OR.(CFGACALC)) THEN
+      IF (((NSAND.GT.0).AND.(KSCALC)).OR.(CFGACALC)) THEN
         IF (CODE(1:9).EQ.'TELEMAC2D') THEN
           CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
           CALL FRICTION_CALC(1, CF%DIM1, KFROTGA, VCE, GRAV,
-     &                   KARMAN, CHESTRGA, H, H, Temp, CFGA)
+     &                   KARMAN, CHESTRGA, HN, HN, Temp, CFGA)
+          CALL FRICTION_CALC(1, CF%DIM1, 5, VCE, GRAV,
+     &                   KARMAN, KS_GAI, H, H, Temp, CF_GAI)
         ELSEIF (CODE(1:9).EQ.'TELEMAC3D') THEN
-          CALL COEFRO(CFGA,H,U,V,KARMAN,KFROTGA,CHESTRGA,GRAV,MESH,
+          CALL COEFRO(CFGA,HN,U,V,KARMAN,KFROTGA,CHESTRGA,GRAV,MESH,
+     &              Temp,.FALSE.)
+          CALL COEFRO(CF_GAI,H,U,V,KARMAN,5,KS_GAI,GRAV,MESH,
      &              Temp,.FALSE.)
         ENDIF
       ELSE
 !        CALL OV('X=Y     ', X=CFGA%R, Y=CF%R, DIM1=CF%DIM1)
+!        CALL OV('X=Y     ', X=CF_GAI%R, Y=CF%R, DIM1=CF%DIM1)
         DO I =1,NPOIN
           CFGA%R(I) = CF%R(I)
+          CF_GAI%R(I) = CF%R(I)
         ENDDO
       ENDIF
 !!     Last possibility: user defined friction coefficient

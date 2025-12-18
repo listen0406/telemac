@@ -1537,8 +1537,8 @@
           GAIA_CHARR = .FALSE.
           GAIA_SUSP = .FALSE.
           IF(DEBUG.GT.0) WRITE(LU,*) 'FIRST CALL TO GAIA_INIT'
-          CALL OS('X=C     ',X=ACLADM    ,C=DCLA(1)) 
-          CALL FRICTION_GAIA(H,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
+          CALL OS('X=C     ',X=ACLADM    ,C=DCLA(1))
+          CALL FRICTION_GAIA(H,H,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      &                       IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
      &                       CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
      &                       KARMAN,UW,TW,NSAND, NPOIN,NOMBLAY,T2,MESH,
