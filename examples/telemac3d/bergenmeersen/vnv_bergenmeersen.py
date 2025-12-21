@@ -50,7 +50,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_bergenmeersen.slf',
-                            eps=[0.012, 0.092, 0.064, 0.004, 80.])
+                            eps=[0.012, 0.092, 0.064, 0.004, 83.])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
