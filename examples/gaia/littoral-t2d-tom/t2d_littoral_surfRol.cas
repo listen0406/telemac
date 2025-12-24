@@ -13,7 +13,7 @@ WAVE DRIVEN CURRENTS      = YES
 TOMAWAC STEERING FILE     = 'tom_littoral_surfRol.cas'
 COUPLING PERIOD FOR TOMAWAC = 10
 /
-GAIA STEERING FILE        = 'gai_littoral.cas'
+GAIA STEERING FILE        = 'gai_littoral_surfRol.cas'
 /
 FORTRAN FILE              = 'T2D_user_fortran'
 BOUNDARY CONDITIONS FILE  = 'geo_t2d_littoral.cli'
