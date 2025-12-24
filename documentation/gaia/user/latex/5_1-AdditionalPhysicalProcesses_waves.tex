@@ -126,6 +126,43 @@ f_w = \max\left[ \exp \left(-5.977 + 5.213\left( \frac{A_0}{k_s} \right)^{-0.194
 \end{equation*}
 
 %-------------------------------------------------------------------------------
+\subsection{Wave-induced turbulence}
+In \gaia, the turbulence due to breaking waves can be calculated using the the keyword
+\telkey{WAVE INDUCED TURBULENCE}. Then, the the wave energy (in $m^2/s^2$) due to 
+breaking waves is calculated using:
+
+\begin{equation*}
+  \k_b = \frac{k_s}{\exp{h/L_{mix}}-1}
+\end{equation*}
+
+Here $k_s$ is the wave averaged energy at the surface (in $m^2/s^2$), and $h$ is the water depth. 
+The wave averaged energy is calculated from the dissipation rate of surface roller energy $D_s$ using:
+
+\begin{equation*}
+  \k_s = (\frac{D_s}{\rho})^(2/3)
+\end{equation*}
+
+The mixing length $L_{mix}$ is calculated from the surface roller energy $E_r$, 
+the peak period $T_p$, and the wave celerety $c_w$ using:
+
+\begin{equation*}
+  \L_{mix} = \sqrt(\frac{2 E_r T_p}{\rho c_w})
+\end{equation*}
+
+
+The wave driven turbulence is used to update the root mean square velocity $u_{rms}$ 
+in the formulations of ??? using the following emperical equation, which represents 
+the extra stirring up of sediment due to breaking waves.
+
+\begin{equation*}
+  u_{rms}^2 = u_{rms}^2 + 1.45 k_b
+\end{equation*}
+
+Note that this functionality can only be used in case surface rollers are switched on in 
+\tomawac.
+
+
+%-------------------------------------------------------------------------------
 \subsection{Wave-current interactions}
 %-------------------------------------------------------------------------------
 For combined waves and currents, the wave-induced bottom
