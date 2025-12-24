@@ -120,7 +120,9 @@
           IF(AFEND(ITIME).LE.AFBGN(ITIME)) THEN
             WRITE(LU,*)
             WRITE(LU,*) 'TIME RANGE FOR FOURIER ANALYSIS'
-            WRITE(LU,*) 'CHECK OR USE THIS KEY-WORD'
+            WRITE(LU,*) 'PERIOD ',ITIME, ' IS FROM ' 
+            WRITE(LU,*)  TAFBIN(ITIME),' TO ', TAFBIN(ITIME+1), 'S'
+            WRITE(LU,*) 'CHECK THIS KEY-WORD'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -246,6 +248,7 @@
 !-----------------------------------------------------------------------
 !
       IF (.NOT.USE_SPECTRE) RETURN
+      IF (ITIME.GT.NTAF) RETURN
       NVAR = COUNT(SORSPE)
       IF (NVAR.EQ.0) RETURN
 
@@ -257,6 +260,7 @@
       ISTART = IVARSTART(CALLID)
 
 !     UPDATE THE DATA ARRAYS
+
       IF(LT.GE.AFBGN(ITIME).AND.LT.LE.AFEND(ITIME)) THEN
         DO I=1,NPERIAF
           A=2.D0*PI*MOD(AT/PERIAF(I),1.D0)
