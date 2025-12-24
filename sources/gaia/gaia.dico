@@ -569,7 +569,10 @@ RUBRIQUE1 =
 'GENERAL';'';''
 NIVEAU = 2
 AIDE =
-'Please translate'
+'Effet des vagues sur la turbulence:
+ 0 = aucun effet
+ 1 = Roelvink et Stive (1989)
+ Remarque: les rouleaux de surface doivent etre actives dans TOMAWAC.'
 AIDE1 =
 'Effect of waves on turbulence:
  0= no effect
