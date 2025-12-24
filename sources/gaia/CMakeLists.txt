@@ -78,6 +78,7 @@ set(gaia_sources
   gaia_suspension_conv.f
   gaia_suspension_deposit.f
   gaia_suspension_erode.f
+  gaia_wave_turbulence.f
   gaia_write_results.f
   init_constant.f
   init_transport.f

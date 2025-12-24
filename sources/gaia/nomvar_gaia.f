@@ -67,7 +67,8 @@
       TEXTE(20) = 'MEAN DIAMETER M                 '
       TEXTE(21) = 'ORBITAL WAVE VELM/S             '
       TEXTE(22) = 'REFERENCE LEVEL M               '
-      NVAR = 22
+      TEXTE(23) = 'KB              M2/S2           '
+      NVAR = 23
 !
 !     Set the RATIOS name in the result file (TEXTE) and in
 !     the steering file (MNEMO): one output array per sand class per layer
@@ -409,6 +410,8 @@
       MNEMO(21)   = 'UWB     '
 !     REFERENCE LEVEL FOR NESTPOR
       MNEMO(22)   = 'ZRL     '
+!     WAVE INDUCED TURBULENCE
+      MNEMO(23)   = 'KB      '      
 !     BEDLOAD TRANSPORT RATE
       MNEMO(NVAR_QS_C+1) = 'QSBL    '
 !     BEDLOAD TRANSPORT RATE X

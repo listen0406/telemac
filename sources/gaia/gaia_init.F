@@ -521,6 +521,7 @@
           SURF_DIS%TYPR='Q'
         ENDIF
       ENDIF
+      CALL GAIA_WAVE_TURBULENCE
 !
 !     END COUPLING
 !
