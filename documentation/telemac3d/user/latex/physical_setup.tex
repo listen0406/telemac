@@ -252,6 +252,11 @@ stratification.
 As GOTM is a 1DV water column model, the turbulence model can only be used over
 the vertical and the user can choose another turbulence model in the $x$ and
 $y$ directions with the keyword \telkey{HORIZONTAL TURBULENCE MODEL}.
+Note that GOTM uses Charnock's method to calculate the roughness at the free surface.
+Therefore, the value given by \telkey{CHARNOCK COEFFICIENT} in the steering file
+or by the variable name \telkey{CHARNOCK} in the \telkey{BINARY ATMOSPHERIC DATA FILE} 
+is used by GOTM, even if another wind drag formulation is specified by the keyword 
+\telkey{COEFFICIENT OF WIND INFLUENCE FORMULA}.
 
 \subsection{$k-\omega$ model}
 
