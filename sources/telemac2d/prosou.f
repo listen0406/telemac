@@ -311,8 +311,8 @@
               FAIR = ROAIR/ROEAU*(0.8D0+0.065D0*WD)*1.D-3
               IF(FAIR.GT.FAIR_MAX) FAIR = FAIR_MAX
             ELSEIF(FAIROPT.EQ.3) THEN
-              CALL CHARNOCK(FAIR,WD,ROAIR,ROEAU,CHARNOCK%R(N),GRAV,
-     &                      KARMAN)
+              CALL CHARNOCKDRAG(FAIR,WD,ROAIR,ROEAU,CHARNOCK%R(N),GRAV,
+     &                          KARMAN)
             ENDIF
             FU%R(N) = FU%R(N) + FAIR * WINDX%R(N) * WD / HN%R(N)
             FV%R(N) = FV%R(N) + FAIR * WINDY%R(N) * WD / HN%R(N)

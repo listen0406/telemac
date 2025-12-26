@@ -4,10 +4,10 @@
 !! @param[in]     VITV           WIND VELOCITY MAGNITUDE
 !! @param[in]     ROAIR          AIR DENSITY
 !! @param[in]     RHO0           WATER DENSITY
-!! @param[in]     CHARNOCK      CHARNOCK'S COEFFICIENT
+!! @param[in]     CHARNOCK   CHARNOCK'S COEFFICIENT
 !! @param[in]     GRAV           ACCELERATION DUE TO GRAVITY
 !! @param[in]     KARMAN         VON KARMAN'S CONSTANT
-      SUBROUTINE CHARNOCK
+      SUBROUTINE CHARNOCKDRAG
      &(FAIR,VITV,ROAIR,RHO0,CHARNOCK,GRAV,KARMAN)
 !
       USE DECLARATIONS_SPECIAL
@@ -42,8 +42,8 @@
         TMPNEW = 20.D0
         DO
           TMP = TMPNEW
-          TMPNEW = TMP*(LOG(Z10*GRAV*TMP**2/(CHARNOCK*VITV**2))-2.D0)
-     &                /(KARMAN*TMP-2.D0)
+          TMPNEW = TMP*(LOG(Z10*GRAV*TMP**2/(CHARNOCK*VITV**2))-2.D0)/
+     &                 (KARMAN*TMP-2.D0)
           NITER = NITER + 1
           ! CONVERGENCE IS REACHED
           IF(ABS(TMPNEW-TMP).LT.TOL*TMP) THEN
