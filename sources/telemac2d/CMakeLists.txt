@@ -20,7 +20,7 @@ set(telemac2d_sources
   cdl_dt.f
   cdl_fv.f
   cdlproj.f
-  charnock.f
+  charnockdrag.f
   chpconv.f
   clhuvt.f
   clsing.f
