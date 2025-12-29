@@ -71,9 +71,10 @@
 !
 !-----------------------------------------------------------------------
 !     Friction law parameter either:
-!     -set from gaia parameter file
 !     -recomputed from bed features (KSCALC only when sand)
-!     -or (with sand) recomputed to match friction (Nikuradse) and passed to hydro
+!     -or (with sand) recomputed to match friction (Nikuradse) and 
+!      passed to hydro
+!     -set from gaia parameter file    
 !     -else (mud) unchanged
       IF (NSAND.GT.0) THEN
         CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
@@ -83,11 +84,11 @@
           CALL KS_GAIA(IKS,KS_GAI,KSP,KSR,KSPRATIO,HOULE,
      &                 GRAV,XMVE,XMVS,VCE,
      &                 H,ACLADM,Temp,UW,TW,NPOIN)
-          KFROTGA = 5
+          IF (.NOT.CFGACALC) KFROTGA = 5
           DO I = 1, NPOIN
             CHESTRGA%R(I)=KS_GAI%R(I)
             IF(ES(I,1).GT.0.D0) THEN
-              CHESTR%R(I) = CHESTRGA%R(I)
+              CHESTR%R(I) = KS_GAI%R(I)
             ENDIF
           ENDDO
         ELSE
