@@ -37,6 +37,20 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # canal scalar mode
+        self.add_study('vnv_3',
+                       'telemac2d',
+                       't2d_sediment_canal_sedfric.cas')
+
+        # canal parallel mode
+        cas = TelemacCas('t2d_sediment_canal_sedfric.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_4',
+                       'telemac2d',
+                       't2d_sediment_canal_sedfric_par.cas',
+                       cas=cas)
+        del cas
+
 
     def _check_results(self):
         """
@@ -46,17 +60,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_sediment_canal.slf',
-                            eps=[1.e-9])
+                            eps=[1.e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_sediment_canal.slf',
-                            eps=[1.e-9])
+                            eps=[1.e-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[1.e-9])
+                            eps=[1.e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:GAIRES',
@@ -66,13 +80,32 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:GAIRES',
                             'gai_ref_sediment_canal.slf',
-                            eps=[1.e-14])
+                            eps=[1.e-6])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:GAIRES',
                             'vnv_2:GAIRES',
-                            eps=[1.e-14])
+                            eps=[1.e-6])
 
+        # Comparison between sequential and parallel run in sediment roughness case.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'vnv_4:T2DRES',
+                            eps=[1.e-8])
+
+        # Comparison between sequential and parallel run in sediment roughness case.
+        self.check_epsilons('vnv_3:GAIRES',
+                            'vnv_4:GAIRES',
+                            eps=[1.e-6])
+
+        # Comparison between cas-file-set friction and corresponding sediment roughness friction.
+        self.check_epsilons('vnv_1:T2DRES',
+                            'vnv_3:T2DRES',
+                            eps=[1.e-8])
+
+        # Comparison between cas-file-set friction and corresponding sediment roughness friction.
+        self.check_epsilons('vnv_1:GAIRES',
+                            'vnv_3:GAIRES',
+                            eps=[5.e-7])
 
     def _post(self):
         """

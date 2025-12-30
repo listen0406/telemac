@@ -44,7 +44,7 @@
      &  KS,KSP, KSR,CF,FW,UETCAR,CF_TEL,KS_TEL,CODE,
      &  ICR, KSPRATIO, HOULE,GRAV,XMVE,XMVS, VCE, KARMAN,
      &  ZERO,HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSCALC,IKS,
-     &  DELTAR, H_TEL)
+     &  DELTAR, H_TEL, CFGA)
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: NSAND, ES, LT, KS_T0
@@ -69,6 +69,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MU
       TYPE(BIEF_OBJ), INTENT(IN)      :: ACLADM
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: CF
+      TYPE(BIEF_OBJ), INTENT(IN)      :: CFGA
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FW
       TYPE(BIEF_OBJ), INTENT(IN  )    :: THETAC, THETAW
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TOB,TOBW
@@ -116,7 +117,6 @@
           CALL KS_GAIA(IKS,KS,KSP,KSR,KSPRATIO,HOULE,
      &                    GRAV,XMVE,XMVS,VCE,
      &                    HN,ACLADM,UNORM,UW,TW,NPOIN)
-          CALL COEFRO_GAIA(CF,HN,KS,NPOIN,KARMAN)
 
 !     If there is sediment at the bottom, the dune roughness is sent to telemac
 !     otherwise the initial telemac value is taken

@@ -170,7 +170,9 @@ The erosion flux is well represented.
 
 The purpose of this test case is to validate the calculation of the
 deposition flux and the evolution of the suspended sediment load
-concentration along the channel.
+concentration along the channel. This testcase is also used to 
+demonstrate the use of a specific \gaia friction whether from
+classical laws or used defined. 
 
 \subsection{Description}
 
@@ -338,6 +340,17 @@ comparison with the analytical solution for finite volume simulation.
  \label{fig:gaia:depot:fv}
 \end{figure}
 
+\subsection{Specific \gaia friction}
+This feature is tested for the in the deposition testcase using configurations
+{\ttfamily t2d\_depot\_coefga.cas} and {\ttfamily gai\_depot\_coefga.cas} for the
+classical \telemac{2d} friction laws and {\ttfamily t2d\_depot\_coefga\_uf.cas} and 
+{\ttfamily gai\_depot\_coefga\_uf.cas} for a user defined friction. The bottom stress
+thus computed matches the user defined bottom stress of testcase 
+{\ttfamily t2d\_depot.cas} and {\ttfamily gai\_depot.cas}
+
 \subsection{Conclusion}
 
-The deposition flux is well represented.
+The deposition flux is well represented. The use of specific gaia friction laws
+yields results fully consistent with the reference configuration.
+
+

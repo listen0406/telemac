@@ -22,7 +22,10 @@
       USE DECLARATIONS_TELEMAC2D
       USE OUT_HISTORY
       USE DECLARATIONS_GAIA, ONLY:UCONV_GAI,VCONV_GAI,
-     &                            SAVE_UCONV,SAVE_VCONV
+     &                    SAVE_UCONV,SAVE_VCONV,VCE,FFONGA,CHESTRGA,
+     &                    KFROTGA, CFGAIA,KSP,KSR, ACLADM,CFGACALC,
+     &                    KSPRATIO, KSCALC, NSAND, ES, NOMBLAY,
+     &                    ZERO_GA=>ZERO, IKS,HOULE,XMVE,XMVS0,TW,UW
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_CSF2,
      &                               KIN_MICROPOL
@@ -725,6 +728,12 @@
 !
         IF(SUSP1) THEN
 !
+          CALL FRICTION_GAIA(H,HN,U,V,CF,CHESTR,KFROTGA,FFONGA,
+     &                       CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,
+     &                       KSCALC,CFGACALC,HOULE,XMVE,XMVS0(1),VCE,
+     &                       GRAV,KARMAN,UW,TW,NSAND, NPOIN,NOMBLAY,T2,
+     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
+
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !
           CALL GAIA_STEP(
@@ -733,10 +742,16 @@
      &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)
+     &         SURFROL,SURFDIS,CFGAIA,GRCOMP=COMPLEO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
 !
         ELSEIF(GAIA_CHARR.AND.YAGAI) THEN
+!
+          CALL FRICTION_GAIA(H,HN,U,V,CF,CHESTR,KFROTGA,FFONGA,
+     &                       CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,
+     &                       KSCALC,CFGACALC,HOULE,XMVE,XMVS0(1),VCE,
+     &                       GRAV,KARMAN,UW,TW,NSAND, NPOIN,NOMBLAY,T2,
+     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(
@@ -745,7 +760,7 @@
      &         U,V,AT+DT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)
+     &         SURFROL,SURFDIS,CFGAIA,GRCOMP=COMPLEO)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, BEDLOAD'
         ENDIF
@@ -833,6 +848,11 @@
 !
         CALL CONFIG_CODE(6)
 !
+          CALL FRICTION_GAIA(H,HN,U,V,CF,CHESTR,KFROTGA,FFONGA,
+     &                       CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,
+     &                       KSCALC,CFGACALC,HOULE,XMVE,XMVS0(1),VCE,
+     &                       GRAV,KARMAN,UW,TW,NSAND, NPOIN,NOMBLAY,T2,
+     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
 !
         CALL GAIA_STEP(
@@ -841,7 +861,7 @@
      &       U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &       ROEAU,GRAV,
      &       DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &       SURFROL,SURFDIS,GRCOMP=COMPLEO)
+     &       SURFROL,SURFDIS,T1,GRCOMP=COMPLEO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
 !
         UCONV_GAI%R=>SAVE_UCONV
