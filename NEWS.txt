@@ -1,5 +1,7 @@
 Latest changes
 ==============
+GAIA: setting specific GAIA friction (routine located in T2D); adding 
+testcases for the bed roughness at sediment scale option.
 
 Build: building TELEMAC on Windows without MPI now works correctly. Fix a
 regression introduced when switching the build system to CMake.
