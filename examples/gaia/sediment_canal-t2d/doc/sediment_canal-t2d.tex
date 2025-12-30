@@ -3,7 +3,7 @@
 \section{Description}
 This example displays how to impose a time-dependent sediment concentration 
 at boundary (here upstream).
-
+This testcase is further used to test the bed roughness predictor option
 The chosen configuration is the same as the \telemac{3D} example canal.
 This is a straight channel 500~m long and 100~m wide
 with a flat horizontal bottom without slope.
@@ -65,7 +65,13 @@ of concentration across the canal:
  \label{gaia:sediment-canal:fig:concentration-flow}
 \end{figure}
  
+\section{Bed roughness predictor option} 
+
+The feature is tested in the {\ttfamily t2d\_sediment\_canal\_sedfric.cas} and
+{\ttfamily gai\_sediment\_canal\_sedfric.cas} configurations. Validation is ensured
+by checking the hydrodynamical variables against the reference results.
+
 \section{Conclusion}
 
 This example showcases how to set a time-dependent concentration boundary 
-condition at the inflow.
+condition at the inflow and how to use the bed roughness predictor option. 
