@@ -81,7 +81,7 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_depot_coefga_par.cas',
                        cas=cas)
-        
+
         # Settling with specific user defined GAIA friction coefficient
         self.add_study('vnv_9',
                        'telemac2d',
@@ -164,8 +164,9 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_7:GAIRES',
                             'vnv_8:GAIRES',
                             eps=[1.E-5])
-        
-        # Comparison between custom bottom stress and stress computed with user defined friction coefficient
+
+        # Comparison between custom bottom stress and stress
+        # computed with user defined friction coefficient
         self.check_epsilons('vnv_7:GAIRES',
                             'vnv_9:GAIRES',
                             eps=[1.E-10])
@@ -329,4 +330,3 @@ class VnvStudy(AbstractVnvStudy):
         plt.savefig(fig_name)
 
         plt.close()
-

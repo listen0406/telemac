@@ -86,7 +86,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:GAIRES',
                             'vnv_2:GAIRES',
                             eps=[1.e-6])
-        
+
         # Comparison between sequential and parallel run in sediment roughness case.
         self.check_epsilons('vnv_3:T2DRES',
                             'vnv_4:T2DRES',
