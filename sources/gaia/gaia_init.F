@@ -519,6 +519,16 @@
           CALL OS( 'X=Y     ', SURF_DIS, SURFDIS_TEL)
           SURF_ENG%TYPR='Q'
           SURF_DIS%TYPR='Q'
+        ELSEIF (WTURB.GT.0) THEN
+          WRITE (LU,*) 'SURFACE ROLLERS NEEDED IN TOMAWAC ',
+     &                 'WHEN USING WAVE INDUCED TURBULENCE'
+          CALL PLANTE(1)
+        ENDIF
+      ELSE
+        IF (WTURB.GT.0) THEN
+          WRITE (LU,*) 'COUPLING WITH TOMAWAC NEEDED ',
+     &                 'WHEN USING WAVE INDUCED TURBULENCE'
+          CALL PLANTE(1)
         ENDIF
       ENDIF
       CALL GAIA_WAVE_TURBULENCE

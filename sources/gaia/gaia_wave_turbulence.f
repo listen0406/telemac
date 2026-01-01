@@ -6,7 +6,7 @@
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: HOULE,HN,SURF_ENG,SURF_DIS,TW,PI,
-     & NPOIN,KB,WTURB,HMIN
+     & NPOIN,KB,WTURB,HMIN,UW
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -32,7 +32,7 @@
 !
 !-----------------------------------------------------
 
-      IF (HOULE.AND.WTURB.EQ.1) THEN
+      IF (WTURB.EQ.1) THEN
         DO I=1,NPOIN
           CALL WNSCOU(KAPPA,(1.D0/TW%R(I)),HN%R(I))
           CW = MAX(2.D0*PI/(KAPPA*TW%R(I)),EPS1)
@@ -40,8 +40,10 @@
      &         (EXP(MAX(HN%R(I),HMIN)/
      &          MAX(SQRT(2.D0*SURF_ENG%R(I)*
      &         TW%R(I)/CW),EPS2))-1.D0)
+          UW%R(I)=SQRT(UW%R(I)**2+1.45D0*KB%R(I))
         ENDDO
-      ELSE        
+
+      ELSE
         CALL OS('X=0     ',X=KB)
       ENDIF
 
