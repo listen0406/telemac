@@ -240,7 +240,7 @@
         WRITE(LU,*) 'VALUE ',NCSIZE,' IS KEPT'
       ENDIF
 
-      WTURB         = MOTINT( ADRESS(1, 4) )
+      WTURB         = MOTINT( ADRESS(1, 5) )
       PRODUC        = MOTINT( ADRESS(1, 33) )
       OPTASS        = MOTINT( ADRESS(1, 34) )
       SLOPEFF       = MOTINT( ADRESS(1, 39) )
