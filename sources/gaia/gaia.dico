@@ -577,7 +577,8 @@ AIDE1 =
 'Effect of waves on turbulence:
  0= no effect
  1= Roelvink and Stive (1989)
- Note: Surface rollers must be switched on in TOMAWAC'
+ Note: Surface rollers must be switched on in TOMAWAC and the keyword
+\telkey{EFFECT OF WAVES} need to be YES.'
 /
 NOM = 'TYPE DE HOULE'
 NOM1 = 'TYPE OF WAVES'

@@ -132,21 +132,21 @@ In \gaia, the turbulence due to breaking waves can be calculated using the the k
 breaking waves is calculated using the relation of \cite{roelvink1989}:
 
 \begin{equation*}
-  \k_b = \frac{k_s}{\exp{h/L_{mix}}-1}
+  k_b = \frac{k_s}{\exp(h/L_{mix})-1}
 \end{equation*}
 
 Here $k_s$ is the wave averaged energy at the surface (in $m^2/s^2$), and $h$ is the water depth. 
 The wave averaged energy is calculated from the dissipation rate of surface roller energy $D_s$ using:
 
 \begin{equation*}
-  \k_s = (\frac{D_s}{\rho})^(2/3)
+  k_s = \left(\frac{D_s}{\rho}\right)^{2/3}
 \end{equation*}
 
 The mixing length $L_{mix}$ is calculated from the surface roller energy $E_r$, 
 the peak period $T_p$, and the wave celerety $c_w$ using:
 
 \begin{equation*}
-  \L_{mix} = \sqrt(\frac{2 E_r T_p}{\rho c_w})
+  L_{mix} = \sqrt{\frac{2 E_r T_p}{\rho c_w}}
 \end{equation*}
 
 
