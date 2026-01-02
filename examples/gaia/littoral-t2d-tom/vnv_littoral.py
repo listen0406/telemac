@@ -156,13 +156,13 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:GAIRES',
                             'fai_littoral_surfRol.slf',
                             eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
-                                 2.e-9])
+                                 2.e-9,1.E-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:GAIRES',
                             'fai_littoral_surfRol.slf',
                             eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
-                                 2.e-9])
+                                 2.e-9,1.E-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:GAIRES',
