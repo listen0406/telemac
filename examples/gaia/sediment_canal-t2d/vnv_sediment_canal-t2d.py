@@ -113,7 +113,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         from postel.plot_vnv import vnv_plot2d
         from postel.plot1d import plot1d
-        import matplotlib.pyplot as plt
         # Getting files
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
