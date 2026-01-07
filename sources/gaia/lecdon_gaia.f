@@ -646,7 +646,7 @@
       NESTOR=MOTLOG(ADRESS(3,25))
 !     V6P1
       KSCALC   =MOTLOG(ADRESS(3,26))
-      CFGACALC   =MOTLOG(ADRESS(3,28))
+      CFGACALC = MOTLOG(ADRESS(3,28))
 !
 !     Settling lag: determines choice between Rouse and Miles concentration profile
 !     SET_LAG = TRUE : Miles
