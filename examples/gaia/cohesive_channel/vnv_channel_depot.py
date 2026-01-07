@@ -183,7 +183,6 @@ class VnvStudy(AbstractVnvStudy):
 
         from postel.plot1d import plot1d
         import numpy as np
-        from postel.plot_vnv import vnv_plot2d
         import matplotlib.pyplot as plt
         from math import exp,sqrt
 
