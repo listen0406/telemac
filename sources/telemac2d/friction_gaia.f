@@ -19,7 +19,7 @@
 !! @param[in]     KFROTGA   FRICTION LAW ON BOTTOM
 !! @param[in]     NPOIN     NUMBER OF POINTS
 !! @param[in]     MESH      MESH STRUCTURE
-!! @param[in,out] Temp      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] TEMP      WORK BIEF_OBJ STRUCTURE
 !! @param[in]     TW        Wave period
 !! @param[in]     U         X-COMPONENT OF VELOCITY
 !! @param[in]     UW        Orbital wave velocity
@@ -33,7 +33,7 @@
      & CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      & IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
      & HOULE,XMVE,XMVS,VCE,GRAV,KARMAN,UW,TW,NSAND,
-     & NPOIN,NOMBLAY,Temp,MESH,CODE,ZERO_GA,ES,
+     & NPOIN,NOMBLAY,TEMP,MESH,CODE,ZERO_GA,ES,
      & CFGA)
 
       USE BIEF
@@ -48,26 +48,24 @@
       LOGICAL,            INTENT(IN)  :: KSCALC, CFGACALC, HOULE
       DOUBLE PRECISION,  INTENT(IN)   :: GRAV,KARMAN,VCE,FFONGA
       DOUBLE PRECISION,  INTENT(IN)   :: KSPRATIO,ZERO_GA, XMVE,XMVS
-      TYPE(BIEF_OBJ),    INTENT(INOUT):: Temp,CHESTR,CHESTRGA,CFGA,CF
+      TYPE(BIEF_OBJ),    INTENT(INOUT):: TEMP,CHESTR,CHESTRGA,CFGA,CF
       TYPE(BIEF_OBJ),    INTENT(IN)   :: ACLADM, TW, UW
       TYPE(BIEF_OBJ),    INTENT(INOUT):: KSP,KSR
       TYPE(BIEF_OBJ),    INTENT(IN)   :: H,HN,U,V
       TYPE(BIEF_MESH),   INTENT(INOUT):: MESH
       CHARACTER(LEN=24),  INTENT(IN)  :: CODE
       DOUBLE PRECISION,   INTENT(INOUT)  :: ES(NPOIN,NOMBLAY)      
-!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                     :: I
-      DOUBLE PRECISION            :: A
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I
+      DOUBLE PRECISION A
 !
 !     12.D0 WAS EXP(8.5*0.41)/EXP(1.D0)
 !     11.036D0 IS EXP(8.5*0.40)/EXP(1.D0)
 !     CONSIDERING THAT EXP(8.5*0.40) IS 30 INSTEAD OF 29.9641...
 !     0.40 IS THE KARMAN CONSTANT THAT SHOULD BE PARAMETERISED SOMEWHERE
       DOUBLE PRECISION, PARAMETER :: CSTE=11.036D0
-!
-! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-!
 !
 !-----------------------------------------------------------------------
 !     Friction law parameter either:
@@ -80,10 +78,10 @@
         CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
         CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
         IF (KSCALC) THEN
-          CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
+          CALL OS('X=N(Y,Z)',X=TEMP,Y=U,Z=V)
           CALL KS_GAIA(IKS,KS_GAI,KSP,KSR,KSPRATIO,HOULE,
      &                 GRAV,XMVE,XMVS,VCE,
-     &                 H,ACLADM,Temp,UW,TW,NPOIN)
+     &                 H,ACLADM,TEMP,UW,TW,NPOIN)
           IF (.NOT.CFGACALC) KFROTGA = 5
           DO I = 1, NPOIN
             CHESTRGA%R(I)=KS_GAI%R(I)
@@ -106,16 +104,16 @@
 !     - for set or KSCALC computed parameter -> applying friction law
       IF (((NSAND.GT.0).AND.(KSCALC)).OR.(CFGACALC)) THEN
         IF (CODE(1:9).EQ.'TELEMAC2D') THEN
-          CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
-          CALL FRICTION_CALC(1, CF%DIM1, KFROTGA, VCE, GRAV,
-     &                   KARMAN, CHESTRGA, HN, HN, Temp, CFGA)
-          CALL FRICTION_CALC(1, CF%DIM1, 5, VCE, GRAV,
-     &                   KARMAN, KS_GAI, H, H, Temp, CF_GAI)
+          CALL OS('X=N(Y,Z)',X=TEMP,Y=U,Z=V)
+          CALL FRICTION_CALC(1,CF%DIM1,KFROTGA,VCE,GRAV,KARMAN,
+     &                       CHESTRGA,HN,HN,TEMP,CFGA)
+          CALL FRICTION_CALC(1,CF%DIM1,5,VCE,GRAV,KARMAN,
+     &                       KS_GAI,H,H,TEMP,CF_GAI)
         ELSEIF (CODE(1:9).EQ.'TELEMAC3D') THEN
           CALL COEFRO(CFGA,HN,U,V,KARMAN,KFROTGA,CHESTRGA,GRAV,MESH,
-     &              Temp,.FALSE.)
+     &                TEMP,.FALSE.)
           CALL COEFRO(CF_GAI,H,U,V,KARMAN,5,KS_GAI,GRAV,MESH,
-     &              Temp,.FALSE.)
+     &                TEMP,.FALSE.)
         ENDIF
       ELSE
 !        CALL OV('X=Y     ', X=CFGA%R, Y=CF%R, DIM1=CF%DIM1)
@@ -125,10 +123,10 @@
           CF_GAI%R(I) = CF%R(I)
         ENDDO
       ENDIF
-!!     Last possibility: user defined friction coefficient
+!     Last possibility: user defined friction coefficient
       CALL USER_CFGA(CFGA)
-!!
-!!-----------------------------------------------------------------------
-!!
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
