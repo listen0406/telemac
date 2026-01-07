@@ -1,22 +1,9 @@
-!                   **********************
-                    SUBROUTINE USER_CFGA
-!                   **********************
+!> @brief USER INITIALISES THE GAIA FRICTION COEFFICIENT
+      SUBROUTINE USER_CFGA
      &(CFGA)
-!
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    MODIFIES THE GAIA FRICTION COEFFICIENT.
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
-!      USE INTERFACE_TELEMAC2D, EX_USER_CFGA => USER_CFGA
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
