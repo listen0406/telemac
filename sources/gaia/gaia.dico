@@ -633,9 +633,10 @@ RUBRIQUE =
 RUBRIQUE1 =
 'HYDRODYNAMICS';''
 AIDE =
-'Analogue du COEFFICIENT DE FROTTEMENT de TELEMAC mais dans GAIA'
+'Analogue de la \telkey{LOI DE FROTTEMENT SUR LE FOND} de \telemac mais
+dans \gaia.'
 AIDE1 =
-'Similar to FRICTION COEFFICIENT in TELEMAC but for GAIA'
+'Similar to \telkey{LAW OF BOTTOM FRICTION} in \telemac but for \gaia.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 4-USELESS
