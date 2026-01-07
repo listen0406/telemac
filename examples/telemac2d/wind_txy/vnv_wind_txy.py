@@ -93,6 +93,37 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+        #binary wind using new find variable.
+        #different mesh with spatialinterpolation
+        self.add_study('vnv_9',
+                       'telemac2d',
+                       't2d_wind_txy-flex1.cas')
+
+        cas = TelemacCas('t2d_wind_txy-flex1.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_10',
+                       'telemac2d',
+                       't2d_wind_txy-flex1_par.cas',
+                       cas=cas)
+
+        del cas
+
+        #binary wind using new find variable.
+        #same mesh with spatial interpolation
+        self.add_study('vnv_11',
+                       'telemac2d',
+                       't2d_wind_txy-flex2.cas')
+
+        cas = TelemacCas('t2d_wind_txy-flex2.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_12',
+                       'telemac2d',
+                       't2d_wind_txy-flex2_par.cas',
+                       cas=cas)
+
+        del cas
 
 
     def _check_results(self):
@@ -173,6 +204,38 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_8:T2DRES',
                             eps=[1.e-5])
 
+        # new find variable method, using same mesh.
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'f2d_wind_txy1.slf',
+                            eps=[1.e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:T2DRES',
+                            'f2d_wind_txy1.slf',
+                            eps=[1.e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'vnv_10:T2DRES',
+                            eps=[1.e-5])
+
+        # new find variable method, using same mesh.
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_11:T2DRES',
+                            'f2d_wind_txy_bin.slf',
+                            eps=[1.e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_12:T2DRES',
+                            'f2d_wind_txy_bin.slf',
+                            eps=[1.e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_11:T2DRES',
+                            'vnv_12:T2DRES',
+                            eps=[1.e-5])
+
 
     def _post(self):
         """
@@ -183,6 +246,7 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO')
         res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
         res_vnv_3_t2dres, _ = self.get_study_res('vnv_3:T2DRES')
+        res_vnv_9_t2dres, _ = self.get_study_res('vnv_9:T2DRES')
 
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
@@ -316,8 +380,29 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(15, 3),
                    fig_name='img/VelocityStreambintf')
 
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_9_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurface09bintf')
+
+        # Plotting VELOCITY at final final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_9_t2dres,
+                   record=-1,
+                   cbar_label='Velocity (m/s)',
+                   filled_contours=True,
+                   streamlines=True, streamlines_density=1,
+                   grid_resolution=[20, 50],
+                   fig_size=(15, 3),
+                   fig_name='img/VelocityStream09bintf')
+
 
         # Closing files
         res_vnv_1_t2dres.close()
         res_vnv_1_t2dgeo.close()
         res_vnv_3_t2dres.close()
+        res_vnv_9_t2dres.close()
