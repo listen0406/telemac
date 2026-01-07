@@ -1898,7 +1898,7 @@ The friction source term at the free surface can therefore be written as follows
 }
 \end{equation}
 
-There are three possibilities in \telemac{2D} for the wind friction coefficient:
+There are four possibilities in \telemac{2D} for the wind friction coefficient:
 \begin{itemize}
 \item defined as a constant, in which case, users have to provide the value of $\rho_{a} a_w/\rho$,
 \item defined as a function of the wind velocity in which case the coefficient
@@ -1917,6 +1917,12 @@ dimensionless $a_{w}$ is computed by \cite{FLATHER1979385}, as
 \item defined as a function of the wind velocity in which case the coefficient
 dimensionless $a_{w}$ is computed by \cite{Wu1982}, as
 $a_{w} = \min((0.8 + 0.065 \| \vec{u}_{w} \| ) 10^{-3}, 0.0025)$.
+\item using Charnocks's equation \cite{Charnock1955}, in which the sea surface roughness 
+$z_0$ is calculated using $z_0 = \beta_c u_*^2/g$, with $\beta_c$ Charnock's coefficient,
+which can vary in space and time, $u_*$ the friction velocity and $g$ the
+acceleration due to gravity. Because of the presence of $u_*$ in the relation
+for $z_0$, this relation is implicit and therefore, it is solved using Newton's
+method.
 \end{itemize}
 
 The maximum value in the Wu formula is very similar to the Flather maximum and

@@ -417,7 +417,8 @@ by a \telkey{COEFFICIENT OF WIND INFLUENCE FORMULA}:
 \begin{itemize}
 \item 0: constant value given by \telkey{COEFFICIENT OF WIND INFLUENCE},
 \item 1: Flather formula \cite{flather76} (default),
-\item 2: Wu formula \cite{Wu1982}.
+\item 2: Wu formula \cite{Wu1982},
+\item 3: Charnock's equation.
 \end{itemize}
 Further details are given below.
 \\
@@ -498,7 +499,7 @@ In fact, the influence of the wind depends on the smoothness (or, lack of it)
 of the free surface and the distance over which it acts (called the ``fetch'').
 The coefficient value can be obtained from many different formulas.
 
-Two formulas depending on the wind velocity are implemented in \telemac{2D} and
+Three formulas depending on the wind velocity are implemented in \telemac{2D} and
 can be chosen with the keyword \telkey{COEFFICIENT OF WIND INFLUENCE FORMULA}:
 
 \begin{itemize}
@@ -519,12 +520,20 @@ if $\| \vec{U}_{wind} \| > 19.22$ m/s & $a_{wind} = 2.513 \times 10^{-3}$ \\
 
 \item 2: Wu formula \cite{Wu1982}:
 $a_{wind} = \min((0.8 + 0.065 \| \vec{U}_{wind} \| ) 10^{-3}, 0.0025)$.
+
+\item 3: Charnock's equation, in which the sea surface roughness $z_0$ is
+calculated using $z_0 = \beta_c u_*^2/g$, with $\beta_c$ Charnock's coefficient,
+$u_*$ the friction velocity and $g$ the acceleration due to gravity.
 \end{itemize}
 
 The maximum value in the Wu formula is very similar to the Flather maximum and
 is used in \cite{Grey2025}.
 
-If using \telkey{COEFFICIENT OF WIND INFLUENCE FORMULA} = 1 or 2,
+Charnock's coefficient $\beta_c$ can vary in space and time, for instance when
+using data from a large scale atmospheric model. In that case, a variable called
+\telkey{CHARNOCK} can be specified in the atmospheric data file.
+
+If using \telkey{COEFFICIENT OF WIND INFLUENCE FORMULA} = 1, 2 or 3,
 the value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.
 \\
 

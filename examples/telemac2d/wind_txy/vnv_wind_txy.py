@@ -94,6 +94,21 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        #charnock read from file
+        self.add_study('vnv_9',
+                       'telemac2d',
+                       't2d_wind_txy_binCharnock.cas')
+
+        cas = TelemacCas('t2d_wind_txy_binCharnock.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_10',
+                       'telemac2d',
+                       't2d_wind_txy_binCharnock_par.cas',
+                       cas=cas)
+
+        del cas
+
 
     def _check_results(self):
         """
@@ -171,6 +186,21 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_7:T2DRES',
                             'vnv_8:T2DRES',
+                            eps=[1.e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'f2d_wind_txy_binCharnock.slf',
+                            eps=[1.e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:T2DRES',
+                            'f2d_wind_txy_binCharnock.slf',
+                            eps=[1.e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'vnv_10:T2DRES',
                             eps=[1.e-5])
 
 
