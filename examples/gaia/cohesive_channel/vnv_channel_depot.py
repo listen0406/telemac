@@ -241,8 +241,6 @@ class VnvStudy(AbstractVnvStudy):
         res, _ = self.get_study_res('vnv_3:T2DRES')
         l, _, c = res.get_timeseries_on_polyline('COH SEDIMENT1',line,line_num)
 
-        time_index = -1  # first frame
-
         _, ax = plt.subplots(figsize=(5, 4))
 
         cpt = 0
