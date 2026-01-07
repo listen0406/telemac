@@ -3824,9 +3824,9 @@ RUBRIQUE1 =
 'FRICTION';''
 NIVEAU = 1
 AIDE =
-'Permet un calcul du coefficient de frottement spécifique pour GAIA'
+'Permet un calcul du coefficient de frottement specifique pour \gaia.'
 AIDE1 =
-'Allows computation of a specific friction coefficient for GAIA'
+'Allows the computation of a specific friction coefficient for \gaia.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 21-SEDIMENTOLOGY
