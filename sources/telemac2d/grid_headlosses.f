@@ -191,7 +191,7 @@
           IF(AIRE.GT.1.D-6) THEN
             SOM = 1.D0 / AIRE
           ELSE
-            WRITE(LU,*) 'DRAGFO: AREA OF ZONE EQUAL TO ZERO'
+            WRITE(LU,*) 'GRID HEADLOSS: AREA OF ZONE EQUAL TO ZERO'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -217,17 +217,11 @@
                   WRITE(NSORGRD,*)
      &            'TIME,NUM,NBAR,K,O_B,O_G,UP_V,UP_H,ANG,NSP'
                 ELSE
-                  WRITE(LU,*) 'WRITING IN OUTPUT GRID FILE'
                   WRITE(NSORGRD,1026) AT,IGRD,NBAR%I(IGRD),K,O_B,
      &            O_G,UNORM,H_AM,ANGLE,N_SP_IM
                 ENDIF
               ENDIF
             ENDIF
-            WRITE(LU,*) 'GRID ',IGRD,' DISCHARGE COEFFICIENT OF ',K,
-     &                  ' M3/S LATERAL OBSTRUCTION OF',O_B,
-     &                  'GLOBAL OBSTRUCTION OF',O_G
-            WRITE(LU,*) 'ANGLE WITH FLOW',ANGLE
-            WRITE(LU,*) 'KEPT AREA',AIRE
           ENDIF
         ENDDO !NGRIDS
       ELSEIF(FMLGRD.EQ.0) THEN
