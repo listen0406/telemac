@@ -1,7 +1,8 @@
 Latest changes
 ==============
-GAIA: setting specific GAIA friction (routine located in T2D); adding 
-testcases for the bed roughness at sediment scale option.
+
+GAIA: setting specific GAIA friction.
+New testcases for the bed roughness at sediment scale option.
 
 TELEMAC-2D: Removing unused NDEF parameter from several friction routines.
 
