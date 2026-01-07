@@ -30,5 +30,5 @@ COEFFICIENT FOR DIFFUSION OF SUSPENDED SEDIMENTS  : 1.E-6
 /----------------------------------------------------------------------/
 / SEDIMENT IMPACT ON HYDRO                                             /
 /----------------------------------------------------------------------/
-COMPUTE BED ROUGHNESS AT SEDIMENT SCALE: YES
-BED ROUGHNESS PREDICTOR OPTION         :1
+COMPUTE BED ROUGHNESS AT SEDIMENT SCALE : YES
+BED ROUGHNESS PREDICTOR OPTION          : 1
