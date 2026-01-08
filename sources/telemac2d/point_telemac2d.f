@@ -1339,26 +1339,27 @@
       CALL ALLBLO(FLUHTEMP ,'FLUHTE')
       CALL ALLBLO(HT       ,'HT    ')
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+        IF (REF.GT.0) THEN
+          WRITE(LU,*) 'REFINEMENT LEVELS NOT COMPATIBLE WITH FV'
+          CALL PLANTE(1)
+        ENDIF
         CALL BIEF_ALLVEC(1,QU       ,'QU    ',IELM1,1        ,1,MESH)
         CALL BIEF_ALLVEC(1,QV       ,'QV    ',IELM1,1        ,1,MESH)
         CALL BIEF_ALLVEC(1,HSTOK    ,'HSTOK ',IELM1,1        ,1,MESH)
         CALL BIEF_ALLVEC(1,HCSTOK   ,'HCSTOK',2    ,MESH%NSEG,0,MESH)
         CALL BIEF_ALLVEC(2,LOGFR    ,'LOGFR ',IELM1,1        ,1,MESH)
-        CALL BIEF_ALLVEC(1,HC       ,'HC    ',2    ,
-     &                   MESH%NSEG*4**REF,0,MESH)
-        CALL BIEF_ALLVEC(1,DSZ      ,'DSZ   ',2    ,MESH%NSEG*4**REF,
-     &                   0,MESH)
+        CALL BIEF_ALLVEC(1,HC       ,'HC    ',2    ,MESH%NSEG,0,MESH)
+        CALL BIEF_ALLVEC(1,DSZ      ,'DSZ   ',2    ,MESH%NSEG,0,MESH)
         CALL BIEF_ALLVEC(1,FLUX_OLD ,'FLUOLD',IELM1,3        ,1,MESH)
-        CALL BIEF_ALLVEC(2,NEISEG   ,'NEISEG',2    ,
-     &                   MESH%NSEG*4**REF,0,MESH)
-        CALL BIEF_ALLVEC(1,FLUX,'FLUX  ',6*NPOIN+1,1,0,MESH)
+        CALL BIEF_ALLVEC(2,NEISEG   ,'NEISEG',2    ,MESH%NSEG,0,MESH)
+        CALL BIEF_ALLVEC(1,FLUX     ,'FLUX  ',6*NPOIN+1,1    ,0,MESH)
         IF(NTRAC.GT.0) THEN
           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT    ,NTRAC,1,'FLUXT ',
-     &                              MESH%NSEG*4**REF,1,0,MESH)
+     &                              MESH%NSEG,1,0,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT_OLD,NTRAC,1,'FLUTOL',
-     &                              MESH%NSEG*4**REF,1,0,MESH)
+     &                              MESH%NSEG,1,0,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,NTRAC,1,'FLUHTE',
-     &                              MESH%NSEG*4**REF,1,0,MESH)
+     &                              MESH%NSEG,1,0,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(HT       ,NTRAC,1,'HT    ',
      &                              IELM1    ,1,1,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(SMTR     ,NTRAC,1,'SMTR  ',
