@@ -60,6 +60,21 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_deferl10.cas')
 
+        # deferl20 scalar mode; new scheme
+        self.add_study('vnv_20',
+                       'tomawac',
+                       'tom_deferl20.cas')
+
+        # deferl21 scalar mode; new scheme
+        self.add_study('vnv_21',
+                       'tomawac',
+                       'tom_deferl21.cas')
+                       
+        # deferl40 scalar mode; new scheme
+        self.add_study('vnv_40',
+                       'tomawac',
+                       'tom_deferl40.cas')
+                       
 
 
     def _check_results(self):
@@ -101,6 +116,21 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_10:WACRES',
                             'fom_deferl10.slf',
                             eps=[1e-8])
+                            
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_20:WACRES',
+                            'fom_deferl20.slf',
+                            eps=[1e-8]) 
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_21:WACRES',
+                            'fom_deferl21.slf',
+                            eps=[1e-8])  
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_40:WACRES',
+                            'fom_deferl40.slf',
+                            eps=[1e-8])                            
 
 
     def _post(self):
