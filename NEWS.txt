@@ -1,5 +1,6 @@
 Latest changes
 ==============
+TELEMAC-2D: Removing unused NDEF parameter from several friction routines.
 
 Build: building TELEMAC on Windows without MPI now works correctly. Fix a
 regression introduced when switching the build system to CMake.
