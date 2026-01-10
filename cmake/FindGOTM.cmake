@@ -55,6 +55,7 @@ if(GOTM_INCLUDE_DIR)
 
   if(run_result EQUAL 0)
     string(STRIP "${GOTM_VERSION}" GOTM_VERSION)
+    string(REPLACE "v" "" GOTM_VERSION "${GOTM_VERSION}")
   else()
     set(GOTM_VERSION "Unknown")
   endif()
