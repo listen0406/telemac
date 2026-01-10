@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: add charnock wind drag equation.
+New option (3) for keyword COEFFICIENT OF WIND INFLUENCE FORMULA.
+New keyword: CHARNOCK COEFFICIENT: value of Charnock's parameter.
+
 Build: building TELEMAC on Windows without MPI now works correctly. Fix a
 regression introduced when switching the build system to CMake.
 
