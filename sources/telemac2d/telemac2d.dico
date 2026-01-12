@@ -1361,6 +1361,238 @@ for running the code,i.e.:
 \end{itemize}
 \telemac{2d} can compute some of these variables from others.'
 /
+NOM = 'VARIABLES POUR LES SORTIES SPECTRALES'
+NOM1 = 'VARIABLES FOR SPECTRAL PRINTOUTS'
+TYPE = STRING
+INDEX = 4
+TAILLE = 1
+DEFAUT = 'S'
+DEFAUT1 = 'S'
+MNEMO = 'VARDES'
+CHOIX =
+'U="vitesse suivant l axe des x (m/s)"';
+'V="vitesse suivant l axe des y (m/s)"';
+'C="celerite des ondes (m/s)"';
+'H="hauteur d eau (m)"';
+'S="cote de surface libre (m)"';
+'B="cote du fond (m)"';
+'F="nombre de Froude"';
+'Q="debit scalaire du fluide (m2/s)"';
+'Ti="traceur i etc."';
+'T*="tous les traceurs."';
+'T1*="tous les traceurs 10 a 19."';
+'K="energie turbulente du modele k-epsilon (J/kg)"';
+'E="dissipation de l energie turbulente (W/kg)"';
+'D="viscosite turbulente (m2/s)"';
+'I="debit suivant l axe des x (m2/s)"';
+'J="debit suivant l axe des y (m2/s)"';
+'M="vitesse scalaire (m/s)"';
+'X="vent suivant l axe des x (m/s)"';
+'Y="vent suivant l axe des y (m/s)"';
+'P="pression atmospherique (Pa)"';
+'W="coefficient de frottement sur le fond"';
+'A="derive en x (m)"';
+'G="derive en y (m)"';
+'L="nombre de Courant"';
+'N="variable supplementaire N"';
+'O="variable supplementaire O"';
+'R="variable supplementaire R"';
+'Z="variable supplementaire Z"';
+'MAXZ="cote maximum (m)"';
+'TMXZ="temps de la cote maximum (s)"';
+'MAXV="vitesse maximum (m/s)"';
+'TMXV="temps de la vitesse maximum (s)"';
+'US="vitesse de frottement (m/s)"';
+'G1="gradient 1, etc."';
+'TAU_S="contrainte dans le sens du courant (N/m2)"';
+'1/R="inverse du rayon de courbure local (1/m)"';
+'OMEGA="vorticite (1/s)"';
+'WDIST="distance au mur le plus proche (m)"';
+'ZRL="niveau de reference pour Nestor (m)"';
+'CSO2="concentration de saturation en oxygene (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene (\%)"'
+CHOIX1 =
+'U="velocity along x axis (m/s)"';
+'V="velocity along y axis (m/s)"';
+'C="wave celerity (m/s)"';
+'H="water depth (m)"';
+'S="free surface elevation (m)"';
+'B="bottom elevation (m)"';
+'F="Froude number"';
+'Q="scalar flowrate of fluid (m2/s)"';
+'Ti="tracer i etc."';
+'T*="all the tracers."';
+'T1*="all the tracers 10 to 19."';
+'K="turbulent kinetic energy in k-epsilon model (J/kg)"';
+'E="dissipation of turbulent energy (W/kg)"';
+'D="turbulent viscosity (m2/s)"';
+'I="flowrate along x axis (m2/s)"';
+'J="flowrate along y axis (m2/s)"';
+'M="scalar velocity (m/s)"';
+'X="wind along x axis (m/s)"';
+'Y="wind along y axis (m/s)"';
+'P="air pressure (Pa)"';
+'W="friction coefficient"';
+'A="drift along x (m)"';
+'G="drift along y (m)"';
+'L="Courant number"';
+'N="supplementary variable N"';
+'O="supplementary variable O"';
+'R="supplementary variable R"';
+'Z="supplementary variable Z"';
+'MAXZ="maximum elevation (m)"';
+'TMXZ="time of maximum elevation (s)"';
+'MAXV="maximum velocity (m/s)"';
+'TMXV="time of maximum velocity (s)"';
+'US="friction velocity (m/s)"';
+'G1="gradient 1, etc."';
+'TAU_S="streamwise stress (N/m2)"';
+'1/R="reverse of local radius of curvature (1/m)"';
+'OMEGA="vorticity (1/s)"';
+'WDIST="distance to the closest wall (m)"';
+'ZRL="reference level for Nestor (m)"';
+'CSO2="oxygen saturation concentration (mgO2/l)"';
+'O2SAT="percentage of oxygen saturation (\%)"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'FICHIERS DE SORTIE';'FICHIERS RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'RESULTS FILES'
+COMPOSE = ','
+NIVEAU = 0
+AIDE =
+'Noms des variables ecrites dans FICHIER DES SPECTRES.
+Chaque variable est representee par une lettre (choix des
+separateurs libre). Les possibilites sont :
+\begin{itemize}
+\item U : vitesse suivant $x$ (m/s) ;
+\item V : vitesse suivant $y$ (m/s) ;
+\item C : celerite des ondes (m/s) ;
+\item H : hauteur d eau (m) ;
+\item S : cote de surface libre (m) ;
+\item B : cote du fond (m) ;
+\item F : nombre de Froude ;
+\item Q : debit scalaire du fluide (m$^2$/s) ;
+\item Ti: traceur $i$, avec $i$ le numero du traceur ;
+\item T*: tous les traceurs ;
+\item T1*: traceurs de 10 a 19 ;
+\item K : energie turbulente du modele $k-\epsilon$ (J/kg) ;
+\item E : dissipation de l energie turbulente (W/kg) ;
+\item D : viscosite turbulente (m$^2$/s) ;
+\item I : debit suivant $x$ (m$^2$/s) ;
+\item J : debit suivant $y$ (m$^2$/s) ;
+\item M : vitesse scalaire (m/s) ;
+\item X : vent suivant $x$ (m/s) ;
+\item Y : vent suivant $y$ (m/s) ;
+\item P : pression atmospherique (Pa) ;
+\item W : coefficient de frottement sur le fond ;
+\item A : derive en $x$ (m) ;
+\item G : derive en $y$ (m) ;
+\item L : nombre de Courant ;
+\item MAXZ : cote maximum (m) ;
+\item TMXZ : temps de la cote maximum (s) ;
+\item MAXV : vitesse maximum (m/s) ;
+\item TMXV : temps de la vitesse maximum (s) ;
+\item US : vitesse de frottement (m/s) ;
+\item Gn: gradient differencie, avec n le numero de reference du
+gradient ;
+\item TAU\_S : contrainte dans le sens du courant (N/m$^2$) ;
+\item 1/R : inverse du rayon de courbure local (1/m) ;
+\item OMEGA : vorticite (1/s) ;
+\item WDIST : distance au mur le plus proche (m) ;
+\item ZRL : niveau de reference pour Nestor (m) ;
+\item CSO2 : concentration de saturation en oxygene (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene (\%).
+\end{itemize}
+4 champs libres sont utilisables pour ecrire des variables creees
+dans le fichier des resultats.
+Ces variables doivent etre calculees dans le PRERES\_TELEMAC2D et leur
+nom ecrit dans NOMVAR\_TELEMAC2D.
+Ces 7 champs sont :
+N, O, R, Z qui correspondent aux tableaux PRIVE(1,1) a PRIVE(1,4).
+Contrairement aux variables precedentes, celles-ci sont conservees
+dans tout le programme et peuvent donc etre reutilisees. Dans ce
+dernier cas ne pas oublier de donner une taille suffisante au tableau
+PRIVE.
+Il est ainsi possible de limiter la taille des fichiers de resultats
+pour de gros calculs.
+Cependant, en cas de reprise de calcul, le code doit disposer dans le
+fichier des resultats des informations necessaires a sa poursuite :
+\begin{itemize}
+\item vitesses U et V ;
+\item hauteur d eau H ;
+\item cote du fond B.
+\end{itemize}
+Toutefois, TELEMAC-2D peut recalculer certaines des variables a
+partir d autres.'
+AIDE1 =
+'Names of variables which will be written in the spectrak results file. 
+Each variable is represented by a letter (free separators).
+The possible choices are:
+\begin{itemize}
+\item U: velocity along $x$ axis (m/s),
+\item V: velocity along $y$ axis (m/s),
+\item C: wave celerity (m/s),
+\item H: water depth (m),
+\item S: free surface elevation (m),
+\item B: bottom elevation (m),
+\item F: Froude number,
+\item Q: scalar flowrate of fluid (m$^2$/s),
+\item Ti: tracer $i$, with $i$ the tracer number,
+\item T*: every tracer,
+\item T1*: tracers from 10 to 19,
+\item K: turbulent kinetic energy in $k-\epsilon$ model (J/kg),
+\item E: dissipation of turbulent energy (W/kg),
+\item D: turbulent viscosity (m$^2$/s),
+\item I: flowrate along $x$ axis (m$^2$/s),
+\item J: flowrate along $y$ axis (m$^2$/s),
+\item M: scalar velocity (m/s),
+\item X: wind along $x$ axis (m/s),
+\item Y: wind along $y$ axis (m/s),
+\item P: air pressure (Pa),
+\item W: friction coefficient,
+\item A: drift along $x$ (m),
+\item G: drift along $y$ (m),
+\item L: Courant number,
+\item MAXZ: maximum elevation (m),
+\item TMXZ: time of maximum elevation (s),
+\item MAXV: maximum velocity (m/s),
+\item TMXV: time of maximum velocity (s),
+\item US: friction velocity (m/s),
+\item Gn: differentiated gradient, with n the gradient reference number,
+\item TAU\_S: streamwise stress (N/m$^2$),
+\item 1/R: reverse of local radius of curvature (1/m),
+\item OMEGA: vorticity (1/s),
+\item WDIST: distance to the closest wall (m),
+\item ZRL: reference level for Nestor (m),
+\item CSO2: oxygen saturation concentration (mgO2/l),
+\item O2SAT: percentage of oxygen saturation (\%).
+\end{itemize}
+4 other variables are also available to the user
+to write created variables results.
+These user variables should be computed in
+\telfile{PRERES\_TELEMAC2D} subroutine and their name
+should be written in \telfile{NOMVAR\_TELEMAC2D} subroutine.
+These seven variables are as follows:
+N, O, R, Z which correspond to arrays \telfile{PRIVE(1,1)} up to
+\telfile{PRIVE(1,4)}.
+Unlike the previous variables, they are kept throughout the program,
+so that they can be used again.
+In the latter case, do not forget to provide the
+array \telkey{PRIVE} with sufficiently large dimensions in
+the FORTRAN FILE.
+The size of the \telkey{RESULTS FILE} can be limited with this keyword.
+However, if a computation must be continued, the
+\telkey{RESULTS FILE} should contain the appropriate information
+for running the code,i.e.:
+\begin{itemize}
+\item velocities $U$ and $V$,
+\item water depth $H$,
+\item bottom elevation $B$.
+\end{itemize}
+\telemac{2d} can compute some of these variables from others.'
+/
 NOM = 'NOMBRE DE TABLEAUX PRIVES'
 NOM1 = 'NUMBER OF PRIVATE ARRAYS'
 TYPE = INTEGER
@@ -1504,6 +1736,64 @@ si le fichier geo est aussi donnee en longitude-latitude.'
 AIDE1 =
 'Gives the coordinates of the result file in longitude-latitude
 if the geometry file is also given in longitude-latitude.'
+/
+NOM = 'FORMAT DU FICHIER DES SPECTRES'
+NOM1 = 'SPECTRAL FILE FORMAT'
+TYPE = STRING
+INDEX = 5
+TAILLE = 1
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+MNEMO = 'T2D\_FILES(T2DSPE)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'FICHIERS DE SORTIE';'FICHIERS RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'RESULTS FILES'
+NIVEAU = 0
+AIDE =
+'Format du \telkey{FICHIERS DES SPECTRES}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{SPECTRAL FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+/
+NOM = 'FICHIER DES SPECTRES'
+NOM1 = 'SPECTRAL FILE'
+TYPE = STRING
+INDEX = 12
+TAILLE = 1
+SUBMIT = 'T2DSPE-WRITE;T2DSPE;OBLIG;BIN;ECR;SELAFIN'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DSPE)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'FICHIERS DE SORTIE';'FICHIERS RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'RESULTS FILES'
+NIVEAU = 0
+AIDE =
+'Nom du fichier dans lequel seront ecrits les resultats du
+calcul des spectres'
+AIDE1 =
+'Name of the file into which the spectral results
+are written.'
 /
 NOM = 'FORMAT DU FICHIER DE RESULTATS BINAIRE'
 NOM1 = 'BINARY RESULTS FILE FORMAT'
@@ -2316,16 +2606,25 @@ INDEX = 59
 TAILLE = 2
 DEFAUT = 0.;0.
 DEFAUT1 = 0.;0.
-MNEMO = 'TAFBGN,TAFEND'
+MNEMO = 'TAFBIN'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'FICHIERS DE SORTIE';'FOURIER'
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'FOURIER'
 NIVEAU = 0
 AIDE =
-'Pour le calcul du marnage et de la phase de la maree.'
+'Instants utilises pour calculer l''amplitude et la phase des marees. 
+La premiere valeur indique l''heure de debut du calcul de 
+l''amplitude des marees. Toutes les autres valeurs indiquent l''heure 
+de fin d''une periode et le debut de la periode suivante. Chaque 
+periode est ajoutee sous forme d''etape temporelle distincte aux 
+fichiers de sortie spectrale.'
 AIDE1 =
-'For computing tidal range and phase of tide.'
+'Time instances used for computing tidal range and phase of tide. 
+The first value gives the start time for the tidal range computation.
+All other values give the end time of a period and the start of the 
+next period. Each period is added as a separate time step to the 
+spectral output files.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 2-HYDRO

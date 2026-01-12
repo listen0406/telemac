@@ -28,6 +28,7 @@
       USE DECLARATIONS_SPECIAL
       USE COUPLE_MOD
       USE OBSTACLES
+
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -2178,6 +2179,7 @@
 ! THE TIME LOOP ENDS HERE
 !=======================================================================
 !
+
       IF(PASS.NE.1) THEN
         IF(LISTIN) WRITE(LU,19)
 19      FORMAT(/,1X,'END OF TIME LOOP',////)

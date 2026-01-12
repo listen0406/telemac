@@ -10,6 +10,7 @@
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING
       USE DECLARATIONS_WAQTEL, ONLY : IND_O2
       USE OUT_HISTORY, ONLY : HISTPERIOD,YAHIST
+      USE SPECTRE, ONLY : SPECTRE_CALC
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -94,7 +95,7 @@
       ELSE
         LEOHIS = .FALSE.
       ENDIF
-      LEO = LEO.OR.LEOHIS
+      LEO = LEO.OR.LEOHIS.OR.(NPERIAF.GT.0)
 !
 !     NO PRINT OUT, NO OUTPUT TO FILE: EXITS
       IF(.NOT.LEO) GO TO 1000
@@ -111,7 +112,7 @@
 ! CELERITY OF WAVES = SQRT(GH) : PUT INTO T2_10
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(3)) THEN
+      IF(LEO.AND.(SORG2D(3).OR.SORGSP2(3))) THEN
         DO I=1,NPOIN2
           T2_10%R(I)=SQRT(GRAV*MAX(H%R(I),0.D0))
         ENDDO
@@ -121,7 +122,7 @@
 ! FREE SURFACE (= H + ZF) : PUT INTO T2_01
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(5)) THEN
+      IF(LEO.AND.(SORG2D(5).OR.SORGSP2(5))) THEN
         CALL OS('X=Y+Z   ', X=T2_01, Y=H, Z=ZF)
       ENDIF
 !
@@ -129,7 +130,7 @@
 ! FROUDE NUMBER = U/SQRT(GH) : PUT INTO T2_02
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(7)) THEN
+      IF(LEO.AND.(SORG2D(7).OR.SORGSP2(7))) THEN
         DO I=1,NPOIN2
           T2_02%R(I)=SQRT(  (U2D%R(I)**2+V2D%R(I)**2)
      &                     /(GRAV*MAX(H%R(I),1.D-3))   )
@@ -140,7 +141,7 @@
 ! SCALAR DISCHARGE : PUT INTO T2_03
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(8)) THEN
+      IF(LEO.AND.(SORG2D(8).OR.SORGSP2(8))) THEN
         CALL OS( 'X=N(Y,Z)' , X=T2_03 , Y=U2D, Z=V2D )
         CALL OS( 'X=XY    ' , X=T2_03 , Y=H )
       ENDIF
@@ -149,7 +150,7 @@
 ! DISCHARGE ALONG X : PUT INTO T2_04
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(13)) THEN
+      IF(LEO.AND.(SORG2D(13).OR.SORGSP2(13))) THEN
         CALL OS( 'X=YZ    ' , X=T2_04 , Y=H , Z=U2D )
       ENDIF
 !
@@ -157,7 +158,7 @@
 ! DISCHARGE ALONG Y : PUT INTO T2_05
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(14)) THEN
+      IF(LEO.AND.(SORG2D(14).OR.SORGSP2(14))) THEN
         CALL OS( 'X=YZ    ' , X=T2_05 , Y=H , Z=V2D )
       ENDIF
 !
@@ -165,7 +166,7 @@
 ! NORM OF VELOCITY : PUT INTO T2_06
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(15)) THEN
+      IF(LEO.AND.(SORG2D(15).OR.SORGSP2(15))) THEN
         CALL OS( 'X=N(Y,Z)' , X=T2_06 , Y=U2D , Z=V2D )
       ENDIF
 !
@@ -177,10 +178,10 @@
 !     IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) THEN
 !       CALL OS( 'X=0     ' , X=S3D_EPAI)
 !     ENDIF
-      IF(LEO.AND.SORG2D(25).AND.LT.EQ.0) THEN
+      IF(LEO.AND.(SORG2D(25).OR.SORGSP2(25)).AND.LT.EQ.0) THEN
         CALL OS( 'X=0     ' , X=S3D_FLUER)
       ENDIF
-      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) THEN
+      IF(LEO.AND.(SORG2D(26).OR.SORGSP2(26)).AND.LT.EQ.0) THEN
         CALL OS( 'X=0     ' , X=S3D_FLUDP)
       ENDIF
 !
@@ -188,7 +189,7 @@
 ! FRICTION VELOCITY
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(31)) THEN
+      IF(LEO.AND.(SORG2D(31).OR.SORGSP2(31))) THEN
         CALL OS( 'X=SQR(Y)' , X=T2_07 , Y=UETCAR )
       ENDIF
 !
@@ -196,7 +197,9 @@
 ! SOLID DISCHARGE (ALL 3 DONE IF ONE ASKED)
 !=======================================================================
 !
-      IF(LEO.AND.(SORG2D(32).OR.SORG2D(33).OR.SORG2D(34))) THEN
+      IF(LEO.AND.((SORG2D(32).OR.SORG2D(33).OR.SORG2D(34)).OR.
+     & (SORGSP2(32).OR.SORGSP2(33).OR.SORGSP2(34)))) THEN
+
 !       QS IN T2_11, QSX IN T2_12, QSY IN T2_13
 !       GIVING A STRUCTURE OF LINEAR 2D VECTOR, LIKE H
         CALL CPSTVC(H,T2_11)
@@ -226,7 +229,7 @@
         CALL OS('X=CX    ',X=T2_12,C=1.D0/S3D_RHOS)
         CALL OS('X=CX    ',X=T2_13,C=1.D0/S3D_RHOS)
 !       QS AS NORM OF QSX AND QSY
-        IF(SORG2D(32)) THEN
+        IF(SORG2D(32).OR.SORGSP2(32)) THEN
           CALL OS( 'X=N(Y,Z)' , X=T2_11 , Y=T2_12 , Z=T2_13 )
         ENDIF
       ENDIF
@@ -237,7 +240,8 @@
 !
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
-          IF(LEO.AND.SORG2D(ADR_TRAC_2D+I-1)) THEN
+          IF(LEO.AND.(SORG2D(ADR_TRAC_2D+I-1).OR.
+     &               SORGSP2(ADR_TRAC_2D+I-1))) THEN
             CALL VERMOY(TRAV2%ADR(ADR_TRAV2+I)%P%R,
      &                  TRAV2%ADR(ADR_TRAV2+I)%P%R,
      &                  TA%ADR(I)%P%R,TA%ADR(I)%P%R,1,Z,
@@ -259,25 +263,25 @@
 ! VELOCITY COMPONENTS AT THE SURFACE
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(39)) THEN
+      IF(LEO.AND.(SORG2D(39).OR.SORGSP2(39))) THEN
         DO I=1,NPOIN2
           T2_14%R(I) = U%R(I+NPOIN3-NPOIN2)
         ENDDO
       ENDIF
 !
-      IF(LEO.AND.SORG2D(40)) THEN
+      IF(LEO.AND.(SORG2D(40).OR.SORGSP2(40))) THEN
         DO I=1,NPOIN2
           T2_15%R(I) = V%R(I+NPOIN3-NPOIN2)
         ENDDO
       ENDIF
 !
-      IF(LEO.AND.SORG2D(41)) THEN
+      IF(LEO.AND.(SORG2D(41).OR.SORGSP2(41))) THEN
         DO I=1,NPOIN2
           T2_16%R(I) = W%R(I+NPOIN3-NPOIN2)
         ENDDO
       ENDIF
 !
-      IF(LEO.AND.SORG2D(42)) THEN
+      IF(LEO.AND.(SORG2D(42).OR.SORGSP2(42))) THEN
         DO I=1,NPOIN2
           T2_17%R(I) = SQRT(T2_14%R(I)**2+T2_15%R(I)**2+T2_16%R(I)**2)
         ENDDO
@@ -289,7 +293,8 @@
 !
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
-          IF(LEO.AND.SORG2D(ADR_TRAC_2D+NTRAC+I-1)) THEN
+          IF(LEO.AND.(SORG2D(ADR_TRAC_2D+NTRAC+I-1).OR.
+     &               SORGSP2(ADR_TRAC_2D+NTRAC+I-1))) THEN
             DO J=1,NPOIN2
               TRAV2%ADR(ADR_TRAV2+NTRAC+I)%P%R(J) =
      &        TA%ADR(I)%P%R(J+NPOIN3-NPOIN2)
@@ -302,7 +307,7 @@
 ! DEPTH-AVERAGED CSO2
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(43)) THEN
+      IF(LEO.AND.(SORG2D(43).OR.SORGSP2(44))) THEN
         CALL VERMOY(T2_18%R,T2_18%R,CSO2%R,CSO2%R,1,Z,
      &              T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,NPLAN,OPTBAN)
       ENDIF
@@ -318,7 +323,7 @@
 ! HYDROSTATIC PRESSURE
 !=======================================================================
 !
-      IF(NONHYD.AND.LEO.AND.SORG3D(12)) THEN
+      IF(NONHYD.AND.LEO.AND.(SORG3D(12).OR.SORGSP3(12))) THEN
         CALL PHSTAT(PH%R,DELTAR%R,Z,T3_01%R,T3_02%R,RHO0,GRAV,
      &              NPOIN3,NPOIN2,NPLAN)
       ENDIF
@@ -327,7 +332,7 @@
 ! FOR RESTARTS, STORAGE OF DH AND HN IN A 3D ARRAY
 !=======================================================================
 !
-      IF(LEO.AND.(SORG3D(19).OR.(SOREST(19).AND.
+      IF(LEO.AND.(SORG3D(19).OR.SORGSP3(19).OR.(SOREST(19).AND.
 !        INITIAL CONDITIONS NOW ALWAYS WANTED, THOUGH NOT USED
      &   (LT.EQ.0.OR.LT.EQ.NIT)))) THEN
         DO I=1,NPOIN2
@@ -345,11 +350,12 @@
 ! COMPUTES PERCENTAGE OF OXYGEN SATURATION (3D AND/OR VERTICAL AVERAGE)
 !=======================================================================
 !
-      IF(LEO.AND.(SORG3D(33).OR.SORG2D(44))) THEN
+      IF(LEO.AND.(SORG3D(33).OR.SORG2D(44).OR.
+     &           SORGSP3(33).OR.SORGSP2(44))) THEN
         DO I=1,NPOIN3
           T3_04%R(I) = TA%ADR(IND_O2)%P%R(I)/CSO2%R(I)*100.D0
         ENDDO
-        IF(SORG2D(44)) THEN
+        IF(SORG2D(44).OR.SORGSP2(44)) THEN
           CALL VERMOY(T2_19%R,T2_19%R,T3_04%R,T3_04%R,1,Z,
      &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,NPLAN,
      &                OPTBAN)
@@ -370,6 +376,19 @@
             MAXZTMAXZ%R(I) = 0.D0
           ENDDO
         ENDIF
+      ENDIF
+!
+!=======================================================================
+! FOR SPECTRA
+!=======================================================================
+!
+      IF (T3D_FILES(T3DSP2)%NAME.NE.' ') THEN
+        CALL SPECTRE_CALC(LT,AT,NPOIN2,SORGSP2,MAXVAR,VARSOR,PERIAF,1,
+     &   TEXTE,T3D_FILES(T3DSP2))
+      ENDIF
+      IF (T3D_FILES(T3DSP3)%NAME.NE.' ') THEN
+        CALL SPECTRE_CALC(LT,AT,NPOIN3,SORGSP3,MAXVA3,VARSO3,PERIAF,2,
+     &   TEXT3,T3D_FILES(T3DSP3))
       ENDIF
 !
 !=======================================================================

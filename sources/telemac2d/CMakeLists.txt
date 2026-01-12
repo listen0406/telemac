@@ -24,7 +24,6 @@ set(telemac2d_sources
   clhuvt.f
   clsing.f
   cltrac.f
-  coefmat.f
   coefro.f  
   collect_values.f
   collect_values_trac.f

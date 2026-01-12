@@ -60,18 +60,22 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.0e-06])
 
         # Check PHASE/AMPLITUDES:
-        vnv_1_phase_file = self.get_study_file('vnv_1:T2DRF1')
-        res_data = np.loadtxt(vnv_1_phase_file, skiprows=2, usecols=(1, 2))
-        res_ampl = [float(res_data[i, 0]) for i in range(res_data.shape[0])]
-        res_phas = [float(res_data[i, 1]) for i in range(res_data.shape[0])]
+        
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_1:T2DSPE',
+                            'fsp_m2wave.slf',
+                            eps=[1.0e-06])
 
-        ref_ampl = np.array([1.29, 2.23, 2.91, 3.1, 2.01, 3.84, 1.29, 1.99])
-        ref_phas = np.array([15.3, 344.3, 335.6, 318.4, 228.2, 183, 105.8, 114.5])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_2:T2DSPE',
+                            'fsp_m2wave.slf',
+                            eps=[1.0e-06])
 
-        if not np.allclose(res_ampl, ref_ampl, rtol=.5, atol=.1):
-            raise TelemacException("Epsilon reached in PHASE/AMPLITUDES")
-        if not np.allclose(res_phas, ref_phas, rtol=.5, atol=.1):
-            raise TelemacException("Epsilon reached in PHASE/AMPLITUDES")
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_1:T2DSPE',
+                            'vnv_2:T2DSPE',
+                            eps=[1.0e-06])
+        
 
 
     def _post(self):
@@ -82,6 +86,8 @@ class VnvStudy(AbstractVnvStudy):
         # Getting files
         res_file = self.get_study_file('vnv_1:T2DRES')
         res = TelemacFile(res_file)
+        spe_file = self.get_study_file('vnv_1:T2DSPE')
+        spe = TelemacFile(spe_file)        
 
         # Plot 1d timeseries:
         vnv_plot1d_history(\
@@ -143,7 +149,7 @@ class VnvStudy(AbstractVnvStudy):
             filled_contours=True)
 
         vnv_plot2d(\
-            'AMPLI PERIOD  1', res,
+            'FREE SURFAAMP001', spe,
             time=178800,
             cbar_label='Amplitude (m)',
             fig_title='Amplitude wave at t=178800s',
@@ -157,7 +163,7 @@ class VnvStudy(AbstractVnvStudy):
             filled_contours=True)
         
         vnv_plot2d(\
-            'PHASE PERIOD  1', res,
+            'FREE SURFAPHA001', spe,
             time=178800,
             cbar_label='Phase (°)',
             fig_title='Phase wave at t=178800s',
@@ -169,6 +175,22 @@ class VnvStudy(AbstractVnvStudy):
                    vmin=0, vmax=360, nv=21,
             fig_name='img/phase',
             filled_contours=True)
+            
+        vnv_plot2d(\
+            'FREE SURFAAVG   ', spe,
+            time=178800,
+            cbar_label='Average (m)',
+            fig_title='Average water level at t=178800s',
+            fig_size=(8, 6),
+            x_factor=1/10000.,
+            y_factor=1/10000.,
+            x_label='$x/10^4$',
+            y_label='$y/10^4$',
+                   vmin=-1, vmax=1, nv=21,
+            fig_name='img/avg',
+            filled_contours=True)            
+
 
         # Closing files
         res.close()
+        spe.close()

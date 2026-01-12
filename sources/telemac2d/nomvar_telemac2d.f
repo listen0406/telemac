@@ -382,47 +382,6 @@
       ILAST = NVAR_T2D
       INEXT = ILAST+1
 !
-!-----------------------------------------------------------------------
-!
-!     FOURIER ANALYSIS
-!
-      IF(NPERIAF.GT.0) THEN
-        DO I=1,NPERIAF
-          WRITE(CHAR2,'(I2)') I
-          IF(LNG.EQ.LNG_FR) THEN
-            TEXTE(INEXT+NTRAC+2*(I-1))    =  'AMPLI PERIODE '
-     &                         //ADJUSTL(CHAR2)
-     &                         //'M               '
-            TEXTE(INEXT+1+NTRAC+2*(I-1))  =  'PHASE PERIODE '
-     &                         //ADJUSTL(CHAR2)
-     &                         //'DEGRES          '
-            TEXTPR(INEXT+NTRAC+2*(I-1))   =  'AMPLI PERIODE '
-     &                         //ADJUSTL(CHAR2)
-     &                         //'M               '
-            TEXTPR(INEXT+1+NTRAC+2*(I-1)) =  'PHASE PERIODE '
-     &                         //ADJUSTL(CHAR2)
-     &                         //'DEGRES          '
-          ELSE
-            TEXTE(INEXT+NTRAC+2*(I-1))    =  'AMPLI PERIOD  '
-     &                         //ADJUSTL(CHAR2)
-     &                         //'M               '
-            TEXTE(INEXT+1+NTRAC+2*(I-1))  =  'PHASE PERIOD  '
-     &                         //ADJUSTL(CHAR2)
-     &                         //'DEGRES          '
-            TEXTPR(INEXT+NTRAC+2*(I-1))   =  'AMPLI PERIOD  '
-     &                         //ADJUSTL(CHAR2)
-     &                         //'M               '
-            TEXTPR(INEXT+1+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
-     &                         //ADJUSTL(CHAR2)
-     &                         //'DEGRES          '
-          ENDIF
-          MNEMO(INEXT+NTRAC+2*(I-1))   = 'AMPL'//ADJUSTL(CHAR2)//'  '
-          MNEMO(INEXT+1+NTRAC+2*(I-1)) = 'PHAS'//ADJUSTL(CHAR2)//'  '
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
 !     TRACERS
 !
       IF(NTRAC.GT.0) THEN
@@ -452,10 +411,10 @@
 !
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
-          TEXTE(ILAST+NTRAC+2*NPERIAF+I)  = NAMES_ADVAR(I)
-          TEXTPR(ILAST+NTRAC+2*NPERIAF+I) = NAMES_ADVAR(I)
+          TEXTE(ILAST+NTRAC+I)  = NAMES_ADVAR(I)
+          TEXTPR(ILAST+NTRAC+I) = NAMES_ADVAR(I)
           WRITE(CHAR2,'(I2)') I
-          MNEMO(ILAST+NTRAC+2*NPERIAF+I) = 'AD'//ADJUSTL(CHAR2)//'    '
+          MNEMO(ILAST+NTRAC+I) = 'AD'//ADJUSTL(CHAR2)//'    '
         ENDDO
       ENDIF
 !

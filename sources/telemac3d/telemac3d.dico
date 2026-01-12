@@ -24,9 +24,9 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INTEGER INDEX USED: 1-87,89-92,95-101,103-127 OUT OF 123
-/ REAL INDEX USED: 1-46,51-107 OUT OF 103
+/ REAL INDEX USED: 1-46,51-109 OUT OF 105
 / LOGICAL INDEX USED: 2-2,5-18,21-21,23-28,31-34,51-51,58-61,68-72,76-76,81-84,86-87,90-93 OUT OF  47
-/ STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-96,98-98,100-108 OUT OF  94
+/ STRING INDEX USED: 1-14,16-53,55-60,62-79,83-96,98-98,100-108 OUT OF 100
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -804,6 +804,124 @@ AIDE1 =
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
 /
+NOM = 'FICHIER DES SPECTRES 3D'
+NOM1 = '3D SPECTRAL RESULT FILE'
+TYPE = STRING
+INDEX = 27
+TAILLE = 1
+SUBMIT = 'T3DSP3-WRITE;T3DSP3;FACUL;BIN;ECR;SELAFIN'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DSP3)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Nom du fichier dans lequel seront ecrits les resultats 3D des
+spectres.'
+AIDE1 =
+'Name of the file into which the 3D spectral results
+are written.'
+/
+NOM = 'FORMAT DU FICHIER DES SPECTRES 3D'
+NOM1 = '3D SPECTRAL RESULT FILE FORMAT'
+TYPE = STRING
+INDEX = 5
+TAILLE = 1
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+MNEMO = 'T3D\_FILES(T3DSP3)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Format du \telkey{FICHIER DES SPECTRES 3D}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{3D SPECTRAL RESULT FILE}. 
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+/
+NOM = 'FICHIER DES SPECTRES 2D'
+NOM1 = '2D SPECTRAL RESULT FILE'
+TYPE = STRING
+INDEX = 26
+TAILLE = 1
+SUBMIT = 'T3DSP2-WRITE;T3DSP2;FACUL;BIN;ECR;SELAFIN'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DSP2)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 1
+AIDE =
+'Nom du fichier dans lequel seront ecrits les resultats 2D 
+des spectres.'
+AIDE1 =
+'Name of the file into which the 2D results of spectral computation
+are written'
+/
+NOM = 'FORMAT DU FICHIER DES SPECTRES 2D'
+NOM1 = '2D SPECTRAL RESULT FILE FORMAT'
+TYPE = STRING
+INDEX = 12
+TAILLE = 1
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+MNEMO = 'T3D\_FILES(T3DSP2)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 1
+AIDE =
+'Format du \telkey{FICHIER DES SPECTRES 2D}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{2D SPECTRAL RESULT FILE}. 
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+/
 NOM = 'FICHIER RESULTAT EN LONGITUDE-LATITUDE'
 NOM1 = 'RESULT FILE IN LONGITUDE-LATITUDE'
 TYPE = LOGICAL
@@ -1196,6 +1314,380 @@ number,
 \item O2SAT: depth averaged percentage of oxygen saturation (\%).
 \end{itemize}'
 /
+/
+NOM = 'VARIABLES POUR LES SORTIES SPECTRALES 3D'
+NOM1 = 'VARIABLES FOR 3D SPECTRAL PRINTOUTS'
+TYPE = STRING
+INDEX = 24
+TAILLE = 1
+DEFAUT = 'Z,U,V'
+DEFAUT1 = 'Z,U,V'
+MNEMO = 'SORSP3'
+CHOIX =
+'U="vitesse suivant l axe des x (m/s)"';
+'V="vitesse suivant l axe des y (m/s)"';
+'W="vitesse suivant l axe des z (m/s)"';
+'Z="cote z (m)"';
+'TAi="concentration du traceur i, i numero du traceur"';
+'TA*="concentration de tous les traceurs"';
+'TA1*="concentration des traceurs de 10 a 19"';
+'NUX="viscosite pour les vitesses suivant l axe des x (m2/s)"';
+'NUY="viscosite pour les vitesses suivant l axe des y (m2/s)"';
+'NUZ="viscosite pour les vitesses suivant l axe des z (m2/s)"';
+'NAXi="viscosite pour le tr. i suivant l axe des x (m2/s)"';
+'NAYi="viscosite pour le tr. i suivant l axe des y (m2/s)"';
+'NAZi="viscosite pour le tr. i suivant l axe des z (m2/s)"';
+'NAX*="viscosite pour tous les tr. suivant l axe des x (m2/s)"';
+'NAY*="viscosite pour tous les tr. suivant l axe des y (m2/s)"';
+'NAZ*="viscosite pour tous les tr. suivant l axe des z (m2/s)"';
+'RI="nombre de Richardson en cas de modele de longueur de melange"';
+'K="energie turbulente du modele k-epsilon (J/kg)"';
+'EPS="dissipation de l energie turbulente (W/kg)"';
+'DP="pression dynamique (multipliee par DT/RHO)"';
+'PH="pression hydrostatique (en Pascals)"';
+'RHO="densite relative"';
+'WDIST="distance a la paroi"';
+'P1="variable privee 1"';
+'P2="variable privee 2"';
+'P3="variable privee 3"';
+'P4="variable privee 4"';
+'US="vitesse de Stokes suivant l axe des x (m/s)"';
+'VS="vitesse de Stokes suivant l axe des y (m/s)"';
+'WS="vitesse de Stokes suivant l axe des z (m/s)"';
+'CSO2="concentration de saturation en oxygene (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene (\%)"'
+CHOIX1 =
+'U="velocity along x axis (m/s)"';
+'V="velocity along y axis (m/s)"';
+'W="velocity along z axis (m/s)"';
+'Z="elevation z (m)"';
+'TAi="concentration of tracer i, i is the tracer number"';
+'TA*="concentration of every tracer"';
+'TA1*="concentration of tracers from 10 to 19"';
+'NUX="viscosity for velocities along x axis (m2/s)"';
+'NUY="viscosity for velocities along y axis (m2/s)"';
+'NUZ="viscosity for velocities along z axis (m2/s)"';
+'NAXi="viscosity for tracer i along x axis (m2/s)"';
+'NAYi="viscosity for tracer i along y axis (m2/s)"';
+'NAZi="viscosity for tracer i along z axis (m2/s)"';
+'NAX*="viscosity for every tracer along x axis (m2/s)"';
+'NAY*="viscosity for every tracer along y axis (m2/s)"';
+'NAZ*="viscosity for every tracer along z axis (m2/s)"';
+'RI="Richardson number in case of mixing length model"';
+'K="turbulent energie for k-epsilon model (J/kg)"';
+'EPS="dissipation of turbulent energie (W/kg)"';
+'DP="dynamic pressure (multiplied by DT/RHO)"';
+'PH="hydrostatic pressure (in Pascals)"';
+'RHO="relative density"';
+'WDIST="wall distance"';
+'P1="private variable 1"';
+'P2="private variable 2"';
+'P3="private variable 3"';
+'P4="private variable 4"';
+'US="Stokes velocity along x axis (m/s)"';
+'VS="Stokes velocity along y axis (m/s)"';
+'WS="Stokes velocity along z axis (m/s)"';
+'CSO2="oxygen saturation concentration (mgO2/l)"';
+'O2SAT="percentage of oxygen saturation (\%)"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+COMPOSE = ','
+NIVEAU = 0
+AIDE =
+'Noms des variables que l''utilisateur veut ecrire dans
+le \telkey{FICHIER DES SPECTRES 3D}.
+Le choix des separateurs est libre.
+Les possibilites offertes sont les suivantes :
+\begin{itemize}
+\item U   : vitesse suivant l''axe des $x$ (m/s) ;
+\item V   : vitesse suivant l''axe des $y$ (m/s) ;
+\item W   : vitesse suivant l''axe des $z$ (m/s) ;
+\item Z   : cote $z$ (m) ;
+\item TAi : concentration du traceur $i$, $i$ numero du traceur ;
+\item TA* : concentration de tous les traceurs ;
+\item TA1* : concentration des traceurs de 10 a 19 ;
+\item NUX : viscosite pour les vitesses suivant l axe des $x$
+(m$^2$/s) ;
+\item NUY : viscosite pour les vitesses suivant l axe des $y$
+(m$^2$/s) ;
+\item NUZ : viscosite pour les vitesses suivant l axe des $z$
+(m$^2$/s) ;
+\item NAXi : viscosite pour le traceur $i$ suivant l axe des $x$
+(m$^2$/s) ;
+\item NAYi : viscosite pour le traceur $i$ suivant l axe des $y$
+(m$^2$/s) ;
+\item NAZi : viscosite pour le traceur $i$ suivant l axe des $z$
+(m$^2$/s) ;
+\item NAX* : viscosite pour tous les traceurs suivant l axe des $x$
+(m$^2$/s) ;
+\item NAY* : viscosite pour tous les traceurs suivant l axe des $y$
+(m$^2$/s) ;
+\item NAZ* : viscosite pour tous les traceurs suivant l axe des $z$
+(m$^2$/s) ;
+\item RI  : nombre de Richardson en cas de modele de longueur de
+melange ;
+\item K   : energie turbulente du modele k-epsilon (J/kg) ;
+\item EPS : dissipation de l''energie turbulente (W/kg) ;
+\item DP  : pression dynamique (multipliee par DT/RHO) ;
+\item PH  : pression hydrostatique (en Pascals) ;
+\item RHO : densite relative ;
+\item P1  : variable privee 1 ;
+\item P2  : variable privee 2 ;
+\item P3  : variable privee 3 ;
+\item P4  : variable privee 4 ;
+\item US  : vitesse de Stokes suivant l''axe des $x$ (m/s) ;
+\item VS  : vitesse de Stokes suivant l''axe des $y$ (m/s) ;
+\item WS  : vitesse de Stokes suivant l''axe des $z$ (m/s) ;
+\item CSO2 : concentration de saturation en oxygene (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene (\%).
+\end{itemize}'
+AIDE1 =
+'Names of variables to be written in the
+\telkey{3D SPECTRAL RESULT FILE}. Free choice of separator.
+You can ask for:
+\begin{itemize}
+\item U  : velocity along $x$ (m/s),
+\item V  : velocity along $y$ (m/s),
+\item W  : velocity along $z$ (m/s),
+\item Z  : elevation $z$ (m),
+\item TAi: concentration of tracer $i$, $i$ is the tracer number,
+\item TA*: concentration of every tracer,
+\item TA1*: concentration of tracers from 10 to 19,
+\item NUX: viscosity for velocities along $x$ (m$^2$/s),
+\item NUY: viscosity for velocities along $y$ (m$^2$/s),
+\item NUZ: viscosity for velocities along $z$ (m$^2$/s),
+\item NAXi: viscosity for tracer $i$ along $x$ (m$^2$/s),
+\item NAYi: viscosity for tracer $i$ along $y$ (m$^2$/s),
+\item NAZi: viscosity for tracer $i$ along $z$ (m$^2$/s),
+\item NAX*: viscosity for every tracer along $x$ (m$^2$/s),
+\item NAY*: viscosity for every tracer along $y$ (m$^2$/s),
+\item NAZ*: viscosity for every tracer along $z$ (m$^2$/s),
+\item RI : Richardson number for mixing length model,
+\item K  : turbulent kinetic energy for $k$-$\epsilon$ model (J/kg),
+\item EPS: dissipation of turbulent kinetic energy (W/kg),
+\item DP : dynamic pressure (multiplied by DT/RHO),
+\item PH : hydrostatic pressure (Pa),
+\item RHO: relative density,
+\item P1 : private variable 1,
+\item P2 : private variable 2,
+\item P3 : private variable 3,
+\item P4 : private variable 4,
+\item US : Stokes velocity along $x$ axis (m/s),
+\item VS : Stokes velocity along $y$ axis (m/s),
+\item WS : Stokes velocity along $z$ axis (m/s),
+\item CSO2: oxygen saturation concentration (mgO2/l),
+\item O2SAT: percentage of oxygen saturation (\%).
+\end{itemize}'
+/
+NOM = 'VARIABLES POUR LES SORTIES SPECTRALES 2D'
+NOM1 = 'VARIABLES FOR 2D SPECTRAL PRINTOUTS'
+TYPE = STRING
+INDEX = 25
+TAILLE = 1
+DEFAUT = 'S'
+DEFAUT1 = 'S'
+MNEMO = 'SORSP2'
+CHOIX =
+'U="vitesse moyenne suivant l axe des x (m/s)"';
+'V="vitesse moyenne suivant l axe des y (m/s)"';
+'C="celerite (m/s)"';
+'H="hauteur d eau (m)"';
+'S="cote de surface libre (m)"';
+'B="cote du fond (m)"';
+'TAi="concentration du traceur i, i numero du traceur"';
+'TA*="concentration de tous les traceurs"';
+'TA1*="concentration des traceurs de 10 a 19"';
+'F="nombre de Froude"';
+'Q="debit scalaire (m2/s)"';
+'I="debit suivant x (m2/s)"';
+'J="debit suivant y (m2/s)"';
+'M="norme de la vitesse (m/s)"';
+'X="vent suivant l axe des x (m/s)"';
+'Y="vent suivant l axe des y (m/s)"';
+'P="pression atmospherique (Pa)"';
+'W="coefficient de frottement"';
+'RB="cote des fonds non erodables (m)"';
+'HD="epaisseur du lit de sediment (m)"';
+'EF="flux d erosion (kg/m2/s)"';
+'DF="flux de Depot (kg/m2/s)"';
+'DZF="evolution du lit"';
+'PRIVE1="tableau de travail PRIVE 1"';
+'PRIVE2="tableau de travail PRIVE 2"';
+'PRIVE3="tableau de travail PRIVE 3"';
+'PRIVE4="tableau de travail PRIVE 4"';
+'QS="debit solide (m2/s)"';
+'QSX="debit solide suivant x (m2/s)"';
+'QSY="debit solide suivant y (m2/s)"';
+'US="vitesse de frottement (m/s)"';
+'MAXZ="valeur maximum de la cote de l eau au cours du calcul (m)"';
+'TMXZ="temps correspondant a ce niveau maximum (s)"';
+'TAIR="temperature de l air (degre C)"';
+'USURF="vitesse en surface suivant l axe des x (m/s)"';
+'VSURF="vitesse en surface suivant l axe des y (m/s)"';
+'WSURF="vitesse en surface suivant l axe des z (m/s)"';
+'MSURF="norme de la vitesse en surface (m/s)"';
+'TASURFi="concentration du traceur i en surface, i numero du traceur"';
+'TASURF*="concentration des traceurs en surface de 1 a 9"';
+'CSO2="concentration de saturation en oxygene moyenne (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene moyen (\%)"'
+CHOIX1 =
+'U="depth averaged velocity along x axis (m/s)"';
+'V="depth averaged velocity along y axis (m/s)"';
+'C="celerity (m/s)"';
+'H="water depth (m)"';
+'S="free surface elevation (m)"';
+'B="bottom elevation (m)"';
+'TAi="concentration of tracer i, i is the tracer number"';
+'TA*="concentration of every tracer"';
+'TA1*="concentration of tracers from 10 to 19"';
+'F="Froude number"';
+'Q="scalar discharge (m2/s)"';
+'I="discharge along x (m2/s)"';
+'J="discharge along y (m2/s)"';
+'M="norm of velocity (m/s)"';
+'X="wind along x axis (m/s)"';
+'Y="wind along y axis (m/s)"';
+'P="atmospheric pressure (Pa)"';
+'W="friction coefficient"';
+'RB="non erodible bottom elevation (m)"';
+'HD="thickness of the sediment bed layer (m)"';
+'EF="erosion rate (kg/m2/s)"';
+'DF="deposition flux (kg/m2/s)"';
+'DZF="bed evolution"';
+'PRIVE1="work array PRIVE 1"';
+'PRIVE2="work array PRIVE 2"';
+'PRIVE3="work array PRIVE 3"';
+'PRIVE4="work array PRIVE 4"';
+'QS="solid discharge (m2/s)"';
+'QSX="solid discharge along x (m2/s)"';
+'QSY="solid discharge along y (m2/s)"';
+'US="friction velocity (m/s)"';
+'MAXZ="maximum value of the free surface elevation (m)"';
+'TMXZ="time corresponding to this maximum elevation (s)"';
+'TAIR="air temperature (degree C)"';
+'USURF="surface velocity along x axis (m/s)"';
+'VSURF="surface velocity along y axis (m/s)"';
+'WSURF="surface velocity along z axis (m/s)"';
+'MSURF="magnitude of velocity at the surface (m/s)"';
+'TASURFi="conc of tracer i at the surface, i is the tracer number"';
+'TASURF*="concentration of tracers at the surface from 1 to 9"';
+'CSO2="depth averaged oxygen saturation concentration (mgO2/l)"';
+'O2SAT="depth averaged percentage of oxygen saturation (\%)"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+COMPOSE = ','
+NIVEAU = 0
+AIDE =
+'Noms des variables que l''utilisateur veut ecrire dans
+le \telkey{FICHIER DES SPECTRES 2D}.
+Chaque variable est representee par une lettre.
+Le choix des separateurs est libre.
+Les possibilites offertes sont les suivantes :
+\begin{itemize}
+\item U : vitesse moyenne suivant l''axe des x (m/s) ;
+\item V : vitesse moyenne suivant l''axe des y (m/s) ;
+\item C : celerite (m/s) ;
+\item H : hauteur d''eau (m) ;
+\item S : cote de surface libre (m) ;
+\item B : cote du fond (m) ;
+\item TAi : concentration du traceur $i$, $i$ numero du traceur ;
+\item TA* : concentration de tous les traceurs ;
+\item TA1* : concentration des traceurs de 10 a 19 ;
+\item F : nombre de Froude ;
+\item Q : debit scalaire (m$^2$/s) ;
+\item I : debit suivant x (m$^2$/s) ;
+\item J : debit suivant y (m$^2$/s) ;
+\item M : norme de la vitesse (m/s) ;
+\item X : vent suivant l''axe des x (m/s) ;
+\item Y : vent suivant l''axe des y (m/s) ;
+\item P : pression atmospherique (Pa) ;
+\item W : coefficient de frottement ;
+\item RB : cote des fonds non erodables (m) ;
+\item HD : epaisseur des depots frais (m) ;
+\item EF : flux d''erosion (kg/m$^2$/s) ;
+\item DF : probabilite de depot (kg/m$^2$/s) ;
+\item DZF : evolution du lit ;
+\item PRIVE1 : tableau de travail PRIVE 1 ;
+\item PRIVE2 : tableau de travail PRIVE 2 ;
+\item PRIVE3 : tableau de travail PRIVE 3 ;
+\item PRIVE4 : tableau de travail PRIVE 4 ;
+\item QS : debit solide (m$^2$/s) ;
+\item QSX : debit solide suivant x (m$^2$/s) ;
+\item QSY : debit solide suivant y (m$^2$/s) ;
+\item US : vitesse de frottement (m/s) ;
+\item MAXZ : valeur maximum de la cote de l eau au cours du calcul (m) ;
+\item TMXZ : temps correspondant a ce niveau maximum (s) ;
+\item TAIR : temperature de l air ($^{\circ}$C) ;
+\item USURF : vitesse en surface suivant l''axe des x (m/s) ;
+\item VSURF : vitesse en surface suivant l''axe des y (m/s) ;
+\item WSURF : vitesse en surface suivant l''axe des z (m/s) ;
+\item MSURF : norme de la vitesse en surface (m/s) ;
+\item TASURFi : conc du traceur $i$ en surface, $i$ numero du traceur ;
+\item TASURF* : concentration des traceurs en surface de 1 a 9 ;
+\item CSO2 : concentration de saturation en oxygene moyenne (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene moyen (\%).
+\end{itemize}'
+AIDE1 =
+'Names of variables that may be written in the
+\telkey{2D SPECTRAL RESULT FILE}.
+Every variable is represented by a group of letters with
+any separator between them , ; or blank
+possibilities are the following:
+\begin{itemize}
+\item U: depth averaged velocity along x axis (m/s),
+\item V: depth averaged velocity along y axis (m/s),
+\item C: celerity (m/s),
+\item H: water depth (m),
+\item S: free surface elevation (m),
+\item B: bottom elevation (m),
+\item TAi: concentration of tracer $i$, $i$ is the tracer number,
+\item TA*: concentration of every tracer,
+\item TA1*: concentration of tracers from 10 to 19,
+\item F: Froude number,
+\item Q: scalar discharge (m$^2$/s),
+\item I: discharge along x (m$^2$/s),
+\item J: discharge along y (m$^2$/s),
+\item M: norm of velocity (m/s),
+\item X: wind along x axis (m/s),
+\item Y: wind along y axis (m/s),
+\item P: atmospheric pressure (Pa),
+\item W: friction coefficient,
+\item RB: non erodible bottom elevation (m),
+\item HD: thickness of the fresh deposits (m),
+\item EF: erosion rate (kg/m$^2$/s),
+\item DF: probability of deposition (kg/m$^2$/s),
+\item DZF : bed evolution,
+\item PRIVE1: work array PRIVE 1,
+\item PRIVE2: work array PRIVE 2,
+\item PRIVE3: work array PRIVE 3,
+\item PRIVE4: work array PRIVE 4,
+\item QS: solid discharge (m$^2$/s),
+\item QSX: solid discharge along x (m$^2$/s),
+\item QSY: solid discharge along y (m$^2$/s),
+\item US: friction velocity (m/s),
+\item MAXZ: maximum value of the free surface
+elevation during the computation (m),
+\item TMXZ: time corresponding to this maximum elevation (s),
+\item TAIR: air temperature ($^{\circ}$C),
+\item USURF: velocity along x axis at the surface (m/s),
+\item VSURF: velocity along y axis at the surface (m/s),
+\item WSURF: velocity along z axis at the surface (m/s),
+\item MSURF: magnitude of velocity at the surface (m/s),
+\item TASURFi: conc of tracer $i$ at the surface, $i$ is the tracer
+number,
+\item TASURF*: concentration of tracers at the surface from 1 to 9,
+\item CSO2: depth averaged oxygen saturation concentration (mgO2/l),
+\item O2SAT: depth averaged percentage of oxygen saturation (\%).
+\end{itemize}'
+/
 NOM = 'PERIODE POUR LES SORTIES GRAPHIQUES'
 NOM1 = 'GRAPHIC PRINTOUT PERIOD'
 TYPE = INTEGER
@@ -1241,6 +1733,52 @@ ou \telkey{3D}''.'
 AIDE1 =
 'Determines the number of time steps after which the results
 are first written into the \telkey{2D} or \telkey{3D RESULT FILE}.'
+/
+NOM = 'PERIODES D''ANALYSE DE FOURIER'
+NOM1 = 'FOURIER ANALYSIS PERIODS'
+TYPE = REAL
+INDEX = 108
+TAILLE = 2
+MNEMO = 'PERIAF'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'FICHIERS DE SORTIE';'FOURIER'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'FOURIER'
+NIVEAU = 0
+AIDE =
+'Liste des periodes que l''on veut analyser.'
+AIDE1 =
+'List of periods to be analysed.'
+/
+NOM = 'BORNES EN TEMPS POUR L''ANALYSE DE FOURIER'
+NOM1 = 'TIME RANGE FOR FOURIER ANALYSIS'
+TYPE = REAL
+INDEX = 109
+TAILLE = 2
+DEFAUT = 0.;0.
+DEFAUT1 = 0.;0.
+MNEMO = 'TAFBIN'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'FICHIERS DE SORTIE';'FOURIER'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'FOURIER'
+NIVEAU = 0
+AIDE =
+'Instants utilises pour calculer l''amplitude et la phase des marees. 
+La premiere valeur indique l''heure de debut du calcul de 
+l''amplitude des marees. Toutes les autres valeurs indiquent l''heure 
+de fin d''une periode et le debut de la periode suivante. Chaque 
+periode est ajoutee sous forme d''etape temporelle distincte aux 
+fichiers de sortie spectrale.'
+AIDE1 =
+'Time instances used for computing tidal range and phase of tide. 
+The first value gives the start time for the tidal range computation.
+All other values give the end time of a period and the start of the 
+next period. Each period is added as a separate time step to the 
+spectral output files.'
+/
 /
 NOM = 'NOMBRE DE TABLEAUX PRIVES'
 NOM1 = 'NUMBER OF PRIVATE ARRAYS'
