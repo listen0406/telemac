@@ -18,7 +18,6 @@
 !! @param[in]     N_START STARTING POINT
 !! @param[in]     N_END   ENDING POINT
 !! @param[in]     KFROT   LAW USED FOR THE CALCULATION
-!! @param[in]     NDEF
 !! @param[in]     VK      KINEMATIC VISCOSITY
 !! @param[in]     GRAV    GRAVITY ACCELERATION
 !! @param[in]     KARMAN  VON KARMAN'S CONSTANT
