@@ -85,7 +85,6 @@ set(telemac2d_sources
   friction_choice.f
   friction_cui.f
   friction_def.f
-  friction_gaia.f
   friction_huthoff.f
   friction_hybrid.f
   friction_init.f
@@ -219,7 +218,6 @@ set(telemac2d_sources
   u_node.f
   user_analytical_solution.f
   user_bord.f
-  user_cfga.f
   user_condin.f
   user_condin_h.f
   user_condin_trac.f
@@ -274,5 +272,13 @@ if(WIN32)
   target_link_options(homere_telemac2d PRIVATE "-Wl,--undefined=InjectUserLibrary")
 endif()
 
-install(TARGETS telemac2d DESTINATION lib)
+if(WIN32)
+  install(TARGETS telemac2d RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+else()
+  install(TARGETS telemac2d DESTINATION lib)
+endif()
 install(TARGETS homere_telemac2d DESTINATION bin)
+install(
+  FILES ${CMAKE_CURRENT_SOURCE_DIR}/telemac2d.dico
+  DESTINATION dictionaries
+)
