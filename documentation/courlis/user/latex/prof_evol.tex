@@ -47,22 +47,19 @@ wip
 \subsection{Keywords}
 \begin{itemize}
 \item \telkey{OPTION FOR PROFILE EVOLUTION} = 2
-\item \telkey{FILE FOR THE WIDTH OF EROSION} = largeur.xlim
 \end{itemize}
 
 \subsection{Profile evolution}
-For a cross-section $i$, a value $B_i$ {\em width of erosion} or the positions $x_i^L, x_i^R$ on the left and the right river banks have to be prescribed in the \telkey{FILE FOR THE WIDTH OF EROSION}. The format of this later file is closely derived from that of geoCourlis as follows:
+The mechanism for erosion and deposition cases are illustrated on Fig. \ref{fig:option-uni-depo-ero}. For each cross-section, an {\em elevation for erosion} $H$ need to be specified by the user, from which \courlis computes the {\em width of erosion} $B^0(H)$ or equivalently the positions $x_i^L, x_i^R$ on the left and right river banks. If an uniform value $H$ is used for all cross-sections, the relating keyword is
+\begin{itemize}
+\item \telkey{IMPOSED ELEVATION FOR EROSION = H}
+\end{itemize}
+In practic, it may be more interesting to impose variable elevations, one per cross-section, which result from a permanent flow. For this case, one can impose a file of water levels by the keyword
+\begin{itemize}
+\item \telkey{FILE FOR IMPOSED ELEVATIONS FOR EROSION = file}
+\end{itemize}
 
-\begin{figure}[htb!]
-\begin{verbatim}
-Profil Bief_1 Profil_1 X1     Profil Bief_1 Profil_1 X1 [B1 or X1L X1R]
-Profil Bief_1 Profil_2 X2     Profil Bief_1 Profil_2 X2 [B2 or X2L X2R]
-...                           ...
-\end{verbatim}
-\caption{geoCourlis file (left) and (right) format of \telkey{FILE FOR THE WIDTH OF EROSION}.}
-\end{figure}
-
-The mechanism for erosion and deposition cases are illustrated on Fig. \ref{fig:option-uni-depo-ero}. The current geometry is derived from initial cross-section. In the case of erosion, the part of initial cross-section lying between $x^L$ and $x^R$ is uniformly displaced downward with a thickness $\delta z_i$. For the opposed case, this part of initial cross-section is uniformly moved upward by $\delta z_i$ and completed by horizontal jonctions at $x^L$ and $x^R$.
+The mechanism for erosion and deposition cases is that the current geometry is derived from initial cross-sections. In the case of erosion, the part of initial cross-section lying between $x^L$ and $x^R$ is uniformly displaced downward with a thickness $\delta z_i$. For the opposed case, this part of initial cross-section is uniformly moved upward by $\delta z_i$ and completed by horizontal jonctions at $x^L$ and $x^R$.
 
 \begin{figure}[htb!]
     \centering

@@ -14,7 +14,6 @@ Subroutine Sedimento  (  &
   TauEMax        ,  & ! Contrainte hydraulique effective maximale ds section
   Ceq            ,  & ! Concentration d'equilibre des sables locale
   CeqMoy         ,  & ! Concentration d'equilibre des sables moyenne dans la section
-  DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
   ProfilCourlis  ,  & ! Profils sedimentaires
   NbProfil       ,  & ! Nombre de profils
   CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
@@ -26,11 +25,10 @@ Subroutine Sedimento  (  &
   Vitesse        ,  & ! Vitesse moyenne par section
   SurfMouil      ,  & ! Surface mouillee
   PerimMouil     ,  & ! Perimetre mouille
+  FrottFlux      ,  & ! ML
   LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
   LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
   LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-  CalcSable      ,  & ! choix calcul avec sable
-  tau_option     ,  & ! formule de calcul de la contrainte
   Erreur         )
 
 !*************************************************************************
@@ -73,13 +71,13 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE)        :: Dt
   integer, intent(in) :: NbProfil
   integer, intent(in) :: NbCouche
-  logical             :: CalcSable, tau_option
 
   type(COUCHE_T),         dimension(:) , intent(in   )  :: CoucheSed
-  real(DOUBLE),           dimension(:) , intent(in   )  :: CVase, CSable
+  real(DOUBLE),           dimension(:) , intent(inout)  :: CVase, CSable
   real(DOUBLE),           dimension(:) , intent(in   )  :: Zsurf, Vitesse
   real(DOUBLE),           dimension(:) , intent(in   )  :: SurfMouil
   real(DOUBLE),           dimension(:) , intent(in   )  :: PerimMouil
+  real(DOUBLE),           dimension(:) , intent(in   )  :: FrottFlux ! ML
   real(DOUBLE)                         , intent(in   )  :: LimiteSable
   integer,                dimension(:) , intent(in   )  :: LimiteDepotG
   integer,                dimension(:) , intent(in   )  :: LimiteDepotD
@@ -91,7 +89,6 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE), dimension(:)  , intent(  out) :: TauHMoy, TauHMax
   real(DOUBLE), dimension(:)  , intent(  out) :: TauEMoy, TauEMax
   real(DOUBLE), dimension(:)  , intent(  out) :: CeqMoy
-  real(DOUBLE), dimension(:,:), intent(  out) :: DeltaH
 
 ! Variables locales
   integer                                 :: i, j, k, kk

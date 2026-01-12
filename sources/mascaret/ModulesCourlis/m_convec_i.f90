@@ -11,6 +11,9 @@ Subroutine Convec  (  &
     Sm0             ,  & ! Surface mouillee a t
     Sm1             ,  & ! Surface mouillee a t+dt
     V1              ,  & ! Vitesse a t+dt
+    ! ML: passage torrentiel
+    DebitFlux       ,  & ! Flux de masse aux interface calculé par Mascaret
+    !
     Dt              ,  & ! Pas de temps
     ConsConv        ,  & ! constantes de la convection
     Erreur          )    ! Erreur
@@ -41,6 +44,7 @@ use M_CONSTANTES_TRACER_T !
 use M_HYP1FA_I
 use M_GODUNOV_I
 use M_MUSCL_HANCOCK_I
+use M_UPWIND_I
 
 use M_ERREUR_T            ! Type ERREUR_T
 use M_MESSAGE_C           ! Messages d'erreur
@@ -63,7 +67,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
   real(DOUBLE)              , intent(in   ) :: CL_amont
 
   real(DOUBLE), dimension(:) , intent(inout)::  V1
-
+  real(DOUBLE), dimension(:) , intent(in  ) :: DebitFlux
+  
 ! Variables de sortie
   real(DOUBLE), dimension(:), intent(  out) :: T2
 

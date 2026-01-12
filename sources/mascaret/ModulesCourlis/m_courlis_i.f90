@@ -20,7 +20,6 @@ Subroutine Courlis  (  &
   TauEMax         ,  & ! Contrainte hydraulique effective maximale ds section
   Ceq             ,  & ! Concentration d'equilibre des sables locale
   CeqMoy          ,  & ! Concentration d'equilibre des sables moyenne dans la section
-!  DeltaH          ,  & ! Variation de hauteur sedimentaire en chaque point des profils
   ProfilCourlis   ,  & ! Profils sedimentaires
   CL_Vase         ,  & ! CL amont de la concentration en Vase
   CL_Sable        ,  & ! CL amont de la concentration en Sable
@@ -35,10 +34,12 @@ Subroutine Courlis  (  &
   Sm0             ,  & ! Surface mouillee a t
   Sm1             ,  & ! Surface mouillee a t+DtCourlis
   Vit1            ,  & ! Vitesse moyenne par section a t+DtCourlis
+  ! ML: passage torrentiel
+  DebitFlux       ,  & ! Flux de masse aux interface calculé par Mascaret
+  FrottFlux       ,  &
+  !
   Zsurf1          ,  & ! Cote de la surface libre a t+DtCourlis
   Pm1             ,  & ! Perimetre mouille a t+DtCourlis
-  CnuxV           ,  & ! Coefficient de diffusion vases
-  CnuxS           ,  & ! Coefficient de diffusion sables
   ConsConv        ,  & ! Parametres schema de convection
   CoucheSed       ,  & ! Parametres sedimentaires des differentes couches
   LimiteSable     ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
@@ -53,7 +54,6 @@ Subroutine Courlis  (  &
   VolSedDepot     ,  & ! Volume de sedimt depose depuis debut du calcul
   DeltaSurfaceSed ,  & ! Variation de la surface sedimentaire
   phase_talus     ,  & ! calcul de la stabilite des berges
-  CalcSable       ,  & ! choix du calcul avec sable
   Erreur          )
 
 !*************************************************************************
@@ -114,10 +114,7 @@ use M_MY_GLOBAL_VAR_SED
 
 ! Variables d'entree
   real(DOUBLE)                             :: DtCourlis, TempsCourlis, TempsInitial
-  real(DOUBLE),              intent(in   ) :: CnuxV
-  real(DOUBLE),              intent(in   ) :: CnuxS
-  type(CONSTANTES_TRACER_T), intent(inout) :: ConsConv
-  logical :: CalcSable
+  type(CONSTANTES_TRACER_T), intent(inout) :: ConsConv(2)
 
   integer                               , intent(in)    :: phase_talus
 
@@ -146,8 +143,9 @@ use M_MY_GLOBAL_VAR_SED
   real(DOUBLE)          , dimension(:)  , intent(  out) :: TauHMoy, TauHMax
   real(DOUBLE)          , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
   real(DOUBLE)          , dimension(:)  , intent(  out) :: CeqMoy
-!  real(DOUBLE)          , dimension(:,:), intent(inout) :: DeltaH
   real(DOUBLE)          , dimension(:)  , intent(inout) :: Vit1
+  real(DOUBLE)          , dimension(:)  , intent(in   ) :: DebitFlux
+  real(DOUBLE)          , dimension(:)  , intent(in   ) :: FrottFlux
 
   integer               , dimension(:,:), intent(inout) :: SurPl
 

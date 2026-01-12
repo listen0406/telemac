@@ -26,6 +26,7 @@ subroutine MASCARET( &
                      YNODE , UNODE ,CNODE ,      & ! Etats pour Mascaret
                      FLUX ,                      & ! Flux pour le schema de Roe
                      DebitFlux ,                 & ! Flux de debit
+                     FrottFlux ,                 & ! ML 
                      JGNODE , JDNODE , IFIGE ,   & ! indice de planimetrage
                      BETA ,                      & ! Coefficient de repartition mineur/majeur
                      FROUD ,                     & ! Nombre de Froude
@@ -40,7 +41,7 @@ subroutine MASCARET( &
                      ! Variables temporels
                      PhaseSimulation ,           &
                      Phase_post_imp ,            &
-                     DZ , DZD ,                  &
+                     DZ ,                        &
                      XD ,                        &
                      NbPas ,                     &
                      ! Planimetrage
@@ -157,7 +158,6 @@ subroutine MASCARET( &
    use M_FROTTD_I      ! Interface du sous-programme FROTTD
    use M_PRECAL_I      ! Interface du sous-programme PRECAL
    use M_PRES_I        ! Interface de la fonction    PRES
-   use M_PRESD_I       ! Interface de la fonction    PRESD
    use M_CELE_I
    use M_RESOL_I       ! Interface du sous-programme RESOL
    use M_VALIDA_I      ! Interface du sous-programme VALIDA
@@ -180,6 +180,7 @@ subroutine MASCARET( &
    real(DOUBLE), dimension(:), intent(inout) :: CNODE
    real(DOUBLE), dimension(:,:),intent(inout) :: FLUX
    real(DOUBLE), dimension(:), intent(inout)  :: DebitFlux
+   real(DOUBLE), dimension(:), intent(inout)  :: FrottFlux
    integer     , dimension(:),intent(inout)  :: JGNODE,JDNODE,IFIGE
    ! 1ere dimension nb_bief
    real(DOUBLE), dimension(:), intent(  out) :: XFRON
@@ -201,7 +202,6 @@ subroutine MASCARET( &
    type(CONNECT_T), intent(in   ) :: CONNECT
    ! Planimetrage
    real(DOUBLE), dimension(:), intent(in   ) ::  DZ
-   real(DOUBLE), dimension(:), intent(in   ) ::  DZD
    integer                   , intent(in   ) ::  NbPas
    integer                   , intent(in   ) ::  Nb_sect
    ! 1ere dimension IM
@@ -525,7 +525,7 @@ subroutine MASCARET( &
       !
       !     TEST SUR LA HAUTEUR D'EAU EN REGIME TORRENTIEL
       !
-      IF( ( IS ==1 ).and.( Frod >= 0.99D0 ) )  then
+      If( ( IS ==1 ).and.( Frod >= 0.99D0 ) )  then
          If( YFIX <= 0.D0 ) then
             Erreur%Message = 'Negative water depth at the upstream node (supercritical)'
             Erreur%Numero = 1
@@ -704,8 +704,8 @@ subroutine MASCARET( &
                        IS - 1 , &
                          SMOY , &
                          QMOY , &
-             SECTIONPLAN%DEBD , &
-               SECTIONPLAN%SD , &
+              SECTIONPLAN%DEB , &
+                SECTIONPLAN%S , &
                        Nb_pas , &
                        Nb_pas , &
                        Erreur )
@@ -898,6 +898,7 @@ subroutine MASCARET( &
           CNODE                    , &
           FLUX                     , &
           DebitFlux                , &
+          FrottFlux                , & ! ML
           JGNODE, JDNODE ,IFIGE    , &
           BETA                     , &
           S1(IFI)                  , &
@@ -908,14 +909,11 @@ subroutine MASCARET( &
           X                        , &
           SectionPlan%S            , &
           SectionPlan%B            , &
-          SectionPlan%SD           , &
-          SectionPlan%PRESSD       , &
+          SectionPlan%PRESS        , &
           SectionPlan%DEB          , &
-          SectionPlan%DEBD         , &
-          SectionPlan%S1GEO        , &
+          SectionPlan%SCUBE        , &
           COTR                     , &
-          DZD                      , &
-          dz                       , &
+          DZ                       , &
           DT , DTI                 , &
           Icompt                   , &
           HEPS , SEPS              , &

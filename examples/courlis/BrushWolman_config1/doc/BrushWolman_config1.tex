@@ -1,0 +1,62 @@
+\chapter{Brush and Wolman (configuration 1)}\label{chapter:BrushWolman_config1}
+
+\section{Purpose}
+Numerical simulations of suspended transport on steep slopes require more attention when solving the coupled system of shallow water equations and advection-diffusion equations of suspended sediments. Indeed, steep slopes lead to rapid flows (critical or supercritical flows) and eventually hydraulic jumps. Under such flow condition, numerical instabilities may occur leading to non-physical bed evolutions or even simulation crashes. This kind of configuration requires the use of adequate numerical solvers in order to correctly compute the advection sediment fluxes, the rate of erosion and deposition. This test case uses a simple {\em upwind} scheme for advection and {\em Froude-based} scheme for friction computation (erosion/deposion source terms) implemented in \courlis to stabilize simulations. 
+
+\section{Parameters}
+Simulation parameters are directly extracted from the laboratory experiment of Brush Jr and Gordon Wolman \cite{BrushJr1960}. This consists in studying the sand transport process in a $L\times \ell$ rectangular channel subjected to a permanent flow with a hydraulic jump. In this configuration, the channel is divided into three parts: 
+\begin{enumerate}
+\item a small slope $I_1$ at the upstream for $x \in [0, x_1]$ where the flow is fluvial,
+\item a steep slope $I_2$ in the central part $x \in [x_1, x_2]$ of the channel where the flow becomes torrential,
+\item a hydraulic jump followed by a fluvial flow on the slope $I_1$ for the rest of the channel $x \in [x_2, L]$.
+\end{enumerate}
+
+The used parameters are :
+
+\begin{itemize}
+\item channel $L\times\ell = 15.85 \times 21.336$ m;
+\item slope $I_1 = 0.125\%, ~ I_2 = 10\%$ at $x_1 = 10$ m, $x_2 = 10.3$ m;
+\item imposed discharge at the upstream $Q = 5.95.10^{-4}$ m$^3$/s;
+\item Strickler friction coefficient $K_s = 80$ m$^{1/3}$/s;
+\item horizontal resolution $\Delta x = 0.05$ m, vertical resolution $\Delta z = 0.001$ m;
+\end{itemize}
+
+Non-cohesive sediments (sand) have been used for this test case :
+\begin{itemize}
+\item average diameter $d_{50} = 67$ mm;
+\item fall velocity $w_s = 0.08$ m/s;
+\item diffusion coefficient $k_x = 0$ m$^2$/s;
+\item initial and equilibrium concentration $C_0 = C_{eq} = 0.024$ g/l.
+\end{itemize}
+
+The $C_0$ value is close to the equilibrium concentration corresponding to the fluvial flow on slope $I_1$ to minimize erosion or deposition of sand at the inlet and outlet of the channel. 
+
+\section{Results}
+
+\subsection{2 minutes simulation}
+
+The first simulation occurs during 2 minutes of physical time which allows to observe the beginning of the bed evolution (cf Figure \ref{BrushWolman:fig:2min}). This configuration allows to check that the small oscillations linked to coupling of the flow with the sedimentary evolution remain low amplitude. The objective of this {\em short-time} simulation is to ensure the stability of the solver at low computational costs. The differences between the reference numerical simulation and the current solver version are computed to avoid any regression.
+
+\begin{figure}[h]
+ \centering
+ \includegraphicsmaybe{[width=0.6\textwidth]}{../img/BrushWolman_2min.png}
+ \caption{Profile, bottom and sand concentrations at $t = 2$ min}
+ \label{BrushWolman:fig:2min}
+\end{figure}
+
+\newpage
+
+\subsection{2h40 simulation}
+
+The second simulations occurs during 2 hours and 40 minutes as the experiment of Brush \& Wolman \cite{BrushJr1960}. The objective is to compare numerical results with experimental measurements. As can be observed in Figure \ref{BrushWolman:fig:2h40}, numerical simulation under-estimates the slope erosion. This under-estimation is related to the mathematical model and has been previously observed in earlier versions of Mascaret-Courlis.
+
+\begin{figure}[h]
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/BrushWolman_2h40.png}
+ \caption{Profile, bottom and sand concentrations at $t = 2$ h $40$}
+ \label{BrushWolman:fig:2h40}
+\end{figure}
+
+\section{Conclusion}
+
+This configuration highlights the need to use the new {\em Froude-based} scheme for erosion/deposition to avoid the appearance of large numerical instabilities. Even if some instabilities remain visible, the full-time simulation under these conditions can be completed and results compared with the experience.

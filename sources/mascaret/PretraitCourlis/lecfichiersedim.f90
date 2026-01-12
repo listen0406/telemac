@@ -5,9 +5,7 @@ Subroutine  LecFichierSedim    ( &
     CoucheSed                  , & ! variable contenant ttes les donnees rel. a ch. couche
     Talus                      , & ! variable contenant ttes les donnees rel. aux talus
     LimiteSable                , & ! % de sable a part. dql la couche est traitee suivant les lois du sable
-    CnuxV                      , & ! Coefficient de diffusion vases
-    CnuxS                      , & ! Coefficient de diffusion sables
-    !ConsConv                   , & ! parametres schema de convection
+    ConsConv                   , & ! parametres schema de convection (vase et sable)
     Erreur                     )
 
 
@@ -53,9 +51,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
   integer                 , intent(  out)    :: NbCouche
   type(TALUS_T)           , intent(  out)    :: Talus
   real(DOUBLE)            , intent(  out)    :: LimiteSable
-  real(DOUBLE)            , intent(  out)    :: CnuxV
-  real(DOUBLE)            , intent(  out)    :: CnuxS
-!  type(CONSTANTES_TRACER_T), intent(out) :: ConsConv
+  type(CONSTANTES_TRACER_T), intent(out) :: ConsConv(2)
 
   type(COUCHE_T), dimension(:), pointer :: CoucheSed
 
@@ -381,7 +377,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 !=========================================================================
 
   call LIRE_CHAINE_S (chaine, FichierSedim, CHAINE_COMMENTAIRE, retour0)
-  read(chaine,*, iostat = retour0) DesignVar, CnuxV
+  read(chaine,*, iostat = retour0) DesignVar, ConsConv(1)%CoefDiffu(1)
 
   If (retour0 /= 0) Then
     Erreur%Numero = 411
@@ -392,7 +388,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
   Endif
 
   call LIRE_CHAINE_S (chaine, FichierSedim, CHAINE_COMMENTAIRE, retour0)
-  read(chaine,*, iostat = retour0) DesignVar, CnuxS
+  read(chaine,*, iostat = retour0) DesignVar, ConsConv(2)%CoefDiffu(1)
 
   If (retour0 /= 0) Then
     Erreur%Numero = 411

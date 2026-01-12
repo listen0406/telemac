@@ -5346,7 +5346,7 @@ INDEX = 607
 TAILLE = 1
 DEFAUT = OUI
 DEFAUT1 = YES
-MNEMO = 'CalcSable'
+MNEMO = 'NonCohesiveComputation'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'SUSPENSION';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';''
 NIVEAU = 0
@@ -5562,6 +5562,22 @@ NIVEAU = 0
 AIDE = 'Choix de la formule pour le calcul de la contrainte'
 AIDE1 = 'Choice of the formula for shear stress computation'
 PATHNODE = 'parametresCas/parametresSedimentaires/shearformula'
+/
+NOM = 'TRAITEMENT IMPLICITE DE DEPOT'
+NOM1 = 'IMPLICIT DEPOSIT'
+TYPE = LOGICAL
+INDEX = 609
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'depot\_implicite'
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+NIVEAU = 0
+AIDE = 'Choix du schema implicite pour le depot'
+AIDE1 = 'Choice of an implicit scheme for deposition'
+PATHNODE = 'parametresCas/parametresSedimentaires/couchesSedimentaires/
+shearformula'
 /
 NOM = 'STRICKLER DE PEAU'
 NOM1 = 'SKIN FRICTION COEFFICIENT'
@@ -5789,12 +5805,11 @@ NOM1 = 'SILT DIFFUSION COEFFICIENT'
 TYPE = REAL
 INDEX = 618
 TAILLE = 1
-DEFAUT = 50.0
-DEFAUT1 = 50.0
-MNEMO = 'CnuxV'
-RUBRIQUE =
-'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
 NIVEAU = 0
 AIDE = 'Definit le coefficient de diffusion des sediment cohesif
  (vases) pour la suspension'
@@ -5809,12 +5824,11 @@ NOM1 = 'SAND DIFFUSION COEFFICIENT'
 TYPE = REAL
 INDEX = 652
 TAILLE = 1
-DEFAUT = 50.0
-DEFAUT1 = 50.0
-MNEMO = 'CnuxS'
-RUBRIQUE =
-'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
 NIVEAU = 0
 AIDE = 'Definit le coefficient de diffusion des sediments non-cohesifs
  (sables) pour la suspension'
@@ -5823,6 +5837,104 @@ AIDE1 = 'Define the diffusion coefficient for non-cohesive sediments
 PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/
 coefDiffusionSables'
+/
+NOM = 'COEFFICIENT DE DISPERSION DES VASES'
+NOM1 = 'SILT DISPERSION COEFFICIENT'
+TYPE = REAL
+INDEX = 653
+TAILLE = 1
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Definit le coefficient de dispersion des vases'
+AIDE1 = 'Define the dispersion coefficient for sands'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/
+coefDiffusionSables'
+/
+NOM = 'COEFFICIENT DE DISPERSION DES SABLES'
+NOM1 = 'SAND DISPERSION COEFFICIENT'
+TYPE = REAL
+INDEX = 654
+TAILLE = 1
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Definit le coefficient de dispersion des sables'
+AIDE1 = 'Define the dispersion coefficient for sands'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/
+coefDiffusionSables'
+/
+NOM = 'RESOLUTION COUPLEE DE LA SUSPENSION'
+NOM1 = 'SUSPENSION COUPLED RESOLUTION'
+TYPE = LOGICAL
+INDEX = 655
+TAILLE = 1
+DEFAUT = FAUX
+DEFAUT1 = FALSE
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Active la résolution couplée de l équation de transport'
+AIDE1 = 'Activate the coupled solving of transport equation'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/'
+/
+NOM = 'SEUIL FLUVIAL POUR SCHEMA FROUDE'
+NOM1 = 'FLUVIAL THRESHOLD FOR FROUDE SCHEME'
+TYPE = REAL
+INDEX = 656
+TAILLE = 1
+DEFAUT = 1.0
+DEFAUT1 = 1.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Seuil pour le schéma de Froude adaptatif'
+AIDE1 = 'Threshold for adaptive Froude scheme'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/'
+/
+NOM = 'SEUIL TORRENTIEL POUR SCHEMA FROUDE'
+NOM1 = 'TORRENTIAL THRESHOLD FOR FROUDE SCHEME'
+TYPE = REAL
+INDEX = 657
+TAILLE = 1
+DEFAUT = 1.0
+DEFAUT1 = 1.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Seuil pour le schéma de Froude adaptatif'
+AIDE1 = 'Threshold for adaptive Froude scheme'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/'
+/
+NOM = 'COEFFICIENT IMPLICITE POUR LA SUSPENSION'
+NOM1 = 'IMPLICIT COEFFICIENT FOR SUSPENSION'
+TYPE = REAL
+INDEX = 658
+TAILLE = 1
+DEFAUT = 1.0
+DEFAUT1 = 1.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Coefficient implicite de la résolution couplée'
+AIDE1 = 'Implicit coefficient for coupled resolution'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/'
 /
 NOM = 'CONVECTION DES TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS TRACERS CONVECTION'
@@ -5853,11 +5965,13 @@ MNEMO = 'ConsConv%Scheconv'
 CHOIX =
 '2 = "HYP1FA FNC"';
 '3 = "HYP1FA FC"';
-'4 = "VF FC"'
+'4 = "VF FC"';
+'5 = "VF AMONT"'
 CHOIX1 =
 '2 = "HYP1FA NCF"';
 '3 = "HYP1DA CF"';
-'4 = "FV CF"'
+'4 = "FV CF"';
+'5 = "FV UPWIND'
 RUBRIQUE =
 'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
@@ -7008,4 +7122,21 @@ AIDE1 =
 'Elevation imposed for erosion with option 2 of profile evolution'
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/profil/eroLim'
+/
+NOM = 'SCHEMA FROUDE POUR CONTRAINTE EFFECTIVE'
+NOM1 = 'FROUDE SCHEME FOR EFFECTIVE STRESS'
+TYPE = LOGICAL
+INDEX = 610
+TAILLE = 1
+DEFAUT = .TRUE.
+DEFAUT1 = .TRUE.
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'SUSPENSION';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';''
+AIDE =
+'Calcul de la contrainte effective en utilisant le frottement de Mascaret décentrée en fonction du nombre de Froude'
+AIDE1 =
+'Effective stress computation using Mascaret stress off-centered using Froude number'
+PATHNODE =
+'parametresCas/parametresSedimentaires/s/profil/eroLim'
 /

@@ -20,6 +20,7 @@ subroutine SOURCE(          &
                        SOTILD , &
                        SOPRIM , &
                        SOFROT , &
+                     FrottFlux, &
                            ZG , &
                            ZD , &
                           PRG , &
@@ -33,11 +34,8 @@ subroutine SOURCE(          &
                        PCSing , &
                          COTR , &
                          SGEO , &
-                        SGEOD , &
-                       PRGEOD , &
-                       DEBGED , &
+                        DEB_D , &
                        FRTIMP , &
-                          DZD , &
                            DZ , &
                         NOEUD , &
                         NSECG , &
@@ -71,12 +69,9 @@ subroutine SOURCE(          &
 ! !  QNODE    ! TR !    !                                              !
 ! !  QIN      ! TR !  D ! DEBIT D'APPORT                               !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
-! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
-! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
-! !  DEBGED   ! TR !    !                                              !
+! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
+! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  FRTIMP   !  L !    !                                              !
-! !  DZD      !    !    !                                              !
 ! !  DZ       !    !    !                                              !
 ! !  NOEUD    !    !    !                                              !
 ! !  NSECG    !    !    !                                              !
@@ -113,7 +108,6 @@ subroutine SOURCE(          &
    use M_ERREUR_T  ! ERREUR
    use M_CSUR_I      ! Interface de la fonction    CSUR
    use M_FROTTD_I    ! Interface du sous-programme FROTTD
-   use M_PRESD_I     ! Interface de la fonction    PRESD
 
    !.. Declarations explicites ..
    !-----------------------------
@@ -123,6 +117,7 @@ subroutine SOURCE(          &
    !---------------
    ! 1ere dimension 2
    real(DOUBLE), dimension(:)    , intent(  out) :: SOTILD,SOPRIM,SOFROT
+   real(DOUBLE),                   intent(  out) :: FrottFlux
    real(DOUBLE),                   intent(in)    :: ZG,ZD,PRG,PRD
    real(DOUBLE),                   intent(in)    :: CTILD
    real(DOUBLE),                  intent(in)     :: BETA
@@ -131,14 +126,12 @@ subroutine SOURCE(          &
    integer     , dimension(:)    , intent(in)    :: JDNODE
    real(DOUBLE), dimension(:)    , intent(in)    :: UNODE
    real(DOUBLE), dimension(:)    , intent(in)    :: PCSing
-   ! 1ere dimension IM
+   ! 1ere dimension IM-1
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO
-   ! 1ere dimension IM1
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEOD,PRGEOD
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGED
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    logical     ,                   intent(in)    :: FRTIMP
    logical     ,                   intent(in)    :: PerteElargissementTrans
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD,DZ
+   real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    integer     ,                   intent(in)    :: NOEUD
    integer     ,                   intent(in)    :: NSECG
    integer     ,                   intent(in)    :: NMLARG
@@ -241,15 +234,19 @@ subroutine SOURCE(          &
           NOEUD  , &
           SMIL   , &
           QMIL   , &
-          DEBGED , &
-          SGEOD  , &
+          DEB_D  , &
+          SGEO , &
    JDNODE(NOEUD) , &
           NMLARG , &
           Erreur   &
           )
-
+ 
       SOFROT(1) = 0._DOUBLE
       SOFROT(2) = 2._DOUBLE * GPES * SMIL * FROT
+
+      ! ML
+      FrottFlux = FROT
+      !
 
       if (Erreur%Numero /= 0) then
          !arbredappel_old    = trim(!Erreur%arbredappel)
@@ -257,7 +254,7 @@ subroutine SOURCE(          &
          return
       endif
    endif
-
+ 
    !   PRISE EN COMPTE DES PERTES DE CHARGE SINGULIERES
    SMIL  = ( SNODE(NOEUD) + SNODE(NOEUD+1) ) / 2._DOUBLE
    UMIL  = BETA * ( UNODE(NOEUD) + UNODE(NOEUD+1) ) / 2._DOUBLE

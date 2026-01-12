@@ -29,6 +29,7 @@ module M_SOURCE_I
              SOTILD  , &
              SOPRIM  , &
              SOFROT  , &
+            FrottFlux, & ! ML
              ZG      , &
              ZD      , &
              PRG     , &
@@ -37,16 +38,13 @@ module M_SOURCE_I
              BETA    , &
              X       , &
              SNODE   , &
-     QNODE   , UNODE , JDNODE, &
+ QNODE, UNODE, JDNODE, &
              QIN     , &
              PCSing  , &
              COTR    , &
              SGEO    , &
-             SGEOD   , &
-             PRGEOD  , & 
-             DEBGED  , &
+             DEB_D   , &
              FRTIMP  , &
-             DZD     , &
              DZ      , &
              NOEUD   , &
              NSECG   , &
@@ -77,11 +75,9 @@ module M_SOURCE_I
 ! !  QIN      ! TR !  D ! DEBIT D'APPORT                               !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
-! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
-! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
-! !  DEBGED   ! TR !    !                                              !
+! !  SGEO_D   ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
+! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  FRTIMP   !  L !    !                                              !
-! !  DZD      !    !    !                                              !
 ! !  DZ       !    !    !                                              !
 ! !  NOEUD    !    !    !                                              !
 ! !  NSECG    !    !    !                                              !
@@ -117,7 +113,6 @@ module M_SOURCE_I
    use M_ERREUR_T  ! ERREUR
    use M_CSUR_I      ! Interface de la fonction    CSUR
    use M_FROTTD_I    ! Interface du sous-programme FROTTD
-   use M_PRESD_I     ! Interface de la fonction    PRESD
 
    !.. Declarations explicites ..
    !-----------------------------
@@ -127,6 +122,7 @@ module M_SOURCE_I
    !---------------
    ! 1ere dimension 2
    real(DOUBLE), dimension(:)    , intent(  out) :: SOTILD,SOPRIM,SOFROT
+   real(DOUBLE),                   intent(  out) :: FrottFlux
    real(DOUBLE),                   intent(in)    :: ZG,ZD,PRG,PRD
    real(DOUBLE),                   intent(in)    :: CTILD
    real(DOUBLE),                   intent (in)   :: BETA
@@ -134,15 +130,13 @@ module M_SOURCE_I
    real(DOUBLE), dimension(:)    , intent(in)    :: SNODE,QNODE,QIN,COTR
    real(DOUBLE), dimension(:)    ,intent(in)     :: UNODE
    integer     , dimension(:)    ,intent(in)     :: JDNODE 
-   ! 1ere dimension IM
+   ! 1ere dimension IM-1
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO
-   ! 1ere dimension IM1
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEOD,PRGEOD
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGED
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    logical     ,                   intent(in)    :: FRTIMP
    logical     ,                   intent (in)   :: PerteElargissementTrans
    integer     ,                   intent(in)    :: CQMV
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD,DZ
+   real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    integer     ,                   intent(in)    :: NOEUD
    integer     ,                   intent(in)    :: NSECG
    integer     ,                   intent(in)    :: NMLARG

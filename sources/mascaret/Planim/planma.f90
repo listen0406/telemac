@@ -25,9 +25,8 @@ subroutine PLANMA         ( &
                             ! Modele
                         NbPas , & ! Nombre de pas de planimetrage
                             X , & ! Abscisse des sections de calcul
-                           DZ , & ! Caracteristiques des sections
+                           DZ , & ! Pas de planimetrage des interfaces
                            XD , & ! Abscisse des interfaces
-                          DZD , & ! Pas de planimetrage d'une interface
                           XDT , & ! Position relative de la section/Profil
                           IDT , & ! Profil de donnees amont de la section
                       Connect , & ! Connectivite du reseau
@@ -66,8 +65,6 @@ subroutine PLANMA         ( &
    !============================= Declarations ============================
    !.. Modules importes ..
    !----------------------
-   use M_MY_CPT_PLANIM      ! PU2017: Ajout du module pour la variable globale MY_CPT_PLANIM
-!   use M_MY_PLANIM_VAR      ! PU2017: Ajout du module pour la variable globale DELTAH
    use M_MY_GLOBAL_VAR_SED ! PU2017: Module pour les variables globales contenant les volumes et epaisseurs de sediments transportes
    use M_SHARE_VAR, ONLY: Temps ! Courlis
 
@@ -101,7 +98,6 @@ subroutine PLANMA         ( &
    real(DOUBLE), dimension(:)    , intent(in   ) :: X
    real (DOUBLE)  , dimension(:) , pointer       :: DZ
    real(DOUBLE), dimension(:)    , pointer       :: XD
-   real(DOUBLE), dimension(:)    , pointer       :: DZD
    real(DOUBLE), dimension(:)    , intent(in   ) :: XDT
    integer     , dimension(:)    , intent(in   ) :: IDT
    type(CONNECT_T)               , intent(in   ) :: Connect
@@ -132,7 +128,6 @@ subroutine PLANMA         ( &
 
 
    real(DOUBLE)                  , intent(in   ):: TempsInitial
-   real(DOUBLE) :: Hthres ! PU2017: Hauteur seuil pour nouveau critere de planimetrage
 
 
    !============================= Instructions ===========================
@@ -154,16 +149,7 @@ subroutine PLANMA         ( &
       return
    end if
 
-   if(.not.associated(DZD)) allocate( DZD(size( X )-1) , STAT = retour )
-   if (retour /= 0) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'DZD' )
-      return
-   end if
-
-   if(.not.associated(XD)) allocate( XD(size( X )-1) , STAT = retour )
+   if(.not.associated(XD)) allocate( XD(size( X )) , STAT = retour )
    if( retour /= 0 ) then
       Erreur%Numero = 5
       Erreur%ft     = err_5
@@ -213,12 +199,12 @@ subroutine PLANMA         ( &
       return
    end if
 
-   if(.not.associated(SectionPlan%S1GEO)) allocate(SectionPlan%S1GEO(size(X),nb_pas), STAT = retour)
+   if(.not.associated(SectionPlan%SCUBE)) allocate(SectionPlan%SCUBE(size(X),nb_pas), STAT = retour)
    if( retour /= 0 ) then
       Erreur%Numero = 5
       Erreur%ft     = err_5
       Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%S1GEO' )
+      call TRAITER_ERREUR( Erreur , 'SectionPlan%SCUBE' )
       return
    end if
 
@@ -303,61 +289,6 @@ subroutine PLANMA         ( &
       return
    end if
 
-   if(.not.associated(SectionPlan%SD)) allocate( SectionPlan%SD(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%SD' )
-      return
-   end if
-
-   if(.not.associated(SectionPlan%SD1)) allocate( SectionPlan%SD1(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%SD1' )
-      return
-   end if
-
-   if(.not.associated(SectionPlan%SD2)) allocate( SectionPlan%SD2(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR (Erreur, 'SectionPlan%SD2')
-      return
-   end if
-
-   if(.not.associated(SectionPlan%PRESSD)) allocate( SectionPlan%PRESSD(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%PRESSD' )
-      return
-   end if
-
-   if(.not.associated(SectionPlan%BD)) allocate( SectionPlan%BD(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%BD' )
-      return
-   end if
-
-   if(.not.associated(SectionPlan%DEBD)) allocate( SectionPlan%DEBD(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%DEBD' )
-      return
-   end if
-
-
    ! AUTRES INITIALISATIONS
    !-----------------------
    SectionPlan%CELER(:,1) = 0._DOUBLE
@@ -365,8 +296,17 @@ subroutine PLANMA         ( &
    SectionPlan%INTE (:,1) = 0._DOUBLE
    SectionPlan%DYDX (:,1) = 0._DOUBLE
    SectionPlan%PRESS(:,1) = 0._DOUBLE
-   SectionPlan%S1GEO(:,1) = 0._DOUBLE
- end if
+   SectionPlan%SCUBE(:,1) = 0._DOUBLE
+
+   do ibief = 1 , size(Connect%OrigineBief)
+      do isec = Connect%OrigineBief(ibief) , Connect%FinBief(ibief)
+         profil_gauche = IDT(isec)
+         profil_droit  = IDT(isec) + 1
+         DZ(isec) = Profil(profil_gauche)%Pas + &
+             (Profil(profil_droit )%Pas - Profil(profil_gauche)%Pas) * XDT(isec)
+      end do
+   end do
+   end if ! end initial loop
 
    ! Boucle sur les sections
    ! ***********************
@@ -388,7 +328,7 @@ subroutine PLANMA         ( &
            ! b) MAJEURE
            surface_gauche = ProfilPlan%S2(profil_gauche,ipas)
            surface_droite = ProfilPlan%S2(profil_droit ,ipas)
-           SectionPLan%S2(isec,ipas) = surface_gauche + ( surface_droite - surface_gauche ) * XDT(isec)
+           SectionPlan%S2(isec,ipas) = surface_gauche + ( surface_droite - surface_gauche ) * XDT(isec)
            ! c) TOTALE
            SectionPlan%S(isec,ipas) = SectionPlan%S1(isec,ipas) + SectionPlan%S2(isec,ipas)
            ! d) ZONE DE STOCKAGE
@@ -453,8 +393,7 @@ subroutine PLANMA         ( &
          profil_droit  = IDT(isec) + 1
          if ( Temps .EQ. TempsInitial .OR. Profil(profil_gauche)%planim_required &
                                       .OR. Profil(profil_droit)%planim_required ) then
-           DZ(isec) = Profil(profil_gauche)%Pas +               &
-                (Profil(profil_droit )%Pas - Profil(profil_gauche)%Pas) * XDT(isec)
+
            boucle2_pas_de_planim : do ipas=2,NbPas
               ! 4 ) CALCUL DE LA PRESSION
               ! -------------------------
@@ -476,11 +415,11 @@ subroutine PLANMA         ( &
                  ! 6 ) CALCUL DES Termes CUBIQUES pour boussinesq
               ! ------------------------------------
               if( ipas.gt.2 ) then
-                 SectionPlan%S1GEO(isec,ipas) =  SectionPlan%S1GEO(isec,ipas-1)  +  &
+                 SectionPlan%SCUBE(isec,ipas) =  SectionPlan%SCUBE(isec,ipas-1)  +  &
                                   (((ipas-1)*DZ(isec))*SectionPlan%S(isec,ipas-1)   &
                                   +(ipas*DZ(isec))*SectionPlan%S(isec,ipas))*DZ(isec)/2._DOUBLE
               else
-                SectionPlan%S1GEO(isec,ipas) = 0._DOUBLE
+                SectionPlan%SCUBE(isec,ipas) = 0._DOUBLE
               endif
               ! 6 ) CALCUL DE ...
               !     ( = INTEGRALE DE 0 A S DE (-1/S*DC/DX (A S CONSTANT) )
@@ -528,64 +467,6 @@ subroutine PLANMA         ( &
          end if
       end do boucle2_section
    end do boucle2_bief
-
-   ! CALCUL DES VARIABLES NECESSAIRES AUX INTERFACES
-   ! ***********************************************
-   boucle3_bief : do ibief = 1 , size(Connect%OrigineBief)
-      boucle3_section : do isec = Connect%OrigineBief(ibief), Connect%FinBief(ibief) - 1
-         XD(isec) = ( X(isec+1) + X(isec) ) / 2._DOUBLE
-         ! DETERMINATION DES PROFILS DE DONNES SERVANT A L'INTERPOLATION
-         ! -------------------------------------------------------------
-         if( IDT(isec) == IDT(isec+1) ) then
-            profil_gauche = IDT(isec)
-            profil_droit  = IDT(isec) + 1
-         else
-            if( XD(isec) < Profil(IDT(isec+1))%AbsAbs ) then
-               profil_gauche = IDT(isec)
-               profil_droit  = IDT(isec) + 1
-            else
-               profil_gauche = IDT(isec+1)
-               profil_droit  = IDT(isec+1) + 1
-            endif
-         endif
-
-         if ( Temps .EQ. TempsInitial .OR. Profil(profil_gauche)%planim_required &
-                                      .OR. Profil(profil_droit)%planim_required ) then
-           DELTAX    = Profil(profil_droit)%AbsAbs - Profil(profil_gauche)%AbsAbs
-           DZD(isec) = (Profil(profil_droit)%Pas *                  &
-                       (XD(isec) - Profil(profil_gauche)%AbsAbs) +  &
-                        Profil(profil_gauche)%Pas *                 &
-                       (Profil(profil_droit)%AbsAbs - XD(isec)) ) / DELTAX
-
-           boucle3_pas_de_planim : do ipas = 1 , NbPas
-              ! 1 ) CALCUL DE LA SECTION MOUILLEE
-              ! ---------------------------------
-              ! a ) MINEURE
-              SectionPlan%SD1(isec,ipas) = ( SectionPlan%S1(isec,ipas) + SectionPlan%S1(isec+1,ipas)) / 2._DOUBLE
-              ! b ) MAJEURE
-              SectionPlan%SD2(isec,ipas) = ( SectionPlan%S2(isec,ipas) + SectionPlan%S2(isec+1,ipas)) / 2._DOUBLE
-              ! c ) TOTALE
-              SectionPlan%SD(isec,ipas)  = ( SectionPlan%S (isec,ipas) + SectionPlan%S (isec+1,ipas)) / 2._DOUBLE
-              ! 2 ) CALCUL DE LA LARGEUR AU MIROIR
-              ! ----------------------------------
-              SectionPLan%BD(isec,ipas)  = ( SectionPlan%B (isec,ipas) + SectionPlan%B (isec+1,ipas)) / 2._DOUBLE
-              ! 3 ) CALCUL DE LA DEBITANCE
-              ! --------------------------
-              SectionPlan%DEBD(isec,ipas) = (SectionPlan%DEB(isec,ipas) + SectionPlan%DEB(isec+1,ipas) ) / 2._DOUBLE
-              ! 4 ) CALCUL DE LA PRESSION
-              ! -------------------------
-              if( ipas == 1 ) then
-                 SectionPlan%PRESSD(isec,ipas) = 0._DOUBLE
-              else
-                 SectionPlan%PRESSD(isec,ipas) = SectionPLan%PRESSD(isec,ipas-1) + &
-                 GPES*( SectionPlan%SD(isec,ipas-1) +             &
-                 SectionPlan%SD(isec,ipas) ) *        &
-                 DZD(isec) / 2._DOUBLE
-              endif
-           end do   boucle3_pas_de_planim
-         end if
-      end do      boucle3_section
-   end do         boucle3_bief
 
    ! Fin des traitements
    !--------------------

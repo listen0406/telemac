@@ -41,7 +41,7 @@ module M_SECTION_PLAN_T
      real(DOUBLE), dimension(:,:), pointer :: S1     => null() ! Section mouillee lit mineur
      real(DOUBLE), dimension(:,:), pointer :: S2     => null() ! Section mouillee lit majeur
      real(DOUBLE), dimension(:,:), pointer :: SS     => null() ! Section de stockage
-     real(DOUBLE), dimension(:,:), pointer :: S1GEO  => null() ! Termes non hydroastatiques (Scube)
+     real(DOUBLE), dimension(:,:), pointer :: SCUBE  => null() ! Termes non hydroastatiques (Scube)
      real(DOUBLE), dimension(:,:), pointer :: CELER  => null() !
      real(DOUBLE), dimension(:,:), pointer :: B      => null() ! Largeur au miroir totale
      real(DOUBLE), dimension(:,:), pointer :: INV    => null() ! Invariant de Riemann
@@ -51,14 +51,6 @@ module M_SECTION_PLAN_T
      real(DOUBLE), dimension(:,:), pointer :: DEB    => null() ! Debitance
      real(DOUBLE), dimension(:,:), pointer :: DEB1   => null() ! Debitance mineure
      real(DOUBLE), dimension(:,:), pointer :: DEB2   => null() ! Debitance majeure
-
-! Maillage decale
-     real(DOUBLE), dimension(:,:), pointer :: SD     => null() ! Section mouillees totale
-     real(DOUBLE), dimension(:,:), pointer :: SD1    => null() ! Section mouillees mineur
-     real(DOUBLE), dimension(:,:), pointer :: SD2    => null() ! Section mouillees majeur
-     real(DOUBLE), dimension(:,:), pointer :: PRESSD => null() ! Pression
-     real(DOUBLE), dimension(:,:), pointer :: BD     => null() ! Largeur au miroir totale
-     real(DOUBLE), dimension(:,:), pointer :: DEBD   => null() ! Debitance totale
 
   end type SECTION_PLAN_T
 
@@ -81,7 +73,7 @@ contains
         tabNomVar(i)         ="Model.VDSection.SS"
         tabDescriptionVar(i) ="Ineffective flow area"
         i=i+1
-        tabNomVar(i)         ="Model.VDSection.S1GEO"
+        tabNomVar(i)         ="Model.VDSection.SCUBE"
         tabDescriptionVar(i) ="Non-hydrostatic termsTermes (Scube)"
         i=i+1
         tabNomVar(i)         ="Model.VDSection.CELER"
@@ -111,25 +103,6 @@ contains
         tabNomVar(i)         ="Model.VDSection.DEB2"
         tabDescriptionVar(i) ="Floodplain conveyance"
         i=i+1
-        ! Maillage decale
-        tabNomVar(i)         ="Model.VDSection.SD"
-        tabDescriptionVar(i) ="Shifted - Total wetted area"
-        i=i+1
-        tabNomVar(i)         ="Model.VDSection.SD1"
-        tabDescriptionVar(i) ="Shifted - Main channel area"
-        i=i+1
-        tabNomVar(i)         ="Model.VDSection.SD2"
-        tabDescriptionVar(i) ="Shifted - Floodplain"
-        i=i+1
-        tabNomVar(i)         ="Model.VDSection.PRESSD"
-        tabDescriptionVar(i) ="Shifted  - Pressure"
-        i=i+1
-        tabNomVar(i)         ="Model.VDSection.BD"
-        tabDescriptionVar(i) ="Shifted - Total width"
-        i=i+1
-        tabNomVar(i)         ="Model.VDSection.DEBD"
-        tabDescriptionVar(i) ="Shifted - Total conveyance"
-        i=i+1
       return
 
     end subroutine GET_TAB_VAR_SECTION_PLAN
@@ -153,7 +126,7 @@ contains
       dimVar                = 0
       MessageErreur         = ""
 
-       if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
+       if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
           TypeVar = 'TABDOUBLE'
           dimVar                = 2
        else if ( index(NomVar, 'Model.VDSection.S1') > 0) then
@@ -192,25 +165,7 @@ contains
        else if ( index(NomVar, 'Model.VDSection.DEB2') > 0) then
           TypeVar = 'TABDOUBLE'
           dimVar                = 2
-       else if ( index(NomVar, 'Model.VDSection.DEBD') > 0) then
-          TypeVar = 'TABDOUBLE'
-          dimVar                = 2
        else if ( index(NomVar, 'Model.VDSection.DEB') > 0) then
-          TypeVar = 'TABDOUBLE'
-          dimVar                = 2
-       else if ( index(NomVar, 'Model.VDSection.SD1') > 0) then
-          TypeVar = 'TABDOUBLE'
-          dimVar                = 2
-       else if ( index(NomVar, 'Model.VDSection.SD2') > 0) then
-          TypeVar = 'TABDOUBLE'
-          dimVar                = 2
-       else if ( index(NomVar, 'Model.VDSection.SD') > 0) then
-          TypeVar = 'TABDOUBLE'
-          dimVar                = 2
-       else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
-          TypeVar = 'TABDOUBLE'
-          dimVar                = 2
-       else if ( index(NomVar, 'Model.VDSection.BD') > 0) then
           TypeVar = 'TABDOUBLE'
           dimVar                = 2
       else
@@ -246,10 +201,10 @@ contains
       taille3                = 0
       MessageErreur          = ""
 
-      if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
-         if (ASSOCIATED(Instance%S1GEO)) then
-            taille1 = size(Instance%S1GEO, 1)
-            taille2 = size(Instance%S1GEO, 2)
+      if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
+         if (ASSOCIATED(Instance%SCUBE)) then
+            taille1 = size(Instance%SCUBE, 1)
+            taille2 = size(Instance%SCUBE, 2)
          else
             taille1 = 0
             taille2 = 0
@@ -363,15 +318,6 @@ contains
             taille2 = 0
          endif
          taille3 = 0
-      else if ( index(NomVar, 'Model.VDSection.DEBD') > 0) then
-         if (ASSOCIATED(Instance%DEBD)) then
-            taille1 = size(Instance%DEBD, 1)
-            taille2 = size(Instance%DEBD, 2)
-         else
-            taille1 = 0
-            taille2 = 0
-         endif
-         taille3 = 0
       else if ( index(NomVar, 'Model.VDSection.DEB') > 0) then
          if (ASSOCIATED(Instance%DEB)) then
             taille1 = size(Instance%DEB, 1)
@@ -381,57 +327,6 @@ contains
             taille2 = 0
          endif
          taille3 = 0
-      else if ( index(NomVar, 'Model.VDSection.SD1') > 0) then
-         if (ASSOCIATED(Instance%SD1)) then
-            taille1 = size(Instance%SD1, 1)
-            taille2 = size(Instance%SD1, 2)
-         else
-            taille1 = 0
-            taille2 = 0
-         endif
-         taille3 = 0
-      else if ( index(NomVar, 'Model.VDSection.SD2') > 0) then
-         if (ASSOCIATED(Instance%SD2)) then
-            taille1 = size(Instance%SD2, 1)
-            taille2 = size(Instance%SD2, 2)
-         else
-            taille1 = 0
-            taille2 = 0
-         endif
-         taille3 = 0
-      else if ( index(NomVar, 'Model.VDSection.SD') > 0) then
-         if (ASSOCIATED(Instance%SD)) then
-            taille1 = size(Instance%SD, 1)
-            taille2 = size(Instance%SD, 2)
-         else
-            taille1 = 0
-            taille2 = 0
-         endif
-         taille3 = 0
-      else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
-         if (ASSOCIATED(Instance%PRESSD)) then
-            taille1 = size(Instance%PRESSD, 1)
-            taille2 = size(Instance%PRESSD, 2)
-         else
-            taille1 = 0
-            taille2 = 0
-         endif
-         taille3 = 0
-      else if ( index(NomVar, 'Model.VDSection.BD') > 0) then
-         if (ASSOCIATED(Instance%BD)) then
-            taille1 = size(Instance%BD, 1)
-            taille2 = size(Instance%BD, 2)
-         else
-            taille1 = 0
-            taille2 = 0
-         endif
-         taille3 = 0
-      else
-         GET_TAILLE_VAR_SECTION_PLAN = 1
-         taille1                = -1
-         taille2                = -1
-         taille3                = -1
-         MessageErreur         = "GET_TAILLE_VAR_SECTION_PLAN - Unknown variable name"
       end if
    end function GET_TAILLE_VAR_SECTION_PLAN
 
@@ -462,24 +357,24 @@ contains
       !----------------------------------------------------------
       ! Modification de la taille des pointers de types primitifs
       !----------------------------------------------------------
-      if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
-        if (ASSOCIATED(Instance%S1GEO)) then
-           t1 = size(Instance%S1GEO, 1)
-           t2 = size(Instance%S1GEO, 2)
+      if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
+        if (ASSOCIATED(Instance%SCUBE)) then
+           t1 = size(Instance%SCUBE, 1)
+           t2 = size(Instance%SCUBE, 2)
            if ( (t1 /= NewT1).OR.(t2 /= NewT2) ) then
-              DEALLOCATE(Instance%S1GEO, STAT=err)
+              DEALLOCATE(Instance%SCUBE, STAT=err)
               if (err /= 0) then
                  SET_TAILLE_VAR_SECTION_PLAN = err
-                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.S1GEO'
+                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.SCUBE'
                  return
               endif
            endif
         endif
-        if (.not.ASSOCIATED(Instance%S1GEO).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
-           ALLOCATE(Instance%S1GEO(NewT1, NewT2), STAT=err)
+        if (.not.ASSOCIATED(Instance%SCUBE).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
+           ALLOCATE(Instance%SCUBE(NewT1, NewT2), STAT=err)
            if (err /= 0) then
               SET_TAILLE_VAR_SECTION_PLAN = err
-              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.S1GEO'
+              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.SCUBE'
               return
            endif
         endif
@@ -735,27 +630,6 @@ contains
               return
            endif
         endif
-      else if ( index(NomVar, 'Model.VDSection.DEBD') > 0) then
-        if (ASSOCIATED(Instance%DEBD)) then
-           t1 = size(Instance%DEBD, 1)
-           t2 = size(Instance%DEBD, 2)
-           if ( (t1 /= NewT1).OR.(t2 /= NewT2) ) then
-              DEALLOCATE(Instance%DEBD, STAT=err)
-              if (err /= 0) then
-                 SET_TAILLE_VAR_SECTION_PLAN = err
-                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.DEBD'
-                 return
-              endif
-           endif
-        endif
-        if (.not.ASSOCIATED(Instance%DEBD).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
-           ALLOCATE(Instance%DEBD(NewT1, NewT2), STAT=err)
-           if (err /= 0) then
-              SET_TAILLE_VAR_SECTION_PLAN = err
-              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.DEBD'
-              return
-           endif
-        endif
       else if ( index(NomVar, 'Model.VDSection.DEB') > 0) then
         if (ASSOCIATED(Instance%DEB)) then
            t1 = size(Instance%DEB, 1)
@@ -774,111 +648,6 @@ contains
            if (err /= 0) then
               SET_TAILLE_VAR_SECTION_PLAN = err
               MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.DEB'
-              return
-           endif
-        endif
-      else if ( index(NomVar, 'Model.VDSection.SD1') > 0) then
-        if (ASSOCIATED(Instance%SD1)) then
-           t1 = size(Instance%SD1, 1)
-           t2 = size(Instance%SD1, 2)
-           if ( (t1 /= NewT1).OR.(t2 /= NewT2) ) then
-              DEALLOCATE(Instance%SD1, STAT=err)
-              if (err /= 0) then
-                 SET_TAILLE_VAR_SECTION_PLAN = err
-                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.SD1'
-                 return
-              endif
-           endif
-        endif
-        if (.not.ASSOCIATED(Instance%SD1).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
-           ALLOCATE(Instance%SD1(NewT1, NewT2), STAT=err)
-           if (err /= 0) then
-              SET_TAILLE_VAR_SECTION_PLAN = err
-              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.SD1'
-              return
-           endif
-        endif
-      else if ( index(NomVar, 'Model.VDSection.SD2') > 0) then
-        if (ASSOCIATED(Instance%SD2)) then
-           t1 = size(Instance%SD2, 1)
-           t2 = size(Instance%SD2, 2)
-           if ( (t1 /= NewT1).OR.(t2 /= NewT2) ) then
-              DEALLOCATE(Instance%SD2, STAT=err)
-              if (err /= 0) then
-                 SET_TAILLE_VAR_SECTION_PLAN = err
-                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.SD2'
-                 return
-              endif
-           endif
-        endif
-        if (.not.ASSOCIATED(Instance%SD2).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
-           ALLOCATE(Instance%SD2(NewT1, NewT2), STAT=err)
-           if (err /= 0) then
-              SET_TAILLE_VAR_SECTION_PLAN = err
-              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.SD2'
-              return
-           endif
-        endif
-      else if ( index(NomVar, 'Model.VDSection.SD') > 0) then
-        if (ASSOCIATED(Instance%SD)) then
-           t1 = size(Instance%SD, 1)
-           t2 = size(Instance%SD, 2)
-           if ( (t1 /= NewT1).OR.(t2 /= NewT2) ) then
-              DEALLOCATE(Instance%SD, STAT=err)
-              if (err /= 0) then
-                 SET_TAILLE_VAR_SECTION_PLAN = err
-                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.SD'
-                 return
-              endif
-           endif
-        endif
-        if (.not.ASSOCIATED(Instance%SD).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
-           ALLOCATE(Instance%SD(NewT1, NewT2), STAT=err)
-           if (err /= 0) then
-              SET_TAILLE_VAR_SECTION_PLAN = err
-              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.SD'
-              return
-           endif
-        endif
-      else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
-        if (ASSOCIATED(Instance%PRESSD)) then
-           t1 = size(Instance%PRESSD, 1)
-           t2 = size(Instance%PRESSD, 2)
-           if ( (t1 /= NewT1).OR.(t2 /= NewT2) ) then
-              DEALLOCATE(Instance%PRESSD, STAT=err)
-              if (err /= 0) then
-                 SET_TAILLE_VAR_SECTION_PLAN = err
-                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.PRESSD'
-                 return
-              endif
-           endif
-        endif
-        if (.not.ASSOCIATED(Instance%PRESSD).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
-           ALLOCATE(Instance%PRESSD(NewT1, NewT2), STAT=err)
-           if (err /= 0) then
-              SET_TAILLE_VAR_SECTION_PLAN = err
-              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.PRESSD'
-              return
-           endif
-        endif
-      else if ( index(NomVar, 'Model.VDSection.BD') > 0) then
-        if (ASSOCIATED(Instance%BD)) then
-           t1 = size(Instance%BD, 1)
-           t2 = size(Instance%BD, 2)
-           if ( (t1 /= NewT1).OR.(t2 /= NewT2) ) then
-              DEALLOCATE(Instance%BD, STAT=err)
-              if (err /= 0) then
-                 SET_TAILLE_VAR_SECTION_PLAN = err
-                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.BD'
-                 return
-              endif
-           endif
-        endif
-        if (.not.ASSOCIATED(Instance%BD).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
-           ALLOCATE(Instance%BD(NewT1, NewT2), STAT=err)
-           if (err /= 0) then
-              SET_TAILLE_VAR_SECTION_PLAN = err
-              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.BD'
               return
            endif
         endif
@@ -912,8 +681,8 @@ contains
       valeur                = -9999999.9999
       MessageErreur          = ""
 
-      if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
-         valeur = Instance%S1GEO(index1, index2)
+      if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
+         valeur = Instance%SCUBE(index1, index2)
       else if ( index(NomVar, 'Model.VDSection.S1') > 0) then
          valeur = Instance%S1(index1, index2)
       else if ( index(NomVar, 'Model.VDSection.S2') > 0) then
@@ -938,28 +707,14 @@ contains
          valeur = Instance%DEB1(index1, index2)
       else if ( index(NomVar, 'Model.VDSection.DEB2') > 0) then
          valeur = Instance%DEB2(index1, index2)
-      else if ( index(NomVar, 'Model.VDSection.DEBD') > 0) then
-         valeur = Instance%DEBD(index1, index2)
       else if ( index(NomVar, 'Model.VDSection.DEB') > 0) then
          valeur = Instance%DEB(index1, index2)
-      else if ( index(NomVar, 'Model.VDSection.SD1') > 0) then
-         valeur = Instance%SD1(index1, index2)
-      else if ( index(NomVar, 'Model.VDSection.SD2') > 0) then
-         valeur = Instance%SD2(index1, index2)
-      else if ( index(NomVar, 'Model.VDSection.SD') > 0) then
-         valeur = Instance%SD(index1, index2)
-      else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
-         valeur = Instance%PRESSD(index1, index2)
-      else if ( index(NomVar, 'Model.VDSection.BD') > 0) then
-         valeur = Instance%BD(index1, index2)
       else
          GET_DOUBLE_SECTION_PLAN = 1
          valeur                = -9999999.9999
          MessageErreur         = "GET_DOUBLE_SECTION_PLAN - Unknown variable name"
       end if
    end function GET_DOUBLE_SECTION_PLAN
-
-
 
 ! .................................................................................................................................
 ! Mutateurs permettant de modifier les differents champs du type
@@ -980,8 +735,8 @@ contains
       SET_DOUBLE_SECTION_PLAN = 0
       MessageErreur          = ""
 
-      if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
-         Instance%S1GEO(index1, index2) = valeur
+      if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
+         Instance%SCUBE(index1, index2) = valeur
       else if ( index(NomVar, 'Model.VDSection.S1') > 0) then
          Instance%S1(index1, index2) = valeur
       else if ( index(NomVar, 'Model.VDSection.S2') > 0) then
@@ -1006,20 +761,8 @@ contains
          Instance%DEB1(index1, index2) = valeur
       else if ( index(NomVar, 'Model.VDSection.DEB2') > 0) then
          Instance%DEB2(index1, index2) = valeur
-      else if ( index(NomVar, 'Model.VDSection.DEBD') > 0) then
-         Instance%DEBD(index1, index2) = valeur
       else if ( index(NomVar, 'Model.VDSection.DEB') > 0) then
          Instance%DEB(index1, index2) = valeur
-      else if ( index(NomVar, 'Model.VDSection.SD1') > 0) then
-         Instance%SD1(index1, index2) = valeur
-      else if ( index(NomVar, 'Model.VDSection.SD2') > 0) then
-         Instance%SD2(index1, index2) = valeur
-      else if ( index(NomVar, 'Model.VDSection.SD') > 0) then
-         Instance%SD(index1, index2) = valeur
-      else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
-         Instance%PRESSD(index1, index2) = valeur
-      else if ( index(NomVar, 'Model.VDSection.BD') > 0) then
-         Instance%BD(index1, index2) = valeur
       else
          SET_DOUBLE_SECTION_PLAN = 1
          MessageErreur         = "SET_DOUBLE_SECTION_PLAN - Unknown variable name"
@@ -1096,18 +839,18 @@ contains
           endif
       endif
       NULLIFY(Instance%SS)
-      if (ASSOCIATED(Instance%S1GEO)) then
-          taille = SIZE(Instance%S1GEO, 1)
+      if (ASSOCIATED(Instance%SCUBE)) then
+          taille = SIZE(Instance%SCUBE, 1)
           if (taille > 0) then
-              DEALLOCATE(Instance%S1GEO, STAT=err)
+              DEALLOCATE(Instance%SCUBE, STAT=err)
               if (err /= 0) then
                   DESALLOUE_SECTION_PLAN = err
-                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.S1GEO'
+                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.SCUBE'
                   return
               endif
           endif
       endif
-      NULLIFY(Instance%S1GEO)
+      NULLIFY(Instance%SCUBE)
       if (ASSOCIATED(Instance%CELER)) then
           taille = SIZE(Instance%CELER, 1)
           if (taille > 0) then
@@ -1216,78 +959,6 @@ contains
           endif
       endif
       NULLIFY(Instance%DEB2)
-      if (ASSOCIATED(Instance%SD)) then
-          taille = SIZE(Instance%SD, 1)
-          if (taille > 0) then
-              DEALLOCATE(Instance%SD, STAT=err)
-              if (err /= 0) then
-                  DESALLOUE_SECTION_PLAN = err
-                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.SD'
-                  return
-              endif
-          endif
-      endif
-      NULLIFY(Instance%SD)
-      if (ASSOCIATED(Instance%SD1)) then
-          taille = SIZE(Instance%SD1, 1)
-          if (taille > 0) then
-              DEALLOCATE(Instance%SD1, STAT=err)
-              if (err /= 0) then
-                  DESALLOUE_SECTION_PLAN = err
-                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.SD1'
-                  return
-              endif
-          endif
-      endif
-      NULLIFY(Instance%SD1)
-      if (ASSOCIATED(Instance%SD2)) then
-          taille = SIZE(Instance%SD2, 1)
-          if (taille > 0) then
-              DEALLOCATE(Instance%SD2, STAT=err)
-              if (err /= 0) then
-                  DESALLOUE_SECTION_PLAN = err
-                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.SD2'
-                  return
-              endif
-          endif
-      endif
-      NULLIFY(Instance%SD2)
-      if (ASSOCIATED(Instance%PRESSD)) then
-          taille = SIZE(Instance%PRESSD, 1)
-          if (taille > 0) then
-              DEALLOCATE(Instance%PRESSD, STAT=err)
-              if (err /= 0) then
-                  DESALLOUE_SECTION_PLAN = err
-                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.PRESSD'
-                  return
-              endif
-          endif
-      endif
-      NULLIFY(Instance%PRESSD)
-      if (ASSOCIATED(Instance%BD)) then
-          taille = SIZE(Instance%BD, 1)
-          if (taille > 0) then
-              DEALLOCATE(Instance%BD, STAT=err)
-              if (err /= 0) then
-                  DESALLOUE_SECTION_PLAN = err
-                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.BD'
-                  return
-              endif
-          endif
-      endif
-      NULLIFY(Instance%BD)
-      if (ASSOCIATED(Instance%DEBD)) then
-          taille = SIZE(Instance%DEBD, 1)
-          if (taille > 0) then
-              DEALLOCATE(Instance%DEBD, STAT=err)
-              if (err /= 0) then
-                  DESALLOUE_SECTION_PLAN = err
-                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.DEBD'
-                  return
-              endif
-          endif
-      endif
-      NULLIFY(Instance%DEBD)
       !--------------------------------------------------------
       ! Fin de la desallocation des pointers de types primitifs
       !--------------------------------------------------------
@@ -1315,7 +986,7 @@ contains
       NULLIFY(Instance%S1)
       NULLIFY(Instance%S2)
       NULLIFY(Instance%SS)
-      NULLIFY(Instance%S1GEO)
+      NULLIFY(Instance%SCUBE)
       NULLIFY(Instance%CELER)
       NULLIFY(Instance%B)
       NULLIFY(Instance%INV)
@@ -1325,12 +996,6 @@ contains
       NULLIFY(Instance%DEB)
       NULLIFY(Instance%DEB1)
       NULLIFY(Instance%DEB2)
-      NULLIFY(Instance%SD)
-      NULLIFY(Instance%SD1)
-      NULLIFY(Instance%SD2)
-      NULLIFY(Instance%PRESSD)
-      NULLIFY(Instance%BD)
-      NULLIFY(Instance%DEBD)
       !--------------------------------------------------------
       ! Fin de la Nullification des pointers de types primitifs
       !--------------------------------------------------------

@@ -26,6 +26,7 @@ subroutine MASCARET_INTERFACE( &
                      YNODE , UNODE ,CNODE ,      & ! Etats pour Mascaret
                      FLUX ,                      & ! Flux pour le schema de Roe
                      DebitFlux ,                 & ! Flux de debit
+                     FrottFlux ,                 & ! ML: Frottement aux interfaces
                      JGNODE , JDNODE , IFIGE ,   & ! indice de planimetrage
                      BETA ,                      & ! Coefficient de repartition mineur/majeur
                      FROUD ,                     & ! Nombre de Froude
@@ -40,7 +41,7 @@ subroutine MASCARET_INTERFACE( &
                      ! Variables temporels
                      PhaseSimulation ,           &
                      Phase_post_imp ,            &
-                     DZ , DZD ,                  &
+                     DZ ,                        &
                      XD ,                        &
                      NbPas ,                     &
                      ! Planimetrage
@@ -159,7 +160,6 @@ subroutine MASCARET_INTERFACE( &
    use M_FROTTD_I      ! Interface du sous-programme FROTTD
    use M_PRECAL_I      ! Interface du sous-programme PRECAL
    use M_PRES_I        ! Interface de la fonction    PRES
-   use M_PRESD_I       ! Interface de la fonction    PRESD
    use M_RESOL_I       ! Interface du sous-programme RESOL
    use M_VALIDA_I      ! Interface du sous-programme VALIDA
    use M_TRAITER_ERREUR_I ! Interface du programme de traitement des erreurs
@@ -181,6 +181,7 @@ subroutine MASCARET_INTERFACE( &
    real(DOUBLE), dimension(:), intent(inout) :: CNODE
    real(DOUBLE), dimension(:,:),intent(inout) :: FLUX
    real(DOUBLE), dimension(:), intent(inout)  :: DebitFlux
+   real(DOUBLE), dimension(:), intent(inout)  :: FrottFlux ! ML
    integer     , dimension(:),intent(inout)  :: JGNODE,JDNODE,IFIGE
    ! 1ere dimension nb_bief
    real(DOUBLE), dimension(:), intent(  out) :: XFRON
@@ -202,7 +203,6 @@ subroutine MASCARET_INTERFACE( &
    type(CONNECT_T), intent(in   ) :: CONNECT
    ! Planimetrage
    real(DOUBLE), dimension(:), intent(in   ) ::  DZ
-   real(DOUBLE), dimension(:), intent(in   ) ::  DZD
    integer                   , intent(in   ) ::  NbPas
    integer                   , intent(in   ) ::  Nb_sect
    ! 1ere dimension IM
@@ -784,8 +784,8 @@ subroutine MASCARET_INTERFACE( &
                        IS - 1 , &
                          SMOY , &
                          QMOY , &
-             SECTIONPLAN%DEBD , &
-               SECTIONPLAN%SD , &
+              SECTIONPLAN%DEB , &
+               SECTIONPLAN%S , &
                        Nb_pas , &
                        Nb_pas , &
                        Erreur )
@@ -969,6 +969,7 @@ subroutine MASCARET_INTERFACE( &
           CNODE                    , &
           FLUX                     , &
           DebitFlux                , &
+          FrottFlux                , & ! ML
           JGNODE, JDNODE ,IFIGE    , &
           BETA                     , &
           S1(IFI)                  , &
@@ -979,13 +980,10 @@ subroutine MASCARET_INTERFACE( &
           X                        , &
           SectionPlan%S            , &
           SectionPlan%B            , &
-          SectionPlan%SD           , &
-          SectionPlan%PRESSD       , &
+          SectionPlan%PRESS        , &
           SectionPlan%DEB          , &
-          SectionPlan%DEBD         , &
-          SectionPlan%S1GEO        , &
+          SectionPlan%SCUBE        , &
           COTR                     , &
-          DZD                      , &
           dz                       , &
           DT , DTI                 , &
           Icompt                   , &

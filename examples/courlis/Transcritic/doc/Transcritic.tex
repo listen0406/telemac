@@ -1,0 +1,63 @@
+\chapter{Sand transport on steep slope}\label{chapter:Transcritic}
+
+\section{Purpose}
+Numerical simulation of suspended transport on steep slopes needs more attention when solving the coupled system of shallow water equations and advection-diffusion equations of suspended sediments. Indeed, steep slopes lead to rapid flows (critical or supercritical flows) and eventually hydraulic jumps. Under such flow condition, the use of adequate numerical solvers are important in order to correctly compute the advection sediment fluxes, the rate of erosion and deposition. A newly {\em transcritical} finite volume scheme (for advection) and {\em interface-centered} friction (for erosion/deposion source terms) have been implemented in \courlis. This test case is devoted to examinate this new numerical solver. 
+
+\section{Parameters}
+We inspired here a laboratory experiment of Brush Jr and Gordon Wolman \cite{BrushJr1960}. This consists in studying the sand transport process in a $L\times \ell$ rectangular channel subjected to a permanent flow with a hydraulic jump. In this configuration, the channel is divided into three parts: 
+\begin{enumerate}
+\item first, a small slope $I_1$ at the upstream for $x \in [0, x_1]$ where the flow is fluvial,
+\item second, a steep slope $I_2$ in the central part $x \in [x_1, x_2]$ of the channel where the flow becomes torrential,
+\item and finally a hydraulic jump followed by a fluvial flow on the slope $I_1$ for the rest of the channel $x \in [x_2, L]$.
+\end{enumerate}
+
+In our test case, we deliberately changed the geometric parameters of the experiment (to better adapt to \courlis decimal precision) while preserving the typical structure of the flow. The used parameters are :
+
+\begin{itemize}
+\item channel $L\times\ell = 20 \times 0.25$ m;
+\item slope $I_1 = 0.125\%, ~ I_2 = 10\%$ at $x_1 = 10$ m, $x_2 = 11$ m;
+\item imposed discharge at the upstream $Q = 0.001$ m$^3$/s;
+\item Strickler friction coefficient $K_s = 76.78$ m$^{1/3}$/s;
+\item horizontal resolution $\Delta x = 0.02$ m, vertical resolution $\Delta z = 0.001$ m;
+\item time step $\Delta t = 0.005$ s is imposed for the overall coupling \mascaret / \courlis.
+\end{itemize}
+
+One can analytically compute the normal depth $h_1 = 0.02$ m and Froude number $F_1 = 0.45$ for the fluvial flow on slope $I_1$. Over the steep slope $I_2$, the flow is entirely torrential with a very shallow normal depth $h_2 = 0.005$ m and a large Froude number $F_2 =  3.24$. Far downstream from the second knickpoint $x_2$, the fluvial flow of normal depth $h_1$ should be restored when the slope comes back to $I_1$. A hydraulic jump is needed in order to jump from torrential to fluvial flows.
+
+Non-cohesive sands have been used for this test case :
+\begin{itemize}
+\item average diameter $d_{50} = 67$ mm;
+\item fall velocity $w_s = 0.08$ m/s;
+\item diffusion coefficient $k_x = 0.1$ m$^2$/s;
+\item initial and equilibrium concentration $C_0 = C_{eq} = 0.03$ g/l.
+\end{itemize}
+This later is the equilibrium concentration corresponding to the fluvial flow on slope $I_1$. Consequently, there is no erosion nor deposition of sand at the inlet and outlet of the channel. 
+
+\section{Results}
+
+\begin{figure}[h]
+ \centering
+ \includegraphicsmaybe{[width=0.7\textwidth]}{../img/init.png}
+ \caption{Initial condition: zoom near the steep slope $I_2$ from $x_1 = 10$ to $x_2 = 11$.}
+ \label{transcritic:fig:init}
+\end{figure}
+
+Fig. \ref{transcritic:fig:init} plots the initial condition. The concentration $C$ is scaled by the equilibrium concentration $C_{eq}$. According to this result, one can expect:
+\begin{itemize}
+\item a slight deposition at the upstream of $x_1$ since $C/C_{eq} > 1$,  
+\item erosion on the steep slope $I_2$ where the flow becomes torrential,
+\item significant deposition at $x_2$ just after the hydraulic jump.
+\end{itemize}
+
+Since the supertical flow leads to important bottom evolution, we have to call at each time step the {\em planimetrage} functions of \mascaret. Unfortunately, this is very time consuming. For this reason, we only run 100 (variable) time steps corresponding to a very short final time (about 1.5 s). Final bottom profile is plotted on Fig.  \ref{transcritic:fig:init}. We find as well the expected behavious on bottom evolution.
+
+\begin{figure}[h]
+ \centering
+ \includegraphicsmaybe{[width=0.7\textwidth]}{../img/final_plong.png}
+ \caption{Final profile and bottom evolution: zoom near the steep slope $I_2$.}
+ \label{transcritic:fig:final}
+\end{figure}
+
+\section{Conclusion} 
+This short test case showes that the newly implemented scheme of \courlis works well for transcritical flows with hydraulic jumps. 
+

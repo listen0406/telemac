@@ -33,7 +33,8 @@ module M_SOLVRO_I
               YNODE  , &
               FROUD  , &
        CNODE  , FLUX , &
-            DebitFlux, &
+       DebitFlux, &
+       FrottFlux, & ! ML
        JGNODE,JDNODE , &
         IFIGE,KTEMPS , &
               BETA   , &
@@ -41,13 +42,10 @@ module M_SOLVRO_I
               X      , &
               SGEO   , &
               ALGEO  , &
-              SGEOD  , &
               PRGEOD , &
-              DEBGEO , &
-              DEBGED , &
-              S1GEO  , &
+              DEB_D , &
+              SCUBE  , &
               COTR   , &
-              DZD    , &
               DZ     , &
               DT     , &
               HEPS   , &
@@ -90,12 +88,9 @@ module M_SOLVRO_I
 ! !  X        ! TR !  D ! ABSCISSES DES POINTS DU MAILLAGE             !
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
-! !  SGEOD    ! TR !    !                                              !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
-! !  DEBGEO   ! TR !    !                                              !
-! !  DEBGED   ! TR !    !                                              !
+! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
 ! !  DT       !  R !  D ! PAS DE TEMPS                                 !
 ! !  HEPS     !  R !    !                                              !
@@ -155,7 +150,7 @@ module M_SOLVRO_I
 !            A (AUXILIAIRE MODIFIE)
 !
 !***********************************************************************
-! SGEO ALGEO SGEOD PRGEOD DEBGEO DEBGED STRUCTURE DE DONNEES SECTION
+! SGEO ALGEO SGEOD PRGEOD DEBGEO DEB_D STRUCTURE DE DONNEES SECTION
 
    !============================= Declarations ===========================
 
@@ -192,25 +187,20 @@ module M_SOLVRO_I
    real(DOUBLE), dimension(:)    , intent(in)    :: FROUD,CNODE,BETA
    real(DOUBLE), dimension(:,:)  , intent(inout) :: FLUX
    real(DOUBLE), dimension(:)    , intent(inout) :: DebitFlux
+   real(DOUBLE), dimension(:)    , intent(inout) :: FrottFlux
    real(DOUBLE), dimension(:)    , intent(inout) :: SPREC,QPREC
    real(DOUBLE), dimension(:)    , intent(in)    :: QIN
    real(DOUBLE), dimension(:)    , intent(in)    :: PCSing
    real(DOUBLE), dimension(:)    , intent(in)    :: X
-   ! 1ere dimension IM, 2nde dimension NMLARG
+   ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO
    real(DOUBLE), dimension(:,:)  , intent(in)    :: ALGEO
-   real(DOUBLE), dimension(:,:)  , intent(in)     :: S1GEO
-   ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEOD
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: SCUBE
    real(DOUBLE), dimension(:,:)  , intent(in)    :: PRGEOD
-   ! 1ere dimension IM, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGED
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: COTR
-   ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    real(DOUBLE),                   intent(in)    :: DT

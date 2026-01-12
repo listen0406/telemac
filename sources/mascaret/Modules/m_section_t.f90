@@ -30,7 +30,6 @@ module M_SECTION_T
      sequence
      integer       :: NbPas             ! Nombre de pas de planimetrage
      real(DOUBLE)  :: Pas               ! Pas de planimetrage
-     real(DOUBLE)  :: PasMailDecale     ! Pas de planimetrage maillage decale
 
   END TYPE SECTION_T
 

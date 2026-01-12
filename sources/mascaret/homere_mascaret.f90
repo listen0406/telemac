@@ -38,7 +38,7 @@ program HOMERE_MASCARET
    !======================== Declarations =============================
 
    !--------------- global variables ---------------
-   use M_MY_CPT_PLANIM
+   use M_GLOBAL_VAR, only: log_progress, progress_steps
    use M_MY_GLOBAL_VAR_SED
    !------------------------------------------------
 
@@ -189,7 +189,6 @@ program HOMERE_MASCARET
    !-------------
    real(DOUBLE)        , dimension(:), pointer :: DZ => null()
    type(SECTION_PLAN_T)                        :: SectionPlan
-   real(DOUBLE)        , dimension(:), pointer :: DZD => null()
    real(DOUBLE)        , dimension(:), pointer :: XD => null()
    ! Maillage et Reseau
    !-------------------
@@ -220,6 +219,7 @@ program HOMERE_MASCARET
    integer         , dimension(:), pointer :: IFIGE => null()
    real(DOUBLE)    , dimension(:,:), pointer :: FLUX => null()
    real(DOUBLE)    , dimension(:)  , pointer :: DebitFlux => null()
+   real(DOUBLE)    , dimension(:)  , pointer :: FrottFlux => null() ! ML
    real(DOUBLE)    , dimension(:,:,:), pointer :: W => null()   ! Etat 2D confluents
    real(DOUBLE)    , dimension(:,:),  pointer  :: AIRS => null() ! Etat 2D confluents
    ! Variables specifiques a LIDO
@@ -336,8 +336,9 @@ program HOMERE_MASCARET
    integer :: phase_stock
    integer :: ul
    integer :: nb_pas
-   integer :: i,j,l,m, nb_Bief,nbap
-   real    :: T0,T1
+   integer :: i,j,l,m, nb_Bief, nbap
+   integer :: progress, progress_stored = 0
+   real    :: T0, T1, elapsed_time, remaining_time
    type(FICHIER_T) :: FichierCas
    type(FICHIER_T) :: FichierControle
    ! Casiers
@@ -398,16 +399,12 @@ program HOMERE_MASCARET
    ! Courlis
    !--------
 
-   logical :: CalcSable
-
    ! Parametres sedimentaires
    type(FICHIER_T) :: FichierSedim
    type(TALUS_T)   :: Talus
    real(DOUBLE)    :: LimiteSable
-   real(DOUBLE)    :: CnuxV
-   real(DOUBLE)    :: CnuxS
    type(COUCHE_T), dimension(:), pointer :: CoucheSed => null()
-   type(CONSTANTES_TRACER_T) :: ConsConv
+   type(CONSTANTES_TRACER_T) :: ConsConv(2)
 
    ! Geometrie
    type(FICHIER_T) :: FicGeomCourlis
@@ -650,6 +647,7 @@ program HOMERE_MASCARET
    endif
 
    if (OptionCourlis) Then
+      write(*,*) "OptionCourlis = ", OptionCourlis
 
       call PRETRAIT_COURLIS        (&
         FicListingCourlis,          &
@@ -663,7 +661,6 @@ program HOMERE_MASCARET
         TempsMaximum,               &
         OptionCasier,               &
         OptionCourlis,              &
-        CalcSable,                  &
         Apport,                     &
         Profil,                     &
       ! Lecture des parametres de sediments
@@ -671,8 +668,6 @@ program HOMERE_MASCARET
         CoucheSed,                  &
         Talus,                      &
         LimiteSable,                &
-        CnuxV,                      &
-        CnuxS,                      &
         ConsConv,                   &
        ! Lecture de la geometrie des rivieres
         FicGeomCourlis,             &
@@ -840,6 +835,11 @@ program HOMERE_MASCARET
    allocate( DebitFlux(nb_sect) , STAT = retour )
    if( retour /= 0 ) call err_alloc('DebitFlux')
    DebitFlux (:) = W0   ! W0 = 0._DOUBLE
+
+   ! ML
+   allocate( FrottFlux(nb_sect) , STAT = retour )
+   if( retour /= 0 ) call err_alloc('FrottFlux')
+   FrottFlux (:) = W0   ! W0 = 0._DOUBLE
 
    !--------------------------------------------
    ! Allocation des variables specifiques a LIDO
@@ -1064,7 +1064,6 @@ program HOMERE_MASCARET
 !-----------------------------------------------
 ! Allocation des variables specifiques a COURLIS
 !-----------------------------------------------
-  write(*,*) "OptionCourlis", OptionCourlis
   AllocationCourlis : If (OptionCourlis) Then
 
     NbProfCourlis = size(ProfilCourlis)
@@ -1977,9 +1976,8 @@ program HOMERE_MASCARET
            ProfilPlan           , & ! Profils planimetrees
            nb_pas               , & ! Nombre de pas de planimetrage
            X                    , & ! Abscisse des sections de calcul
-           DZ                   , & ! Caracteristiques des sections
+           DZ                   , & ! Pas de planimetrage des interfaces
            XD                   , & ! Abscisse des interfaces
-           DZD                  , & ! Pas de planimetrage des interfaces
            XDT                  , & ! Position relative de la section/Profil
            IDT                  , & ! Profil de donnees amont de la section
            Connect              , & ! Connectivite du reseau
@@ -2131,6 +2129,19 @@ program HOMERE_MASCARET
       ! write (*,"(a,f15.5,a)") " TEMPS COURANT : ",Temps,CR
       ! write (*,'(a,F15.5,a$)') ' TEMPS COURANT : ',Temps,CR ! le dernier a jour
       ! write (*,'(a,F15.5,a)') ' TEMPS COURANT : ',Temps,CR ! le dernier a jour
+      if (log_progress) then
+         progress = anint(progress_steps*Temps/TempsMaximum)
+         if (progress > progress_stored) then
+            call CPU_TIME(t1)
+            elapsed_time = t1 - t0
+            if (remaining_time > 3600) then
+               write(*,"(f6.2,a, f4.1, a)") progress*100.0/progress_steps, "% : elapsed time = ", elapsed_time/3600, " hours"
+            else
+               write(*,"(f6.2, a, f6.1, a)") progress*100.0/progress_steps, "% : elapsed time = ",  elapsed_time, " seconds"
+            end if
+            progress_stored = progress
+         end if
+      end if
 
       select case( Noyau )
 
@@ -2264,6 +2275,7 @@ program HOMERE_MASCARET
                     YNODE,UNODE,CNODE   , & ! Etats pour Mascaret
                     FLUX                , & ! Flux pour solveur de Roe
                     DebitFlux           , & ! Flux de masse
+                    FrottFlux           , & ! ML
                  JGNODE, JDNODE ,IFIGE  , & ! Indices de planimetrage
                     BETA                , & ! Coefficient de repartition mineur/majeur
                     Froude              , & ! Nombre de Froude
@@ -2276,7 +2288,7 @@ program HOMERE_MASCARET
                     Qdeverse            , & ! Debit au deversoir
                     PhaseSimulation     , & !
                     Phase_post_imp      , &
-                    DZ ,DZD             , &
+                    DZ                  , &
                     XD                  , &
                     nb_pas              , &
                     SectionPlan         , &
@@ -2749,6 +2761,13 @@ program HOMERE_MASCARET
     If (suspension_option) Then
       CVase(:)                  = CVaseIni(:)
       CSable(:)                 = CSableIni(:)
+      ! ML: passage torrentiel
+      IF (ConsConv(1)%Scheconv == 5 .AND. Noyau /= NOYAU_MASCARET) THEN
+         PRINT *, "ERREUR: l'option 5 du schéma de convection dans Courlis" 
+         PRINT *, "   ne peut être utilisée qu'avec le noyau transcritique"
+         STOP
+      END IF
+      !
     else
       CVase(:)                  = W0
       CSable(:)                 = W0
@@ -2911,7 +2930,6 @@ program HOMERE_MASCARET
         TauEMax          ,  & ! Contrainte hydraulique effective maximale ds section
         Ceq              ,  & ! Concentration d'equilibre des sables locale
         CeqMoy           ,  & ! Concentration d'equilibre des sables moyenne dans la section
-!        DeltaH           ,  & ! Variation de hauteur sedimentaire en chaque point des profils
         ProfilCourlis    ,  & ! Profils sedimentaires
         CL_Vase          ,  & ! CL amont de la concentration en Vase
         CL_Sable         ,  & ! CL amont de la concentration en Sable
@@ -2926,10 +2944,12 @@ program HOMERE_MASCARET
         Sm0Courlis       ,  & ! Surface mouillee a t
         Sm1Courlis       ,  & ! Surface mouillee a t+Dt
         Vit1Courlis      ,  & ! Vitesse moyenne par section
+        ! ML: passage torrentiel
+        DebitFlux        ,  & ! Flux de masse aux interface calculé par Mascaret
+        FrottFlux        ,  & ! Frottement décalé
+        !
         Zsl1Courlis      ,  & ! Cote de la surface libre
         Pm1Courlis       ,  & ! Perimetre mouille
-        CnuxV            ,  & ! Coefficient de diffusion vase
-        CnuxS            ,  & ! Coefficient de diffusion sables
         ConsConv         ,  & ! parametres schema de convection
         CoucheSed        ,  & ! Parametres sedimentaires des differentes couches
         LimiteSable      ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
@@ -2944,7 +2964,6 @@ program HOMERE_MASCARET
         VolSedDepot      ,  & ! Volume de sedimt depose depuis debut du calcul
         DeltaSurfaceSed  ,  & ! Variation de la surface sedimentaire
         phase_talus      ,  & ! calcul de la stabilite des berges
-        CalcSable        ,  & ! choix du calcul avec sable
         Erreur )
 
       ! if (TEMPS > Tlim) print *," FIN COURLIS" !dbug
@@ -3179,8 +3198,8 @@ program HOMERE_MASCARET
     ENDIF
     !--------------------------------------
 
-    print *,"" ! line break after displaying current time
-    print *," CPT_PLANIM = ",my_cpt_planim
+    write(*,*) ! line break after displaying current time
+    write(*,*) " Number of planimetry operations = ", planim_counter
 
   Endif TermineCourlis ! End of COURLIS result files save
 
@@ -3276,6 +3295,7 @@ program HOMERE_MASCARET
    deallocate(Froude)
    deallocate(FLUX)
    deallocate(DebitFlux)
+   deallocate(FrottFlux) ! ML
    deallocate(P1)
    deallocate(P2)
    deallocate(B1)

@@ -25,7 +25,8 @@ subroutine RESOL( &
               FROUD , &
               CNODE , &
                FLUX , &
-           DebitFlux, &
+               DebitFlux, &
+               FrottFlux, & ! ML
     JGNODE , JDNODE , &
               IFIGE , &
                BETA , &
@@ -35,11 +36,10 @@ subroutine RESOL( &
              QGAUCH , &
             QIN , X , &
        SGEO , ALGEO , &
-     SGEOD , PRGEOD , &
-    DEBGEO , DEBGED , &
-              S1GEO , &
+             PRGEOD , &
+                DEB , &
+              SCUBE , &
                COTR , &
-                DZD , &
                  DZ , &
                  DT , &
                 DTI , &
@@ -89,14 +89,11 @@ subroutine RESOL( &
 ! !  QGAUCH   !  R !  D ! DEBIT TN+1 CELLULE AVAL                      !
 ! !  QIN      ! TR !  D ! DEBIT D'APPORT                               !
 ! !  X        ! TR !  D ! ABSCISSES DES POINTS DU MAILLAGE             !
-! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
+! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
-! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
-! !  DEBGEO   ! TR !    !                                              !
-! !  DEBGED   ! TR !    !                                              !
+! !  DEB      ! TR !    !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
 ! !  DT       !  R !  D ! PAS DE TEMPS                                 !
 ! !  HEPS     !  R !  D ! VALEUR MINIMALE DU TIRANT D'EAU              !
@@ -153,8 +150,6 @@ subroutine RESOL( &
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: COTR
    real(DOUBLE), dimension(:)    , intent(in)    :: PCSing
-   ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    real(DOUBLE),                   intent(in)    :: DT,HEPS,SEPS
@@ -170,16 +165,15 @@ subroutine RESOL( &
    integer     ,                   intent(in)    :: CQMV
    ! 1ere dimension IM, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  ,intent(in)     :: SGEO
-   real(DOUBLE), dimension(:,:)  ,intent(in)     :: S1GEO
+   real(DOUBLE), dimension(:,:)  ,intent(in)     :: SCUBE
    real(DOUBLE), dimension(:,:)  ,intent(in)     :: ALGEO
    real(DOUBLE), dimension(:,:)  ,intent(inout)  :: FLUX
    real(DOUBLE), dimension (:)   , intent(inout) :: DebitFlux
+   real(DOUBLE), dimension (:)   , intent(inout) :: FrottFlux ! ML
    ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD,SGEOD
-   ! 1ere dimension IM
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEBGEO
+   real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD
    ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEBGED
+   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEB
    Type (ERREUR_T)               , intent(inout) :: ERREUR
    integer                       ,intent(in)     :: icompt
    !.. Variables locales ..
@@ -217,20 +211,18 @@ subroutine RESOL( &
                      FROUD  , &
                      CNODE  , &
                      FLUX   , &
-                   DebitFlux, &
+                     DebitFlux, &
+                     FrottFlux, & ! ML
    JGNODE,JDNODE , IFIGE , K, &
                      BETA   , &
                      QIN    , &
                      X      , &
                      SGEO   , &
                      ALGEO  , &
-                     SGEOD  , &
                      PRGEOD , &
-                     DEBGEO , &
-                     DEBGED , &
-                     S1GEO  , &
+                     DEB , &
+                     SCUBE  , &
                      COTR   , &
-                     DZD    , &
                      DZ     , &
                      DT     , &
                      HEPS   , &
@@ -264,6 +256,10 @@ subroutine RESOL( &
    SNODE(NSECD)     = SDROIT
    QNODE(NSECD)     = QDROIT
    DebitFlux(NSECD) = QDROIT
+
+   ! ML
+   FrottFlux(NSECG) = FrottFlux(NSECG+1)
+   FrottFlux(NSECD) = FrottFlux(NSECD-1)
 
    ! PRISE EN COMPTE DES SURFACES MOUILLES NEGATIVES EVENTUELLES
    ! ===========================================================

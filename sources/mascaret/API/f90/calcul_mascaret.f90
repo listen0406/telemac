@@ -423,7 +423,6 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
             Modele%X                    , & ! Abscisse des sections de calcul
             Modele%DZ                   , & ! Caracteristiques des sections
             Modele%XD                   , & ! Abscisse des interfaces
-            Modele%DZD                  , & ! Pas de planimetrage des interfaces
             Modele%XDT                  , & ! Position relative de la section/Profil
             Modele%IDT                  , & ! Profil de donnees amont de la section
             Modele%Connect              , & ! Connectivite du reseau
@@ -905,6 +904,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                   Etat%YNODE,Etat%UNODE,Etat%CNODE   , & ! Etats pour Mascaret
                   Etat%FLUX,                 & ! Flux pour le solveur de Roe
                   Etat%DebitFlux,            & ! Flux de Masse
+                  Etat%FrottFlux,            & ! ML: Frottement aux interfaces
                   Etat%JGNODE,Etat%JDNODE,Etat%IFIGE,& ! indices de planimetrage
                   Etat%BETA                , & ! Coefficient de repartition mineur/majeur
                   Etat%Froude              , & ! Nombre de Froude
@@ -917,7 +917,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                   Etat%Qdeverse            , & ! Debit au deversoir
                   Etat%phaseSimulation     , &
                   Phase_post_imp      , &
-                  Modele%DZ ,Modele%DZD             , &
+                  Modele%DZ , &
                   Modele%XD                  , &
                   nb_pas              , &
                   Modele%SectionPlan         , &

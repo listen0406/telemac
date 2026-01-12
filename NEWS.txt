@@ -76,6 +76,16 @@ allowed in the LIQUID BOUNDARIES FILE
 Python: using 'build_telemac.py --check' to check TELEMAC Fortran coding
 conventions now works correctly on Windows.
 
+MASCARET: new option has been added to follow the progress of a mascaret
+simulation in the log. Keyword in XCAS files are : 
+  - avancementLog: to activate progress display (default=false)
+  - nbAvancementLog: number of steps (default=1000)
+
+GAIA: local Lax-Friedrichs flux for stabilising the Exner equation
+2 new keywords: BEDLOAD FLUX SCHEME (option 1 to choose new Grass formula,
+option 0 for centered or upwind scheme = default)
+COEFFICIENT FOR BEDLOAD FLUX: calibration parameter from Grass formula
+
 TELEMAC-3D: fix mass balance diagnostics for sink terms when using 
 the LIPS scheme.
 
@@ -202,6 +212,24 @@ TELEMAC-2D: Node by node boundary option added for liquid boundary file
 
 TELEMAC-2D/TELEMAC-3D: variable not well initialised if 1 constituent is not
 allowed in TPXO module
+
+COURLIS: New adaptive scheme for effective stress computation for 
+non-cohesive sediment with the following keywords:
+  - FROUDE SCHEME FOR EFFECTIVE STRESS to activate scheme
+  - FLUVIAL THRESHOLD FOR FROUDE SCHEME (default=1)
+  - TORRENTIAL THRESHOLD FOR FROUDE SCHEME (default=1)
+
+COURLIS: New diffusion-dispersion model for suspension with the keywords:
+  - SAND DIFFUSIVE COEFFICIENT, SAND DISPERSION COEFFICIENT
+  - SILT DIFFUSIVE COEFFICIENT, SILT DISPERSION COEFFICIENT
+
+COURLIS: New validation case Brush & Wolman
+
+COURLIS: Cohesive/Non-cohesive sediment deposit can be solved implicitly using
+keyword IMPLICIT DEPOSIT.
+
+COURLIS: Full implicit solver for non-cohesive sediment can be used with 
+keyword SUSPENSION COUPLED RESOLUTION and IMPLICIT COEFFICIENT FOR SUSPENSION
 
 GAIA: new option to compute the Rouse profile + new test case sediment_bowl-t2d
 New option is now the default formulation, steered with new keyword

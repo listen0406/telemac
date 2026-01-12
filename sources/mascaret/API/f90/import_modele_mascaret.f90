@@ -429,12 +429,6 @@
       nullify(Modele%SectionPlan%DEB)
       nullify(Modele%SectionPlan%DEB1)
       nullify(Modele%SectionPlan%DEB2)
-      nullify(Modele%SectionPlan%SD)
-      nullify(Modele%SectionPlan%SD1)
-      nullify(Modele%SectionPlan%SD2)
-      nullify(Modele%SectionPlan%PRESSD)
-      nullify(Modele%SectionPlan%BD)
-      nullify(Modele%SectionPlan%DEBD)
       nullify(Modele%ZonesSeches)
       nullify(Modele%ZonesFrottement)
       nullify(Modele%LoisHydrau)
@@ -456,17 +450,6 @@
       nullify(Modele%ProfilPlan%S2)
       nullify(Modele%ProfilPlan%S2G)
       nullify(Modele%ProfilPlan%SS)
-      nullify(Modele%ProfilPlan%C)
-      nullify(Modele%ProfilPlan%Deb1)
-      nullify(Modele%ProfilPlan%Deb2)
-      nullify(Modele%ProfilPlan%Pr)
-      nullify(Modele%ProfilPlan%Inv)
-      nullify(Modele%ProfilPlan%S1D)
-      nullify(Modele%ProfilPlan%S2D)
-      nullify(Modele%ProfilPlan%SSD)
-      nullify(Modele%ProfilPlan%PrD)
-      nullify(Modele%ProfilPlan%BD)
-      nullify(Modele%ProfilPlan%DebD)
 
       nullify(Modele%ZREF)
       nullify(Modele%RDC)
@@ -481,7 +464,6 @@
       nullify(Modele%IDT)
       nullify(Modele%DZ)
       nullify(Modele%XD)
-      nullify(Modele%DZD)
       nullify(Modele%ProfDebBief)
       nullify(Modele%ProfFinBief)
       nullify(Modele%absc_rel_ext_deb_bief)
@@ -695,7 +677,6 @@
             Modele%X                    , & ! Abscisse des sections de calcul
             Modele%DZ                   , & ! Caracteristiques des sections
             Modele%XD                   , & ! Abscisse des interfaces
-            Modele%DZD                  , & ! Pas de planimetrage des interfaces
             Modele%XDT                  , & ! Position relative de la section/Profil
             Modele%IDT                  , & ! Profil de donnees amont de la section
             Modele%Connect              , & ! Connectivite du reseau

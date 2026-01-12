@@ -35,6 +35,7 @@ module M_RESOL_I
         CNODE       , &
         FLUX        , &
         DebitFlux   , &
+        FrottFlux   , & ! ML
  JGNODE,JDNODE,IFIGE, &
         BETA        , &
         SDROIT      , &
@@ -43,11 +44,10 @@ module M_RESOL_I
         QGAUCH      , &
        QIN   , X    , &
                     !    SectionPlan , &
-     SGEO,ALGEO,SGEOD,PRGEOD,DEBGEO,DEBGED, &
-       S1GEO        , & 
+     SGEO,ALGEO,PRGEOD,DEB, &
+       SCUBE        , &
                      !
         COTR        , &
-        DZD         , &
         DZ          , &
         DT          , &
         DTI         , &
@@ -97,10 +97,8 @@ module M_RESOL_I
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
-! !  DEBGEO   ! TR !    !                                              !
-! !  DEBGED   ! TR !    !                                              !
+! !  DEB      ! TR !    !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
 ! !  DT       !  R !  D ! PAS DE TEMPS                                 !
 ! !  HEPS     !  R !  D ! VALEUR MINIMALE DU TIRANT D'EAU              !
@@ -149,6 +147,7 @@ module M_RESOL_I
    integer     , dimension(:)    , intent(in)    :: JGNODE,JDNODE,IFIGE
    real(DOUBLE), dimension(:,:)  , intent(inout) :: FLUX
    real(DOUBLE), dimension(:)    , intent(inout) :: DebitFlux
+   real(DOUBLE), dimension(:)    , intent(inout) :: FrottFlux ! ML
    real(DOUBLE), dimension(:)    , intent(inout) :: SPREC,QPREC
    real(DOUBLE), dimension(:)    , intent(in)    :: BETA
    real(DOUBLE),                   intent(in)    :: SDROIT,QDROIT,SGAUCH,QGAUCH
@@ -158,8 +157,6 @@ module M_RESOL_I
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: COTR
    real(DOUBLE), dimension(:)    , intent(in)    :: PCSing
-   ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    real(DOUBLE),                   intent(in)    :: DT,HEPS,SEPS
@@ -175,14 +172,12 @@ module M_RESOL_I
    logical     ,                   intent(in)    :: Boussinesq
    integer     ,                   intent(in)    :: CQMV
    ! 1ere dimension IM, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  ,intent(in)     :: SGEO,S1GEO
+   real(DOUBLE), dimension(:,:)  ,intent(in)     :: SGEO,SCUBE
    real(DOUBLE), dimension(:,:)  ,intent(in)    :: ALGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD,SGEOD
-   ! 1ere dimension IM
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEBGEO
+   real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD
    ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEBGED
+   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEB
    !  Type(SECTION_PLAN_T)          , intent(in   ) :: SectionPlan
    Type (ERREUR_T)               , intent(inout) :: ERREUR
 

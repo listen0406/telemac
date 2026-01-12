@@ -9,7 +9,6 @@ Subroutine StabiliteTalus  (  &
   Dt                 ,  & ! Pas de temps
   Zsurf              ,  & ! Cote de la surface libre
   CoucheSed          ,  & ! Parametres sedimentaires des differentes couches
-  DeltaH             ,  & ! Variation de hauteur sedimentaire en chaque point des profils
   Resini             ,  & ! Resistance initiale des blocs au mouvement
   SurPl              ,  & ! MS2020: a priori variable de sortie pour savoir si le point de profil a subi une evolution lie a la stabilite de talus
   Erreur             )
@@ -45,6 +44,8 @@ use M_ERREUR_T             ! Type ERREUR_T
 use M_MESSAGE_C            ! Messages d'erreur
 use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
 
+use M_MY_GLOBAL_VAR_SED, only: DeltaH
+
 !=========================================================================
 ! DECLARATIONS
 !=========================================================================
@@ -62,7 +63,6 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
 
 ! Variables de sortie
   type(PROFIL_COURLIS_T), dimension(:)  , intent(inout)  :: ProfilCourlis
-  real(DOUBLE)          , dimension(:,:), intent(inout)  :: DeltaH
   integer               , dimension(:,:), intent(inout)  :: SurPl
 
 ! Variables locales

@@ -33,7 +33,8 @@ module M_MASCARET_I
               SMIN , SMAJ , & ! section mineur, majeur
                  W , AIRS , & ! Etats 2D  pour le confluent
   YNODE,UNODE,CNODE ,FLUX , & ! Etats 1D pour Mascaret
-           DebitFlux      , & ! Flux de masse
+  DebitFlux      , & ! Flux de masse
+  FrottFlux      , & ! ML
      JGNODE,JDNODE ,IFIGE , & ! Indices de planimetrage mascaret
             BETA , Froude , & ! Coefficient de repartition mineur/majeur
                     XFRON , & ! Abscisse du front d'onde
@@ -47,7 +48,7 @@ module M_MASCARET_I
                         ! Variables temporels
           PhaseSimulation , &
            Phase_post_imp , &
-                  DZ ,DZD , &
+                       DZ , &
                        XD , &
                     NbPas , &
                         ! Planimetrage
@@ -162,7 +163,6 @@ module M_MASCARET_I
    use M_FROTTD_I      ! Interface du sous-programme FROTTD
    use M_PRECAL_I      ! Interface du sous-programme PRECAL
    use M_PRES_I        ! Interface de la fonction    PRES
-   use M_PRESD_I       ! Interface de la fonction    PRESD
    use M_RESOL_I       ! Interface du sous-programme RESOL
    use M_VALIDA_I      ! Interface du sous-programme VALIDA
    use M_TRAITER_ERREUR_I ! Interface du programme de traitement des erreurs 
@@ -184,6 +184,7 @@ module M_MASCARET_I
    integer,      dimension(:), intent(inout) :: JGNODE,JDNODE,IFIGE
    real(DOUBLE) ,dimension(:,:),intent(inout):: FLUX
    real(DOUBLE) ,dimension(:)  ,intent(inout):: DebitFlux
+   real(DOUBLE) ,dimension(:)  ,intent(inout):: FrottFlux ! ML
    real(DOUBLE), dimension(:), intent(inout) :: UNODE
    ! 1ere dimension nb_bief
    real(DOUBLE), dimension(:), intent(inout) :: XFRON
@@ -205,7 +206,6 @@ module M_MASCARET_I
    type(CONNECT_T), intent(in   ) :: CONNECT
    ! Planimetrage
    real(DOUBLE), dimension(:), intent(in   ) ::  DZ
-   real(DOUBLE), dimension(:), intent(in   ) ::  DZD
    integer                   , intent(in   ) ::  NbPas
    integer                   , intent(in   ) ::  num_pas,Npmax
    integer                   , intent(in   ) ::  Nb_sect

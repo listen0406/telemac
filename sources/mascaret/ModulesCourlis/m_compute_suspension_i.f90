@@ -20,31 +20,25 @@ Subroutine compute_suspension (  &
     TauEMax        ,  & ! Contrainte hydraulique effective maximale ds section
     Ceq            ,  & ! Concentration d'equilibre des sables locale
     CeqMoy         ,  & ! Concentration d'equilibre des sables moyenne dans la section
-    DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
     ProfilCourlis  ,  & ! Profils sedimentaires
     CL_Vase        ,  & ! CL amont de la concentration en Vase
     CL_Sable       ,  & ! CL amont de la concentration en Sable
-    ApportVase     ,  & ! Apports en vase
-    ApportSable    ,  & ! Apports en sable
     Apport         ,  & ! Apports hydrauliques
-    LoiHydrau      ,  & ! Lois hydrauliques
-    LoiConc        ,  & ! Lois de concentration
-    TempsCourlis   ,  & ! Temps du calcul
     DtCourlis      ,  & ! Pas de temps
     Zsurf1         ,  & ! Cote de la surface libre a t+dt
     Sm0            ,  & ! Surface mouillee a t
     Sm1            ,  & ! Surface mouillee a t+dt
     Vit1           ,  & ! Vitesse moyenne par section a t+dt
+    ! ML: passage torrentiel
+    DebitFlux      ,  & ! Flux de masse aux interface calculé par Mascaret
+    FrottFlux      ,  &
+    !
     Pm1            ,  & ! Perimetre mouille a t+dt
-    CnuxV          ,  & ! Coefficient de diffusion vases
-    CnuxS          ,  & ! Coefficient de diffusion Sables
     ConsConv       ,  & ! Parametres pour les schema de convection
     CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
     LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
     LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
     LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-    CalcSable      ,  & ! choix du calcul avec sable
-    tau_option     ,  & ! formule de calcul de la contrainte
     Erreur         )
 
 !*************************************************************************
@@ -74,17 +68,14 @@ use M_PARAMETRE_C         ! Definition des constante tq EPS*, W0, ...
 use M_PROFIL_COURLIS_T    ! Definition du type PROFIL_COURLIS
 use M_COUCHE_T            ! Definition du type COUCHE_T
 use M_APPORT_T            ! Definition du type APPORT_T
-use M_SOURCE_TRACER_T     ! Donnees des sources d'un traceur
 use M_CL_COURLIS_T        ! Definition du type CL_COURLIS_T
-use M_LOI_T               ! Definition du type LOI_T
-use M_LOI_CONC_T          ! Definition du type LOI_T
 use M_CONSTANTES_TRACER_T ! Donnees pour le schema de convection
+use M_MY_GLOBAL_VAR_SED, only: implicit_deposit, non_cohesive_sed
 
 use M_ERREUR_T            ! Type ERREUR_T
 use M_MESSAGE_C           ! Messages d'erreur
 use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 
-use M_CalcApport_I
 use M_Convec_I
 use M_Sedimento_I
 use M_Diffu_I
@@ -97,38 +88,32 @@ use M_Diffu_I
   implicit none
 
 ! Variables d'entree
-  real(DOUBLE)             :: TempsCourlis, DtCourlis
-  real(DOUBLE), intent(in) :: CnuxV
-  real(DOUBLE), intent(in) :: CnuxS
-  logical                  :: CalcSable, tau_option
+  real(DOUBLE)             :: DtCourlis
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
   real(DOUBLE)                   , intent(in   ) :: LimiteSable
   integer         , dimension(:) , intent(in   ) :: LimiteDepotG, LimiteDepotD
   type(COUCHE_T)  , dimension(:) , intent(in   ) :: CoucheSed
-  type(LOI_T)     , dimension(:) , intent(in   ) :: LoiHydrau
-  type(LOI_CONC_T), dimension(:) , intent(in   ) :: LoiConc
 
 ! Variables de sortie
   type(PROFIL_COURLIS_T)   , dimension(:)  , intent(inout) :: ProfilCourlis
   type(CL_COURLIS_T)                       , intent(inout) :: CL_Vase, CL_Sable
-  type(SOURCE_TRACER_T)    , dimension(:)  , intent(inout) :: ApportVase
-  type(SOURCE_TRACER_T)    , dimension(:)  , intent(inout) :: ApportSable
   type(APPORT_T)           , dimension(:)  , intent(inout) :: Apport
   real(DOUBLE)             , dimension(:)  , intent(inout) :: CVase, CSable
   real(DOUBLE)             , dimension(:,:), intent(inout) :: QVaseCouche
   real(DOUBLE)             , dimension(:,:), intent(inout) :: QSableCouche
-  real(DOUBLE)             , dimension(:)  , intent(  out) :: QVase, QSable
-  real(DOUBLE)             , dimension(:)  , intent(  out) :: QApportVase
-  real(DOUBLE)             , dimension(:)  , intent(  out) :: QApportSable
+  real(DOUBLE)             , dimension(:)  , intent(inout) :: QVase, QSable
+  real(DOUBLE)             , dimension(:)  , intent(inout) :: QApportVase
+  real(DOUBLE)             , dimension(:)  , intent(inout) :: QApportSable
   real(DOUBLE)             , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
   real(DOUBLE)             , dimension(:)  , intent(  out) :: TauHMoy, TauHMax
   real(DOUBLE)             , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
   real(DOUBLE)             , dimension(:)  , intent(  out) :: CeqMoy
-  real(DOUBLE)             , dimension(:,:), intent(inout) :: DeltaH
-  type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv
+  type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv(2)
   real(DOUBLE)             , dimension(:)  , intent(inout) :: Vit1
-
+  real(DOUBLE)             , dimension(:)  , intent(in   ) :: DebitFlux
+  real(DOUBLE)             , dimension(:)  , intent(in   ) :: FrottFlux
+  
 ! Variables locales
   integer :: i, k   ! Compteurs
   integer :: NbProfil   ! Nombre de profils

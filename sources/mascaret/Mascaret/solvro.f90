@@ -25,20 +25,18 @@ subroutine SOLVRO(                   &
                              FROUD , &
                              CNODE , &
                              FLUX  , &
-                         DebitFlux , &
+                             DebitFlux , &
+                             FrottFlux , & ! ML
   JGNODE , JDNODE , IFIGE , KTEMPS , &
                               BETA , &
                                QIN , &
                                  X , &
                               SGEO , &
                              ALGEO , &
-                             SGEOD , &
                             PRGEOD , &
-                            DEBGEO , &
-                            DEBGED , &
-                             S1GEO , &
+                            DEB_D , &
+                             SCUBE , &
                               COTR , &
-                               DZD , &
                                 DZ , &
                                 DT , &
                               HEPS , &
@@ -83,14 +81,11 @@ subroutine SOLVRO(                   &
 ! !  BETA     ! TR !    !                                              !
 ! !  QIN      ! TR !  D ! DEBIT D'APPORT                               !
 ! !  X        ! TR !  D ! ABSCISSES DES POINTS DU MAILLAGE             !
-! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
+! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
-! !  SGEOD    ! TR !    !                                              !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
-! !  DEBGEO   ! TR !    !                                              !
-! !  DEBGED   ! TR !    !                                              !
+! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
 ! !  DT       !  R !  D ! PAS DE TEMPS                                 !
 ! !  HEPS     !  R !    !                                              !
@@ -150,7 +145,7 @@ subroutine SOLVRO(                   &
 !            A (AUXILIAIRE MODIFIE)
 !
 !***********************************************************************
-! SGEO ALGEO SGEOD PRGEOD DEBGEO DEBGED STRUCTURE DE DONNEES SECTION
+! SGEO ALGEO SGEO_D PRGEOD DEBGEO DEBGED STRUCTURE DE DONNEES SECTION
 
    !============================= Declarations ===========================
 
@@ -192,24 +187,19 @@ subroutine SOLVRO(                   &
    real(DOUBLE), dimension(:)    , intent(inout)     :: SPREC,QPREC
    real(DOUBLE), dimension(:,:)  , intent(inout)     :: FLUX
    real(DOUBLE), dimension(:)    , intent(inout)     :: DebitFlux
+   real(DOUBLE), dimension(:)    , intent(inout)     :: FrottFlux ! ML
    real(DOUBLE), dimension(:)    , intent(in)        :: QIN
    real(DOUBLE), dimension(:)    , intent(in)        :: PCSing
    real(DOUBLE), dimension(:)    , intent(in)        :: X
    ! 1ere dimension IM, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)        :: SGEO
-   real(DOUBLE), dimension(:,:)  , intent(in)        :: S1GEO
+   real(DOUBLE), dimension(:,:)  , intent(in)        :: SCUBE
    real(DOUBLE), dimension(:,:)  , intent(in)        :: ALGEO
-   ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)        :: SGEOD
    real(DOUBLE), dimension(:,:)  , intent(in)        :: PRGEOD
-   ! 1ere dimension IM, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)        :: DEBGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)        :: DEBGED
+   real(DOUBLE), dimension(:,:)  , intent(in)        :: DEB_D
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)        :: COTR
-   ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:)    , intent(in)        :: DZD
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)        :: DZ
    real(DOUBLE),                   intent(in)        :: DT
@@ -230,7 +220,6 @@ subroutine SOLVRO(                   &
 
    !.. Variables locales ..
    !-----------------------
-   real(DOUBLE) :: SCUBE(NBSECT)
    real(DOUBLE) :: S1D,S1G
    real(DOUBLE) :: FLULOC(NBSECT,2)
    real(DOUBLE) :: FLUSOD(NBSECT,2)
@@ -262,7 +251,7 @@ subroutine SOLVRO(                   &
    real(DOUBLE) :: WW1(2,NBSECT),S,S1,S2,S3,SSG,SSD
    !character(132) :: !arbredappel_old ! arbre d'appel precedent
    real(DOUBLE) :: DX
-   real(DOUBLE) :: CE(NBSECT),ZF(NBSECT),scube1(nbsect)
+   real(DOUBLE) :: CE(NBSECT),ZF(NBSECT),SCUBE1(nbsect), SCUBE2(nbsect)
    real(DOUBLE) :: HNP1(nbsect),Z(Nbsect)
    integer      :: NS
 
@@ -278,11 +267,11 @@ subroutine SOLVRO(                   &
       DO NOEUD = NSECG , NSECD
          JG   = JGNODE(NOEUD)
          JD   = JDNODE(NOEUD)
-         S1G  = S1GEO(NOEUD,JG)
-         S1D  = S1GEO(NOEUD,JD)
+         S1G  = SCUBE(NOEUD,JG)
+         S1D  = SCUBE(NOEUD,JD)
 
          ! INTERPOLATION DE LA LARGEUR
-         Scube(Noeud) = ( S1D * ( YNODE(NOEUD) - JG * DZ(NOEUD) ) + S1G * ( JD * DZ(NOEUD) - YNODE(Noeud) ) ) / DZ(NOEUD)
+         SCUBE2(Noeud) = ( S1D * ( YNODE(NOEUD) - JG * DZ(NOEUD) ) + S1G * ( JD * DZ(NOEUD) - YNODE(Noeud) ) ) / DZ(NOEUD)
 
       Enddo
    endif
@@ -344,10 +333,8 @@ subroutine SOLVRO(                   &
               BETA   , &
               COTR   , &
               DZ     , &
-              DZD    , &
               SGEO   , &
               ALGEO  , &
-              SGEOD  , &
               PRGEOD , &
               HEPS   , &
               I+1    , &
@@ -385,10 +372,8 @@ subroutine SOLVRO(                   &
               BETA   , &
               COTR   , &
               DZ     , &
-              DZD    , &
               SGEO   , &
               ALGEO  , &
-              SGEOD  , &
               PRGEOD , &
               HEPS   , &
               I      , &
@@ -443,6 +428,7 @@ subroutine SOLVRO(                   &
                  SOTILD  , &
                  SOPRIM  , &
                  SOFROT  , &
+             FrottFlux(I), & ! ML
                  ZG      , &
                  ZD      , &
                  PRG     , &
@@ -456,11 +442,8 @@ subroutine SOLVRO(                   &
                  PCSing  , &
                  COTR    , &
                  SGEO    , &
-                 SGEOD   , &
-                 PRGEOD  , &
-                 DEBGED  , &
+                 DEB_D  , &
                  FRTIMP  , &
-                 DZD     , &
                  DZ      , &
                  I       , &
                  NSECG   , &
@@ -468,7 +451,8 @@ subroutine SOLVRO(                   &
  PerteElargissementTrans , &
                  CQMV    , &
                  ERREUR    &
-                         )
+                 )
+      
             !
             ! CALCUL DES VECTEURS PROPRES ET DES VALEURS PROPRES DE LA MATRICE DE ROE
             ! -----------------------------------------------------------------------
@@ -587,7 +571,7 @@ subroutine SOLVRO(                   &
          end do label_boucle_5
       end do label_boucle_etat
    endif
-   
+
    !
    !FLOW MODIFICATION BY SINGULARITIES
    ! ---------------------------------------
@@ -596,13 +580,13 @@ subroutine SOLVRO(                   &
          IPOS = SINGULARITE(IB)%Section
          ITYP = SINGULARITE(IB)%Type
          IF( ( IPOS >= NSECG ) .and. ( IPOS <= NSECD )) THEN
-            PRG = PRESD( IPOS , SNODE(IPOS  ) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
-            PRD = PRESD( IPOS , SNODE(IPOS+1) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
+            PRG = PRESD( IPOS , SNODE(IPOS  ) , DZ , PRGEOD , SGEO , NMLARG , ERREUR )
+            PRD = PRESD( IPOS , SNODE(IPOS+1) , DZ , PRGEOD , SGEO , NMLARG , ERREUR )
 
             IF ( ( ITYP <= 7 ) .and. ( ITYP >= 4 ) ) THEN ! DAM and WEIR
                IF( ITYP == 6 ) THEN ! with crest profil
                   Nb_Point = Size( SINGULARITE(IB)%PtQ )
-               ELSE 
+               ELSE
                   Nb_point = 1
                   IF(.not.associated(Singularite(IB)%PtQ)) allocate( Singularite(IB)%PtQ(Nb_point) , STAT = retour )
                   IF(.not.associated(Singularite(IB)%PtZ)) allocate( Singularite(IB)%PtZ(Nb_point) , STAT = retour )
@@ -664,7 +648,7 @@ subroutine SOLVRO(                   &
                         QNODE(IPOS+1)                   , &
                         ERREUR                            &
                                                          )
-                                                         
+
             ENDIF ! TYPE SINGULARITY
 
          ! ZEROING SOURCE STREAMS
@@ -804,11 +788,11 @@ subroutine SOLVRO(                   &
          HNP1(NOEUD)  = CSURM1(SNODE(NOEUD), DZ(NOEUD),SGEO(NOEUD,:), Erreur)
          JG           = int(HNP1(NOEUD)/DZ(NOEUD)) + 1
          JD           = JG + 1
-         S1G          = S1GEO(NOEUD,JG)
-         S1D          = S1GEO(NOEUD,JD)
+         S1G          = SCUBE(NOEUD,JG)
+         S1D          = SCUBE(NOEUD,JD)
 
          ! INTERPOLATION DE LA LARGEUR
-         Scube1(Noeud) = ( S1D * ( HNP1(NOEUD) - JG * DZ(NOEUD) ) + S1G * ( JD * DZ(NOEUD) - HNP1(Noeud) ) ) / DZ(NOEUD)
+         SCUBE1(Noeud) = ( S1D * ( HNP1(NOEUD) - JG * DZ(NOEUD) ) + S1G * ( JD * DZ(NOEUD) - HNP1(Noeud) ) ) / DZ(NOEUD)
       enddo
       NS = NSECDL - NSECG !+ 1
       DX = X(2) - X(1)
@@ -824,7 +808,7 @@ subroutine SOLVRO(                   &
            YNODE   , &
            Z       , &
            SCUBE1  , &
-           SCUBE   , &
+           SCUBE2  , &
            SPREC   , &
            QPREC   , &
            CE      , &
@@ -855,7 +839,7 @@ subroutine SOLVRO(                   &
               I       , &
               SNODE(I), &
               SGEO    , &
-              DEBGEO  , &
+              DEB_D   , &
               NMLARG  , &
               ERREUR    &
               )

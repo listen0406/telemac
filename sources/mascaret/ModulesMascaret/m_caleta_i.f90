@@ -47,10 +47,8 @@ module M_CALETA_I
               BETAN , &
              COTR   , &
              DZ     , &
-             DZD    , &
              SGEO   , &
              ALGEO  , &
-             SGEOD  , &
              PRGEOD , &
              HEPS   , &
              NOEUD  , &
@@ -87,10 +85,8 @@ module M_CALETA_I
 ! !  BETAN    ! TR !  D !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZ       ! TR !  D ! PAS DE PLANIMETRAGE                          !
-! !  DZD      ! TR !  D ! PAS DE PLANIMETRAGE AUX INTERFACES           !
-! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
+! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
-! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(Maillage decale)       !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  HEPS     !  R !  D ! VALEUR MINIMALE DU TIRANT D'EAU              !
 ! !  NOEUD    !  I !  D ! NUMERO DE CELLULE COURANT                    !
@@ -116,7 +112,6 @@ module M_CALETA_I
    use M_PARAMETRE_C ! Erreur
    use M_CELE_I      ! Interface de la fonction    CELE
    use M_CSUR_I      ! Interface de la fonction    CSUR
-   use M_PRESD_I     ! Interface de la fonction    PRESD
    use M_DICHODM_I
 
    !.. Declarations explicites ..
@@ -133,12 +128,10 @@ module M_CALETA_I
    integer     , dimension(:)  , intent(in)      :: JGNODE,JDNODE
    real(DOUBLE), dimension(:)  , intent(in)      :: FROUD,CNODE,BETAN
    real(DOUBLE), dimension(:)  , intent(in)      :: COTR,DZ
-   ! 1ere dimension IM1
-   real(DOUBLE), dimension(:)  , intent(in)      :: DZD
    ! 1ere dimension IM , 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:), intent(in)      :: SGEO,ALGEO
    ! 1ere dimension IM1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:), intent(in)      :: SGEOD,PRGEOD
+   real(DOUBLE), dimension(:,:), intent(in)      :: PRGEOD
    real(DOUBLE),                 intent(in)      :: HEPS
    integer     ,                 intent(in)      :: NOEUD,CELGAU
    integer     ,                 intent(in)      :: NMLARG

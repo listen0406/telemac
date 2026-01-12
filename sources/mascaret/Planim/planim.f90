@@ -80,7 +80,6 @@ subroutine  PLANIM         ( &
 !***********************************************************************
 
    !============================= Declarations ===========================
-   use M_MY_CPT_PLANIM          ! Courlis planim counting
    use M_SHARE_VAR, ONLY: Temps ! Courlis
    use M_CSUR_I                 ! Courlis
    use M_MY_GLOBAL_VAR_SED      ! Courlis
@@ -462,13 +461,9 @@ subroutine  PLANIM         ( &
         ! ---------------------------------------------------------------------
         ok = 0
 
-        If (Temps .EQ. TempsInitial .OR. suspension_option .OR.  &
-          (NiteSed < 1).OR.(Vsed(iprof) < 0.D0) ) Then
+        If (first_planim_required .OR. suspension_option .OR. (Vsed(iprof) < 0.D0) ) Then
 
           ok = 1  ! PU2017: Test pour savoir si planim mis a jour
-
-
-
           Boucle_pas : do ipas = 1 , nb_pas
              cote = DZREF + ( ipas - 1 ) * pas
              if( ipas == 1 ) then
@@ -555,7 +550,7 @@ subroutine  PLANIM         ( &
           ProfilPlan%SS(iprof,:)  = DSS(:)
           ProfilPlan%S2G(iprof,:) = DS2G(:)
 
-        Else If ( bedload_option .AND. (vsed(iprof) > 0.D0).AND.(NiteSed > 0) ) Then  ! PU2017: Planim pour cas Depot
+        Else If (bedload_option .AND. (vsed(iprof) > 0.D0)) Then
 
           ok = 1  ! PU2017: Test pour savoir si planim mis a jour
           DZP(iprof) = pas
@@ -588,7 +583,7 @@ subroutine  PLANIM         ( &
 
           End do ! Fin Boucle sur pas de planim
 
-        Endif  ! Fin Test sur my_cpt_planim
+        Endif
 
         If (ok.eq.1) Then  ! PU2017: Si planim mis a jour alors attribution des variables
           ProfilPlan%B1(iprof,:)  = DB1(:)
@@ -636,8 +631,8 @@ subroutine  PLANIM         ( &
       enddo
    enddo
 
-   my_cpt_planim = my_cpt_planim + 1  ! Increment of global variable to count number of "planimetrage" steps
-
+   planim_counter = planim_counter + 1  ! Increment of global variable to count number of "planimetrage" steps
+   first_planim_required = .false.
 
    ! Fin des traitements
    ! -------------------

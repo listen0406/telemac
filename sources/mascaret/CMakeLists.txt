@@ -72,6 +72,9 @@ set(mascaret_sources
   Courlis/compute_suspension.f90
   Courlis/convec_vf.f90
   Courlis/courlis.f90
+  Courlis/upwind.f90
+  Courlis/dispersion_coefficient.f90
+  Courlis/suspension_coupled.f90
   Courlis/diffu.f90
   Courlis/limitedepot.f90
   Courlis/qcl_courlis.f90
@@ -195,6 +198,7 @@ set(mascaret_sources
   ModelesQualEau/calcs_thermic.f90
   ModelesQualEau/lec_meteo.f90
   ModelesQualEau/lec_parphy.f90
+  Modules/m_global_var.f90
   Modules/m_abs_abs_s.f90
   Modules/m_algop_i.f90
   Modules/m_apport_t.f90
@@ -371,6 +375,7 @@ set(mascaret_sources
   ModulesCourlis/m_couche_t.f90
   ModulesCourlis/m_courlis_i.f90
   ModulesCourlis/m_diffu_i.f90
+  ModulesCourlis/m_upwind_i.f90
   ModulesCourlis/m_ecrficconc_i.f90
   ModulesCourlis/m_ecrficgeom_i.f90
   ModulesCourlis/m_index_variable_courlis_c.f90
@@ -387,9 +392,7 @@ set(mascaret_sources
   ModulesCourlis/m_lecparamsedim_i.f90
   ModulesCourlis/m_limitedepot_i.f90
   ModulesCourlis/m_loi_conc_t.f90
-  ModulesCourlis/m_my_cpt_planim.f90
   ModulesCourlis/m_my_global_var_sed.f90
-  ModulesCourlis/m_my_planim_var.f90
   ModulesCourlis/m_postimpcourlis_i.f90
   ModulesCourlis/m_pretrait_courlis_i.f90
   ModulesCourlis/m_profil_courlis_t.f90

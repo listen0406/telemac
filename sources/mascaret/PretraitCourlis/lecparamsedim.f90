@@ -7,10 +7,7 @@ Subroutine  LecParamSedim ( &
   CoucheSed         , & ! variable contenant ttes les donnees rel. a ch. couche
   Talus             , & ! variable contenant ttes les donnees rel. aux talus
   LimiteSable       , & ! % de sable a part. dql la couche est traitee suivant les lois du sable
-  CnuxV             , & ! Coefficient de diffusion vases
-  CnuxS             , & ! Coefficient de diffusion sables
-  ConsConv          , & ! parametres schema de convection
-!  FracH             , & ! MS2018: nouvelle variable, clipping evolution pourcentage de la hauteur d eau
+  ConsConv          , & ! parametres schema de convection (vase et sable)
   MOTINT            , &
   MOTREA            , &
   MOTCAR            , &
@@ -62,7 +59,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 ! Variables d'entree
   integer , intent(in   ) :: UniteListing
   logical , intent(in   ) :: ImpressionSedim
-
   integer           , dimension(:)  , intent(in   ) :: MOTINT
   logical           , dimension(:)  , intent(in   ) :: MOTLOG
   real(DOUBLE)      , dimension(:)  , intent(in   ) :: MOTREA
@@ -75,59 +71,28 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   integer                     , intent(  out) :: NbCouches
   type(TALUS_T)               , intent(  out) :: Talus
   real(DOUBLE)                , intent(  out) :: LimiteSable
-  real(DOUBLE)                , intent(  out) :: CnuxV
-  real(DOUBLE)                , intent(  out) :: CnuxS
   type(COUCHE_T), dimension(:), pointer       :: CoucheSed
-  type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv
-
-! MS2018: Nouvelles variables
-!  real(DOUBLE)               , intent(  out) :: FracH
+  type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv(2)
 
 ! Variables locales
-  integer      :: ModeParamSedim ! Mode d'entree des parametres sedimentaires
-                                 ! (par fichier ou par l'interface)
+  integer      :: ModeParamSedim ! Mode d'entree des parametres sedimentaires (par fichier ou par l'interface)
   integer      :: iCouche        ! Compteur de couche
   real(DOUBLE) :: ValSum         ! Sum of values for making tests
-  integer      :: ib             ! PU2017 : Mise en commentaire de nbtrac
-
 
 ! Traitement des erreurs
   integer   :: retour   ! Code de retour de la fonction read
 !  character(132) :: arbredappel_old ! Arbre d'appel initial  ! PU2017 : Mise en commentaire
   type(ERREUR_T), intent(inout) :: Erreur
 
-! VARIABLES POUR DAMOCLE
-! ---------------------
-!  integer, parameter :: NMAX = 10000               ! PU2017 : Mise en commentaire
-!  integer, parameter :: LANGUE_FRANCAISE = 1       ! PU2017 : Mise en commentaire
-!  integer, parameter :: langue = LANGUE_FRANCAISE  ! PU2017 : Mise en commentaire
-!  logical, parameter :: impression_doc = .false.   ! PU2017 : Mise en commentaire
-
-!  type(FICHIER_T)    :: fichier_listing_damoc = FICHIER_T(9,"listing_tracer.damoc")
-
-!  character(LEN=72) , dimension(4,NMAX,2) :: MOTCLE  ! PU2017 : Mise en commentaire
-!  character(LEN=144), dimension(NMAX)     :: MOTCAR
-!  logical           , dimension(NMAX)     :: MOTLOG
-!  integer           , dimension(NMAX)     :: MOTINT
-!  integer           , dimension(4,NMAX)   :: ADRESS
-!  integer           , dimension(4,NMAX)   :: DIMENS  ! PU2017 : Mise en commentaire
-!  integer           , dimension(4,NMAX)   :: TROUVE  ! PU2017 : Mise en commentaire
-!  real(DOUBLE)      , dimension(NMAX)     :: MOTREA
-
-!.. External Calls ..
-
-!MS2018 ==> ajout d'une variable warning pour les diametres
-  integer    :: warning
+! External Calls
+  external DAMOC
 
 !=========================================================================
 ! INITIALISATION
 !=========================================================================
 
   Erreur%Numero = 0
-!  arbredappel_old = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>LecParamSedim'
-
-!  If(ImpressionSedim) write(UniteListing,2000)
 
 !=========================================================================
 ! CHOIX DU MODE DE SAISIE
@@ -145,30 +110,20 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     FichierSedim%Nom = MOTCAR(ADRESS(4,600))
 
-!   If (ImpressionSedim) write(UniteListing,2001) FichierSedim%Nom
-
     call LecFichierSedim ( FichierSedim, &
                            NbCouches   , &
                            CoucheSed   , &
                            Talus       , &
                            LimiteSable , &
-                           CnuxV       , &
-                           CnuxS       , &
-!                           ConsConv    , &
+                           ConsConv    , &
                            Erreur      )
 
 
     If (Erreur%numero /= 0) return
 
-
   ! SAISIE AU CLAVIER => ENREGISTREMENT A PARTIR DES MOTS-CLES SAUVEGARDEES PAR L'IHM
   ! ---------------------------------------------------------------------------------
   ElseIf (ModeParamSedim == SAISIE_PAR_CLAVIER) Then
-
-    If (ImpressionSedim) Then
-      !write(UniteListing,2002)
-      !write(UniteListing,2003)
-    Endif
 
     ! Nombre de couches
     !------------------
@@ -222,147 +177,139 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     !------------------------------
     LimiteSable   = MOTREA(ADRESS(2,611))
 
-    ! MS2018 Clipping evolution par un pourcentage de la hauteur d'eau
-    FracH = MOTREA(ADRESS(2,662))
-    WRITE(*,*)
-    WRITE(*,"(A,E10.4)") " Clip Evolution = ", FracH
-
-    ! MS2018 option de pente locale
-    optionPente = MOTLOG(ADRESS(3,663))
-    WRITE(*,*)
-    WRITE(*,"(A,L1)") " Pente locale : ", optionPente
-
-    ! MS2018 diametre moyen, d84 et d16 pour lefort et recking
-    warning = 0
-    d84 = MOTREA(ADRESS(2,664))
-    dm  = MOTREA(ADRESS(2,665))
-    d16 = MOTREA(ADRESS(2,666))
-
-    IF (d84 == 0.0) THEN
-      d84 = 2.1 * CoucheSed(1)%D50
-      warning = 1
-    ENDIF
-
-    IF (dm == 0.0) THEN
-      dm = 1.1 * CoucheSed(1)%D50
-      warning = 1
-    ENDIF
-
-    IF (d16 == 0.0) THEN
-      d16 = 0.5 * CoucheSed(1)%D50
-      warning = 1
-    ENDIF
-
-    qstar_option = MOTLOG(ADRESS(3,675))
-    porosite = MOTREA(ADRESS(2,673))
-    without_voids = MOTLOG(ADRESS(3,674))
-    debug_bedload = MOTLOG(ADRESS(3,676))
-    equilibrium_slope_option = MOTLOG(ADRESS(3,677))
-    equilibrium_slope = MOTREA(ADRESS(2,678))
-
-    strickler_slope_option = MOTLOG(ADRESS(3,663))
-    round_slope_option = MOTLOG(ADRESS(3,679))
-    round_precision = MOTINT(ADRESS(1,680))
-
-    tau_option = MOTLOG(ADRESS(3,608))
-
-    WRITE(*,*)
-
-    IF (warning == 1) THEN
-      WRITE(*,*)"Attention, diametres nuls ou non renseignes dans ", &
-                "le fichier cas"
-      WRITE(*,*)"Utilisation de formules a partir du d50 pour ",     &
-                "determiner les diametres ci-dessous :"
-      WRITE(*,*)
-    ENDIF
-
-    WRITE(*,*)"Parametres utilises seulement pour les formules de",  &
-              " transport de Recking et de Lefort"
-    WRITE(*,"(A,E10.4)")" D84 = ", d84
-    WRITE(*,"(A,E10.4)")" Diametre moyen = ", dm
-    WRITE(*,*)
-    WRITE(*,*)"Parametre utilise seulement pour la formule de ",     &
-              "transport de Lefort"
-    WRITE(*,"(A,E10.4)")" D16 = ", d16
-    WRITE(*,*)
-
+    !---BEDLOAD PARAMETERS
     bedload_option = MOTLOG(ADRESS(3,667))
+    write(*,*)
+    if (bedload_option) then
+      write(*,"(A)") " ========== Bedload is active =========="
+      !---Global parameters
+      porosite = MOTREA(ADRESS(2,673))
+      without_voids = MOTLOG(ADRESS(3,674))
+      debug_bedload = MOTLOG(ADRESS(3,676))
+      equilibrium_slope_option = MOTLOG(ADRESS(3,677))
+      equilibrium_slope = MOTREA(ADRESS(2,678))
+      strickler_slope_option = MOTLOG(ADRESS(3,663))
+      round_slope_option = MOTLOG(ADRESS(3,679))
+      round_precision = MOTINT(ADRESS(1,680))
+      bedload_scheme = MOTINT(ADRESS(1,683))
+      fvcell = MOTINT(ADRESS(1,684))
 
-    WRITE(*,*)
-    WRITE(*,"(A,L1)")" Bedload option : ", bedload_option
+      !---Transport law parameters
+      d84 = MOTREA(ADRESS(2,664))
+      dm  = MOTREA(ADRESS(2,665))
+      d16 = MOTREA(ADRESS(2,666))
+      bedload_transport_law = MOTINT(ADRESS(1,672))
+      write(*,"(A)", advance='no') " Transport law is "
+      select case (bedload_transport_law)
+        case(1)
+          write(*,"(A)") "Meyer-Peter-Mueller"
+          call checkDvalue("Dm", dm, 1.1D0, CoucheSed(1)%D50)
+        case(2)
+          write(*,"(A)") "Lefort 2014"
+          call checkDvalue("D16", d16, 0.5D0, CoucheSed(1)%D50)
+          call checkDvalue("Dm", dm, 1.1D0, CoucheSed(1)%D50)
+          call checkDvalue("D84", d84, 2.1D0, CoucheSed(1)%D50)
+          qstar_option = MOTLOG(ADRESS(3,675))
+        case(3)
+          write(*,"(A)") "Recking 2013"
+          call checkDvalue("Dm", dm, 1.1D0, CoucheSed(1)%D50)
+          call checkDvalue("D84", dm, 2.1D0, CoucheSed(1)%D50)
+        case(4)
+          write(*,"(A)") "Recking 2015 "
+          call checkDvalue("Dm", dm, 1.1D0, CoucheSed(1)%D50)
+          call checkDvalue("D84", dm, 2.1D0, CoucheSed(1)%D50)
+          recking_morpho = MOTINT(ADRESS(1,681))
+          recking_q_star_option = MOTLOG(ADRESS(3,682))
+      end select
+      write(*,"(A)")" ======================================="
+    else
+      write(*,"(A)")" ========= Bedload is inactive ========="
+    end if
 
-    suspension_option = MOTLOG(ADRESS(3,668))
-    WRITE(*,*)
-    WRITE(*,"(A,L1)")" Suspension option : ", suspension_option
+    !---SUSPENSION PARAMETERS
+    suspension_option  = MOTLOG(ADRESS(3,668))
+    write(*,*)
+    if (suspension_option) then
+      write(*,"(A,L1)") " ======== Suspension is active  ========"
+      suspension_coupled = MOTLOG(ADRESS(3,655))
+      if (suspension_coupled) then
+        write(*,'(A)') "Equation solving is coupled"
+        theta = MOTREA(ADRESS(2,658))
+        write(*,"(A, F4.2)") " - Implicit coefficient = ", theta
+      else
+        write(*,*) "Equation solving is sequential"
+      end if
+      tau_option = MOTLOG(ADRESS(3,608))
+      write(*,"(A,L1)") " Tau option = ", tau_option
+      non_cohesive_sed  = MOTLOG(ADRESS(3,607))
+      write(*,"(A,L1)") " Non-cohesive sediment = ", non_cohesive_sed
+      tauE_froude_scheme = MOTLOG(ADRESS(3,610))
+      write(*,"(A,L1)") " TauE Froude Scheme = ", tauE_froude_scheme
+      if (tauE_froude_scheme) then
+        C_fluvial = MOTREA(ADRESS(2,656))
+        write(*,"(A, F4.2)") " - Fluvial threshold    = ", C_fluvial
+        C_torrential = MOTREA(ADRESS(2,657))
+        write(*,"(A, F4.2)") " - Torrential threshold = ", C_torrential
+      end if
+      implicit_deposit = MOTLOG(ADRESS(3,609))
+      if (.not. suspension_coupled) then
+        write(*,"(A,L1)") " Implicit deposit = ", implicit_deposit
+      end if
+      write(*,"(A,L1)") " ======================================="
+    else
+      write(*,"(A,L1)") " ======= Suspension is inactive  ======="
+    end if
 
-    sediment_slide_option = MOTLOG(ADRESS(3,669))
-    WRITE(*,*)
-    WRITE(*,"(A,L1)")" sediment slide option : ", sediment_slide_option
-
+    !---PLANIMETRY PARAMETERS
     clipping_option = MOTLOG(ADRESS(3,670))
-    WRITE(*,*)
-    WRITE(*,"(A,L1)")" planim clipping option : ", clipping_option
+    write(*,*)
+    write(*,"(A)") " ======= Planimetry parameters  ========"
+    if (clipping_option) then
+      write(*,'(A)') " Clipping si relative to water height"
+      FracH = MOTREA(ADRESS(2,662))
+      WRITE(*,"(A,E10.4)") " Relative clipping = ", FracH
+      write(*,"(A)") " ======================================="
+    else
+      absolute_clip = MOTREA(ADRESS(2,671))
+      write(*,'(A)') " Clipping si absolute"
+      write(*,"(A,E10.4)") " Absolute clipping = ", absolute_clip
+    end if
+    write(*,"(A)") " ======================================="
+    write(*,*)
 
-    absolute_clip = MOTREA(ADRESS(2,671))
-    IF (clipping_option .EQV. .FALSE.) then
-      WRITE(*,*)
-      WRITE(*,"(A,E10.4)")" absolute clipping = ", absolute_clip
-    ENDIF
+    !---CONVECTION/DISPERSION SUSPENSION PARAMETERS
+    !---silt parameters
+    ConsConv(1)%Scheconv         = MOTINT(ADRESS(1,701))
+    ConsConv(1)%ParamW           = MOTREA(ADRESS(2,701))
+    ConsConv(1)%Conv             = MOTLOG(ADRESS(3,701))
+    ConsConv(1)%LimiteurPente    = MOTLOG(ADRESS(3,703))
+    ConsConv(1)%CoefDiffu(1)     = MOTREA(ADRESS(2,618))
+    ConsConv(1)%CoefDiffu(2)     = MOTREA(ADRESS(2,653))
+    ConsConv(1)%OptionCalculDisp = 0 ! not used for suspension
+    ConsConv(1)%Diff = .true.
+    ConsConv(1)%OrdreVF          = MOTINT(ADRESS(1,840))
 
-    bedload_transport_law = MOTINT(ADRESS(1,672))
-    write(*,*) bedload_transport_law
-    IF (bedload_transport_law .EQ. 1) then
-      WRITE(*,*)
-      WRITE(*,"(A)")" bedload transport law is Meyer-Peter-Mueller "
-    ELSEIF (bedload_transport_law .EQ. 2) then
-      WRITE(*,*)
-      WRITE(*,"(A)")" bedload transport law is Lefort 2014 "
-    ELSEIF (bedload_transport_law .EQ. 3) then
-      WRITE(*,*)
-      WRITE(*,"(A)")" bedload transport law is Recking 2013 "
-    ELSEIF (bedload_transport_law .EQ. 4) then
-      WRITE(*,*)
-      WRITE(*,"(A)")" bedload transport law is Recking 2015 "
-    ENDIF
+    !---sand parameters
+    ConsConv(2)%Scheconv         = MOTINT(ADRESS(1,701))
+    ConsConv(2)%ParamW           = MOTREA(ADRESS(2,701))
+    ConsConv(2)%Conv             = MOTLOG(ADRESS(3,701))
+    ConsConv(2)%LimiteurPente    = MOTLOG(ADRESS(3,703))
+    ConsConv(2)%CoefDiffu(1)     = MOTREA(ADRESS(2,652))
+    ConsConv(2)%CoefDiffu(2)     = MOTREA(ADRESS(2,654))
+    ConsConv(2)%OptionCalculDisp = 0 ! not used for suspension
+    ConsConv(2)%Diff = .true.
+    ConsConv(2)%OrdreVF          = MOTINT(ADRESS(1,840))
 
-    bedload_scheme = MOTINT(ADRESS(1,683))
-    fvcell = MOTINT(ADRESS(1,684))
-
-    recking_morpho = MOTINT(ADRESS(1,681))
-    recking_q_star_option = MOTLOG(ADRESS(3,682))
-
-
-    !coefficient de diffusion
-    !------------------------
-    CnuxV    = MOTREA(ADRESS(2,618))
-    CnuxS    = MOTREA(ADRESS(2,652))
-
-    !parametres pour le schema de convection
-    !---------------------------------------
-!    nbtrac=1  ! PU2017 : Mise en commentaire
-!    allocate (ConsConv , STAT = retour)
-
-    ib=1 !,nbtrac
-
-    ConsConv%Conv                 = MOTLOG(ADRESS(3,701)+ib-1)
-    ConsConv%Scheconv             = MOTINT(ADRESS(1,701))
-!    ConsConv(ib)%DIFF             = MOTLOG (ADRESS(3,702)+ib-1)
-!    ConsConv(ib)%OptionCalculDisp = MOTINT (ADRESS(1,702))
-!    ConsConv(ib)%CoefDiffu(1)     = MOTREA (ADRESS(2,702))
-!    ConsConv(ib)%CoefDiffu(2)     = MOTREA (ADRESS(2,703))
-    ConsConv%OrdreVF              = MOTINT(ADRESS(1,840))
-    ConsConv%ParamW               = MOTREA(ADRESS(2,701))
-    ConsConv%LimiteurPente        = MOTLOG(ADRESS(3,703))
-
-    if (ConsConv%Scheconv > 4) Then
+    if (ConsConv(1)%Scheconv > 5) Then
+      ! ML: Scheconv = 5 pour le cas du passage torrentiel
       Erreur%Numero = 508
       Erreur%ft   = err_508
       Erreur%ft_c = err_508c
-      call TRAITER_ERREUR  (Erreur, 'Schema de convection', '< ou egal a 4')
+      call TRAITER_ERREUR  (Erreur, 'Schema de convection', '< ou egal a 5')
       return
     endif
 
-    if (ConsConv%OrdreVF > 3) Then
+    if (ConsConv(1)%OrdreVF > 3) Then
       Erreur%Numero = 508
       Erreur%ft   = err_508
       Erreur%ft_c = err_508c
@@ -370,7 +317,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       return
     endif
 
-    if ((ConsConv%ParamW < -1).or.(ConsConv%ParamW > 1)) Then
+    if ((ConsConv(1)%ParamW < -1).or.(ConsConv(1)%ParamW > 1)) Then
       Erreur%Numero = 508
       Erreur%ft   = err_508
       Erreur%ft_c = err_508c
@@ -380,9 +327,13 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     ! Definition des talus
     !---------------------
-    Talus%Modele  = MOTINT(ADRESS(1,602))
-    Talus%PstabI  = MOTREA(ADRESS(2,612))
-    Talus%PstabE  = MOTREA(ADRESS(2,613))
+    sediment_slide_option = MOTLOG(ADRESS(3,669))
+    if (sediment_slide_option) then
+      write(*,"(A)") " ====== Sediment slide is active  ======"
+      Talus%Modele  = MOTINT(ADRESS(1,602))
+      Talus%PstabI  = MOTREA(ADRESS(2,612))
+      Talus%PstabE  = MOTREA(ADRESS(2,613))
+    end if
 
     ! Allocation de memoire du tableau des talus
     !-------------------------------------------
@@ -472,58 +423,25 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     Endif
   Endif
 
-!=========================================================================
-! IMPRESSION DES RESULTATS DE LECTURE
-!=========================================================================
-
-  If (ImpressionSedim) Then
-
-!    write(UniteListing,2004) 'No.',    &
-!                             'Nom',    &
-!                             'Cf',     &
-!                             'Psable', &
-!                             'D50',    &
-!                             'Wc',     &
-!                             'TauCE',  &
-!                             'MPart',  &
-!                             'Kp'
-
-!    Do iCouche = 1, NbCouches
-!      write(UniteListing,2005) iCouche  ,                  &
-!                               CoucheSed(iCouche)%Nom  ,   &
-!                               CoucheSed(iCouche)%Cfond ,  &
-!                               CoucheSed(iCouche)%Psable , &
-!                               CoucheSed(iCouche)%D50  ,   &
-!                               CoucheSed(iCouche)%Wc  ,    &
-!                               CoucheSed(iCouche)%TauCE ,  &
-!                               CoucheSed(iCouche)%MPart ,  &
-!                               CoucheSed(iCouche)%Kp
-!    Enddo
-
-!    If (iCouche == 1 ) write(UniteListing,2006) CoucheSed(iCouche)%TauCD
-
-!    write(UniteListing,2007) LimiteSable
-
-!    write(UniteListing,2008) Talus%Modele, Talus%PstabI, Talus%PstabE
-!    If (Talus%Modele == MODELE_TALUS_GLISSEMENT) Then
-!      write(UniteListing,2009) Talus%Lambda
-!      write(UniteListing,2010) Talus%ResRed
-!      write(UniteListing,2011) Talus%GammaW
-!      write(UniteListing,2012) 'No.','Gamma'
-!      Do iCouche = 1, NbCouches
-!        write(UniteListing,2013) iCouche,Talus%Gamma(iCouche)
-!      Enddo
-!    Endif
-
-  Endif
-
-!  Erreur%arbredappel = arbredappel_old
-
   return
 
-!=========================================================================
-! SERIE DE FORMATS
-!=========================================================================
+  contains
+
+    subroutine checkDvalue(Dname, D, coef, d50)
+      ! Fonction de vérification de la valeur d'un diamètre de grain
+      ! Si D=0, la valeur est calculée D = coeff * d50
+      use M_PRECISION
+      implicit none
+      character(len=*) :: Dname
+      real(DOUBLE) :: D, coef, d50
+
+      if (D == 0.0D0) then
+        D = coef * D50
+        write(*,"(1X,A,A,E10.3,A)") Dname, " =", D, " (computed using D50)"
+      else
+        write(*,"(1X,A,A,E10.3)") Dname, " =", D
+      end if
+    end subroutine checkDvalue
 
 !=========================================================================
 ! FIN DU SOUS-PROGRAMME

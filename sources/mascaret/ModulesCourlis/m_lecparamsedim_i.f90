@@ -11,8 +11,6 @@ Subroutine  LecParamSedim ( &
     CoucheSed         , & ! variable contenant ttes les donnees rel. a ch. couche
     Talus             , & ! variable contenant ttes les donnees rel. aux talus
     LimiteSable       , & ! % de sable a part. dql la couche est traitee suivant les lois du sable
-    CnuxV             , & ! Coefficient de diffusion vases
-    CnuxS             , & ! Coefficient de diffusion sables
     ConsConv          , & ! parametres schema de convection
 !    FracH             , & ! MS2018: nouvelle variable, clipping evolution pourcentage de la hauteur d eau
     MOTINT            , &
@@ -79,13 +77,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   integer                     , intent(  out) :: NbCouches
   type(TALUS_T)               , intent(  out) :: Talus
   real(DOUBLE)                , intent(  out) :: LimiteSable
-  real(DOUBLE)                , intent(  out) :: CnuxV
-  real(DOUBLE)                , intent(  out) :: CnuxS
   type(COUCHE_T), dimension(:), pointer       :: CoucheSed
-  type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv
-
-! MS2018: Nouvelles variables
-!  real(DOUBLE)               , intent(  out) :: FracH
+  type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv(2)
 
 ! Variables locales
   integer      :: ModeParamSedim ! Mode d'entree des parametres sedimentaires
@@ -94,34 +87,11 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   real(DOUBLE) :: ValSum         ! Sum of values for making tests
   integer      :: ib             ! PU2017 : Mise en commentaire de nbtrac
 
-
 ! Traitement des erreurs
   integer   :: retour   ! Code de retour de la fonction read
-!  character(132) :: arbredappel_old ! Arbre d'appel initial  ! PU2017 : Mise en commentaire
   type(ERREUR_T), intent(inout) :: Erreur
 
-! VARIABLES POUR DAMOCLE
-! ---------------------
-!  integer, parameter :: NMAX = 10000               ! PU2017 : Mise en commentaire
-!  integer, parameter :: LANGUE_FRANCAISE = 1       ! PU2017 : Mise en commentaire
-!  integer, parameter :: langue = LANGUE_FRANCAISE  ! PU2017 : Mise en commentaire
-!  logical, parameter :: impression_doc = .false.   ! PU2017 : Mise en commentaire
-
-!  type(FICHIER_T)    :: fichier_listing_damoc = FICHIER_T(9,"listing_tracer.damoc")
-
-!  character(LEN=72) , dimension(4,NMAX,2) :: MOTCLE  ! PU2017 : Mise en commentaire
-!  character(LEN=144), dimension(NMAX)     :: MOTCAR
-!  logical           , dimension(NMAX)     :: MOTLOG
-!  integer           , dimension(NMAX)     :: MOTINT
-!  integer           , dimension(4,NMAX)   :: ADRESS
-!  integer           , dimension(4,NMAX)   :: DIMENS  ! PU2017 : Mise en commentaire
-!  integer           , dimension(4,NMAX)   :: TROUVE  ! PU2017 : Mise en commentaire
-!  real(DOUBLE)      , dimension(NMAX)     :: MOTREA
-
-!.. External Calls ..
-
-!MS2018 ==> ajout d'une variable warning pour les diametres
-  integer    :: warning
+  external DAMOC
 
 !=========================================================================
 
