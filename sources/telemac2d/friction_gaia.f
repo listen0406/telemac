@@ -17,7 +17,12 @@
 !! @param[in]     KSPRATIO  Ratio between skin bed roughness and grain diameter
 !! @param[in]     KARMAN    VON KARMAN CONSTANT
 !! @param[in]     KFROTGA   FRICTION LAW ON BOTTOM
+!! @param[in]     LT        LOOPCOUNT
+!! @param[in]     NOMBLAY   NUMBER OF LAYERS
+!! @param[in]     NMUD      NUMBER OF MUD CLASSES
 !! @param[in]     NPOIN     NUMBER OF POINTS
+!! @param[in]     NSAND     NUMBER OF SAND CLASSES
+!! @param[in]     NSICLA    NUMBER OF SEDIMENT CLASSES
 !! @param[in]     MESH      MESH STRUCTURE
 !! @param[in,out] TEMP      WORK BIEF_OBJ STRUCTURE
 !! @param[in]     TW        Wave period
@@ -33,18 +38,18 @@
      & CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      & IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
      & HOULE,XMVE,XMVS,VCE,GRAV,KARMAN,UW,TW,NSAND,
-     & NPOIN,NOMBLAY,TEMP,MESH,CODE,ZERO_GA,ES,
-     & CFGA)
+     & NMUD,NSICLA, NPOIN,NOMBLAY,TEMP,MESH,CODE,ZERO_GA,
+     & ES,LT,CFGA)
 
       USE BIEF
-      USE INTERFACE_GAIA, ONLY: KS_GAIA
+      USE INTERFACE_GAIA, ONLY: KS_GAIA, MEAN_GRAIN_SIZE
       USE DECLARATIONS_GAIA, ONLY: KS_GAI=>KS, CF_GAI=>CF
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,           INTENT(INOUT):: KFROTGA
-      INTEGER,           INTENT(IN)   :: NPOIN, NSAND, NOMBLAY, IKS
+      INTEGER,           INTENT(INOUT):: KFROTGA, IKS, NPOIN,LT
+      INTEGER,           INTENT(IN)   :: NSICLA, NSAND, NOMBLAY, NMUD 
       LOGICAL,            INTENT(IN)  :: KSCALC, CFGACALC, HOULE
       DOUBLE PRECISION,  INTENT(IN)   :: GRAV,KARMAN,VCE,FFONGA
       DOUBLE PRECISION,  INTENT(IN)   :: KSPRATIO,ZERO_GA, XMVE,XMVS
@@ -68,6 +73,12 @@
       DOUBLE PRECISION, PARAMETER :: CSTE=11.036D0
 !
 !-----------------------------------------------------------------------
+!     At initialization call to mean grain size for ACLADM to be well
+!     defined; this call is handled in gaia_prepare_step for the next 
+!     steps
+      IF(LT.EQ.0.AND.NMUD.EQ.0.AND.NSICLA.GT.1.AND.NSAND.GT.0) THEN
+        CALL MEAN_GRAIN_SIZE
+      ENDIF
 !     Friction law parameter either:
 !     -recomputed from bed features (KSCALC only when sand)
 !     -or (with sand) recomputed to match friction (Nikuradse) and 

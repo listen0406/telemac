@@ -200,7 +200,9 @@ By default this friction coefficient is the same as that of \telemac{2d}. To
 have a different one, use the keywords \telkey{GAIA SPECIFIC FRICTION} to set
 it on. Next, the friction law  and friction law parameter may be selected with
 the same nomenclature as in \telemac{2d} using keywords \telkey{GAIA FRICTION LAW}
-and \telkey{GAIA FRICTION LAW PARAMETER}. It is also possible to use a user
+and \telkey{GAIA FRICTION LAW PARAMETER}. This last one allows to choose the
+coefficient associated to the friction law selected (e.g Ch\'ezy coefficient, 
+Strickler's, or Nikuradse's roughness height. It is also possible to use a user
 routine {\ttfamily user\_cfga.f} which does not require the use of any of the
 above keywords. This feature is tested in the {\ttfamily cohesive channel}
 example.

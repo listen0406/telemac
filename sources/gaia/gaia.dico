@@ -611,14 +611,15 @@ DEFAUT = 50
 DEFAUT1 = 50
 MNEMO = 'FFONGA'
 RUBRIQUE =
-'HYDRODYNAMIQUE';''
+'FROTTEMENT';''
 RUBRIQUE1 =
-'HYDRODYNAMICS';''
+'FRICTION';''
 NIVEAU = 0
 AIDE =
 'Paramètre la loi de frottement spécifique à GAIA'
 AIDE1 =
-'Specific GAIA friction law parameter'
+'Specific \gaia friction law parameter: e.g Chezy
+Strickler or Nikuradse.'
 /
 NOM = 'LOI DE FROTTEMENT GAIA'
 NOM1 = 'GAIA FRICTION LAW'
@@ -629,9 +630,9 @@ DEFAUT = 3
 DEFAUT1 = 3
 MNEMO = 'KFROTGA'
 RUBRIQUE =
-'HYDRODYNAMIQUE';''
+'FROTTEMENT';''
 RUBRIQUE1 =
-'HYDRODYNAMICS';''
+'FRICTION';''
 AIDE =
 'Analogue de la \telkey{LOI DE FROTTEMENT SUR LE FOND} de \telemac mais
 dans \gaia.'

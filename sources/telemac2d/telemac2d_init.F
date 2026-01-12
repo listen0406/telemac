@@ -11,9 +11,9 @@
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_GAIA, ONLY: KSCALC,CHESTRGA,FFONGA,VCE,KFROTGA,
      &                             CFGAIA, KSP,KSR, ACLADM,CFGACALC,
-     &                              KSPRATIO, KSCALC, NSAND,ES, 
-     &                              ZERO_GA=>ZERO, NOMBLAY, IKS,HOULE,
-     &                              XMVE,XMVS0,UW,TW, DCLA  
+     &                              KSPRATIO, KSCALC, NSAND,NMUD, 
+     &                              NSICLA,ES,ZERO_GA=>ZERO, NOMBLAY,
+     &                              IKS,HOULE,XMVE,XMVS0,UW,TW, DCLA  
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,O2SATU
       USE INTERFACE_TELEMAC2D
@@ -1541,8 +1541,9 @@
           CALL FRICTION_GAIA(H,H,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      &                       IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
      &                       CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
-     &                       KARMAN,UW,TW,NSAND, NPOIN,NOMBLAY,T2,MESH,
-     &                       CODE1,ZERO_GA,ES,CFGAIA)
+     &                       KARMAN,UW,TW,NSAND,NMUD,NSICLA, NPOIN,
+     &                       NOMBLAY,T2,MESH,CODE1,ZERO_GA,ES,LT,
+     &                       CFGAIA)
 !
           CALL GAIA_INIT(
      &      LEOPRD,LISPRD,NIT,U,V,H,ZF,CF,CF,CF,CHESTR,CODE1,

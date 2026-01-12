@@ -26,8 +26,8 @@
      &  VCONV_GAI,SOLSYS_GAI,FLUER_ADV,FLUDPT_ADV,SAVE_UCONV,SAVE_VCONV,
      &  FLUDPT,FLUDP,FLULIM_GAI,YAFLULIM_GAI,NSUSP_TEL,VCE, CHESTRGA, 
      &  FFONGA, KFROTGA, CFGAIA,IKS,KSP,KSR, ACLADM, KSPRATIO, 
-     &  CFGACALC,KSCALC, NSAND, ES, ZERO_GA=>ZERO, NOMBLAY, HOULE, 
-     &  XMVE,XMVS0, UW,TW
+     &  CFGACALC,KSCALC, NSAND,NMUD,NSICLA, ES, ZERO_GA=>ZERO, NOMBLAY,  
+     &  HOULE, XMVE,XMVS0, UW,TW
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_CSF2,
      &                               KIN_MICROPOL
@@ -1001,8 +1001,9 @@
           CALL FRICTION_GAIA(H,HN,U,V,CF,CHESTR,KFROTGA,FFONGA,
      &                       CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,
      &                       KSCALC,CFGACALC,HOULE,XMVE,XMVS0(1),VCE,
-     &                       GRAV,KARMAN,UW,TW,NSAND,NPOIN,NOMBLAY,T2,
-     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
+     &                       GRAV,KARMAN,UW,TW,NSAND,NMUD,NSICLA,NPOIN,
+     &                       NOMBLAY,T2,MESH,CODE1,ZERO_GA,ES,LT,
+     &                       CFGAIA)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !          
@@ -1020,8 +1021,9 @@
           CALL FRICTION_GAIA(H,HN,U,V,CF,CHESTR,KFROTGA,FFONGA,
      &                       CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,
      &                       KSCALC,CFGACALC,HOULE,XMVE,XMVS0(1),VCE,
-     &                       GRAV,KARMAN,UW,TW,NSAND,NPOIN,NOMBLAY,T2,
-     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
+     &                       GRAV,KARMAN,UW,TW,NSAND,NMUD,NSICLA,NPOIN,
+     &                       NOMBLAY,T2,MESH,CODE1,ZERO_GA,ES,LT,
+     &                       CFGAIA)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(
@@ -1234,8 +1236,9 @@
           CALL FRICTION_GAIA(H,HN,U,V,CF,CHESTR,KFROTGA,FFONGA,
      &                       CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,
      &                       KSCALC,CFGACALC,HOULE,XMVE,XMVS0(1),VCE,
-     &                       GRAV,KARMAN,UW,TW,NSAND,NPOIN,NOMBLAY,T2,
-     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
+     &                       GRAV,KARMAN,UW,TW,NSAND,NMUD,NSICLA,NPOIN,
+     &                       NOMBLAY,T2,MESH,CODE1,ZERO_GA,ES,LT,
+     &                       CFGAIA)
 !
         CALL GAIA_STEP(
      &       LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,

@@ -24,7 +24,7 @@
       USE DECLARATIONS_GAIA, ONLY: NSICLA,FLUDP,FLUDPT,FLUER,NSUSP_TEL,
      &                 XMVS0,NUM_ISUSP_ICLA,SETDEP,VCE,FFONGA,CHESTRGA,
      &                 KFROTGA, CFGAIA, KSP,KSR, ACLADM,NOMBLAY,
-     &                 KSPRATIO, KSCALC, NSAND, ES, CFGACALC, 
+     &                 KSPRATIO, KSCALC, NSAND,NMUD,NSICLA,ES,CFGACALC, 
      &                 ZERO_GA=>ZERO, IKS,HOULE,XMVE,UW,TW
       USE GOTM_COUPLING
 !
@@ -1187,8 +1187,9 @@
         CALL FRICTION_GAIA(H,HN,U2D,V2D,CF,RUGOF,KFROTGA,FFONGA,
      &                     CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
      &                     CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
-     &                     KARMAN,UW,TW,NSAND, NPOIN2,NOMBLAY,T2_02,
-     &                     MESH2D,CODE1,ZERO_GA,ES,CFGAIA)
+     &                     KARMAN,UW,TW,NSAND,NMUD,NSICLA, NPOIN2,
+     &                     NOMBLAY,T2_02,MESH2D,CODE1,ZERO_GA,ES,LT,
+     &                     CFGAIA)
 !
         CALL GAIA_STEP(
      &       LT,GRAPRD,LISPRD,NIT_ORI,U2D,V2D,H,ZF,
@@ -1817,8 +1818,9 @@
         CALL FRICTION_GAIA(H,HN,U2D,V2D,CF,RUGOF,KFROTGA,FFONGA,
      &                     CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
      &                     CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
-     &                     KARMAN,UW,TW,NSAND, NPOIN2,NOMBLAY,T2_02,
-     &                     MESH2D,CODE1,ZERO_GA,ES,CFGAIA)
+     &                     KARMAN,UW,TW,NSAND,NMUD,NSICLA, NPOIN2,
+     &                     NOMBLAY,T2_02,MESH2D,CODE1,ZERO_GA,ES,LT,
+     &                     CFGAIA)
         CALL GAIA_STEP(
      &       LT,GRAPRD,LISPRD,NIT_ORI,U2D,V2D,H,ZF,
      &       UETCAR,DELTAR,CF,RUGOF,CODE1,
