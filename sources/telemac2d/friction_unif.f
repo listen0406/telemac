@@ -10,7 +10,6 @@
 !! @param[in]     KFROTL
 !! @param[in]     LISRUG     TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
 !! @param[in]     VEGETATION IF YES, THERE IS VEGETATION FRICTION
-!! @param[in]     NDEF       DEFAULT'S MANNING
 !! @param[in]     VK         KINEMATIC VISCOSITY
 !! @param[in]     KARMAN     VON KARMAN CONSTANT
 !! @param[in]     GRAV       GRAVITY
