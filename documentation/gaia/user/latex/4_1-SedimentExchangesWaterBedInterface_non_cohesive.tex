@@ -187,3 +187,22 @@ A_{ss} = \frac{0.012 h d_{50} \left(\left(\frac{g(s-1)}{\nu^2}\right)^{1/3}d_{50
 \item Fortran subroutine {\ttfamily suspension\_sandflow.f}.
 \end{itemize}
 
+\subsection{Specific \gaia friction}
+It is possible to set a specific \gaia friction coefficient $C_f^{Gaia}$ for
+the suspension process. This friction coefficient impact the computation of
+the bottom stress
+\begin{equation*}
+\tau_b=\frac{1}{2}C_f^{Gaia}U_c^2
+\end{equation*}
+with $U_c$ the norm of the depth-averaged current velocity. This will impact
+both the erosion flux $E$ and the Rouse profile $F$ but not the Miles profile.
+By default this friction coefficient is the same as that of \telemac{2d}. To
+have a different one, use the keywords \telkey{GAIA SPECIFIC FRICTION} to set
+it on. Next, the friction law  and friction law parameter may be selected with
+the same nomenclature as in \telemac{2d} using keywords \telkey{GAIA FRICTION LAW}
+and \telkey{GAIA FRICTION LAW PARAMETER}. This last one allows to choose the
+coefficient associated to the friction law selected (e.g Ch\'ezy coefficient, 
+Strickler's, or Nikuradse's roughness height. It is also possible to use a user
+routine {\ttfamily user\_cfga.f} which does not require the use of any of the
+above keywords. This feature is tested in the {\ttfamily cohesive channel}
+example.

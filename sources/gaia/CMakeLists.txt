@@ -34,7 +34,6 @@ set(gaia_sources
   bedload_vanrijn.f
   bedload_wilcock_crowe.f
   calcuw.f
-  coefro_gaia.f
   conlit.f
   corstr_gaia.f
   cvsp_add_fraction.f

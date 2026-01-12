@@ -657,6 +657,14 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FLBCLA
 !
+!>    Friction parameter for GAIA
+!
+      TYPE(BIEF_OBJ), TARGET :: CHESTRGA
+!
+!>    Friction coefficient for GAIA
+!
+      TYPE(BIEF_OBJ), TARGET :: CFGAIA
+!
 !>    Void index of bed layers
 !
       DOUBLE PRECISION,DIMENSION(:,:),TARGET,ALLOCATABLE::IVIDE
@@ -768,6 +776,10 @@
 !>    BEDLOAD FLUX SCHEME FOR EXNER EQUATION
 !
       INTEGER BEDFLUX_SCHEME
+!
+!>    GAIA FRICTION LAW INDICATOR
+!
+      INTEGER KFROTGA
 !
 ! NON-EQUILIBRIUM BEDLOAD AND NON-UNIFORM BED MATERIA (BMD AND MGDL)
 ! --------
@@ -1082,6 +1094,10 @@
 !>    Bed roughness prediction
 !
       LOGICAL :: KSCALC
+!
+!>    Specific friction for GAIA
+!
+      LOGICAL :: CFGACALC
 !
 !>    Settling lag: determines choice between Rouse
 !!    and Miles concentration profile
@@ -1413,7 +1429,10 @@
 !>    Time after which bed updating becomes active
 !
       DOUBLE PRECISION :: SPINUP_TIME
-
+!
+!>    Coefficient for diffusion of suspended sediments in 2D
+!
+      DOUBLE PRECISION :: FFONGA
 !
 !-----------------------------------------------------------------------
 !
