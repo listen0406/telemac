@@ -18,7 +18,6 @@
 !! @param[in]     N_START STARTING POINT
 !! @param[in]     N_END   ENDING POINT
 !! @param[in]     KFROT   LAW USED FOR THE CALCULATION
-!! @param[in]     NDEF
 !! @param[in]     VK      KINEMATIC VISCOSITY
 !! @param[in]     GRAV    GRAVITY ACCELERATION
 !! @param[in]     KARMAN  VON KARMAN'S CONSTANT
@@ -28,7 +27,7 @@
 !! @param[in]     VRES    RESULTANT VELOCITY
 !! @param[in,out] CF      ADIMENSIONAL FRICTION COEFFICIENT
       SUBROUTINE FRICTION_CALC
-     &(N_START, N_END, KFROT, NDEF, VK, GRAV,
+     &(N_START, N_END, KFROT, VK, GRAV,
      & KARMAN, CHESTR, DW_MESH, HC, VRES, CF)
 !
       USE BIEF
@@ -40,7 +39,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,          INTENT(IN)    :: N_START, N_END, KFROT
-      DOUBLE PRECISION, INTENT(IN)    :: NDEF, VK, GRAV, KARMAN
+      DOUBLE PRECISION, INTENT(IN)    :: VK, GRAV, KARMAN
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR,DW_MESH,HC,VRES
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CF
 !
